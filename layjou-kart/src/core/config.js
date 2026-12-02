@@ -29,8 +29,8 @@ export const CONFIG = {
       interstitial: 'ca-app-pub-6003645213510535/6710677647',
     },
     ios: {
-      rewarded: 'ca-app-pub-6003645213510535/3309442507',
-      interstitial: 'ca-app-pub-6003645213510535/6710677647',
+      rewarded: 'ca-app-pub-6003645213510535/1350803088',
+      interstitial: 'ca-app-pub-6003645213510535/4228247867',
     },
     /** Interstitiels : volontairement rares pour ne pas casser la rétention. */
     interstitial: { enabled: true, skipFirstRaces: 4, everyNRaces: 3, minSecondsBetween: 180 },
