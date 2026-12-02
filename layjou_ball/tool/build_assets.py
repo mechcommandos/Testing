@@ -43,6 +43,8 @@ ANTI = {"p": dict(h=276, s=0.95, v=0.80), "a": dict(h=350, s=1.1, v=1.0), "shell
 
 # boîtes (x, y, w, h) détectées sur la planche
 STAND = (43, 101, 358, 673)
+SIDE = (821, 101, 241, 670)
+BACK = (1096, 101, 357, 673)
 FACES = {
     "happy": (53, 1101, 324, 303), "wow": (407, 1101, 325, 303), "excited": (761, 1101, 324, 302),
     "worried": (1115, 1102, 325, 302), "grumpy": (53, 1549, 325, 301), "sad": (407, 1549, 325, 303),
@@ -170,7 +172,7 @@ def crop(sheet: np.ndarray, box, m=6):
 def main():
     sheet = np.asarray(Image.open(SHEET).convert("RGB"))
     wave = np.asarray(Image.open(WAVE).convert("RGB"))
-    parts = {"stand": crop(sheet, STAND, 10), **{f"face_{k}": crop(sheet, b, 8) for k, b in FACES.items()}, "wave": wave}
+    parts = {"stand": crop(sheet, STAND, 10), "side": crop(sheet, SIDE, 10), "back": crop(sheet, BACK, 10), **{f"face_{k}": crop(sheet, b, 8) for k, b in FACES.items()}, "wave": wave}
     prepared = {k: (rgb, cutout(rgb, 34 if k != "wave" else 30), face_mask(rgb)) for k, rgb in parts.items()}
     specs = dict(SKINS)
     specs["antijou"] = ANTI
@@ -179,8 +181,10 @@ def main():
             if skin == "antijou" and k.startswith("face_") and k not in ("face_grumpy", "face_smug"):
                 continue
             col = rgb if spec is None else recolor(rgb, keep, spec)
-            if k == "stand":
-                save(sticker(col, alpha, 9, 14), f"hero/{skin}_stand.webp", 420)
+            if k in ("side", "back") and skin == "antijou":
+                continue
+            if k in ("stand", "side", "back"):
+                save(sticker(col, alpha, 9, 14), f"hero/{skin}_{k}.webp", 420)
             elif k == "wave":
                 save(sticker(col, alpha, 13, 36), f"hero/{skin}_wave.webp", 760)
             else:

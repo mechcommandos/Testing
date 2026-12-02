@@ -55,7 +55,7 @@ class TextCache {
 }
 
 class GameImages {
-  ui.Image? hero, antijou;
+  ui.Image? hero, heroSide, heroBack, antijou;
   final Map<String, ui.Image> faces = {};
 }
 
@@ -66,8 +66,15 @@ class BoardPainter extends CustomPainter {
   final TextCache texts;
   final String expression;
   final Offset? aim;
+
+  /// 0 = Layjou de face, 1 = de dos (face aux monstres) ; les valeurs intermédiaires animent le demi-tour.
+  final double facing;
+
+  /// 0…1 : Layjou grossit pour montrer son expression en fin de partie.
+  final double showcase;
   final Listenable repaintOn;
-  BoardPainter(this.e, this.img, this.backdrop, this.texts, this.expression, this.aim, this.repaintOn) : super(repaint: repaintOn);
+  BoardPainter(this.e, this.img, this.backdrop, this.texts, this.expression, this.aim, this.repaintOn, {this.facing = 1, this.showcase = 0})
+    : super(repaint: repaintOn);
 
   static const _white = Color(0xFFFFFFFF);
 
@@ -366,9 +373,19 @@ class BoardPainter extends CustomPainter {
   }
 
   void _hero(Canvas c) {
-    final im = img.hero;
+    // demi-tour : face -> profil -> dos, avec un écrasement horizontal à chaque changement d'image
+    final f = facing.clamp(0.0, 1.0);
+    final view = f < 0.35 ? 0 : (f < 0.65 ? 1 : 2);
+    final im = switch (view) {
+      0 => img.hero,
+      1 => img.heroSide ?? img.hero,
+      _ => img.heroBack ?? img.hero,
+    };
+    final turning = f > 0.02 && f < 0.98;
+    final squash = turning ? 0.55 + 0.45 * math.min(1.0, math.min((f - 0.35).abs(), (f - 0.65).abs()) * 7) : 1.0;
+    final hop = turning ? math.sin(f * math.pi) * 18 : 0.0;
     final cheer = e.heroCheer > 0 ? math.sin(e.time * 14).abs() * 14 * math.min(1, e.heroCheer) : 0.0;
-    final bob = math.sin(e.time * 2.6) * 3 - cheer;
+    final bob = math.sin(e.time * 2.6) * 3 - cheer - hop;
     final shake = e.heroHurt > 0 ? math.sin(e.time * 60) * 6 * e.heroHurt : 0.0;
     const h = 200.0;
     // pastille de lancement
@@ -392,26 +409,48 @@ class BoardPainter extends CustomPainter {
           ..color = const Color(0xAAFFFFFF),
       );
     }
+    c.save();
+    // vitrine de fin de partie : Layjou grandit (pied fixe) pour qu'on voie bien son visage
+    final zoom = 1 + 0.55 * Curves.easeOutBack.transform(showcase.clamp(0.0, 1.0));
+    c.translate(kW / 2, 1140);
+    c.scale(squash * zoom, zoom);
+    c.translate(-kW / 2, -1140);
+    if (showcase > 0) {
+      c.drawCircle(
+        dst.center,
+        130,
+        Paint()..shader = ui.Gradient.radial(dst.center, 130, [Store.I.skinDef.main.withValues(alpha: 0.45 * showcase), const Color(0x00FFFFFF)]),
+      );
+    }
     final paint = Paint()..filterQuality = FilterQuality.medium;
     if (e.heroHurt > 0.2) paint.colorFilter = ColorFilter.mode(Color.fromRGBO(255, 60, 90, 0.5 * e.heroHurt), BlendMode.srcATop);
     c.drawImageRect(im, Rect.fromLTWH(0, 0, im.width.toDouble(), im.height.toDouble()), dst, paint);
-    // expression : l'écran-visage est remplacé par celui de l'expression courante
-    final face = img.faces[expression];
     final sb = Rect.fromLTRB(
       dst.left + standScreen.left * w,
       dst.top + standScreen.top * h,
       dst.left + standScreen.right * w,
       dst.top + standScreen.bottom * h,
     );
-    if (face != null && expression != 'base') {
-      final fw = face.width.toDouble(), fh = face.height.toDouble();
-      final src = Rect.fromLTRB(faceScreen.left * fw, faceScreen.top * fh, faceScreen.right * fw, faceScreen.bottom * fh);
-      c.save();
-      c.clipRRect(RRect.fromRectAndRadius(sb.deflate(1), Radius.elliptical(sb.width * 0.32, sb.height * 0.42)));
-      c.drawImageRect(face, src, sb, paint);
-      c.restore();
+    final acc = Store.I.accessory;
+    if (view == 0) {
+      // expression : l'écran-visage est remplacé par celui de l'expression courante
+      final face = img.faces[expression];
+      if (face != null && expression != 'base') {
+        final fw = face.width.toDouble(), fh = face.height.toDouble();
+        final src = Rect.fromLTRB(faceScreen.left * fw, faceScreen.top * fh, faceScreen.right * fw, faceScreen.bottom * fh);
+        c.save();
+        c.clipRRect(RRect.fromRectAndRadius(sb.deflate(1), Radius.elliptical(sb.width * 0.32, sb.height * 0.42)));
+        c.drawImageRect(face, src, sb, paint);
+        c.restore();
+      }
+      drawAccessory(c, acc, sb, t: e.time);
+    } else if (view == 2 && const {'crown', 'halo', 'horns', 'cap', 'headband'}.contains(acc)) {
+      // de dos : seuls les accessoires portés sur le dessus de la tête restent visibles
+      drawAccessory(c, acc, sb, t: e.time);
+    } else if (view == 1 && acc == 'halo') {
+      drawAccessory(c, acc, sb, t: e.time);
     }
-    drawAccessory(c, Store.I.accessory, sb, t: e.time);
+    c.restore();
   }
 
   void _balls(Canvas c) {

@@ -50,6 +50,14 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   Phase _shownPhase = Phase.intro;
   bool _paused = false;
   bool _resultsDone = false;
+
+  // Demi-tour de Layjou : de face au lancement, de dos pendant la partie,
+  // puis de nouveau de face à la fin pour montrer son expression.
+  double _facing = 0, _facingTarget = 0, _showcase = 0;
+  double _endT = 0; // temps écoulé depuis la fin (victoire, défaite, K.O.)
+  static const _turnSpeed = 1 / 0.6; // un demi-tour en 0,6 s
+  static const _showDelay = 2.4; // durée de la « vitrine » avant le panneau de résultats
+  static const _downDelay = 1.6;
   int _bounceSoundT = 0;
 
   // résultat
@@ -81,6 +89,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   Future<void> _loadImages() async {
     final skin = S.skinDef;
     _img.hero = await loadUiImage(skin.stand);
+    _img.heroSide = await loadUiImage(skin.side);
+    _img.heroBack = await loadUiImage(skin.back);
     for (final x in ['happy', 'wow', 'excited', 'worried', 'grumpy', 'sad', 'laugh', 'smug']) {
       _img.faces[x] = await loadUiImage(skin.face(x));
     }
@@ -100,7 +110,23 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     _last = now;
     if (_paused) return;
     e.update(dt);
-    if (_exprT > 0) {
+    final ended = e.phase == Phase.win || e.phase == Phase.lose || e.phase == Phase.down;
+    if (e.phase == Phase.intro && e.phaseT > 0.45) _facingTarget = 1;
+    if ((e.phase == Phase.aim || e.phase == Phase.fly || e.phase == Phase.enemy || e.phase == Phase.choice)) _facingTarget = 1;
+    if (ended) {
+      _facingTarget = 0;
+      _endT += dt;
+    } else {
+      _endT = 0;
+    }
+    final step = _turnSpeed * dt;
+    _facing = (_facing - _facingTarget).abs() <= step ? _facingTarget : _facing + (_facingTarget > _facing ? step : -step);
+    final showTarget = ended && _facing < 0.05 && !_overlayVisible ? 1.0 : 0.0;
+    _showcase += (showTarget - _showcase) * math.min(1, dt * 6);
+    if (ended) {
+      _expr = _baseExpr();
+      _exprT = 0;
+    } else if (_exprT > 0) {
       _exprT -= dt;
       if (_exprT <= 0) _expr = _baseExpr();
     } else {
@@ -111,10 +137,20 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       _shownPhase = e.phase;
       if (e.phase == Phase.win || e.phase == Phase.lose) _finish(e.phase == Phase.win);
       setState(() {});
-    } else if (_frame.value % 6 == 0) {
+    } else if (_frame.value % 6 == 0 || (_endT > 0 && _overlayVisible != _wasOverlay)) {
+      _wasOverlay = _overlayVisible;
       setState(() {}); // HUD (PV, XP, boss) à 10 Hz
     }
   }
+
+  bool _wasOverlay = false;
+
+  /// Le panneau de fin n'apparaît qu'après que Layjou s'est retourné et a montré son visage.
+  bool get _overlayVisible =>
+      (e.phase == Phase.down && _endT >= _downDelay) || ((e.phase == Phase.win || e.phase == Phase.lose) && (_endT >= _showDelay || _fromDown));
+
+  /// Après un abandon depuis l'écran K.O., Layjou est déjà de face : pas de seconde attente.
+  bool _fromDown = false;
 
   String _baseExpr() {
     if (e.phase == Phase.win) return 'laugh';
@@ -341,7 +377,10 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
                             onTapUp: (_) => _release(),
                             child: _backdrop == null
                                 ? const SizedBox()
-                                : CustomPaint(size: size, painter: BoardPainter(e, _img, _backdrop!, _texts, _expr, _aim, _frame)),
+                                : CustomPaint(
+                                    size: size,
+                                    painter: BoardPainter(e, _img, _backdrop!, _texts, _expr, _aim, _frame, facing: _facing, showcase: _showcase),
+                                  ),
                           );
                         },
                       ),
@@ -363,8 +402,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
               if (e.phase == Phase.aim && !S.tutorialDone) const Positioned.fill(child: IgnorePointer(child: _TutorialHand())),
               if (e.phase == Phase.intro) _introBanner(),
               if (e.phase == Phase.choice) _choiceOverlay(),
-              if (e.phase == Phase.down) _downOverlay(),
-              if (e.phase == Phase.win || e.phase == Phase.lose) _resultOverlay(e.phase == Phase.win),
+              if (e.phase == Phase.down && _overlayVisible) _downOverlay(),
+              if ((e.phase == Phase.win || e.phase == Phase.lose) && _overlayVisible) _resultOverlay(e.phase == Phase.win),
               if (_paused) _pauseOverlay(),
             ],
           ),
@@ -705,7 +744,10 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
             ),
             const SizedBox(height: 12),
             TextButton(
-              onPressed: () => setState(e.giveUp),
+              onPressed: () => setState(() {
+                _fromDown = true;
+                e.giveUp();
+              }),
               child: Text(t('Abandonner', 'Give up'), style: fx(16, color: const Color(0xFFB9BCE6), shadow: false)),
             ),
           ],

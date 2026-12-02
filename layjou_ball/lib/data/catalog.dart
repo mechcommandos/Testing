@@ -41,6 +41,8 @@ class SkinDef {
   final Color main, accent;
   const SkinDef(this.id, this.name, this.rarity, this.price, this.main, this.accent);
   String get stand => 'assets/images/hero/${id}_stand.webp';
+  String get side => 'assets/images/hero/${id}_side.webp';
+  String get back => 'assets/images/hero/${id}_back.webp';
   String get wave => 'assets/images/hero/${id}_wave.webp';
   String face(String expr) => 'assets/images/faces/${id}_$expr.webp';
 }

@@ -25,6 +25,7 @@ Layjou vise, tire des volées de balles qui rebondissent sur les murs et les mon
 - **5 mondes × 10 niveaux** (Bonbon-Ville, Port Néon, Désert de Cristal, Lune Givrée, Cœur du Glitch). Il y a un mini-boss au niveau 5 et un boss au niveau 10 de chaque monde ; le boss final est **Anti-Jou**, le double maléfique de Layjou.
 - **16 compétences roguelite** : multi-balle, éventail, feu, givre, éclair en chaîne, monstres explosifs, perce-blindage, trampoline, bulle d'amour, etc.
 - **Objets sur la grille** : sac de pièces, cœur, +1 balle, caisse explosive.
+- **Demi-tour de Layjou** : il se tourne de dos face aux monstres au début de la partie (vues de profil et de dos tirées de la planche), puis se retourne en fin de partie pour montrer son expression pendant quelques secondes avant le panneau de résultats.
 - **Layjou réagit** : 8 expressions (joie, surprise, inquiétude, tristesse, fou rire…) remplacent son visage en jeu selon les événements.
 - **Arène infinie** (ouverte après le niveau 5) avec record personnel.
 - **Hangar** :
