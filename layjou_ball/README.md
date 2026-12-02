@@ -92,16 +92,24 @@ Ces mécaniques restent loyales : pas de faux compte à rebours et pas de diffic
 
 | Quoi | Où |
 |---|---|
-| Identifiants des blocs d'annonces AdMob | `lib/core/config.dart` → `AdIds` |
-| Identifiant d'application AdMob Android | `android/app/src/main/res/values/strings.xml` → `admob_app_id` |
-| Identifiant d'application AdMob iOS | `ios/Runner/Info.plist` → `GADApplicationIdentifier` |
+| `app-ads.txt` | publier `store/app-ads.txt` à la racine du site déclaré comme site du développeur sur les stores |
 | Produits intégrés | créer dans Play Console et App Store Connect les 7 produits de `Iap.products` (`lib/core/config.dart`) : 5 consommables, 2 non consommables |
 | Signature Android | créer une clé, puis `android/key.properties` (voir ci-dessous) |
 | Équipe de signature iOS | Xcode → Runner → *Signing & Capabilities* ; ajouter la capacité *In-App Purchase* |
 | Public enfant | si le jeu vise les enfants : `AppConfig.childDirected = true` et programme Familles |
 | Prix, récompenses, difficulté | `lib/core/config.dart` (`Economy`) et `lib/data/catalog.dart` |
 
-Les identifiants AdMob fournis sont les identifiants de **test** officiels de Google : ils affichent de fausses annonces et ne rapportent rien.
+**AdMob** : les identifiants réels de LayJou Ball sont configurés (compte `pub-6003645213510535`).
+
+| | Identifiant |
+|---|---|
+| Application | `ca-app-pub-6003645213510535~2918642412` (Android `strings.xml`, iOS `Info.plist`) |
+| Vidéo récompensée | `ca-app-pub-6003645213510535/9619782138` |
+| Interstitiel | `ca-app-pub-6003645213510535/8833314079` |
+
+Les mêmes identifiants servent sur Android et iOS. Si AdMob t'a créé une application iOS distincte, remplacer `GADApplicationIdentifier` et les blocs iOS dans `AdIds`.
+
+Pour tester sans risque pour le compte, construire avec `--dart-define=TEST_ADS=true` : le jeu affiche alors les annonces de test de Google. Ne jamais cliquer sur ses propres vraies annonces.
 
 ## Construire
 
@@ -116,7 +124,7 @@ flutter run                       # sur un téléphone branché
 **APK de démonstration** (achats simulés, pubs de test) :
 
 ```bash
-flutter build apk --release --dart-define=SANDBOX_IAP=true
+flutter build apk --release --dart-define=SANDBOX_IAP=true --dart-define=TEST_ADS=true
 ```
 
 **Production Android** (Play Store) :

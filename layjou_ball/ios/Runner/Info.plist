@@ -63,8 +63,7 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 	</array>
 	<key>GADApplicationIdentifier</key>
-	<!-- Identifiant d'application AdMob de TEST (Google). À remplacer avant publication. -->
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-6003645213510535~2918642412</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIStatusBarStyle</key>

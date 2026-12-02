@@ -3,7 +3,7 @@ import 'dart:io' show Platform;
 /// LayJou Ball — configuration centrale.
 ///
 /// AVANT PUBLICATION :
-///  1. Remplacer les identifiants AdMob de test par les vôtres (ici + AndroidManifest.xml + Info.plist).
+///  1. AdMob : identifiants réels configurés ; l'APK de démo utilise `--dart-define=TEST_ADS=true`.
 ///  2. Créer dans Google Play Console et App Store Connect les produits de [Iap.products].
 ///  3. Construire SANS `--dart-define=SANDBOX_IAP=true` (sinon les achats sont simulés).
 class AppConfig {
@@ -18,14 +18,22 @@ class AppConfig {
 }
 
 class AdIds {
-  // Identifiants de TEST officiels Google : remplacez-les avant publication.
-  static const _androidRewarded = 'ca-app-pub-3940256099942544/5224354917';
-  static const _androidInterstitial = 'ca-app-pub-3940256099942544/1033173712';
-  static const _iosRewarded = 'ca-app-pub-3940256099942544/1712485313';
-  static const _iosInterstitial = 'ca-app-pub-3940256099942544/4411468910';
+  /// Annonces de test Google : uniquement pour l'APK de démonstration et le développement
+  /// (`--dart-define=TEST_ADS=true`). Ne jamais cliquer sur ses propres vraies annonces.
+  static const useTestAds = bool.fromEnvironment('TEST_ADS');
 
-  static String get rewarded => Platform.isIOS ? _iosRewarded : _androidRewarded;
-  static String get interstitial => Platform.isIOS ? _iosInterstitial : _androidInterstitial;
+  // Compte AdMob Layjou (pub-6003645213510535) — application LayJou Ball : ca-app-pub-6003645213510535~2918642412
+  static const _rewarded = 'ca-app-pub-6003645213510535/9619782138';
+  static const _interstitial = 'ca-app-pub-6003645213510535/8833314079';
+
+  // Identifiants de test officiels Google
+  static const _testAndroidRewarded = 'ca-app-pub-3940256099942544/5224354917';
+  static const _testAndroidInterstitial = 'ca-app-pub-3940256099942544/1033173712';
+  static const _testIosRewarded = 'ca-app-pub-3940256099942544/1712485313';
+  static const _testIosInterstitial = 'ca-app-pub-3940256099942544/4411468910';
+
+  static String get rewarded => useTestAds ? (Platform.isIOS ? _testIosRewarded : _testAndroidRewarded) : _rewarded;
+  static String get interstitial => useTestAds ? (Platform.isIOS ? _testIosInterstitial : _testAndroidInterstitial) : _interstitial;
 
   /// Interstitiels volontairement rares : jamais avant 4 parties, 1 toutes les 3 parties au plus,
   /// 150 s minimum d'écart, jamais après 2 défaites d'affilée, jamais avec « Sans pubs ».
