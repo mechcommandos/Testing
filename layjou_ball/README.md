@@ -164,13 +164,20 @@ On peut aussi créer `android/keystore.properties` (ignoré par Git), comme dans
 6. Publier `store/app-ads.txt` sur le site du développeur.
 7. Envoyer l'AAB en *Test interne* d'abord, vérifier pubs et achats, puis passer en production.
 
-**iOS** (sur un Mac) :
+**iOS** (sur un Mac avec Xcode 16+ et Flutter 3.50+), depuis `layjou_ball/` : IPA signé (signature automatique Xcode) et envoi sur App Store Connect avec une clé API.
 
 ```bash
-flutter build ipa --release
+export APPLE_TEAM_ID=XXXXXXXXXX ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
 
-Ou bien ouvrir `ios/Runner.xcworkspace` dans Xcode, puis *Product → Archive*.
+```bash
+./tool/build_ipa.sh
+```
+
+- La clé `AuthKey_<ASC_KEY_ID>.p8` (App Store Connect › Utilisateurs et accès › Intégrations › Clés) doit être dans `~/.appstoreconnect/private_keys/`.
+- `./tool/build_ipa.sh --no-upload` construit seulement `release/LayJouBall-1.0.0.ipa`.
+- L'application est en iPhone seul (`TARGETED_DEVICE_FAMILY = 1`) : seules les captures iPhone 6,9" de `store/screenshots/app-store/` (1290 × 2796) sont demandées.
+- Dans Xcode, ajouter la capacité *In-App Purchase* à la cible Runner si l'équipe ne l'active pas automatiquement.
 
 **Régénérer les images, sons et icônes** (Python 3 avec numpy, pillow et scipy) :
 
