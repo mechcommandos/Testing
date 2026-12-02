@@ -64,7 +64,7 @@
 	<true/>
 	<!-- ⚠️ Identifiant AdMob de TEST (Google). Remplace-le par le tien avant publication. -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-6003645213510535~5537473413</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

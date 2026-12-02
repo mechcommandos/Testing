@@ -11,6 +11,7 @@ import {
   AdMob,
   AdmobConsentStatus,
   MaxAdContentRating,
+  InterstitialAdPluginEvents,
   RewardAdPluginEvents,
 } from '@capacitor-community/admob';
 import { ADMOB, SANDBOX } from '../config';
@@ -26,6 +27,8 @@ let loading: Promise<boolean> | null = null;
 let privacyOptions = false;
 let retry = 0;
 
+const testAds = platform === 'ios' ? import.meta.env.MODE !== 'production' : ADMOB.testing;
+
 function unitId(): string {
   return platform === 'ios' ? ADMOB.rewarded.ios : ADMOB.rewarded.android;
 }
@@ -34,7 +37,7 @@ async function preload(): Promise<boolean> {
   if (!ready) return false;
   if (loaded) return true;
   if (loading) return loading;
-  loading = AdMob.prepareRewardVideoAd({ adId: unitId(), isTesting: ADMOB.testing })
+  loading = AdMob.prepareRewardVideoAd({ adId: unitId(), isTesting: testAds })
     .then(() => {
       loaded = true;
       retry = 0;
@@ -53,12 +56,41 @@ async function preload(): Promise<boolean> {
   return loading;
 }
 
+// ---------- interstitiels (rares) ----------
+let interLoaded = false;
+let interGames = 0;
+let interSince = 0;
+let interLast = Date.now();
+function preloadInter(): void {
+  const I = ADMOB.interstitial;
+  if (platform !== 'ios' || !native || !ready || !I.enabled || interLoaded) return;
+  AdMob.prepareInterstitial({ adId: I.ios, isTesting: testAds })
+    .then(() => { interLoaded = true; })
+    .catch((e) => console.warn('[ads] interstitiel', e));
+}
+
 export const ads = {
+  /** À appeler à chaque fin de partie : affiche parfois un interstitiel et attend sa fermeture. */
+  async maybeInterstitial(): Promise<void> {
+    const I = ADMOB.interstitial;
+    interGames++; interSince++;
+    if (platform !== 'ios' || !native || !ready || !I.enabled) return;
+    if (!interLoaded) { preloadInter(); return; }
+    if (interGames <= I.skipFirstGames || interSince < I.everyNGames || Date.now() - interLast < I.minSecondsBetween * 1000) return;
+    await new Promise<void>((resolve) => {
+      const hs: Promise<{ remove: () => Promise<void> }>[] = [];
+      const done = () => { hs.forEach((h) => void h.then((x) => x.remove())); interLoaded = false; interSince = 0; interLast = Date.now(); preloadInter(); resolve(); };
+      hs.push(AdMob.addListener(InterstitialAdPluginEvents.Dismissed, done), AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, done));
+      suspendAudio();
+      AdMob.showInterstitial().catch(done);
+    });
+  },
+
   async init(): Promise<void> {
     if (!native) return;
     try {
       await AdMob.initialize({
-        initializeForTesting: ADMOB.testing,
+        initializeForTesting: testAds,
         tagForChildDirectedTreatment: ADMOB.childDirected,
         maxAdContentRating: MaxAdContentRating.General,
       });
@@ -81,6 +113,7 @@ export const ads = {
       ready = true;
     }
     void preload();
+    preloadInter();
   },
 
   /** Une vidéo peut-elle être proposée ? (en bac à sable web : toujours) */

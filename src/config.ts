@@ -18,8 +18,9 @@ export const ADMOB = {
    */
   rewarded: {
     android: 'ca-app-pub-3940256099942544/5224354917',
-    ios: 'ca-app-pub-3940256099942544/1712485313',
+    ios: 'ca-app-pub-6003645213510535/3100058515',
   },
+  interstitial: { ios: 'ca-app-pub-6003645213510535/7450814174', enabled: true, skipFirstGames: 3, everyNGames: 3, minSecondsBetween: 150 },
   testing: true,
   /** Mets true si ton public cible inclut les enfants (programme Familles / COPPA). */
   childDirected: false,
