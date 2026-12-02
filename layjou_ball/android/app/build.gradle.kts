@@ -6,10 +6,22 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Signature de production : créer android/key.properties (voir README), sinon signature de debug.
+// Signature release (App Bundle Google Play) : même clé d'envoi que les autres jeux Layjou
+// (layjou-upload-key.jks, alias layjou-upload). Au choix, comme dans les autres jeux :
+//  - android/keystore.properties (non versionné) : storeFile, storePassword, keyAlias, keyPassword
+//  - variables d'environnement : LAYJOU_KEYSTORE, LAYJOU_KEYSTORE_PASSWORD, LAYJOU_KEY_ALIAS, LAYJOU_KEY_PASSWORD
 val keyProps = Properties().apply {
-    val f = rootProject.file("key.properties")
+    val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(prop: String, env: String): String? = keyProps.getProperty(prop) ?: System.getenv(env)
+val releaseStore = signingValue("storeFile", "LAYJOU_KEYSTORE")
+
+// Un App Bundle pour le Play Store ne doit jamais partir signé avec la clé de debug.
+if (releaseStore == null && gradle.startParameter.taskNames.any { it.contains("bundleRelease", ignoreCase = true) }) {
+    throw GradleException(
+        "Signature manquante : créez android/keystore.properties ou définissez LAYJOU_KEYSTORE (voir README).",
+    )
 }
 
 android {
@@ -37,19 +49,20 @@ android {
     }
 
     signingConfigs {
-        if (keyProps.getProperty("storeFile") != null) {
+        if (releaseStore != null) {
             create("release") {
-                storeFile = file(keyProps.getProperty("storeFile"))
-                storePassword = keyProps.getProperty("storePassword")
-                keyAlias = keyProps.getProperty("keyAlias")
-                keyPassword = keyProps.getProperty("keyPassword")
+                storeFile = file(releaseStore)
+                storePassword = signingValue("storePassword", "LAYJOU_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "LAYJOU_KEY_ALIAS") ?: "layjou-upload"
+                keyPassword = signingValue("keyPassword", "LAYJOU_KEY_PASSWORD")
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = if (keyProps.getProperty("storeFile") != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // sans clé : signature de debug, uniquement pour l'APK de démonstration
+            signingConfig = if (releaseStore != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             isMinifyEnabled = false
             isShrinkResources = false
         }

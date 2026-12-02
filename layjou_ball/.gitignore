@@ -49,6 +49,7 @@ app.*.map.json
 
 # Signature Android (ne jamais committer)
 /android/key.properties
+/android/keystore.properties
 *.jks
 *.keystore
 /android/build/

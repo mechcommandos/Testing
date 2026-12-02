@@ -94,7 +94,7 @@ Ces mécaniques restent loyales : pas de faux compte à rebours et pas de diffic
 |---|---|
 | `app-ads.txt` | publier `store/app-ads.txt` à la racine du site déclaré comme site du développeur sur les stores |
 | Produits intégrés | créer dans Play Console et App Store Connect les 7 produits de `Iap.products` (`lib/core/config.dart`) : 5 consommables, 2 non consommables |
-| Signature Android | créer une clé, puis `android/key.properties` (voir ci-dessous) |
+| Signature Android | clé d'envoi Layjou des autres jeux, voir « Production Android » ci-dessous |
 | Équipe de signature iOS | Xcode → Runner → *Signing & Capabilities* ; ajouter la capacité *In-App Purchase* |
 | Public enfant | si le jeu vise les enfants : `AppConfig.childDirected = true` et programme Familles |
 | Prix, récompenses, difficulté | `lib/core/config.dart` (`Economy`) et `lib/data/catalog.dart` |
@@ -127,26 +127,44 @@ flutter run                       # sur un téléphone branché
 flutter build apk --release --dart-define=SANDBOX_IAP=true --dart-define=TEST_ADS=true
 ```
 
-**Production Android** (Play Store) :
+**Production Android** (Play Store) : App Bundle signé avec **la même clé d'envoi que les autres jeux Layjou** (`layjou-upload-key.jks`, alias `layjou-upload`, certificat `CN=Layjou`). La clé et ses mots de passe ne sont jamais dans ce dépôt.
+
+Sur macOS ou Linux, depuis `layjou_ball/` :
 
 ```bash
-keytool -genkey -v -keystore ~/layjou-ball.jks -keyalg RSA -keysize 2048 -validity 10000 -alias layjou
+export LAYJOU_KEYSTORE=/chemin/absolu/layjou-upload-key.jks
 ```
-
-Écrire ensuite `android/key.properties` :
-
-```
-storeFile=/chemin/vers/layjou-ball.jks
-storePassword=…
-keyAlias=layjou
-keyPassword=…
-```
-
-Puis construire l'AAB :
 
 ```bash
-flutter build appbundle --release
+./tool/build_aab.sh
 ```
+
+Le script demande les mots de passe sans les afficher, construit l'AAB de production (vraies annonces, vrais achats) et vérifie que la signature est bien celle de Layjou (SHA-256 `BC:77:3C:53:…:42:FA`). Si c'est le cas, il copie le fichier dans `release/LayJouBall-1.0.0-release.aab`.
+
+Sur Windows (PowerShell), depuis `layjou_ball\` :
+
+```powershell
+$env:LAYJOU_KEYSTORE="C:\chemin\layjou-upload-key.jks"; $env:LAYJOU_KEYSTORE_PASSWORD="…"; $env:LAYJOU_KEY_PASSWORD="…"; flutter build appbundle --release
+```
+
+Le fichier est alors dans `build\app\outputs\bundle\release\app-release.aab`.
+
+On peut aussi créer `android/keystore.properties` (ignoré par Git), comme dans les autres jeux : `storeFile`, `storePassword`, `keyAlias=layjou-upload`, `keyPassword`. Sans clé, `bundleRelease` s'arrête avec un message : un AAB ne part jamais signé avec la clé de debug.
+
+À chaque mise à jour, augmenter le nombre après `+` dans `pubspec.yaml` (`version: 1.0.0+2`, `+3`…).
+
+**Publier sur Google Play** (nouvelle application `com.layjou.ball`) :
+
+1. Play Console → *Créer une application* → LayJou Ball, jeu, gratuit.
+2. *Signature d'application* : laisser Google gérer la clé de signature (Play App Signing) ; le premier AAB envoyé enregistre la clé d'envoi Layjou.
+3. *Produits intégrés* : créer les 7 identifiants de `Iap.products` (`lj_credits_80` … `lj_credits_6000` en consommables, `lj_starter_pack` et `lj_remove_ads` non consommables).
+4. Formulaires :
+   - *Contient des annonces* : oui ;
+   - *Sécurité des données* : identifiant publicitaire collecté par AdMob, aucun compte, progression stockée sur l'appareil ;
+   - classification du contenu, public cible (13 ans et plus, sinon passer `AppConfig.childDirected` à `true`).
+5. Fiche : textes de `store/fiche.md`, icône `store/icon-512.png`, bannière `store/feature-graphic-1024x500.png`, captures `store/screenshots/google-play/`.
+6. Publier `store/app-ads.txt` sur le site du développeur.
+7. Envoyer l'AAB en *Test interne* d'abord, vérifier pubs et achats, puis passer en production.
 
 **iOS** (sur un Mac) :
 
