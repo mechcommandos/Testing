@@ -9,8 +9,9 @@ let AdMob = null, RewardEv = null, InterEv = null;
 let rewardedReady = false, rewardedLoading = false, interReady = false, interLoading = false;
 let hooks = { before() {}, after() {} };
 
+const testAds = platform === 'ios' ? import.meta.env.MODE !== 'production' : CONFIG.ads.useTestAds;
 const unit = (kind) => (CONFIG.ads[platform] || CONFIG.ads.android)[kind];
-const adOpts = (kind) => ({ adId: unit(kind), isTesting: CONFIG.ads.useTestAds, npa: CONFIG.ads.childDirected, immersiveMode: true });
+const adOpts = (kind) => ({ adId: unit(kind), isTesting: testAds, npa: CONFIG.ads.childDirected, immersiveMode: true });
 
 async function loadRewarded() {
   if (!AdMob || rewardedReady || rewardedLoading) return;
@@ -51,7 +52,7 @@ export const Ads = {
       const m = await import('@capacitor-community/admob');
       AdMob = m.AdMob; RewardEv = m.RewardAdPluginEvents; InterEv = m.InterstitialAdPluginEvents;
       await AdMob.initialize({
-        initializeForTesting: CONFIG.ads.useTestAds,
+        initializeForTesting: testAds,
         tagForChildDirectedTreatment: CONFIG.ads.childDirected,
         tagForUnderAgeOfConsent: CONFIG.ads.childDirected,
         ...(CONFIG.ads.childDirected ? { maxAdContentRating: m.MaxAdContentRating.General } : {}),
