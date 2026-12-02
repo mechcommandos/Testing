@@ -312,3 +312,6 @@ h1, h2, h3, p { margin: 0; }
 @media (max-height: 720px) { .result-card { gap: 6px; padding: 12px 14px 10px; } .result h1 { font-size: 30px; } .result-hero { width: 104px; height: 92px; } .stars3 { height: 36px; } .stars3 .ic { width: 34px; height: 34px; } .rw-row.big .rw { font-size: 18px; padding: 5px 12px 5px 8px; } .rw-row.big .ic { width: 24px; height: 24px; } .result .btn { min-height: 42px; } .result .row .btn-play { min-height: 46px; } .goals { padding: 6px 10px; gap: 4px; } }
 @media (max-height: 640px) { .logo-a { width: min(48vw, 190px); } .logo-b { font-size: 11px; } .btn-play { min-height: 52px; font-size: 20px; } .stage-thumb { height: 50px; } .side-btn { width: 56px; padding: 5px 0 4px; } .side-btn .ic { width: 26px; height: 26px; } }
 @media (prefers-reduced-motion: reduce) { .orb, .btn-play::after, .burst, .rays { animation: none; } }
+
+/* Tablettes et iPad : la page est déjà agrandie (script de index.html), le jeu occupe toute la largeur. */
+html.tablet #app { max-width: none; }

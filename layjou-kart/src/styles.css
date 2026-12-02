@@ -312,3 +312,6 @@ h1, h2, h3, p { margin: 0; }
 @keyframes load { from { transform: translateX(-60%); } to { transform: translateX(210%); } }
 
 @media (max-height: 680px) { .home-mid { min-height: 130px; } .logo-b { font-size: 26px; } .btn-play { min-height: 54px; } }
+
+/* Tablettes et iPad : la page est déjà agrandie (script de index.html), le jeu occupe toute la largeur. */
+html.tablet #app, html.tablet #modal-root { max-width: none; }

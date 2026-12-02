@@ -3,6 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script>
+  /* Tablettes et iPad : la mise en page du téléphone est agrandie pour remplir l'écran, avec les mêmes proportions.
+     On change l'échelle de la page (balise viewport) : clics, toucher et canvas restent justes, sans rien changer au jeu. */
+  (function () {
+    var REF_W = 390, REF_H = 844, last = 0;
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'viewport'; document.head.appendChild(meta); }
+    function fit() {
+      var sw = screen.width, sh = screen.height, small = Math.min(sw, sh), big = Math.max(sw, sh);
+      var land = window.innerWidth > window.innerHeight;
+      var w = land ? big : small, h = land ? small : big;
+      var s = small >= 600 ? Math.min(2.2, Math.max(1, Math.min(w / REF_W, h / REF_H))) : 1;
+      s = Math.floor(s * 100) / 100;
+      if (s === last) return;
+      last = s;
+      meta.setAttribute('content', s > 1
+        ? 'width=' + Math.round(w / s) + ', initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s + ', user-scalable=no, viewport-fit=cover'
+        : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+      document.documentElement.classList.toggle('tablet', s > 1);
+      window.__layjouScale = s;
+    }
+    fit();
+    window.addEventListener('orientationchange', function () { last = 0; setTimeout(fit, 60); });
+  })();
+  </script>
   <meta name="theme-color" content="#E6F4FB">
   <title>Layjou Bubble</title>
   <link rel="icon" href="img/icon.png">
