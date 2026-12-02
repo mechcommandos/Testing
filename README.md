@@ -1,6 +1,8 @@
 # Layjou Blocks
 
-> **Nouveau : [LayJou Snake](layjou_snake/README.md)**, serpent-robot roguelite en Capacitor (Android + iOS), dans `layjou_snake/`.
+> **Nouveau : [LayJou Garden](layjou_garden/README.md)**, jardin arcade-gestion en Capacitor (Android + iOS), dans `layjou_garden/`.
+>
+> **[LayJou Snake](layjou_snake/README.md)**, serpent-robot roguelite en Capacitor (Android + iOS), dans `layjou_snake/`.
 >
 > **[LayJou Ball](layjou_ball/README.md)**, casse-briques roguelite en Flutter (Android + iOS), dans le dossier `layjou_ball/`.
 

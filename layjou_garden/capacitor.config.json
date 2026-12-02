@@ -1,0 +1,34 @@
+{
+  "appId": "com.layjou.garden",
+  "appName": "LayJou Garden",
+  "webDir": "dist",
+  "backgroundColor": "#143820",
+  "android": {
+    "backgroundColor": "#143820",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#143820",
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 900,
+      "launchFadeOutDuration": 250,
+      "backgroundColor": "#143820",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_layjou",
+      "iconColor": "#1cc3d2"
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}
