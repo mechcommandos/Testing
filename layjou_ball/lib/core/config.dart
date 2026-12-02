@@ -22,9 +22,13 @@ class AdIds {
   /// (`--dart-define=TEST_ADS=true`). Ne jamais cliquer sur ses propres vraies annonces.
   static const useTestAds = bool.fromEnvironment('TEST_ADS');
 
-  // Compte AdMob Layjou (pub-6003645213510535) — application LayJou Ball : ca-app-pub-6003645213510535~2918642412
-  static const _rewarded = 'ca-app-pub-6003645213510535/9619782138';
-  static const _interstitial = 'ca-app-pub-6003645213510535/8833314079';
+  // Compte AdMob Layjou (pub-6003645213510535)
+  // Android — application ca-app-pub-6003645213510535~2918642412
+  static const _androidRewarded = 'ca-app-pub-6003645213510535/9619782138';
+  static const _androidInterstitial = 'ca-app-pub-6003645213510535/8833314079';
+  // iOS — application ca-app-pub-6003645213510535~2206169854
+  static const _iosRewarded = 'ca-app-pub-6003645213510535/4992949442';
+  static const _iosInterstitial = 'ca-app-pub-6003645213510535/2028533893';
 
   // Identifiants de test officiels Google
   static const _testAndroidRewarded = 'ca-app-pub-3940256099942544/5224354917';
@@ -32,8 +36,9 @@ class AdIds {
   static const _testIosRewarded = 'ca-app-pub-3940256099942544/1712485313';
   static const _testIosInterstitial = 'ca-app-pub-3940256099942544/4411468910';
 
-  static String get rewarded => useTestAds ? (Platform.isIOS ? _testIosRewarded : _testAndroidRewarded) : _rewarded;
-  static String get interstitial => useTestAds ? (Platform.isIOS ? _testIosInterstitial : _testAndroidInterstitial) : _interstitial;
+  static String get rewarded => useTestAds ? (Platform.isIOS ? _testIosRewarded : _testAndroidRewarded) : (Platform.isIOS ? _iosRewarded : _androidRewarded);
+  static String get interstitial =>
+      useTestAds ? (Platform.isIOS ? _testIosInterstitial : _testAndroidInterstitial) : (Platform.isIOS ? _iosInterstitial : _androidInterstitial);
 
   /// Interstitiels volontairement rares : jamais avant 4 parties, 1 toutes les 3 parties au plus,
   /// 150 s minimum d'écart, jamais après 2 défaites d'affilée, jamais avec « Sans pubs ».

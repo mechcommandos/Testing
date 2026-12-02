@@ -101,13 +101,11 @@ Ces mécaniques restent loyales : pas de faux compte à rebours et pas de diffic
 
 **AdMob** : les identifiants réels de LayJou Ball sont configurés (compte `pub-6003645213510535`).
 
-| | Identifiant |
-|---|---|
-| Application | `ca-app-pub-6003645213510535~2918642412` (Android `strings.xml`, iOS `Info.plist`) |
-| Vidéo récompensée | `ca-app-pub-6003645213510535/9619782138` |
-| Interstitiel | `ca-app-pub-6003645213510535/8833314079` |
-
-Les mêmes identifiants servent sur Android et iOS. Si AdMob t'a créé une application iOS distincte, remplacer `GADApplicationIdentifier` et les blocs iOS dans `AdIds`.
+| | Android | iOS |
+|---|---|---|
+| Application | `ca-app-pub-6003645213510535~2918642412` (`strings.xml`) | `ca-app-pub-6003645213510535~2206169854` (`Info.plist`) |
+| Vidéo récompensée | `ca-app-pub-6003645213510535/9619782138` | `ca-app-pub-6003645213510535/4992949442` |
+| Interstitiel | `ca-app-pub-6003645213510535/8833314079` | `ca-app-pub-6003645213510535/2028533893` |
 
 Pour tester sans risque pour le compte, construire avec `--dart-define=TEST_ADS=true` : le jeu affiche alors les annonces de test de Google. Ne jamais cliquer sur ses propres vraies annonces.
 

@@ -69,7 +69,7 @@ class Ads {
   }
 
   static void _loadRewarded() {
-    if (!_ready || _loadingRewarded || _rewarded != null) return;
+    if (!_ready || _loadingRewarded || _rewarded != null || AdIds.rewarded.isEmpty) return;
     _loadingRewarded = true;
     RewardedAd.load(
       adUnitId: AdIds.rewarded,
