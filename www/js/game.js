@@ -1,7 +1,7 @@
 // Layjou Bubble — UI: screens, board rendering, animations, input, modals.
 import { Board } from './engine.js';
 import { getLevel, LEVEL_COUNT } from './levels.js';
-import { initAds, showRewarded } from './ads.js';
+import { initAds, showRewarded, maybeInterstitial } from './ads.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -164,6 +164,10 @@ function say(text, cheer = false, hold = 2200) {
 }
 
 function startLevel(n) {
+  if (window.capacitorExports?.Capacitor?.getPlatform?.() !== 'ios') return startLevelNow(n);
+  void maybeInterstitial().finally(() => startLevelNow(n));
+}
+function startLevelNow(n) {
   level = getLevel(n);
   board = new Board(level);
   over = false;

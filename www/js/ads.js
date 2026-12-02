@@ -6,6 +6,29 @@ const cap = window.capacitorExports;
 const native = !!(cap && cap.Capacitor.isNativePlatform());
 const AdMob = native ? cap.registerPlugin('AdMob') : null;
 const platform = native ? cap.Capacitor.getPlatform() : 'web';
+const testAds = platform === 'ios' ? false : cfg.testing;
+let interAllowed = false;
+let interLoaded = false, interGames = 0, interSince = 0, interLast = Date.now();
+function preloadInter() {
+  const I = cfg.interstitial;
+  if (platform !== 'ios' || !interAllowed || !AdMob || !I || !I.enabled || interLoaded) return;
+  AdMob.prepareInterstitial({ adId: I[platform], isTesting: testAds }).then(() => { interLoaded = true; }).catch((e) => console.warn('[ads] interstitiel', e));
+}
+/** Avant chaque niveau : affiche parfois un interstitiel et attend sa fermeture. */
+export async function maybeInterstitial() {
+  const I = cfg.interstitial;
+  interGames++; interSince++;
+  if (platform !== 'ios' || !interAllowed || !AdMob || !I || !I.enabled) return;
+  if (!interLoaded) { preloadInter(); return; }
+  if (interGames <= I.skipFirstGames || interSince < I.everyNGames || Date.now() - interLast < I.minSecondsBetween * 1000) return;
+  await new Promise((resolve) => {
+    const hs = [];
+    const done = () => { hs.forEach((h) => Promise.resolve(h).then((x) => x && x.remove && x.remove())); interLoaded = false; interSince = 0; interLast = Date.now(); preloadInter(); resolve(); };
+    hs.push(AdMob.addListener('interstitialAdDismissed', done), AdMob.addListener('interstitialAdFailedToShow', done));
+    AdMob.showInterstitial().catch(done);
+  });
+}
+
 const adId = cfg.rewarded[platform];
 
 let ready = false;
@@ -14,7 +37,7 @@ let loading = null;
 function preload() {
   if (!AdMob || ready) return Promise.resolve(ready);
   if (!loading) {
-    loading = AdMob.prepareRewardVideoAd({ adId, isTesting: cfg.testing })
+    loading = AdMob.prepareRewardVideoAd({ adId, isTesting: testAds })
       .then(() => { ready = true; })
       .catch((e) => { console.warn('[ads] load failed', e); ready = false; })
       .then(() => { loading = null; return ready; });
@@ -25,15 +48,17 @@ function preload() {
 export async function initAds() {
   if (!AdMob) return;
   try {
-    await AdMob.initialize({ initializeForTesting: cfg.testing });
+    await AdMob.initialize({ initializeForTesting: testAds });
     // GDPR / UMP consent (shows Google's form where it is required).
     try {
-      const info = await AdMob.requestConsentInfo();
-      if (info.isConsentFormAvailable && info.status === 'REQUIRED') await AdMob.showConsentForm();
+      let info = await AdMob.requestConsentInfo();
+      if (info.isConsentFormAvailable && info.status === 'REQUIRED') info = await AdMob.showConsentForm();
+      interAllowed = info?.canRequestAds === true;
     } catch (e) { console.warn('[ads] consent', e); }
     // iOS App Tracking Transparency prompt.
     if (platform === 'ios') { try { await AdMob.requestTrackingAuthorization(); } catch (e) { /* ignore */ } }
     preload();
+    preloadInter();
   } catch (e) {
     console.warn('[ads] init failed', e);
   }

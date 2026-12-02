@@ -63,7 +63,7 @@
 	<true/>
 	<!-- Google TEST AdMob App ID: replace with your own before publishing -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-6003645213510535~3843290393</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Cet identifiant sert à vous proposer des publicités plus pertinentes.</string>
 	<key>SKAdNetworkItems</key>
