@@ -1,5 +1,7 @@
 # Layjou Blocks
 
+> **Nouveau : [LayJou Ball](layjou_ball/README.md)**, casse-briques roguelite en Flutter (Android + iOS), dans le dossier `layjou_ball/`.
+
 Puzzle de blocs 8 × 8 avec Layjou le robot. Application Capacitor 8 (Android + iOS), Vite + TypeScript, sans framework.
 
 - **APK de démonstration** : [`release/LayjouBlocks-1.0.0-debug.apk`](release/LayjouBlocks-1.0.0-debug.apk)
