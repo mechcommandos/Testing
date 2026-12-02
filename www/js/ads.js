@@ -10,6 +10,28 @@
   const AdMob = isNative ? Cap.Plugins.AdMob : null;
   const platform = isNative ? Cap.getPlatform() : 'web';
 
+  const testAds = platform === 'ios' ? false : cfg.testMode;
+  let interAllowed = false;
+  let interLoaded = false, interGames = 0, interSince = 0, interLast = Date.now();
+  function preloadInter() {
+  const I = cfg.interstitial;
+  if (platform !== 'ios' || !interAllowed || !AdMob || !I || !I.enabled || interLoaded) return;
+  AdMob.prepareInterstitial({ adId: I[platform], isTesting: testAds }).then(() => { interLoaded = true; }).catch((e) => console.warn('[ads] interstitiel', e));
+  }
+  async function maybeInterstitial() {
+  const I = cfg.interstitial;
+  interGames++; interSince++;
+  if (platform !== 'ios' || !interAllowed || !AdMob || !I || !I.enabled) return;
+  if (!interLoaded) { preloadInter(); return; }
+  if (interGames <= I.skipFirstGames || interSince < I.everyNGames || Date.now() - interLast < I.minSecondsBetween * 1000) return;
+  await new Promise((resolve) => {
+    const hs = [];
+    const done = () => { hs.forEach((h) => Promise.resolve(h).then((x) => x && x.remove && x.remove())); interLoaded = false; interSince = 0; interLast = Date.now(); preloadInter(); resolve(); };
+    hs.push(AdMob.addListener('interstitialAdDismissed', done), AdMob.addListener('interstitialAdFailedToShow', done));
+    AdMob.showInterstitial().catch(done);
+  });
+  }
+
   let ready = false;      // une vidéo est préchargée
   let loading = null;     // promesse de chargement en cours
   let initDone = null;
@@ -23,13 +45,14 @@
     if (initDone) return initDone;
     initDone = (async () => {
       try {
-        await AdMob.initialize({ initializeForTesting: cfg.testMode });
+        await AdMob.initialize({ initializeForTesting: testAds });
         // Consentement RGPD (UMP) + suivi iOS (ATT)
         try {
-          const info = await AdMob.requestConsentInfo();
+          let info = await AdMob.requestConsentInfo();
           if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') {
-            await AdMob.showConsentForm();
+            info = await AdMob.showConsentForm();
           }
+          interAllowed = info?.canRequestAds === true;
         } catch (e) { console.warn('consent', e); }
         if (platform === 'ios') {
           try {
@@ -39,6 +62,7 @@
         }
       } catch (e) { console.warn('admob init', e); }
       preload();
+      preloadInter();
     })();
     return initDone;
   }
@@ -46,7 +70,7 @@
   function preload() {
     if (!AdMob || ready) return Promise.resolve(ready);
     if (loading) return loading;
-    loading = AdMob.prepareRewardVideoAd({ adId: adId(), isTesting: cfg.testMode })
+    loading = AdMob.prepareRewardVideoAd({ adId: adId(), isTesting: testAds })
       .then(() => { ready = true; })
       .catch((e) => { console.warn('rewarded load', e); ready = false; })
       .then(() => { loading = null; return ready; });
@@ -94,5 +118,5 @@
     });
   }
 
-  window.Ads = { init, preload, showRewarded, isNative };
+  window.Ads = { init, preload, showRewarded, isNative, maybeInterstitial };
 })();

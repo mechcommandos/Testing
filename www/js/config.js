@@ -12,9 +12,10 @@
 window.LAYJOU_CONFIG = {
   ads: {
     testMode: true,
+    interstitial: { ios: 'ca-app-pub-6003645213510535/7830957665', enabled: true, skipFirstGames: 3, everyNGames: 3, minSecondsBetween: 150 },
     rewarded: {
       android: 'ca-app-pub-3940256099942544/5224354917',
-      ios: 'ca-app-pub-3940256099942544/1712485313',
+      ios: 'ca-app-pub-6003645213510535/5340525699',
     },
   },
   game: {

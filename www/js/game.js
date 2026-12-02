@@ -193,6 +193,10 @@
   }
 
   function startLevel() {
+    if (window.Capacitor?.getPlatform?.() !== 'ios') return startLevelNow();
+    void Ads.maybeInterstitial().finally(startLevelNow);
+  }
+  function startLevelNow() {
     const g = generate(save.level);
     const triples = g.total / 3;
     const perTriple = Math.max(4.5, 7.5 - save.level * 0.12);
