@@ -4,6 +4,6 @@
     <string name="title_activity_main">LayJou Garden</string>
     <string name="package_name">com.layjou.garden</string>
     <string name="custom_url_scheme">com.layjou.garden</string>
-    <!-- Identifiant d'application AdMob de TEST (Google) : à remplacer par celui de LayJou Garden -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <!-- Identifiant d'application AdMob LayJou Garden (compte pub-6003645213510535) -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-6003645213510535~7331017379</string>
 </resources>

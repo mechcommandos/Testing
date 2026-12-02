@@ -68,12 +68,15 @@ Le Flow Engine est repris de Layjou Battle et adapté au jardin ([`src/core/rete
 - **Prochain objectif** affiché à l'accueil et sur l'écran de fin.
 - **Rappels locaux** sur demande.
 
-## AdMob : à configurer
+## AdMob
 
-Le jeu utilise pour l'instant les **identifiants de test Google**. Pour passer en production :
-- mettre les blocs de LayJou Garden dans `src/core/config.js` (`ads.android` et `ads.ios`) ;
-- passer `useTestAds` à `import.meta.env.VITE_TEST_ADS === '1'` ;
-- remplacer l'App ID dans `android/app/src/main/res/values/strings.xml` et `ios/App/App/Info.plist`.
+| | Android | iOS |
+|---|---|---|
+| Application | `ca-app-pub-6003645213510535~7331017379` (`strings.xml`) | test Google (à remplacer dans `Info.plist`) |
+| Vidéo récompensée | `ca-app-pub-6003645213510535/3030091543` | test Google |
+| Interstitiel | `ca-app-pub-6003645213510535/7275177050` | test Google |
+
+Les builds de production utilisent ces identifiants. L'APK de démo (`npm run android`) est construit avec `VITE_TEST_ADS=1` et n'affiche que des annonces de test Google. Pour iOS, il faudra créer l'application AdMob iOS et renseigner ses blocs dans `src/core/config.js` (`ads.ios`) et son App ID dans `ios/App/App/Info.plist`.
 
 Pense aussi à créer les produits intégrés de `CONFIG.iap.products` dans Play Console et App Store Connect.
 

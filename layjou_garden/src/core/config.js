@@ -1,7 +1,8 @@
 /**
  * LayJou Garden — configuration centrale.
  *
- * AdMob : identifiants de TEST Google pour l'instant (voir `ads` ci-dessous).
+ * AdMob : identifiants réels de LayJou Garden sur Android (compte pub-6003645213510535) ;
+ *  iOS en identifiants de test en attendant son application AdMob.
  *
  * ⚠️ AVANT PUBLICATION SUR LES STORES :
  *  Créer dans Google Play Console / App Store Connect les produits intégrés
@@ -12,18 +13,17 @@ export const CONFIG = {
   version: '1.0.0',
 
   ads: {
-    /**
-     * ⚠️ Identifiants de TEST Google tant que les blocs AdMob de LayJou Garden ne sont pas créés :
-     * remplacer ci-dessous, puis l'App ID dans android/app/src/main/res/values/strings.xml et ios/App/App/Info.plist,
-     * et passer `useTestAds` à `import.meta.env.VITE_TEST_ADS === '1'` (comme dans LayJou Snake).
-     */
-    useTestAds: true,
+    /** Annonces de test Google : uniquement pour l'APK de démo (`VITE_TEST_ADS=1`). Ne jamais cliquer sur ses propres vraies annonces. */
+    useTestAds: import.meta.env.VITE_TEST_ADS === '1',
     /** true si l'app vise un public enfant (COPPA / programme Familles) : pubs non personnalisées + contenu « G ». */
     childDirected: false,
+    // Android — application ca-app-pub-6003645213510535~7331017379
     android: {
-      rewarded: 'ca-app-pub-3940256099942544/5224354917',
-      interstitial: 'ca-app-pub-3940256099942544/1033173712',
+      rewarded: 'ca-app-pub-6003645213510535/3030091543',
+      interstitial: 'ca-app-pub-6003645213510535/7275177050',
     },
+    // iOS — identifiants de TEST Google en attendant l'application AdMob iOS de LayJou Garden
+    // (remplacer ici et GADApplicationIdentifier dans ios/App/App/Info.plist).
     ios: {
       rewarded: 'ca-app-pub-3940256099942544/1712485313',
       interstitial: 'ca-app-pub-3940256099942544/4411468910',
