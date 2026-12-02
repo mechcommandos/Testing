@@ -67,7 +67,7 @@
 	<false/>
 	<!-- AdMob : identifiant d'application de TEST de Google, à remplacer par le vôtre -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-6003645213510535~5060007440</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
