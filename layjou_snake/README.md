@@ -12,7 +12,7 @@ On dirige le serpent du bout du doigt. En ramassant les gemmes, on monte de nive
 |---|---|
 | Identifiant | `com.layjou.snake` (Android et iOS) |
 | Version | 1.0.0 |
-| APK de démonstration | [`release/LayJouSnake-1.0.0-demo.apk`](release/LayJouSnake-1.0.0-demo.apk) (pubs de test Google) |
+| APK de démonstration | [`release/LayJouSnake-1.0.0-demo.apk`](release/LayJouSnake-1.0.0-demo.apk) (annonces de test Google) |
 | Sources iOS | `ios/App/App.xcodeproj` (Swift Package Manager, à ouvrir dans Xcode sur un Mac) |
 | Langues | français, anglais (détection automatique) |
 
@@ -101,11 +101,21 @@ Fichier : [`src/core/retention.js`](src/core/retention.js).
 - **Conseil adapté** après une défaite.
 - **Rappels locaux** sur demande.
 
+## AdMob
+
+| | Android | iOS |
+|---|---|---|
+| Application | `ca-app-pub-6003645213510535~5369847258` (`strings.xml`) | `ca-app-pub-6003645213510535~5345796529` (`Info.plist`) |
+| Vidéo récompensée | `ca-app-pub-6003645213510535/6738769243` | `ca-app-pub-6003645213510535/5017212204` |
+| Interstitiel | `ca-app-pub-6003645213510535/4224286549` | `ca-app-pub-6003645213510535/2514959910` |
+
+Les builds de production utilisent ces identifiants. L'APK de démo (`npm run android`) est construit avec `VITE_TEST_ADS=1` et n'affiche que des annonces de test Google.
+
 ## À faire avant publication
 
 | Quoi | Où |
 |---|---|
-| Identifiants AdMob (actuellement ceux de **test** de Google) | `src/core/config.js` (`ads`, puis `useTestAds: false`), `android/app/src/main/res/values/strings.xml` (`admob_app_id`), `ios/App/App/Info.plist` (`GADApplicationIdentifier`) |
+| `app-ads.txt` | publier `store/app-ads.txt` à la racine du site du développeur déclaré sur les stores |
 | Produits intégrés | créer dans Play Console et App Store Connect les produits de `CONFIG.iap.products` |
 | Signature Android | `android/keystore.properties` ou variables `LAYJOU_KEYSTORE`… (même clé d'envoi que les autres jeux Layjou) |
 | Équipe de signature iOS | Xcode → *Signing & Capabilities*, plus la capacité *In-App Purchase* |

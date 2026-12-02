@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "sync": "npm run build && cap sync",
     "assets": "node dev/render-art.cjs && capacitor-assets generate --android --ios --iconBackgroundColor \"#0b4d45\" --iconBackgroundColorDark \"#0b4d45\" --splashBackgroundColor \"#062a2a\" --splashBackgroundColorDark \"#031416\"",
-    "android": "npm run sync && cd android && ./gradlew assembleDebug",
+    "android": "VITE_TEST_ADS=1 npm run sync && cd android && ./gradlew assembleDebug",
     "ios": "npm run sync && cap open ios",
     "android:bundle": "npm run sync && cd android && ./gradlew bundleRelease",
     "android:release": "npm run sync && cd android && ./gradlew assembleRelease"

@@ -7,7 +7,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <!-- AdMob : remplacer la valeur de admob_app_id (res/values/strings.xml) par votre identifiant d'application -->
+        <!-- AdMob : identifiant d'application dans res/values/strings.xml (admob_app_id) -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />
 
         <activity

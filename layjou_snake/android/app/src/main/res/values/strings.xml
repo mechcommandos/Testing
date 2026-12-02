@@ -4,6 +4,6 @@
     <string name="title_activity_main">LayJou Snake</string>
     <string name="package_name">com.layjou.snake</string>
     <string name="custom_url_scheme">com.layjou.snake</string>
-    <!-- Identifiant d'application AdMob de TEST fourni par Google : à remplacer avant publication -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+    <!-- Identifiant d'application AdMob LayJou Snake (compte pub-6003645213510535) -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-6003645213510535~5369847258</string>
 </resources>
