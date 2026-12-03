@@ -105,25 +105,10 @@ for folder, px in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), (
     save(canvas, os.path.join(res, f'mipmap-{folder}', 'ic_launcher_foreground.png'), fg_px)
 print('icons written')
 
-# Android splash screens: the rounded icon on the game's cream background, same pixel sizes as before.
-import glob
-icon = rounded(full, S*0.22)
-for path in glob.glob(os.path.join(res, 'drawable*', 'splash.png')):
-    w, h = Image.open(path).size
-    bg = Image.new('RGB', (w, h), (255, 248, 235))
-    side = int(min(w, h) * 0.42)
-    ic = icon.resize((side, side), Image.LANCZOS)
-    bg.paste(ic, ((w - side) // 2, (h - side) // 2), ic)
-    bg.save(path)
-print('splash screens written')
-
 # iOS: a 1024 px opaque app icon and the 2732 px splash images, if the iOS project exists.
 ios = os.path.join(ROOT, 'ios', 'App', 'App', 'Assets.xcassets')
 if os.path.isdir(ios):
     save(full.convert('RGB'), os.path.join(ios, 'AppIcon.appiconset', 'AppIcon-512@2x.png'), 1024)
-    for path in glob.glob(os.path.join(ios, 'Splash.imageset', '*.png')):
-        bg = Image.new('RGB', (2732, 2732), (255, 248, 235))
-        ic = icon.resize((900, 900), Image.LANCZOS)
-        bg.paste(ic, ((2732 - 900) // 2, (2732 - 900) // 2), ic)
-        bg.save(path)
-    print('iOS icon and splash written')
+    print('iOS icon written')
+from splash import generate
+generate()

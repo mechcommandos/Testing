@@ -23,12 +23,8 @@ export function nineSlice(ui: Interface['panel'], manifest: ManifestIndex): stri
 
 const css = `
 :root{--lw-scale:1}
-.lw-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff8eb;z-index:30;transition:opacity .4s}
-.lw-overlay.hidden{opacity:0;pointer-events:none}
 .lw-panel{min-width:min(78vw,420px);padding:6px 14px;text-align:center;color:#123c61;font:600 calc(16px*var(--lw-scale)) system-ui,sans-serif}
 .lw-panel h1{margin:4px 0 10px;font-size:calc(26px*var(--lw-scale));color:#16c3c6}
-.lw-bar{height:16px;border-radius:8px;background:#e4f7f5;overflow:hidden;margin:10px 0 4px}
-.lw-bar > div{height:100%;width:0;background:#f268ac;transition:width .15s}
 .lw-top{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));z-index:10;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .lw-chip{padding:0 8px;color:#123c61;font:700 calc(14px*var(--lw-scale))/1.6 system-ui,sans-serif;white-space:nowrap}
 .lw-place{padding:2px 6px 0;color:#fffdf6;font:400 calc(30px*var(--lw-scale))/1.15 Marcellus,'Cormorant Garamond',Georgia,serif;letter-spacing:.06em;white-space:nowrap;text-shadow:0 1px 0 #2d6f8f,0 2px 10px rgba(18,60,97,.55),0 0 2px rgba(18,60,97,.6)}
@@ -73,18 +69,12 @@ export class Hud {
     const style = document.createElement('style');
     style.textContent = css;
     document.head.append(style);
-    this.overlay = el('div', 'lw-overlay');
-    const panel = el('div', 'lw-panel');
-    panel.setAttribute('style', nineSlice(ui.panel, manifest));
-    const title = el('h1');
-    title.textContent = t('loading.title');
-    const barWrap = el('div', 'lw-bar');
-    this.bar = el('div');
-    barWrap.append(this.bar);
-    this.label = el('p');
-    this.label.setAttribute('role', 'status');
-    panel.append(title, barWrap, this.label);
-    this.overlay.append(panel);
+    this.overlay = host.querySelector<HTMLDivElement>('#launch-screen')!;
+    const track = this.overlay.querySelector<HTMLDivElement>('.lw-loading-track')!;
+    this.bar = track.firstElementChild as HTMLDivElement;
+    this.label = this.overlay.querySelector('p')!;
+    this.label.textContent = t('loading.title');
+    track.hidden = false;
     const top = el('div', 'lw-top');
     // Only the place name is shown; the movement mode stays for screen readers, the clock is not shown.
     this.zoneChip = el('div', 'lw-place');
@@ -103,7 +93,7 @@ export class Hud {
     this.top = top;
     this.hint = el('div', 'lw-hint');
     this.hint.hidden = true;
-    host.append(this.overlay, top, this.hint);
+    host.append(top, this.hint);
     this.relabel();
   }
 

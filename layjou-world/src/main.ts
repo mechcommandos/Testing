@@ -1520,5 +1520,12 @@ boot().catch((error: unknown) => {
   console.error(error);
   if (window.__layjou) window.__layjou.error = message;
   const ui = document.getElementById('ui');
-  if (ui) ui.textContent = t('loading.error', { error: message });
+  const splash = ui?.querySelector('#launch-screen');
+  const label = splash?.querySelector('p');
+  if (splash && label) {
+    splash.classList.remove('hidden');
+    splash.querySelector('.lw-spinner')?.remove();
+    splash.querySelector('.lw-loading-track')?.remove();
+    label.textContent = t('loading.error', { error: message });
+  } else if (ui) ui.textContent = t('loading.error', { error: message });
 });
