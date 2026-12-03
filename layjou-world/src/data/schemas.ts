@@ -422,6 +422,14 @@ export const EngineSettings = z.strictObject({
   }),
   render: z.strictObject({
     maxDevicePixelRatio: z.number().positive(),
+    /** Step 9: graphics presets and adaptive resolution (see src/core/quality.ts). */
+    quality: z.strictObject({
+      presets: z.record(
+        z.enum(['low', 'medium', 'high']),
+        z.strictObject({ pixelRatio: Positive, vegetationDistance: Positive, horizonVegetation: z.boolean(), fishSchools: z.number().int().min(0) }),
+      ),
+      adaptive: z.strictObject({ targetFps: Positive, lowerAfter: Positive, raiseAfter: Positive, headroom: z.number().min(0), step: Positive, minRatio: Positive }),
+    }),
     drawCallBudget: z.number().int().positive(),
     toonRamp: TextureId,
     clearColor: z.string(),

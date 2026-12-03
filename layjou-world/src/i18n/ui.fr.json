@@ -165,5 +165,10 @@
   "ride.booth": "Le kiosque",
   "ride.sign": "L'enseigne",
   "ride.fence": "La barrière",
-  "ride.spinner": "Le tourniquet"
+  "ride.spinner": "Le tourniquet",
+  "settings.quality": "Qualité graphique",
+  "quality.auto": "Automatique",
+  "quality.low": "Économe",
+  "quality.medium": "Équilibrée",
+  "quality.high": "Belle"
 }

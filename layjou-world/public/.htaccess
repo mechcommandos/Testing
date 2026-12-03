@@ -1,0 +1,21 @@
+# Layjou World on Apache (layjou.com): caching rules for the PWA. See docs/DEPLOY.md.
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType application/wasm .wasm
+  AddType model/gltf-binary .glb
+  AddType audio/ogg .ogg
+  AddType audio/aac .aac
+</IfModule>
+<IfModule mod_headers.c>
+  # The service worker and the page must always be revalidated, or updates never arrive.
+  <FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Hashed bundles never change.
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.js$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/manifest+json model/gltf+json
+</IfModule>

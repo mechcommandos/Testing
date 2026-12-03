@@ -19,6 +19,8 @@ import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
 import { buildBridge, createVertexToon } from './game/world/bridge';
 import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
+import { AdaptiveResolution, resolveLevel } from './core/quality';
+import { registerServiceWorker } from './core/pwa';
 import { buildUnderwaterSound } from './core/underwaterSound';
 import { FishSchools, UnderwaterView } from './game/world/underwater';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
@@ -97,6 +99,8 @@ declare global {
       fishingSpeed?: (factor: number) => void;
       /** Dev aid for screenshots: [x, y, z, targetX, targetY, targetZ], or null for the follow camera. */
       freeCam?: (c: number[] | null) => void;
+      serviceWorker?: 'registered' | 'skipped' | 'failed';
+      quality?: () => { setting: string; level: string; ratio: number };
       underwater?: () => { view: boolean; fish: number; species: string[]; sound: number };
       saveInfo?: { loaded: boolean; migratedFrom: number | null; fromBackup: boolean };
       snapshot?: () => SaveData;
@@ -122,6 +126,7 @@ async function boot(): Promise<void> {
   const state: NonNullable<Window['__layjou']> = { ready: false, missing: [], dataIssues: 0, events: [] };
   window.__layjou = state;
   void initPlatform();
+  void registerServiceWorker().then((r) => (state.serviceWorker = r));
 
   const data = loadGameData();
   let settings: Settings = await loadSettings(defaultSettings(detectLang(), data.controls.hapticsDefault));
@@ -131,7 +136,9 @@ async function boot(): Promise<void> {
     document.documentElement.style.setProperty('--lw-scale', String(s.textScale));
     setHaptics(s.haptics);
     audio?.setVolumes(s.musicVolume, s.sfxVolume);
+    onQualitySetting(s);
   };
+  let onQualitySetting: (s: Settings) => void = () => undefined;
   let audio: AudioSystem | null = null;
   applySettings(settings);
 
@@ -148,6 +155,31 @@ async function boot(): Promise<void> {
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const clearHex = data.palette[data.engine.render.clearColor] ?? '#b4deef';
   const { engine, scene, stats } = createEngine(canvas, data.engine, clearHex);
+  // ----- step 9: graphics quality (preset + adaptive resolution in auto mode) -----
+  const dpr = globalThis.devicePixelRatio || 1;
+  const deviceInfo = {
+    memoryGb: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+    cores: navigator.hardwareConcurrency,
+    coarse: matchMedia('(pointer: coarse)').matches,
+  };
+  const qualityRules = data.engine.render.quality;
+  let qualityLevel = resolveLevel(settings.quality, deviceInfo);
+  const ceilingRatio = () => Math.min(dpr, qualityRules.presets[qualityLevel].pixelRatio, data.engine.render.maxDevicePixelRatio);
+  const adaptive = new AdaptiveResolution(qualityRules.adaptive, ceilingRatio());
+  const setRatio = (r: number) => engine.setHardwareScalingLevel(1 / r);
+  setRatio(adaptive.ratio);
+  /** Applies the preset to the world (vegetation radius, horizon trees, fish); set once the world exists. */
+  let applyWorldQuality: () => void = () => undefined;
+  let lastQuality = settings.quality;
+  onQualitySetting = (s) => {
+    if (s.quality === lastQuality) return;
+    lastQuality = s.quality;
+    qualityLevel = resolveLevel(s.quality, deviceInfo);
+    adaptive.reset(ceilingRatio());
+    setRatio(adaptive.ratio);
+    applyWorldQuality();
+  };
+  state.quality = () => ({ setting: settings.quality, level: qualityLevel, ratio: adaptive.ratio });
   configureDraco(base);
 
   const bus = new EventBus<GameEvents>();
@@ -1220,6 +1252,15 @@ async function boot(): Promise<void> {
   let lastHud = 0;
   let freeCam: number[] | null = null;
   state.freeCam = (c) => (freeCam = c);
+  applyWorldQuality = () => {
+    const p = qualityRules.presets[qualityLevel];
+    vegetation.setMaxDistance(p.vegetationDistance);
+    for (const v of impostorVegetation) v.setEnabled(p.horizonVegetation);
+    fishSchools.maxSchools = p.fishSchools;
+  };
+  applyWorldQuality();
+  // In the background (app switched, screen locked): no sound; the render loop already sleeps.
+  document.addEventListener('visibilitychange', () => audio?.setPaused(document.visibilityState === 'hidden'));
   state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))], sound: underwaterSound.level });
   let last = performance.now();
   engine.runRenderLoop(() => {
@@ -1227,6 +1268,11 @@ async function boot(): Promise<void> {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
 
+    // Auto quality: lower the resolution while the frame rate stays under target, raise it back later.
+    if (settings.quality === 'auto') {
+      const r = adaptive.sample(engine.getFps(), dt);
+      if (r !== null) setRatio(r);
+    }
     const frame = input.frame(dt);
     if (frame.menuPressed) {
       if (dialogue.isOpen) dialogue.close();

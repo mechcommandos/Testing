@@ -62,7 +62,7 @@ test.describe('keyboard & mouse', () => {
     await page.keyboard.press('Escape');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await dialog.locator('select').selectOption('en');
+    await dialog.locator('select').first().selectOption('en');
     await expect(dialog.getByRole('heading', { name: 'Settings' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Change : Jump / glide' }).click();
     await page.keyboard.press('KeyJ');

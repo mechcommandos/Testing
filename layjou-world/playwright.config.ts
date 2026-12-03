@@ -5,6 +5,8 @@ export default defineConfig({
   timeout: 90_000,
   use: {
     baseURL: 'http://localhost:4173',
+    // The service worker caches the build; only the PWA test turns it on.
+    serviceWorkers: 'block',
     launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
   webServer: {

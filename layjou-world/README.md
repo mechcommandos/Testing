@@ -2,7 +2,8 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 8+)** : [`release/LayjouWorld-0.8.1-etape8-debug.apk`](release/LayjouWorld-0.8.1-etape8-debug.apk)
+- **APK de test (étape 9)** : [`release/LayjouWorld-0.9.0-etape9-debug.apk`](release/LayjouWorld-0.9.0-etape9-debug.apk)
+- **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +32,72 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 9 : optimisation mobile, PWA, builds et publication
+
+![Icône de l'application](release/icone.png)
+
+### Ce qui marche
+- **Qualité graphique** (réglage « Qualité graphique ») : Automatique, Économe, Équilibrée ou Belle. Les préréglages sont dans `engine.json > render.quality` : définition maximale, rayon de la végétation, arbres des îles lointaines, nombre de bancs de poissons.
+  - En mode Automatique, le niveau est choisi d'après l'appareil (mémoire, cœurs, écran tactile).
+  - La **résolution est adaptative** : si le jeu passe sous 30 i/s pendant 3 s, la définition baisse par paliers de 0,25, jusqu'à 0,6 au minimum. Elle remonte après 12 s confortables.
+- **Arrière-plan** : quand l'app passe en arrière-plan, le son se coupe. Le rendu s'arrête déjà de lui-même. La partie est sauvegardée.
+- **PWA** : le site est installable sur l'écran d'accueil (manifeste, icônes, plein écran en paysage) et jouable hors ligne grâce au service worker.
+  - Le code et les données sont précachés.
+  - Les modèles, textures et sons sont gardés après le premier usage.
+  - Le cache du code et celui des assets ont chacun leur version : une mise à jour du code ne fait pas retélécharger les 15 Mo d'assets.
+- **Icône et écrans de démarrage** générés pour le web, Android (icône adaptative turquoise) et iOS.
+- **Android release** signée par `android/keystore.properties`, que git ignore. `npm run android:release` produit l'AAB pour le Play Store et l'APK de release. La signature a été vérifiée avec `apksigner`.
+- **iOS** : projet Xcode généré (`ios/`, Swift Package Manager, paysage uniquement). Il reste à l'ouvrir sur un Mac (voir `docs/DEPLOY.md`).
+- **CI et déploiement** : le workflow `.github/workflows/layjou-world.yml` lance types, tests unitaires, build et e2e, puis construit l'APK et l'AAB. Il déploie aussi sur layjou.com à la demande, en rsync par SSH. Les règles de cache Apache sont dans `public/.htaccess`.
+
+### Critères d'acceptation
+- Le jeu se relance **sans réseau** après une première visite (e2e, mode hors ligne de Chromium).
+- Le manifeste et toutes ses icônes sont servis, dont une icône « maskable » (e2e).
+- La qualité choisie s'applique tout de suite et reste après un rechargement (e2e). Les anciens réglages v1 et v2 migrent vers v3 (test unitaire).
+- La résolution adaptative baisse quand c'est lent, remonte quand c'est fluide, sans osciller autour de la cible, et respecte le plancher et le plafond (tests unitaires).
+- L'AAB et l'APK de release se construisent et sont signés quand une clé est fournie.
+
+### Comment tester
+```bash
+npm test
+```
+
+```bash
+npm run build && npm run test:e2e
+```
+
+Pour tester la PWA à la main : servir `dist/`, l'ouvrir sur un téléphone, faire « Ajouter à l'écran d'accueil », puis couper le réseau et relancer.
+
+### Métriques
+
+| Mesure | Valeur |
+| --- | --- |
+| JS principal | 439 ko (126 ko gzip) |
+| Babylon | 3,0 Mo (700 ko gzip) |
+| Assets | 15 Mo, chargés zone par zone |
+| APK debug | 17,9 Mo |
+| APK release | 16,7 Mo |
+| AAB | 16,1 Mo |
+| Draw calls (plage, plongée sur le récif) | 69 à 106, pour un budget de 150 |
+| Tests | 120 unitaires, 24 e2e |
+
+## Étape 8+ (suite) : récifs, son sous-marin, flore alpine, boutons groupés
+
+| Récif | Plage | Forêt |
+| --- | --- | --- |
+| ![Récif](release/apercu-recif.png) | ![Coquillages](release/apercu-plage-coquillages.png) | ![Forêt](release/apercu-foret.png) |
+
+- **Boutons tactiles regroupés** en un seul bouquet sous le pouce. « Outil suivant » est un badge accroché à la bulle outil, et l'outil vide montre une petite pelle.
+- **Flore générée en code** (`flora.ts`) : algues avec flotteurs, herbiers, coraux en branches, éventails et coraux cerveaux, herbe alpine et fleurs (edelweiss, gentianes).
+  - Les plantes ondulent avec le courant sous l'eau, avec le vent sur terre.
+  - Elles sont instanciées : un draw call par espèce.
+  - Les coraux varient de teinte d'un individu à l'autre.
+  - Les plantes sous-marines poussent sur le fond marin autour de l'île (règles `depth` et `channel: "any"`).
+- **Son sous-marin** synthétisé : grondement qui respire, nappe grave, bulles aléatoires. Sous l'eau, tous les autres sons sont étouffés (filtre passe-bas) et l'ambiance de la zone baisse.
+- **Poissons au comportement aléatoire** : pauses, croisière, accélérations, virages brusques, changements de profondeur, et chaque poisson s'écarte un peu de son banc (`underwater.wander`).
+- **Mer d'une couleur uniforme** : la pipeline lisait l'écume dans l'atlas de la zone via les UV du plan d'eau, ce qui imprimait des taches. Le shader est corrigé par un patch dans `pipelineAdapt.ts`.
+- **Forêt plus dense** (2,5 fois plus d'arbres) avec au moins 3,6 m entre deux troncs. Plus de palmiers, et des coquillages et étoiles de mer sur le sable et au bord de l'eau.
 
 ## Étape 8+ : archipel, ponts, sols réalistes, poissons, commandes tactiles
 

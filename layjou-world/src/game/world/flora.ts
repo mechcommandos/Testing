@@ -20,7 +20,7 @@ attribute vec3 position, normal;
 attribute vec4 color;
 #include<instancesDeclaration>
 uniform mat4 viewProjection;
-uniform float time, wind, swayAmp, windScale;
+uniform float time, wind, swayAmp, windScale, hueSwap;
 varying vec3 vNormal, vColor, vWorld;
 void main(){
 #include<instancesVertex>
@@ -35,6 +35,9 @@ void main(){
   // Each plant gets its own shade so a meadow or a reef never looks copy-pasted.
   float h = fract(sin(dot(finalWorld[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
   vColor = color.rgb * (0.86 + 0.28 * h);
+  // Reefs: half of the warm-colored plants swap their green and blue (orange -> pink, gold -> magenta).
+  float swap = hueSwap * step(color.g, color.r) * step(0.5, fract(h * 7.31));
+  vColor = mix(vColor, vColor.rbg, swap);
   gl_Position = viewProjection * wp;
 }`;
 
@@ -43,13 +46,13 @@ precision highp float;
 varying vec3 vNormal, vColor, vWorld;
 uniform sampler2D ramp;
 uniform vec3 sunDir, nightTint, eye, underwaterColor;
-uniform float daylight, weatherLight, underwater;
+uniform float daylight, weatherLight, underwater, toneAmount;
 void main(){
   vec3 n = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
   float l = clamp(dot(n, normalize(sunDir)) * 0.5 + 0.5, 0.0, 0.999);
   vec3 tone = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
   vec3 lit = mix(nightTint, vec3(1.0), daylight) * weatherLight;
-  vec3 c = vColor * mix(vec3(1.0), tone, 0.4) * lit;
+  vec3 c = vColor * mix(vec3(1.0), tone, toneAmount) * lit;
   float k = underwater * (1.0 - exp(-length(vWorld - eye) * 0.045));
   gl_FragColor = vec4(mix(c, underwaterColor * lit, k), 1.0);
 }`;
@@ -58,13 +61,16 @@ void main(){
 export function createFloraMaterial(scene: Scene, ramp: Texture, underwaterPlants: boolean, swayAmp: number): ShaderMaterial {
   const m = new ShaderMaterial(underwaterPlants ? 'flora-sea' : 'flora-land', scene, { vertexSource: vertex, fragmentSource: fragment }, {
     attributes: ['position', 'normal', 'color'],
-    uniforms: ['world', 'viewProjection', 'time', 'wind', 'swayAmp', 'windScale', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'eye', 'underwater', 'underwaterColor'],
+    uniforms: ['world', 'viewProjection', 'time', 'wind', 'swayAmp', 'windScale', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'eye', 'underwater', 'underwaterColor', 'hueSwap', 'toneAmount'],
     samplers: ['ramp'],
   });
   m.backFaceCulling = false;
   m.setTexture('ramp', ramp);
   m.setFloat('swayAmp', swayAmp);
   m.setFloat('windScale', underwaterPlants ? 0 : 1);
+  m.setFloat('hueSwap', underwaterPlants ? 1 : 0);
+  // Under water the toon ramp is softer, so the reef keeps its bright colors.
+  m.setFloat('toneAmount', underwaterPlants ? 0.18 : 0.4);
   m.setFloat('wind', 1);
   m.setFloat('time', 0);
   m.setVector3('sunDir', new Vector3(-0.4, 0.85, 0.35));

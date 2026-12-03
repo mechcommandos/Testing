@@ -260,6 +260,36 @@
   },
   "render": {
     "maxDevicePixelRatio": 2,
+    "quality": {
+      "presets": {
+        "low": {
+          "pixelRatio": 1,
+          "vegetationDistance": 32,
+          "horizonVegetation": false,
+          "fishSchools": 3
+        },
+        "medium": {
+          "pixelRatio": 1.5,
+          "vegetationDistance": 45,
+          "horizonVegetation": true,
+          "fishSchools": 4
+        },
+        "high": {
+          "pixelRatio": 2,
+          "vegetationDistance": 55,
+          "horizonVegetation": true,
+          "fishSchools": 5
+        }
+      },
+      "adaptive": {
+        "targetFps": 30,
+        "lowerAfter": 3,
+        "raiseAfter": 12,
+        "headroom": 18,
+        "step": 0.25,
+        "minRatio": 0.6
+      }
+    },
     "drawCallBudget": 150,
     "toonRamp": "texture.toon-ramp",
     "clearColor": "sky"

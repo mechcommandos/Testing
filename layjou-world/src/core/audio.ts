@@ -135,6 +135,12 @@ export class AudioSystem {
     entry.build(this.ctx, entry.gain);
   }
 
+  /** Silences everything while the app is in the background (and resumes on return). */
+  setPaused(paused: boolean): void {
+    if (!this.ctx) return;
+    void (paused ? this.ctx.suspend() : this.ctx.resume());
+  }
+
   /** Muffles every sound through a low-pass at `cutoffHz` (null = open). */
   setMuffle(cutoffHz: number | null, seconds = 0.4): void {
     if (!this.filter || !this.ctx) return;

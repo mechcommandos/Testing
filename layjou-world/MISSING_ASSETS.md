@@ -46,9 +46,11 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 - [x] Les quatre zones sont des îles reliées par des ponts. Le choix est fait : un archipel, positions dans `engine.json > world`.
 - [ ] Pont : modèle généré en code (`bridge.ts`, planches, poteaux, cordes, fanions). Un modèle `model.rope-bridge` (tronçon répétable et rampes) le remplacerait.
 - [ ] Poissons : l'axe avant des modèles n'est pas documenté (provisoire : `underwater.modelYaw = 0`), et il manque une animation de nage (ondulation). Les tailles sont tirées de `fish.json` (cm) × `sizeScale`.
-- [ ] Sous l'eau : pas de textures de rayons de lumière, de reflets ni de surface vue d'en dessous. Ils sont générés en code (dégradés CSS et shader). Il manque aussi un son d'ambiance sous-marine et un son de bulles, des algues et des coraux pour le fond, et un modèle de fond marin (provisoire : sable généré).
+- [ ] Sous l'eau : pas de textures de rayons de lumière, de reflets ni de surface vue d'en dessous. Ils sont générés en code (dégradés CSS et shader). Il manque aussi un modèle de fond marin (provisoire : sable généré).
+- [ ] Son d'ambiance sous-marine et bulles : provisoire, synthétisé en Web Audio (`src/core/underwaterSound.ts` : grondement filtré, nappe grave, bulles aléatoires). Un vrai enregistrement `audio.underwater` le remplacerait.
+- [ ] Algues, herbiers et coraux (branche, éventail, cerveau) : provisoire, générés en code (`src/game/world/flora.ts`, ids `proc.*` dans `engine.json`). Des modèles de la pipeline (`model.kelp`, `model.coral-*`) les remplaceraient sans changer le code : il suffit de changer l'id dans les règles.
 - [ ] Commandes tactiles : il manque des sprites de boutons (`ui.button-jump`, `ui.button-action`…) et des icônes de verbes (parler, ramasser, fabriquer, voyager, réparer). Provisoire : icônes SVG dessinées en code dans `touchControls.ts`.
-- [ ] Herbe alpine, fleurs alpines et arbres de montagne enneigés (la montagne réutilise l'herbe des dunes et les arbres de la forêt).
+- [ ] Herbe alpine et fleurs alpines (edelweiss, gentianes) : provisoire, générées en code (`proc.alpine-grass`, `proc.alpine-flowers`). Il manque encore des arbres de montagne enneigés (la montagne réutilise les arbres de la forêt).
 - [ ] Textures de détail du sol (herbe, sable, roche, neige) : aujourd'hui du bruit procédural dans le shader.
 - [ ] Icônes des biomes pour l'écran de voyage (aujourd'hui du texte).
 - [ ] Animation de réparation d'un manège (aujourd'hui une gerbe d'étoiles et le son `restored`).
@@ -107,4 +109,6 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 - [ ] `events.json` ne contient que des rencontres. Il faut des événements saisonniers : dates, contenus, objets, décorations, musiques.
 
 ### Étape 9 : publication
-- [ ] Logo, écran-titre, splash, icônes iOS et Android (voir `assets_ai/README.md` ; `assets_ai/inbox/` est vide).
+- [ ] Logo officiel et écran-titre. Provisoire : l'icône (île, palmier, soleil, poisson) est dessinée en code par `tools/pwa/icon.py`, qui produit les icônes PWA, Android (dont l'icône adaptative) et iOS, ainsi que les écrans de démarrage. `npm run icons` les régénère.
+- [ ] Textes de la fiche des stores (description courte et longue fr/en, captures, classification d'âge) et politique de confidentialité (le jeu ne collecte rien, à confirmer).
+- [ ] Hébergeur de layjou.com : le workflow déploie par SSH et rsync (secrets `DEPLOY_*`). À adapter si l'hébergeur impose autre chose (FTP, Netlify…).

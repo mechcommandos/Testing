@@ -3,12 +3,12 @@
  * - The app shell (html, js, css, data) is precached at install: the game starts offline.
  * - Game assets (models, textures, audio) are cached the first time they are fetched (cache
  *   first), so every zone visited once can be replayed offline without a 15 MB first download.
- * - A new build has a new cache name; old caches are deleted on activate.
+ * - Each cache is named after a hash of its content; outdated caches are deleted on activate.
  */
-export function serviceWorkerSource(version: string, shell: string[]): string {
-  return `/* Layjou World service worker, build ${version} */
-const SHELL = 'layjou-shell-${version}';
-const ASSETS = 'layjou-assets-${version}';
+export function serviceWorkerSource(shellVersion: string, assetVersion: string, shell: string[]): string {
+  return `/* Layjou World service worker, build ${shellVersion} / assets ${assetVersion} */
+const SHELL = 'layjou-shell-${shellVersion}';
+const ASSETS = 'layjou-assets-${assetVersion}';
 const PRECACHE = ${JSON.stringify(shell)};
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

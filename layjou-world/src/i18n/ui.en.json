@@ -165,5 +165,10 @@
   "ride.booth": "The booth",
   "ride.sign": "The park sign",
   "ride.fence": "The fence",
-  "ride.spinner": "The spinner"
+  "ride.spinner": "The spinner",
+  "settings.quality": "Graphics quality",
+  "quality.auto": "Automatic",
+  "quality.low": "Battery saver",
+  "quality.medium": "Balanced",
+  "quality.high": "Beautiful"
 }

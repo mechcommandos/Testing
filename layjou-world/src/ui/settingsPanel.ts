@@ -113,6 +113,12 @@ export class SettingsPanel {
     });
     row('settings.language', lang);
 
+    // Step 9: graphics quality (auto adapts the resolution to keep the game smooth).
+    const quality = document.createElement('select');
+    for (const value of ['auto', 'low', 'medium', 'high'] as const) quality.append(new Option(t(`quality.${value}`), value, false, value === s.quality));
+    quality.addEventListener('change', () => this.update({ quality: quality.value as Settings['quality'] }));
+    row('settings.quality', quality);
+
     const range = (key: 'textScale' | 'lookSensitivity' | 'musicVolume' | 'sfxVolume', min: number, max: number, step: number, labelKey: string) => {
       const r = document.createElement('input');
       r.type = 'range';

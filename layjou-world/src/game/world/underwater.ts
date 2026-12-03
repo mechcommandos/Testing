@@ -161,6 +161,8 @@ export class FishSchools {
   readonly schools: School[] = [];
   private pending = 0;
   private cooldown = 0;
+  /** Schools kept around the diver (quality preset; defaults to the gameplay rule). */
+  maxSchools: number;
 
   constructor(
     private readonly loader: AssetLoader,
@@ -170,7 +172,9 @@ export class FishSchools {
     private readonly random: () => number,
     private readonly ground: (x: number, z: number) => number,
     private readonly waterLevel: number,
-  ) {}
+  ) {
+    this.maxSchools = rules.schools;
+  }
 
   get count(): number {
     return this.schools.reduce((n, s) => n + s.members.length, 0);
@@ -255,7 +259,7 @@ export class FishSchools {
   update(dt: number, time: number, player: { x: number; y: number; z: number }, inWater: boolean): void {
     const r = this.rules;
     this.cooldown -= dt;
-    if (inWater && this.schools.length + this.pending < r.schools && this.cooldown <= 0) {
+    if (inWater && this.schools.length + this.pending < this.maxSchools && this.cooldown <= 0) {
       this.cooldown = 0.6;
       this.pending++;
       void this.spawnSchool(player.x, player.z)

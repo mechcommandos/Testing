@@ -18,12 +18,17 @@ export const SettingsV2 = SettingsV1.extend({
   musicVolume: z.number().min(0).max(1),
   sfxVolume: z.number().min(0).max(1),
 });
-export type Settings = z.infer<typeof SettingsV2>;
+/** V3 (step 9): graphics quality (auto = picked from the device, with adaptive resolution). */
+export const SettingsV3 = SettingsV2.extend({
+  version: z.literal(3),
+  quality: z.enum(['auto', 'low', 'medium', 'high']),
+});
+export type Settings = z.infer<typeof SettingsV3>;
 
 export const SETTINGS_KEY = 'layjou.settings';
 
 export function defaultSettings(lang: 'fr' | 'en', haptics: boolean): Settings {
-  return { version: 2, lang, textScale: 1, invertY: false, lookSensitivity: 1, haptics, showDebug: false, keys: {}, musicVolume: 0.6, sfxVolume: 0.8 };
+  return { version: 3, lang, textScale: 1, invertY: false, lookSensitivity: 1, haptics, showDebug: false, keys: {}, musicVolume: 0.6, sfxVolume: 0.8, quality: 'auto' };
 }
 
 /** Upgrades any stored shape to the current version; invalid data falls back to defaults. */
@@ -32,7 +37,9 @@ export function migrateSettings(raw: unknown, fallback: Settings): Settings {
   let value = raw as Record<string, unknown>;
   // v1 -> v2: add the volumes with their defaults.
   if (value.version === 1) value = { ...value, version: 2, musicVolume: fallback.musicVolume, sfxVolume: fallback.sfxVolume };
-  const parsed = SettingsV2.safeParse({ ...fallback, ...value });
+  // v2 -> v3: automatic quality.
+  if (value.version === 2) value = { ...value, version: 3, quality: fallback.quality };
+  const parsed = SettingsV3.safeParse({ ...fallback, ...value });
   return parsed.success ? parsed.data : fallback;
 }
 

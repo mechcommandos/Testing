@@ -31,10 +31,23 @@ export class Vegetation {
   private lastKey = '';
   visible = 0;
 
+  private enabled = true;
+
   private constructor(
     private readonly chunkSize: number,
-    private readonly maxDistance: number,
+    private maxDistance: number,
   ) {}
+
+  /** Quality presets: draw radius and on/off (horizon islands); applied at the next update. */
+  setMaxDistance(d: number): void {
+    this.maxDistance = d;
+    this.lastKey = '';
+  }
+
+  setEnabled(on: boolean): void {
+    this.enabled = on;
+    this.lastKey = '';
+  }
 
   static async create(
     loader: AssetLoader,
@@ -123,7 +136,7 @@ export class Vegetation {
     this.visible = 0;
     for (const group of this.groups.values()) {
       let n = 0;
-      for (const [k, list] of group.chunks) {
+      for (const [k, list] of this.enabled ? group.chunks : []) {
         const [cx, cz] = k.split(',').map(Number) as [number, number];
         if (Math.hypot((cx + 0.5) * s - x, (cz + 0.5) * s - z) > reach) continue;
         for (const p of list) {

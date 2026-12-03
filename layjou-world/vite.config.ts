@@ -22,11 +22,15 @@ function pwa(): Plugin {
       walk(out);
       // Shell = code, styles, data and the PWA files; models/textures/audio are cached lazily.
       const shell = files.filter((f) => f !== 'sw.js' && (/\.(html|js|css|json|webmanifest)$/.test(f) || /^icons\//.test(f))).map((f) => `./${f}`);
-      const hash = createHash('sha256');
-      // Content hash of every file: any change (even an unhashed data file) ships a new cache.
-      for (const f of files.sort()) if (f !== 'sw.js') hash.update(f).update(readFileSync(join(out, f)));
-      const version = hash.digest('hex').slice(0, 10);
-      writeFileSync(join(out, 'sw.js'), serviceWorkerSource(version, ['./', ...shell]));
+      // Content hashes: the shell cache changes with any code or data change; the (big) asset cache
+      // only when a model, texture or sound changes, so an update does not re-download 15 MB.
+      const shellHash = createHash('sha256');
+      const assetHash = createHash('sha256');
+      for (const f of files.sort()) {
+        if (f === 'sw.js') continue;
+        (shell.includes(`./${f}`) ? shellHash : assetHash).update(f).update(readFileSync(join(out, f)));
+      }
+      writeFileSync(join(out, 'sw.js'), serviceWorkerSource(shellHash.digest('hex').slice(0, 10), assetHash.digest('hex').slice(0, 10), ['./', ...shell]));
     },
   };
 }

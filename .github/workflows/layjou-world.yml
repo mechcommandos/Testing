@@ -1,0 +1,104 @@
+# Layjou World (step 9): checks every push, builds the web app and the Android packages,
+# and deploys the web build to layjou.com on demand.
+name: layjou-world
+
+on:
+  push:
+    paths: ['layjou-world/**', '.github/workflows/layjou-world.yml']
+  pull_request:
+    paths: ['layjou-world/**']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Deploy the web build to layjou.com'
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    working-directory: layjou-world
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: layjou-world/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layjou-world-web
+          path: layjou-world/dist
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: layjou-world/test-results
+
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: layjou-world/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build && npx cap sync android
+      # Release signing from repository secrets (base64 keystore); without them the release is unsigned.
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/keystore.properties
+      - run: cd android && ./gradlew assembleDebug bundleRelease assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layjou-world-android
+          path: |
+            layjou-world/android/app/build/outputs/apk/debug/*.apk
+            layjou-world/android/app/build/outputs/apk/release/*.apk
+            layjou-world/android/app/build/outputs/bundle/release/*.aab
+
+  deploy:
+    needs: web
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: layjou-world-web
+          path: dist
+      # Upload over SSH. Secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH, DEPLOY_SSH_KEY.
+      - name: Upload to layjou.com
+        working-directory: .
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          TARGET: ${{ secrets.DEPLOY_PATH }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 600 /dev/null key && echo "$KEY" > key
+          rsync -az --delete -e "ssh -i key -o StrictHostKeyChecking=accept-new" dist/ "$USER@$HOST:$TARGET/"
+          rm key
