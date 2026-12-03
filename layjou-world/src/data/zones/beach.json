@@ -1,0 +1,302 @@
+{
+  "id": "beach",
+  "atlas": "texture.beach-atlas",
+  "heightmap": "texture.beach-height",
+  "splat": "texture.beach-splat",
+  "splatChannels": [
+    "shore",
+    "sand",
+    "grass",
+    "stone"
+  ],
+  "music": "audio.tide-melody.ogg",
+  "step": "audio.sand-step.ogg",
+  "water": "audio.splash.ogg",
+  "props": [
+    {
+      "model": "model.palm",
+      "icon": "icon.palm",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -6,
+        0,
+        -3
+      ]
+    },
+    {
+      "model": "model.coral",
+      "icon": "icon.coral",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        7
+      ]
+    },
+    {
+      "model": "model.shell",
+      "icon": "icon.shell",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1,
+        0,
+        4
+      ]
+    },
+    {
+      "model": "model.starfish",
+      "icon": "icon.starfish",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -1,
+        0,
+        5
+      ]
+    },
+    {
+      "model": "model.dune-grass",
+      "icon": "icon.dune-grass",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -5,
+        0,
+        -1
+      ]
+    },
+    {
+      "model": "model.buoy",
+      "icon": "icon.buoy",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6,
+        0,
+        6
+      ]
+    },
+    {
+      "model": "model.trail-sign",
+      "icon": "icon.trail-sign",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1,
+        0,
+        -3
+      ]
+    },
+    {
+      "model": "model.bucket",
+      "icon": "icon.bucket",
+      "sound": "audio.collect.ogg",
+      "position": [
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "model": "model.stool",
+      "icon": "icon.stool",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        -1
+      ]
+    },
+    {
+      "model": "model.bench",
+      "icon": "icon.bench",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -3,
+        0,
+        2
+      ]
+    },
+    {
+      "model": "model.parasol",
+      "icon": "icon.parasol",
+      "sound": "audio.collect.ogg",
+      "position": [
+        2,
+        0,
+        2
+      ]
+    },
+    {
+      "model": "model.lantern",
+      "icon": "icon.lantern",
+      "sound": "audio.collect.ogg",
+      "position": [
+        3,
+        0,
+        -2
+      ]
+    },
+    {
+      "model": "model.crate",
+      "icon": "icon.crate",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -2,
+        0,
+        -3
+      ]
+    },
+    {
+      "model": "model.pebbles",
+      "icon": "icon.pebbles",
+      "sound": "audio.collect.ogg",
+      "position": [
+        5,
+        0,
+        3
+      ]
+    },
+    {
+      "model": "model.life-ring",
+      "icon": "icon.life-ring",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4,
+        0,
+        4
+      ]
+    },
+    {
+      "model": "model.shell-cabin",
+      "icon": "icon.shell-cabin",
+      "sound": "audio.door.ogg",
+      "position": [
+        4,
+        0,
+        -6
+      ]
+    },
+    {
+      "model": "model.sea-1",
+      "icon": "icon.sea-1",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.sea-2",
+      "icon": "icon.sea-2",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.sea-3",
+      "icon": "icon.sea-3",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4.4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.sea-4",
+      "icon": "icon.sea-4",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -1.6000000000000014,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.sea-5",
+      "icon": "icon.sea-5",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1.1999999999999993,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.sea-6",
+      "icon": "icon.sea-6",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.sea-7",
+      "icon": "icon.sea-7",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6.799999999999997,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.sea-8",
+      "icon": "icon.sea-8",
+      "sound": "audio.collect.ogg",
+      "position": [
+        9.599999999999998,
+        0,
+        10
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "npc": "melo",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "model": "model.melo",
+      "icon": "icon.melo",
+      "sound": "audio.melo-blip.ogg"
+    }
+  ],
+  "pointsOfInterest": [
+    {
+      "id": "workshop",
+      "position": [
+        4,
+        0,
+        -6
+      ],
+      "model": "model.shell-cabin",
+      "icon": "icon.shell-cabin",
+      "sound": "audio.door.ogg"
+    }
+  ],
+  "triggers": [
+    {
+      "event": "meet-melo",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "radius": 2
+    }
+  ],
+  "terrainMeters": {
+    "width": 64,
+    "depth": 64,
+    "height": 2
+  },
+  "placementHeight": "offset-from-terrain",
+  "nightMusic": "audio.moon-tide.ogg",
+  "ambience": "audio.waves.ogg"
+}

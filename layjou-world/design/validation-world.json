@@ -1,0 +1,2863 @@
+{
+  "models": 356,
+  "triangles": 109906,
+  "packBytes": 12306764,
+  "zoneBytes": {
+    "beach": 4151563,
+    "forest": 3650495,
+    "mountain": 3644622,
+    "park": 3392417
+  },
+  "assets": 847,
+  "errors": [],
+  "results": [
+    {
+      "model": "alarm-clock-butter",
+      "triangles": 212,
+      "budget": 800,
+      "bytes": 3340,
+      "materials": 1,
+      "heightM": 0.58
+    },
+    {
+      "model": "alarm-clock-mint",
+      "triangles": 212,
+      "budget": 800,
+      "bytes": 3304,
+      "materials": 1,
+      "heightM": 0.58
+    },
+    {
+      "model": "alarm-clock-rose",
+      "triangles": 212,
+      "budget": 800,
+      "bytes": 3316,
+      "materials": 1,
+      "heightM": 0.58
+    },
+    {
+      "model": "aloe-pot-butter",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2900,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "aloe-pot-mint",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2900,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "aloe-pot-rose",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2828,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "apple-tart",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 3188,
+      "materials": 1,
+      "heightM": 0.211
+    },
+    {
+      "model": "apple",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2432,
+      "materials": 1,
+      "heightM": 0.338
+    },
+    {
+      "model": "apricot",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2456,
+      "materials": 1,
+      "heightM": 0.324
+    },
+    {
+      "model": "apron-1",
+      "triangles": 88,
+      "budget": 800,
+      "bytes": 2760,
+      "materials": 1,
+      "heightM": 0.29
+    },
+    {
+      "model": "apron-2",
+      "triangles": 180,
+      "budget": 800,
+      "bytes": 3452,
+      "materials": 1,
+      "heightM": 0.385
+    },
+    {
+      "model": "apron-3",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3360,
+      "materials": 1,
+      "heightM": 0.29
+    },
+    {
+      "model": "apron-4",
+      "triangles": 268,
+      "budget": 800,
+      "bytes": 4172,
+      "materials": 1,
+      "heightM": 0.385
+    },
+    {
+      "model": "apron-5",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 3776,
+      "materials": 1,
+      "heightM": 0.29
+    },
+    {
+      "model": "bag-1",
+      "triangles": 236,
+      "budget": 800,
+      "bytes": 4016,
+      "materials": 1,
+      "heightM": 0.312
+    },
+    {
+      "model": "bag-2",
+      "triangles": 328,
+      "budget": 800,
+      "bytes": 4784,
+      "materials": 1,
+      "heightM": 0.312
+    },
+    {
+      "model": "bag-3",
+      "triangles": 324,
+      "budget": 800,
+      "bytes": 5156,
+      "materials": 1,
+      "heightM": 0.312
+    },
+    {
+      "model": "bag-4",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4656,
+      "materials": 1,
+      "heightM": 0.312
+    },
+    {
+      "model": "bag-5",
+      "triangles": 256,
+      "budget": 800,
+      "bytes": 4632,
+      "materials": 1,
+      "heightM": 0.441
+    },
+    {
+      "model": "bath-mat-butter",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3356,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "bath-mat-mint",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3416,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "bath-mat-rose",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3216,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "bay-tern",
+      "triangles": 528,
+      "budget": 800,
+      "bytes": 6904,
+      "materials": 1,
+      "heightM": 0.428
+    },
+    {
+      "model": "bedside-light-butter",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2608,
+      "materials": 1,
+      "heightM": 1.01
+    },
+    {
+      "model": "bedside-light-mint",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2576,
+      "materials": 1,
+      "heightM": 1.01
+    },
+    {
+      "model": "bedside-light-rose",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2632,
+      "materials": 1,
+      "heightM": 1.01
+    },
+    {
+      "model": "beet",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2548,
+      "materials": 1,
+      "heightM": 0.374
+    },
+    {
+      "model": "bench",
+      "triangles": 648,
+      "budget": 800,
+      "bytes": 8244,
+      "materials": 1,
+      "heightM": 0.88
+    },
+    {
+      "model": "berry-jam",
+      "triangles": 344,
+      "budget": 800,
+      "bytes": 3640,
+      "materials": 1,
+      "heightM": 0.192
+    },
+    {
+      "model": "berry-pot-butter",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2900,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "berry-pot-mint",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2900,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "berry-pot-rose",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2828,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "berry-scone",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2532,
+      "materials": 1,
+      "heightM": 0.17
+    },
+    {
+      "model": "blue-loach",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4712,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "bookshelf-butter",
+      "triangles": 464,
+      "budget": 800,
+      "bytes": 5908,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "bookshelf-mint",
+      "triangles": 464,
+      "budget": 800,
+      "bytes": 5876,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "bookshelf-rose",
+      "triangles": 464,
+      "budget": 800,
+      "bytes": 5880,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "bow-1",
+      "triangles": 144,
+      "budget": 800,
+      "bytes": 2432,
+      "materials": 1,
+      "heightM": 0.106
+    },
+    {
+      "model": "bow-2",
+      "triangles": 280,
+      "budget": 800,
+      "bytes": 4056,
+      "materials": 1,
+      "heightM": 0.192
+    },
+    {
+      "model": "bow-3",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2688,
+      "materials": 1,
+      "heightM": 0.106
+    },
+    {
+      "model": "bow-4",
+      "triangles": 328,
+      "budget": 800,
+      "bytes": 4280,
+      "materials": 1,
+      "heightM": 0.192
+    },
+    {
+      "model": "bow-5",
+      "triangles": 384,
+      "budget": 800,
+      "bytes": 4708,
+      "materials": 1,
+      "heightM": 0.233
+    },
+    {
+      "model": "bucket",
+      "triangles": 428,
+      "budget": 800,
+      "bytes": 5924,
+      "materials": 1,
+      "heightM": 0.512
+    },
+    {
+      "model": "bunk-base-butter",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4852,
+      "materials": 1,
+      "heightM": 0.825
+    },
+    {
+      "model": "bunk-base-mint",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4664,
+      "materials": 1,
+      "heightM": 0.825
+    },
+    {
+      "model": "bunk-base-rose",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4768,
+      "materials": 1,
+      "heightM": 0.825
+    },
+    {
+      "model": "buoy",
+      "triangles": 368,
+      "budget": 800,
+      "bytes": 4608,
+      "materials": 1,
+      "heightM": 0.85
+    },
+    {
+      "model": "bush-1",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 3008,
+      "materials": 1,
+      "heightM": 0.48
+    },
+    {
+      "model": "bush-2",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 3036,
+      "materials": 1,
+      "heightM": 0.48
+    },
+    {
+      "model": "cabin-chimney",
+      "triangles": 88,
+      "budget": 2000,
+      "bytes": 2692,
+      "materials": 1,
+      "heightM": 1.285
+    },
+    {
+      "model": "cabin-door",
+      "triangles": 92,
+      "budget": 2000,
+      "bytes": 2504,
+      "materials": 1,
+      "heightM": 1.8
+    },
+    {
+      "model": "cabin-floor",
+      "triangles": 44,
+      "budget": 2000,
+      "bytes": 1968,
+      "materials": 1,
+      "heightM": 0.15
+    },
+    {
+      "model": "cabin-roof",
+      "triangles": 44,
+      "budget": 2000,
+      "bytes": 2236,
+      "materials": 1,
+      "heightM": 0.559
+    },
+    {
+      "model": "cabin-stairs",
+      "triangles": 176,
+      "budget": 2000,
+      "bytes": 3568,
+      "materials": 1,
+      "heightM": 0.72
+    },
+    {
+      "model": "cabin-wall",
+      "triangles": 44,
+      "budget": 2000,
+      "bytes": 1964,
+      "materials": 1,
+      "heightM": 2
+    },
+    {
+      "model": "cabin-window",
+      "triangles": 88,
+      "budget": 2000,
+      "bytes": 2472,
+      "materials": 1,
+      "heightM": 0.96
+    },
+    {
+      "model": "cafe-chair-butter",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3592,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "cafe-chair-mint",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3532,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "cafe-chair-rose",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3700,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "canopy-bed-butter",
+      "triangles": 444,
+      "budget": 800,
+      "bytes": 5788,
+      "materials": 1,
+      "heightM": 1.133
+    },
+    {
+      "model": "canopy-bed-mint",
+      "triangles": 444,
+      "budget": 800,
+      "bytes": 5772,
+      "materials": 1,
+      "heightM": 1.133
+    },
+    {
+      "model": "canopy-bed-rose",
+      "triangles": 444,
+      "budget": 800,
+      "bytes": 5732,
+      "materials": 1,
+      "heightM": 1.133
+    },
+    {
+      "model": "cap-1",
+      "triangles": 96,
+      "budget": 800,
+      "bytes": 2192,
+      "materials": 1,
+      "heightM": 0.26
+    },
+    {
+      "model": "cap-2",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2724,
+      "materials": 1,
+      "heightM": 0.34
+    },
+    {
+      "model": "cap-3",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2608,
+      "materials": 1,
+      "heightM": 0.31
+    },
+    {
+      "model": "cap-4",
+      "triangles": 240,
+      "budget": 800,
+      "bytes": 2968,
+      "materials": 1,
+      "heightM": 0.305
+    },
+    {
+      "model": "cap-5",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4196,
+      "materials": 1,
+      "heightM": 0.26
+    },
+    {
+      "model": "carrot",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2996,
+      "materials": 1,
+      "heightM": 0.459
+    },
+    {
+      "model": "chaise-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4416,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "chaise-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4404,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "chaise-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4344,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "cherry",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 3004,
+      "materials": 1,
+      "heightM": 0.352
+    },
+    {
+      "model": "chibi-base",
+      "triangles": 3496,
+      "budget": 6000,
+      "bytes": 47468,
+      "materials": 1,
+      "heightM": 1.725
+    },
+    {
+      "model": "cloud-finch",
+      "triangles": 528,
+      "budget": 800,
+      "bytes": 6896,
+      "materials": 1,
+      "heightM": 0.428
+    },
+    {
+      "model": "cookie-jar-butter",
+      "triangles": 324,
+      "budget": 800,
+      "bytes": 4612,
+      "materials": 1,
+      "heightM": 0.39
+    },
+    {
+      "model": "cookie-jar-mint",
+      "triangles": 324,
+      "budget": 800,
+      "bytes": 4592,
+      "materials": 1,
+      "heightM": 0.39
+    },
+    {
+      "model": "cookie-jar-rose",
+      "triangles": 324,
+      "budget": 800,
+      "bytes": 4568,
+      "materials": 1,
+      "heightM": 0.39
+    },
+    {
+      "model": "coral-skipper",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4708,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "coral",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 5124,
+      "materials": 1,
+      "heightM": 0.891
+    },
+    {
+      "model": "corn-puree",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3120,
+      "materials": 1,
+      "heightM": 0.143
+    },
+    {
+      "model": "cot-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4412,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "cot-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4392,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "cot-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4332,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "craft-table-butter",
+      "triangles": 156,
+      "budget": 800,
+      "bytes": 3032,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "craft-table-mint",
+      "triangles": 156,
+      "budget": 800,
+      "bytes": 3004,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "craft-table-rose",
+      "triangles": 156,
+      "budget": 800,
+      "bytes": 3092,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "crate",
+      "triangles": 432,
+      "budget": 800,
+      "bytes": 6376,
+      "materials": 1,
+      "heightM": 0.52
+    },
+    {
+      "model": "daybed-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4372,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "daybed-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4364,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "daybed-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4300,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "desk-chair-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4356,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "desk-chair-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4176,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "desk-chair-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4516,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "desk-clock-butter",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2812,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "desk-clock-mint",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2784,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "desk-clock-rose",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2800,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "desk-lamp-butter",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2624,
+      "materials": 1,
+      "heightM": 0.91
+    },
+    {
+      "model": "desk-lamp-mint",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2596,
+      "materials": 1,
+      "heightM": 0.91
+    },
+    {
+      "model": "desk-lamp-rose",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2656,
+      "materials": 1,
+      "heightM": 0.91
+    },
+    {
+      "model": "dew-wing",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 4996,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "dining-chair-butter",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3544,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "dining-chair-mint",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3488,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "dining-chair-rose",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3652,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "dining-table-butter",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3496,
+      "materials": 1,
+      "heightM": 0.776
+    },
+    {
+      "model": "dining-table-mint",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3488,
+      "materials": 1,
+      "heightM": 0.776
+    },
+    {
+      "model": "dining-table-rose",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3484,
+      "materials": 1,
+      "heightM": 0.776
+    },
+    {
+      "model": "dish-rack-butter",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4812,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "dish-rack-mint",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4772,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "dish-rack-rose",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4872,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "display-shelf-butter",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4592,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "display-shelf-mint",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4492,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "display-shelf-rose",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4788,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "dresser-butter",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4532,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "dresser-mint",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4452,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "dresser-rose",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4532,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "dune-grass",
+      "triangles": 112,
+      "budget": 800,
+      "bytes": 3360,
+      "materials": 1,
+      "heightM": 0.611
+    },
+    {
+      "model": "dune-turtle",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 5016,
+      "materials": 1,
+      "heightM": 0.3
+    },
+    {
+      "model": "dusk-wing",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 5040,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "fern-pot-butter",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2896,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "fern-pot-mint",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2896,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "fern-pot-rose",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2824,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "fig",
+      "triangles": 172,
+      "budget": 800,
+      "bytes": 2708,
+      "materials": 1,
+      "heightM": 0.365
+    },
+    {
+      "model": "floor-lamp-butter",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2632,
+      "materials": 1,
+      "heightM": 0.86
+    },
+    {
+      "model": "floor-lamp-mint",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2608,
+      "materials": 1,
+      "heightM": 0.86
+    },
+    {
+      "model": "floor-lamp-rose",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2664,
+      "materials": 1,
+      "heightM": 0.86
+    },
+    {
+      "model": "flower-1",
+      "triangles": 268,
+      "budget": 800,
+      "bytes": 3080,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "flower-2",
+      "triangles": 316,
+      "budget": 800,
+      "bytes": 3184,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "flower-3",
+      "triangles": 364,
+      "budget": 800,
+      "bytes": 3344,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "flower-4",
+      "triangles": 412,
+      "budget": 800,
+      "bytes": 3468,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "flower-5",
+      "triangles": 268,
+      "budget": 800,
+      "bytes": 3064,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "flower-6",
+      "triangles": 316,
+      "budget": 800,
+      "bytes": 3268,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "flower-7",
+      "triangles": 364,
+      "budget": 800,
+      "bytes": 3308,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "flower-8",
+      "triangles": 412,
+      "budget": 800,
+      "bytes": 3444,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "fruit-bowl",
+      "triangles": 344,
+      "budget": 800,
+      "bytes": 3616,
+      "materials": 1,
+      "heightM": 0.192
+    },
+    {
+      "model": "garden-chair-butter",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3600,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "garden-chair-mint",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3564,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "garden-chair-rose",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3712,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "garden-light-butter",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2596,
+      "materials": 1,
+      "heightM": 1.06
+    },
+    {
+      "model": "garden-light-mint",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2564,
+      "materials": 1,
+      "heightM": 1.06
+    },
+    {
+      "model": "garden-light-rose",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2620,
+      "materials": 1,
+      "heightM": 1.06
+    },
+    {
+      "model": "garlic",
+      "triangles": 432,
+      "budget": 800,
+      "bytes": 3388,
+      "materials": 1,
+      "heightM": 0.374
+    },
+    {
+      "model": "ginger-biscuit",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2576,
+      "materials": 1,
+      "heightM": 0.17
+    },
+    {
+      "model": "guest-bed-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4284,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "guest-bed-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4268,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "guest-bed-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4236,
+      "materials": 1,
+      "heightM": 0.705
+    },
+    {
+      "model": "hall-runner-butter",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3344,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "hall-runner-mint",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3396,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "hall-runner-rose",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3200,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "herb-pot-butter",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2904,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "herb-pot-mint",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2908,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "herb-pot-rose",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2836,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "herb-stew",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3132,
+      "materials": 1,
+      "heightM": 0.143
+    },
+    {
+      "model": "honey-cake",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 3220,
+      "materials": 1,
+      "heightM": 0.211
+    },
+    {
+      "model": "honey-goby",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4684,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "jade-turtle",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 4996,
+      "materials": 1,
+      "heightM": 0.3
+    },
+    {
+      "model": "kitchen-clock-butter",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2820,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "kitchen-clock-mint",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2788,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "kitchen-clock-rose",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2804,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "kitchen-island-butter",
+      "triangles": 244,
+      "budget": 800,
+      "bytes": 4056,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "kitchen-island-mint",
+      "triangles": 244,
+      "budget": 800,
+      "bytes": 3980,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "kitchen-island-rose",
+      "triangles": 244,
+      "budget": 800,
+      "bytes": 4192,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "lantern",
+      "triangles": 436,
+      "budget": 800,
+      "bytes": 6176,
+      "materials": 1,
+      "heightM": 0.693
+    },
+    {
+      "model": "lavender-cream",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3100,
+      "materials": 1,
+      "heightM": 0.143
+    },
+    {
+      "model": "leek",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2920,
+      "materials": 1,
+      "heightM": 0.417
+    },
+    {
+      "model": "lemon-wing",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 5032,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "lemon",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2432,
+      "materials": 1,
+      "heightM": 0.338
+    },
+    {
+      "model": "life-ring",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 3520,
+      "materials": 1,
+      "heightM": 0.13
+    },
+    {
+      "model": "lily-1",
+      "triangles": 316,
+      "budget": 800,
+      "bytes": 3384,
+      "materials": 1,
+      "heightM": 0.422
+    },
+    {
+      "model": "lounge-seat-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4480,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "lounge-seat-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4472,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "lounge-seat-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4404,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "loveseat-butter",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 5204,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "loveseat-mint",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 5192,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "loveseat-rose",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 5108,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "mantel-clock-butter",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2824,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "mantel-clock-mint",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2792,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "mantel-clock-rose",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2808,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "melo",
+      "triangles": 3304,
+      "budget": 6000,
+      "bytes": 45136,
+      "materials": 1,
+      "heightM": 1.725
+    },
+    {
+      "model": "melon",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2980,
+      "materials": 1,
+      "heightM": 0.338
+    },
+    {
+      "model": "milk-roll",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2516,
+      "materials": 1,
+      "heightM": 0.17
+    },
+    {
+      "model": "mint-crab",
+      "triangles": 360,
+      "budget": 800,
+      "bytes": 6304,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "mint-salad",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3144,
+      "materials": 1,
+      "heightM": 0.143
+    },
+    {
+      "model": "mixing-bowl-butter",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4208,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "mixing-bowl-mint",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4304,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "mixing-bowl-rose",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4056,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "moon-minnow",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4740,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "moss-hare",
+      "triangles": 240,
+      "budget": 800,
+      "bytes": 4484,
+      "materials": 1,
+      "heightM": 0.43
+    },
+    {
+      "model": "mushroom-1",
+      "triangles": 316,
+      "budget": 800,
+      "bytes": 3336,
+      "materials": 1,
+      "heightM": 1.3
+    },
+    {
+      "model": "mushroom-2",
+      "triangles": 316,
+      "budget": 800,
+      "bytes": 3388,
+      "materials": 1,
+      "heightM": 1.71
+    },
+    {
+      "model": "mushroom-3",
+      "triangles": 316,
+      "budget": 800,
+      "bytes": 3276,
+      "materials": 1,
+      "heightM": 2.12
+    },
+    {
+      "model": "mushroom-4",
+      "triangles": 316,
+      "budget": 800,
+      "bytes": 3288,
+      "materials": 1,
+      "heightM": 2.53
+    },
+    {
+      "model": "noodle-bowl",
+      "triangles": 776,
+      "budget": 800,
+      "bytes": 7968,
+      "materials": 1,
+      "heightM": 0.143
+    },
+    {
+      "model": "nuvin",
+      "triangles": 3296,
+      "budget": 6000,
+      "bytes": 46408,
+      "materials": 1,
+      "heightM": 1.81
+    },
+    {
+      "model": "oat-cookie",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2516,
+      "materials": 1,
+      "heightM": 0.17
+    },
+    {
+      "model": "onion",
+      "triangles": 432,
+      "budget": 800,
+      "bytes": 3364,
+      "materials": 1,
+      "heightM": 0.398
+    },
+    {
+      "model": "orlune",
+      "triangles": 3016,
+      "budget": 6000,
+      "bytes": 46604,
+      "materials": 1,
+      "heightM": 1.725
+    },
+    {
+      "model": "palm-pot-butter",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2892,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "palm-pot-mint",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2896,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "palm-pot-rose",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2824,
+      "materials": 1,
+      "heightM": 0.685
+    },
+    {
+      "model": "palm",
+      "triangles": 460,
+      "budget": 800,
+      "bytes": 4240,
+      "materials": 1,
+      "heightM": 2.398
+    },
+    {
+      "model": "pantry-butter",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4528,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "pantry-mint",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4444,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "pantry-rose",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4520,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "parasol",
+      "triangles": 36,
+      "budget": 800,
+      "bytes": 2116,
+      "materials": 1,
+      "heightM": 2.05
+    },
+    {
+      "model": "park-balloon-restored",
+      "triangles": 132,
+      "budget": 2000,
+      "bytes": 3112,
+      "materials": 1,
+      "heightM": 2.35
+    },
+    {
+      "model": "park-balloon-ruin",
+      "triangles": 132,
+      "budget": 2000,
+      "bytes": 3084,
+      "materials": 1,
+      "heightM": 2.11
+    },
+    {
+      "model": "park-booth-restored",
+      "triangles": 144,
+      "budget": 2000,
+      "bytes": 3276,
+      "materials": 1,
+      "heightM": 1.975
+    },
+    {
+      "model": "park-booth-ruin",
+      "triangles": 144,
+      "budget": 2000,
+      "bytes": 3452,
+      "materials": 1,
+      "heightM": 2.056
+    },
+    {
+      "model": "park-carousel-restored",
+      "triangles": 388,
+      "budget": 2000,
+      "bytes": 4404,
+      "materials": 1,
+      "heightM": 1.76
+    },
+    {
+      "model": "park-carousel-ruin",
+      "triangles": 312,
+      "budget": 2000,
+      "bytes": 3936,
+      "materials": 1,
+      "heightM": 1.76
+    },
+    {
+      "model": "park-fence-restored",
+      "triangles": 144,
+      "budget": 2000,
+      "bytes": 3064,
+      "materials": 1,
+      "heightM": 0.82
+    },
+    {
+      "model": "park-fence-ruin",
+      "triangles": 144,
+      "budget": 2000,
+      "bytes": 3300,
+      "materials": 1,
+      "heightM": 0.82
+    },
+    {
+      "model": "park-sign-restored",
+      "triangles": 328,
+      "budget": 2000,
+      "bytes": 4156,
+      "materials": 1,
+      "heightM": 1.28
+    },
+    {
+      "model": "park-sign-ruin",
+      "triangles": 328,
+      "budget": 2000,
+      "bytes": 4120,
+      "materials": 1,
+      "heightM": 1.28
+    },
+    {
+      "model": "park-spinner-restored",
+      "triangles": 388,
+      "budget": 2000,
+      "bytes": 4400,
+      "materials": 1,
+      "heightM": 1.76
+    },
+    {
+      "model": "park-spinner-ruin",
+      "triangles": 312,
+      "budget": 2000,
+      "bytes": 3936,
+      "materials": 1,
+      "heightM": 1.76
+    },
+    {
+      "model": "park-wheel-restored",
+      "triangles": 1000,
+      "budget": 2000,
+      "bytes": 12628,
+      "materials": 1,
+      "heightM": 8.887
+    },
+    {
+      "model": "park-wheel-ruin",
+      "triangles": 784,
+      "budget": 2000,
+      "bytes": 11168,
+      "materials": 1,
+      "heightM": 8.887
+    },
+    {
+      "model": "peach-compote",
+      "triangles": 344,
+      "budget": 800,
+      "bytes": 3632,
+      "materials": 1,
+      "heightM": 0.192
+    },
+    {
+      "model": "peach",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2440,
+      "materials": 1,
+      "heightM": 0.352
+    },
+    {
+      "model": "pear",
+      "triangles": 172,
+      "budget": 800,
+      "bytes": 2708,
+      "materials": 1,
+      "heightM": 0.393
+    },
+    {
+      "model": "pearl-darter",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4744,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "pebble-crab",
+      "triangles": 360,
+      "budget": 800,
+      "bytes": 6280,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "pebbles",
+      "triangles": 144,
+      "budget": 800,
+      "bytes": 2260,
+      "materials": 1,
+      "heightM": 0.378
+    },
+    {
+      "model": "pepper",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2548,
+      "materials": 1,
+      "heightM": 0.374
+    },
+    {
+      "model": "persimmon",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2460,
+      "materials": 1,
+      "heightM": 0.324
+    },
+    {
+      "model": "petal-wing",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 5032,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "pibou",
+      "triangles": 3492,
+      "budget": 6000,
+      "bytes": 47308,
+      "materials": 1,
+      "heightM": 1.725
+    },
+    {
+      "model": "picnic-rug-butter",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3268,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "picnic-rug-mint",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3380,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "picnic-rug-rose",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3184,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "picnic-table-butter",
+      "triangles": 244,
+      "budget": 800,
+      "bytes": 3808,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "picnic-table-mint",
+      "triangles": 244,
+      "budget": 800,
+      "bytes": 3772,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "picnic-table-rose",
+      "triangles": 244,
+      "budget": 800,
+      "bytes": 3976,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "pitcher-butter",
+      "triangles": 440,
+      "budget": 800,
+      "bytes": 5856,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "pitcher-mint",
+      "triangles": 440,
+      "budget": 800,
+      "bytes": 5844,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "pitcher-rose",
+      "triangles": 440,
+      "budget": 800,
+      "bytes": 5804,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "play-mat-butter",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3244,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "play-mat-mint",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3360,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "play-mat-rose",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3100,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "plum",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2436,
+      "materials": 1,
+      "heightM": 0.324
+    },
+    {
+      "model": "pond-turtle",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 5020,
+      "materials": 1,
+      "heightM": 0.3
+    },
+    {
+      "model": "pull-duck-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3012,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "pull-duck-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3012,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "pull-duck-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3020,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "pumpkin-soup",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3068,
+      "materials": 1,
+      "heightM": 0.143
+    },
+    {
+      "model": "radish",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2936,
+      "materials": 1,
+      "heightM": 0.459
+    },
+    {
+      "model": "reading-chair-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4428,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "reading-chair-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4344,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "reading-chair-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4592,
+      "materials": 1,
+      "heightM": 0.775
+    },
+    {
+      "model": "reading-light-butter",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2624,
+      "materials": 1,
+      "heightM": 0.96
+    },
+    {
+      "model": "reading-light-mint",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2592,
+      "materials": 1,
+      "heightM": 0.96
+    },
+    {
+      "model": "reading-light-rose",
+      "triangles": 84,
+      "budget": 800,
+      "bytes": 2648,
+      "materials": 1,
+      "heightM": 0.96
+    },
+    {
+      "model": "reed-wren",
+      "triangles": 528,
+      "budget": 800,
+      "bytes": 6952,
+      "materials": 1,
+      "heightM": 0.428
+    },
+    {
+      "model": "ribbon-fin",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4732,
+      "materials": 1,
+      "heightM": 0.28
+    },
+    {
+      "model": "rice-cake",
+      "triangles": 336,
+      "budget": 800,
+      "bytes": 3212,
+      "materials": 1,
+      "heightM": 0.211
+    },
+    {
+      "model": "rock-1",
+      "triangles": 96,
+      "budget": 800,
+      "bytes": 2052,
+      "materials": 1,
+      "heightM": 0.256
+    },
+    {
+      "model": "rock-2",
+      "triangles": 144,
+      "budget": 800,
+      "bytes": 2264,
+      "materials": 1,
+      "heightM": 0.384
+    },
+    {
+      "model": "rock-3",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2504,
+      "materials": 1,
+      "heightM": 0.512
+    },
+    {
+      "model": "rock-4",
+      "triangles": 96,
+      "budget": 800,
+      "bytes": 2056,
+      "materials": 1,
+      "heightM": 0.448
+    },
+    {
+      "model": "rock-5",
+      "triangles": 144,
+      "budget": 800,
+      "bytes": 2276,
+      "materials": 1,
+      "heightM": 0.576
+    },
+    {
+      "model": "rock-6",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2512,
+      "materials": 1,
+      "heightM": 0.704
+    },
+    {
+      "model": "rocking-foal-butter",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 3880,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "rocking-foal-mint",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 3876,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "rocking-foal-rose",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 3872,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "rye-bun",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2576,
+      "materials": 1,
+      "heightM": 0.17
+    },
+    {
+      "model": "scarf-1",
+      "triangles": 236,
+      "budget": 800,
+      "bytes": 4320,
+      "materials": 1,
+      "heightM": 0.18
+    },
+    {
+      "model": "scarf-2",
+      "triangles": 476,
+      "budget": 800,
+      "bytes": 6684,
+      "materials": 1,
+      "heightM": 0.25
+    },
+    {
+      "model": "scarf-3",
+      "triangles": 280,
+      "budget": 800,
+      "bytes": 5092,
+      "materials": 1,
+      "heightM": 0.245
+    },
+    {
+      "model": "scarf-4",
+      "triangles": 520,
+      "budget": 800,
+      "bytes": 7148,
+      "materials": 1,
+      "heightM": 0.315
+    },
+    {
+      "model": "scarf-5",
+      "triangles": 328,
+      "budget": 800,
+      "bytes": 5084,
+      "materials": 1,
+      "heightM": 0.271
+    },
+    {
+      "model": "sea-1",
+      "triangles": 204,
+      "budget": 800,
+      "bytes": 3244,
+      "materials": 1,
+      "heightM": 0.54
+    },
+    {
+      "model": "sea-2",
+      "triangles": 272,
+      "budget": 800,
+      "bytes": 3908,
+      "materials": 1,
+      "heightM": 0.58
+    },
+    {
+      "model": "sea-3",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4372,
+      "materials": 1,
+      "heightM": 0.625
+    },
+    {
+      "model": "sea-4",
+      "triangles": 204,
+      "budget": 800,
+      "bytes": 3312,
+      "materials": 1,
+      "heightM": 0.594
+    },
+    {
+      "model": "sea-5",
+      "triangles": 272,
+      "budget": 800,
+      "bytes": 3800,
+      "materials": 1,
+      "heightM": 0.634
+    },
+    {
+      "model": "sea-6",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4472,
+      "materials": 1,
+      "heightM": 0.679
+    },
+    {
+      "model": "sea-7",
+      "triangles": 204,
+      "budget": 800,
+      "bytes": 3232,
+      "materials": 1,
+      "heightM": 0.648
+    },
+    {
+      "model": "sea-8",
+      "triangles": 272,
+      "budget": 800,
+      "bytes": 3884,
+      "materials": 1,
+      "heightM": 0.688
+    },
+    {
+      "model": "sesame-loaf",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2524,
+      "materials": 1,
+      "heightM": 0.17
+    },
+    {
+      "model": "settee-butter",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 5220,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "settee-mint",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 5208,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "settee-rose",
+      "triangles": 376,
+      "budget": 800,
+      "bytes": 5152,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "shell-cabin",
+      "triangles": 1534,
+      "budget": 2000,
+      "bytes": 17816,
+      "materials": 1,
+      "heightM": 3.183
+    },
+    {
+      "model": "shell",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3108,
+      "materials": 1,
+      "heightM": 0.157
+    },
+    {
+      "model": "shoe-rack-butter",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4816,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "shoe-rack-mint",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 4608,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "shoe-rack-rose",
+      "triangles": 332,
+      "budget": 800,
+      "bytes": 5004,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "sideboard-butter",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4552,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "sideboard-mint",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4480,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "sideboard-rose",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 4544,
+      "materials": 1,
+      "heightM": 0.845
+    },
+    {
+      "model": "sink-unit-butter",
+      "triangles": 320,
+      "budget": 800,
+      "bytes": 4600,
+      "materials": 1,
+      "heightM": 1.05
+    },
+    {
+      "model": "sink-unit-mint",
+      "triangles": 320,
+      "budget": 800,
+      "bytes": 4524,
+      "materials": 1,
+      "heightM": 1.05
+    },
+    {
+      "model": "sink-unit-rose",
+      "triangles": 320,
+      "budget": 800,
+      "bytes": 4728,
+      "materials": 1,
+      "heightM": 1.05
+    },
+    {
+      "model": "sivelle",
+      "triangles": 3120,
+      "budget": 6000,
+      "bytes": 46128,
+      "materials": 1,
+      "heightM": 1.725
+    },
+    {
+      "model": "slipper-1",
+      "triangles": 48,
+      "budget": 800,
+      "bytes": 1936,
+      "materials": 1,
+      "heightM": 0.14
+    },
+    {
+      "model": "slipper-2",
+      "triangles": 124,
+      "budget": 800,
+      "bytes": 2640,
+      "materials": 1,
+      "heightM": 0.208
+    },
+    {
+      "model": "slipper-3",
+      "triangles": 76,
+      "budget": 800,
+      "bytes": 2360,
+      "materials": 1,
+      "heightM": 0.243
+    },
+    {
+      "model": "slipper-4",
+      "triangles": 144,
+      "budget": 800,
+      "bytes": 2456,
+      "materials": 1,
+      "heightM": 0.172
+    },
+    {
+      "model": "slipper-5",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2700,
+      "materials": 1,
+      "heightM": 0.233
+    },
+    {
+      "model": "snow-hare",
+      "triangles": 240,
+      "budget": 800,
+      "bytes": 4504,
+      "materials": 1,
+      "heightM": 0.43
+    },
+    {
+      "model": "squash",
+      "triangles": 432,
+      "budget": 800,
+      "bytes": 3384,
+      "materials": 1,
+      "heightM": 0.398
+    },
+    {
+      "model": "starfish",
+      "triangles": 148,
+      "budget": 800,
+      "bytes": 3412,
+      "materials": 1,
+      "heightM": 0.184
+    },
+    {
+      "model": "stool",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 4608,
+      "materials": 1,
+      "heightM": 0.445
+    },
+    {
+      "model": "sweet-bun",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2564,
+      "materials": 1,
+      "heightM": 0.17
+    },
+    {
+      "model": "tea-jar-butter",
+      "triangles": 324,
+      "budget": 800,
+      "bytes": 4596,
+      "materials": 1,
+      "heightM": 0.39
+    },
+    {
+      "model": "tea-jar-mint",
+      "triangles": 324,
+      "budget": 800,
+      "bytes": 4580,
+      "materials": 1,
+      "heightM": 0.39
+    },
+    {
+      "model": "tea-jar-rose",
+      "triangles": 324,
+      "budget": 800,
+      "bytes": 4556,
+      "materials": 1,
+      "heightM": 0.39
+    },
+    {
+      "model": "tea-table-butter",
+      "triangles": 156,
+      "budget": 800,
+      "bytes": 3024,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "tea-table-mint",
+      "triangles": 156,
+      "budget": 800,
+      "bytes": 3040,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "tea-table-rose",
+      "triangles": 156,
+      "budget": 800,
+      "bytes": 3084,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "tide-clock-butter",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2824,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "tide-clock-mint",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2792,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "tide-clock-rose",
+      "triangles": 116,
+      "budget": 800,
+      "bytes": 2808,
+      "materials": 1,
+      "heightM": 0.56
+    },
+    {
+      "model": "tomato-soup",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3068,
+      "materials": 1,
+      "heightM": 0.143
+    },
+    {
+      "model": "tool-axe",
+      "triangles": 64,
+      "budget": 800,
+      "bytes": 2548,
+      "materials": 1,
+      "heightM": 1.054
+    },
+    {
+      "model": "tool-leaf-glider",
+      "triangles": 88,
+      "budget": 800,
+      "bytes": 2404,
+      "materials": 1,
+      "heightM": 0.716
+    },
+    {
+      "model": "tool-net",
+      "triangles": 212,
+      "budget": 800,
+      "bytes": 3916,
+      "materials": 1,
+      "heightM": 1.379
+    },
+    {
+      "model": "tool-oven",
+      "triangles": 88,
+      "budget": 800,
+      "bytes": 2704,
+      "materials": 1,
+      "heightM": 0.96
+    },
+    {
+      "model": "tool-rod",
+      "triangles": 60,
+      "budget": 800,
+      "bytes": 2384,
+      "materials": 1,
+      "heightM": 1.382
+    },
+    {
+      "model": "tool-saucepan",
+      "triangles": 48,
+      "budget": 800,
+      "bytes": 2280,
+      "materials": 1,
+      "heightM": 0.183
+    },
+    {
+      "model": "tool-shovel",
+      "triangles": 68,
+      "budget": 800,
+      "bytes": 2120,
+      "materials": 1,
+      "heightM": 1.245
+    },
+    {
+      "model": "tool-watering-can",
+      "triangles": 240,
+      "budget": 800,
+      "bytes": 4424,
+      "materials": 1,
+      "heightM": 0.359
+    },
+    {
+      "model": "tool-workbench",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4524,
+      "materials": 1,
+      "heightM": 0.965
+    },
+    {
+      "model": "toy-train-butter",
+      "triangles": 360,
+      "budget": 800,
+      "bytes": 3796,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "toy-train-mint",
+      "triangles": 360,
+      "budget": 800,
+      "bytes": 3788,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "toy-train-rose",
+      "triangles": 360,
+      "budget": 800,
+      "bytes": 3780,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "toy-whale-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3012,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "toy-whale-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3008,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "toy-whale-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3016,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "trail-sign",
+      "triangles": 280,
+      "budget": 800,
+      "bytes": 3848,
+      "materials": 1,
+      "heightM": 1.05
+    },
+    {
+      "model": "tree-1",
+      "triangles": 172,
+      "budget": 800,
+      "bytes": 2696,
+      "materials": 1,
+      "heightM": 2.26
+    },
+    {
+      "model": "tree-2",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2908,
+      "materials": 1,
+      "heightM": 2.67
+    },
+    {
+      "model": "tree-3",
+      "triangles": 172,
+      "budget": 800,
+      "bytes": 2684,
+      "materials": 1,
+      "heightM": 2.64
+    },
+    {
+      "model": "tree-4",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2856,
+      "materials": 1,
+      "heightM": 3.05
+    },
+    {
+      "model": "tree-5",
+      "triangles": 172,
+      "budget": 800,
+      "bytes": 2672,
+      "materials": 1,
+      "heightM": 3.02
+    },
+    {
+      "model": "turnip",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 2540,
+      "materials": 1,
+      "heightM": 0.374
+    },
+    {
+      "model": "vase-butter",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4184,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "vase-mint",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4280,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "vase-rose",
+      "triangles": 248,
+      "budget": 800,
+      "bytes": 4032,
+      "materials": 1,
+      "heightM": 0.334
+    },
+    {
+      "model": "wall-hutch-butter",
+      "triangles": 464,
+      "budget": 800,
+      "bytes": 5980,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "wall-hutch-mint",
+      "triangles": 464,
+      "budget": 800,
+      "bytes": 5956,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "wall-hutch-rose",
+      "triangles": 464,
+      "budget": 800,
+      "bytes": 5960,
+      "materials": 1,
+      "heightM": 1.045
+    },
+    {
+      "model": "window-seat-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4296,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "window-seat-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4284,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "window-seat-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 4244,
+      "materials": 1,
+      "heightM": 0.695
+    },
+    {
+      "model": "wooden-bird-butter",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3016,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "wooden-bird-mint",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3016,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "wooden-bird-rose",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3024,
+      "materials": 1,
+      "heightM": 0.53
+    },
+    {
+      "model": "woven-mat-butter",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3320,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "woven-mat-mint",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3380,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "woven-mat-rose",
+      "triangles": 176,
+      "budget": 800,
+      "bytes": 3136,
+      "materials": 1,
+      "heightM": 0.061
+    },
+    {
+      "model": "writing-table-butter",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3620,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "writing-table-mint",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3540,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "writing-table-rose",
+      "triangles": 200,
+      "budget": 800,
+      "bytes": 3712,
+      "materials": 1,
+      "heightM": 0.745
+    },
+    {
+      "model": "yam",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 2992,
+      "materials": 1,
+      "heightM": 0.459
+    }
+  ]
+}

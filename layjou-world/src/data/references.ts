@@ -1,0 +1,93 @@
+import type { Manifest } from './schemas';
+import type { GameData } from './index';
+
+export interface ReferenceIssue {
+  severity: 'error' | 'warning';
+  file: string;
+  message: string;
+}
+
+const ASSET_PREFIXES = ['model.', 'icon.', 'audio.', 'texture.', 'ui.'];
+
+/** Collects every string that looks like an asset id, with its JSON path. */
+function collectAssetRefs(value: unknown, path: string, out: Array<[string, string]>): void {
+  if (typeof value === 'string') {
+    if (ASSET_PREFIXES.some((p) => value.startsWith(p))) out.push([path, value]);
+  } else if (Array.isArray(value)) {
+    value.forEach((v, i) => collectAssetRefs(v, `${path}[${i}]`, out));
+  } else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) collectAssetRefs(v, `${path}.${k}`, out);
+  }
+}
+
+/**
+ * Cross-file validation: every asset id must exist in the manifest and every gameplay id
+ * (item, npc, quest, dialogue, event) must resolve. Run in tests and at boot in dev builds.
+ */
+export function checkReferences(data: GameData, manifest: Manifest): ReferenceIssue[] {
+  const issues: ReferenceIssue[] = [];
+  const err = (file: string, message: string) => issues.push({ severity: 'error', file, message });
+  const warn = (file: string, message: string) => issues.push({ severity: 'warning', file, message });
+  const assets = new Map(manifest.assets.map((a) => [a.id, a]));
+
+  const refs: Array<[string, string]> = [];
+  const { palette: _palette, ...withAssets } = data;
+  collectAssetRefs(withAssets, 'data', refs);
+  for (const [path, id] of refs) if (!assets.has(id)) err(path, `unknown asset id ${id}`);
+
+  for (const a of manifest.assets)
+    for (const dep of a.dependencies) if (!assets.has(dep)) err('manifest.json', `${a.id} depends on unknown ${dep}`);
+  for (const [zone, ids] of Object.entries(manifest.zones))
+    for (const id of ids) if (!assets.has(id)) err('manifest.json', `zone ${zone} lists unknown ${id}`);
+
+  const items = new Set(data.items.map((i) => i.id));
+  const npcs = new Set(data.npcs.map((n) => n.id));
+  const quests = new Set(data.quests.map((q) => q.id));
+  const events = new Set(data.events.map((e) => e.id));
+  const dlgFr = new Set(data.dialogues.fr.map((d) => d.id));
+  const dlgEn = new Set(data.dialogues.en.map((d) => d.id));
+
+  for (const r of data.recipes) {
+    for (const i of r.inputs) if (!items.has(i.item)) err('recipes.json', `${r.id}: unknown input ${i.item}`);
+    if (!items.has(r.result)) err('recipes.json', `${r.id}: unknown result ${r.result}`);
+  }
+  for (const q of data.quests) {
+    if (!npcs.has(q.giver)) err('quests.json', `${q.id}: unknown giver ${q.giver}`);
+    if (!items.has(q.item)) err('quests.json', `${q.id}: unknown item ${q.item}`);
+    if (!items.has(q.reward)) err('quests.json', `${q.id}: unknown reward ${q.reward}`);
+  }
+  for (const n of data.npcs) {
+    for (const g of n.favoriteGifts) if (!items.has(g)) err('npcs.json', `${n.id}: unknown gift ${g}`);
+    if (!dlgFr.has(n.dialogue) || !dlgEn.has(n.dialogue)) err('npcs.json', `${n.id}: dialogue ${n.dialogue} missing in fr or en`);
+  }
+  for (const e of data.events) {
+    if (!quests.has(e.quest)) err('events.json', `${e.id}: unknown quest ${e.quest}`);
+    if (!dlgFr.has(e.dialogue)) err('events.json', `${e.id}: unknown dialogue ${e.dialogue}`);
+  }
+  for (const id of dlgFr) if (!dlgEn.has(id)) err('dialogues/en.json', `missing translation ${id}`);
+  for (const id of dlgEn) if (!dlgFr.has(id)) err('dialogues/fr.json', `missing translation ${id}`);
+  for (const lang of ['fr', 'en'] as const)
+    for (const d of data.dialogues[lang]) if (!npcs.has(d.speaker)) err(`dialogues/${lang}.json`, `${d.id}: unknown speaker ${d.speaker}`);
+
+  for (const zone of Object.values(data.zones)) {
+    const file = `zones/${zone.id}.json`;
+    for (const t of zone.triggers) if (!events.has(t.event)) err(file, `unknown event ${t.event}`);
+    for (const n of zone.npcs) if (!npcs.has(n.npc)) err(file, `unknown npc ${n.npc}`);
+    const preload = new Set(manifest.zones[zone.id] ?? []);
+    for (const p of [...zone.props, ...zone.npcs, ...zone.pointsOfInterest])
+      if (!preload.has(p.model)) warn(file, `${p.model} is not in the manifest preload list of ${zone.id}`);
+    for (const ch of zone.splatChannels)
+      if (!data.engine.terrain.channelColors[ch]) err('engine.json', `no color for splat channel ${ch}`);
+  }
+
+  const chars = new Map(data.characters.map((c) => [c.id, c]));
+  for (const n of data.npcs) {
+    const c = chars.get(n.id);
+    if (!c) warn('npcs.json', `${n.id} absent from design/characters.json`);
+    else if (c.name !== n.name || c.biome !== n.biome) warn('npcs.json', `${n.id} differs from design/characters.json`);
+  }
+  for (const color of Object.values(data.engine.terrain.channelColors))
+    if (!data.palette[color]) err('engine.json', `palette color ${color} does not exist`);
+  if (!assets.has(data.engine.player.model)) err('engine.json', `unknown player model ${data.engine.player.model}`);
+  return issues;
+}

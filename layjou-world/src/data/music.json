@@ -1,0 +1,162 @@
+[
+  {
+    "id": "tide-melody",
+    "sound": "audio.tide-melody.ogg",
+    "fallback": "audio.tide-melody.aac",
+    "tempo": 90,
+    "key": "C major",
+    "bars": 24,
+    "seconds": 64,
+    "loopSamples": [
+      0,
+      3072000
+    ],
+    "masterLUFS": -16.0,
+    "biome": "beach",
+    "period": "day",
+    "contexts": [
+      "beach-day",
+      "menu"
+    ]
+  },
+  {
+    "id": "moon-tide",
+    "sound": "audio.moon-tide.ogg",
+    "fallback": "audio.moon-tide.aac",
+    "biome": "beach",
+    "period": "night",
+    "contexts": [
+      "beach-night",
+      "cabin"
+    ],
+    "key": "D major",
+    "tempo": 80,
+    "bars": 24,
+    "seconds": 72.0,
+    "loopSamples": [
+      0,
+      3456000
+    ],
+    "masterLUFS": -16.0
+  },
+  {
+    "id": "spore-waltz",
+    "sound": "audio.spore-waltz.ogg",
+    "fallback": "audio.spore-waltz.aac",
+    "biome": "forest",
+    "period": "day",
+    "contexts": [
+      "forest-day",
+      "kitchen"
+    ],
+    "key": "F major",
+    "tempo": 88,
+    "bars": 24,
+    "seconds": 65.45454166666667,
+    "loopSamples": [
+      0,
+      3141818
+    ],
+    "masterLUFS": -16.0
+  },
+  {
+    "id": "lantern-glen",
+    "sound": "audio.lantern-glen.ogg",
+    "fallback": "audio.lantern-glen.aac",
+    "biome": "forest",
+    "period": "night",
+    "contexts": [
+      "forest-night",
+      "cabin"
+    ],
+    "key": "A major",
+    "tempo": 72,
+    "bars": 24,
+    "seconds": 80.0,
+    "loopSamples": [
+      0,
+      3840000
+    ],
+    "masterLUFS": -16.0
+  },
+  {
+    "id": "kite-path",
+    "sound": "audio.kite-path.ogg",
+    "fallback": "audio.kite-path.aac",
+    "biome": "mountain",
+    "period": "day",
+    "contexts": [
+      "mountain-day",
+      "menu"
+    ],
+    "key": "G major",
+    "tempo": 84,
+    "bars": 24,
+    "seconds": 68.5714375,
+    "loopSamples": [
+      0,
+      3291429
+    ],
+    "masterLUFS": -16.0
+  },
+  {
+    "id": "star-summit",
+    "sound": "audio.star-summit.ogg",
+    "fallback": "audio.star-summit.aac",
+    "biome": "mountain",
+    "period": "night",
+    "contexts": [
+      "mountain-night",
+      "cabin"
+    ],
+    "key": "E major",
+    "tempo": 76,
+    "bars": 24,
+    "seconds": 75.78947916666667,
+    "loopSamples": [
+      0,
+      3637895
+    ],
+    "masterLUFS": -16.0
+  },
+  {
+    "id": "painted-wheel",
+    "sound": "audio.painted-wheel.ogg",
+    "fallback": "audio.painted-wheel.aac",
+    "biome": "park",
+    "period": "day",
+    "contexts": [
+      "park-day",
+      "menu"
+    ],
+    "key": "D major",
+    "tempo": 94,
+    "bars": 24,
+    "seconds": 61.276604166666665,
+    "loopSamples": [
+      0,
+      2941277
+    ],
+    "masterLUFS": -16.0
+  },
+  {
+    "id": "quiet-midway",
+    "sound": "audio.quiet-midway.ogg",
+    "fallback": "audio.quiet-midway.aac",
+    "biome": "park",
+    "period": "night",
+    "contexts": [
+      "park-night",
+      "kitchen"
+    ],
+    "key": "Bb major",
+    "tempo": 78,
+    "bars": 24,
+    "seconds": 73.84614583333334,
+    "loopSamples": [
+      0,
+      3544615
+    ],
+    "masterLUFS": -16.0
+  }
+]

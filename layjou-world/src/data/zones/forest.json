@@ -1,0 +1,320 @@
+{
+  "id": "forest",
+  "terrainMeters": {
+    "width": 64,
+    "depth": 64,
+    "height": 6
+  },
+  "placementHeight": "offset-from-terrain",
+  "atlas": "texture.forest-atlas",
+  "heightmap": "texture.forest-height",
+  "splat": "texture.forest-splat",
+  "splatChannels": [
+    "shore",
+    "soil",
+    "grass",
+    "stone"
+  ],
+  "music": "audio.spore-waltz.ogg",
+  "nightMusic": "audio.lantern-glen.ogg",
+  "ambience": "audio.birds.ogg",
+  "props": [
+    {
+      "model": "model.tree-1",
+      "icon": "icon.tree-1",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.tree-2",
+      "icon": "icon.tree-2",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.tree-3",
+      "icon": "icon.tree-3",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4.4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.tree-4",
+      "icon": "icon.tree-4",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -1.6000000000000014,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.tree-5",
+      "icon": "icon.tree-5",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1.1999999999999993,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.flower-1",
+      "icon": "icon.flower-1",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.flower-2",
+      "icon": "icon.flower-2",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6.799999999999997,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.flower-3",
+      "icon": "icon.flower-3",
+      "sound": "audio.collect.ogg",
+      "position": [
+        9.599999999999998,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.flower-4",
+      "icon": "icon.flower-4",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.flower-5",
+      "icon": "icon.flower-5",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.flower-6",
+      "icon": "icon.flower-6",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4.4,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.flower-7",
+      "icon": "icon.flower-7",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -1.6000000000000014,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.flower-8",
+      "icon": "icon.flower-8",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1.1999999999999993,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.mushroom-1",
+      "icon": "icon.mushroom-1",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.mushroom-2",
+      "icon": "icon.mushroom-2",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6.799999999999997,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.mushroom-3",
+      "icon": "icon.mushroom-3",
+      "sound": "audio.collect.ogg",
+      "position": [
+        9.599999999999998,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.mushroom-4",
+      "icon": "icon.mushroom-4",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        16
+      ]
+    },
+    {
+      "model": "model.bush-1",
+      "icon": "icon.bush-1",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        16
+      ]
+    },
+    {
+      "model": "model.bush-2",
+      "icon": "icon.bush-2",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4.4,
+        0,
+        16
+      ]
+    },
+    {
+      "model": "model.lily-1",
+      "icon": "icon.lily-1",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -1.6000000000000014,
+        0,
+        16
+      ]
+    },
+    {
+      "model": "model.dusk-wing",
+      "icon": "icon.dusk-wing",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1.1999999999999993,
+        0,
+        16
+      ]
+    },
+    {
+      "model": "model.lemon-wing",
+      "icon": "icon.lemon-wing",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        16
+      ]
+    },
+    {
+      "model": "model.petal-wing",
+      "icon": "icon.petal-wing",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6.799999999999997,
+        0,
+        16
+      ]
+    },
+    {
+      "model": "model.dew-wing",
+      "icon": "icon.dew-wing",
+      "sound": "audio.collect.ogg",
+      "position": [
+        9.599999999999998,
+        0,
+        16
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "npc": "sivelle",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "model": "model.sivelle",
+      "icon": "icon.sivelle",
+      "sound": "audio.sivelle-blip.ogg"
+    },
+    {
+      "npc": "orlune",
+      "position": [
+        5,
+        0,
+        -4
+      ],
+      "model": "model.orlune",
+      "icon": "icon.orlune",
+      "sound": "audio.orlune-blip.ogg"
+    }
+  ],
+  "pointsOfInterest": [
+    {
+      "id": "mushroom-4",
+      "position": [
+        -10,
+        0,
+        16
+      ],
+      "model": "model.mushroom-4",
+      "icon": "icon.mushroom-4",
+      "sound": "audio.collect.ogg"
+    }
+  ],
+  "triggers": [
+    {
+      "event": "meet-sivelle",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "radius": 2
+    },
+    {
+      "event": "meet-orlune",
+      "position": [
+        5,
+        0,
+        -4
+      ],
+      "radius": 2
+    }
+  ]
+}

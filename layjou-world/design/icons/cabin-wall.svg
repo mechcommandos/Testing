@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<polygon points="18.04,103.06 17.29,102.05 16.26,100.99" fill="#d6c5ad"/>
+<polygon points="17.29,102.05 18.04,103.06 107.94,117.99" fill="#d1c1a9"/>
+<polygon points="16.26,100.99 17.29,102.05 16.26,11.71" fill="#eddabf"/>
+<polygon points="18.04,103.06 108.68,119.00 107.94,117.99" fill="#d1c1a9"/>
+<polygon points="107.94,117.99 17.29,12.77 17.29,102.05" fill="#ebd9be"/>
+<polygon points="17.29,102.05 17.29,12.77 16.26,11.71" fill="#eddabf"/>
+<polygon points="108.68,119.00 110.47,117.56 107.94,117.99" fill="#d1c1a9"/>
+<polygon points="18.04,10.27 19.32,9.00 17.53,10.44" fill="#f0ddc2"/>
+<polygon points="16.26,11.71 18.04,10.27 17.53,10.44" fill="#f0ddc2"/>
+<polygon points="17.29,12.77 18.04,10.27 16.26,11.71" fill="#f9e6c9"/>
+<polygon points="111.74,116.29 110.47,28.28 110.47,117.56" fill="#d1c1a9"/>
+<polygon points="107.94,117.99 110.47,117.56 107.94,28.71" fill="#dac9b0"/>
+<polygon points="19.32,9.00 18.04,10.27 109.96,24.94" fill="#efddc1"/>
+<polygon points="107.94,28.71 17.29,12.77 107.94,117.99" fill="#ebd9be"/>
+<polygon points="18.04,10.27 17.29,12.77 108.68,26.21" fill="#f9e5c9"/>
+<polygon points="111.74,27.01 110.47,28.28 111.74,116.29" fill="#d1c1a9"/>
+<polygon points="107.94,28.71 110.47,117.56 110.47,28.28" fill="#dac9b0"/>
+<polygon points="109.96,24.94 18.04,10.27 108.68,26.21" fill="#efddc1"/>
+<polygon points="108.68,26.21 17.29,12.77 107.94,28.71" fill="#f9e5c9"/>
+<polygon points="111.74,27.01 109.96,24.94 110.47,28.28" fill="#ddccb3"/>
+<polygon points="109.96,24.94 108.68,26.21 110.47,28.28" fill="#ddccb3"/>
+<polygon points="108.68,26.21 107.94,28.71 110.47,28.28" fill="#ead8bd"/>
+</svg>

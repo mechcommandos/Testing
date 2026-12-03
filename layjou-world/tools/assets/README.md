@@ -1,0 +1,27 @@
+# Layjou World asset pipeline
+
+Run `npm run assets:build` at the repository root. This builds the four biomes, exports the Draco GLBs, synthesizes the sound library, writes gameplay data and streaming indexes, renders the two contact sheets, then validates the resulting files. Individual stages are listed in package.json.
+
+## Installation
+Use Node 22.18+ and Blender 4.5.16 LTS. The tested host uses Node 26.13.1. Install Blender with Python, NumPy, glTF and Audaspace. Put its executable on PATH or set BLENDER_BIN. Windows also supports a Blender MSIX extracted into .tools with the executable at .tools/Blender/blender.exe. The offline build requires no npm packages. Polygon rasterization, PNG writing, FBM generation and BS.1770 filtering are implemented with Python and NumPy.
+
+Install FFmpeg and add ffmpeg to PATH for CLI encoding. With no executable, Audaspace uses Blender's FFmpeg libraries. Each PCM master in .cache generates two assets: OGG/Vorbis for looping and AAC as a fallback. The score generator wraps note tails before gated K-weighted normalization to −16 LUFS. Loop sample boundaries, tempo, key and contexts are in src/data/music.json. AAC playback must account for encoder delay. The eight music tracks cover four day/night pairs. Cabin, kitchen and menu reuse named tracks in those pairs.
+
+Blender applies Draco compression and 14-bit position quantization. Sorting triangle triples before encoding keeps their winding and produces stable hashes. assets:optimize repacks the shared atlas out of the model buffers. The gltf-transform CLI and KTX-Software were unavailable on the build host. The offline profile uses Blender's Draco encoder and PNG atlases (512 × 512). Install Khronos KTX-Software with toktx on PATH or install basisu to also generate mipmapped UASTC KTX2 atlases. Their manifest IDs end in -atlas-gpu and the original PNG remains the portable fallback. For the optional glTF-Transform dedup pass, install @gltf-transform/cli locally or set GLTF_TRANSFORM_CLI to its JavaScript entry point or executable. These optional external-tool paths were unavailable for testing on this host.
+
+## Content and parameters
+- tools/assets/palette.json and common.py define the sRGB palette, fixed seed and noise functions. The splat texture is linear RGBA, weights sum to 255. Heightmaps are 16-bit grayscale. Each biome has ten patterned tiles in its atlas.
+- tools/assets/blender/beach.py contains the geometry helpers and parametric chibi rig. world.py defines collections, poses, tints, park states and modular pieces. Blender exports Y-up meters, with the root on the ground.
+- chibi-base and the five keepers use the same named rigid transform hierarchy. Animation groups contain idle, walk, run, jump, glide, swim, fish and cook. Use the character ID followed by a hyphen and the clothing socket name. Attachment offsets in clothes.json use local glTF meters. Dye vertex colors by multiplying COLOR_0; clone the vertex buffer on an instance before per-character edits.
+- Furniture entries refer to three prebuilt colorways. src/data/cabins.json contains six assembly blueprints. Positions and yaw (radians) place reusable pieces on a 2 m grid. src/data/park-restoration.json pairs the two states of each attraction.
+- Each imported GLB is projected into polygons, written as an SVG under design/icons, then rasterized at 128 × 128. Nine-slice padding and sprite IDs are in src/data/interface.json.
+- Optional image prompts, formats and drop paths are in assets_ai/README.md. Run node tools/assets/import-art.ts to validate and optimize supplied artwork.
+
+## Babylon integration
+Read public/assets/manifest.json and resolve its paths against base. zones maps each biome to its preload IDs, including shared assets. For on-demand downloads follow each asset's dependencies. Serve GLBs and textures at the provided relative paths. Bundle a Babylon-compatible Draco decoder for offline Capacitor use. Cache runtime materials by biome to share the atlas material across separately loaded models.
+Import createWorldMaterial from src/shaders/materials.js and supply Babylon, the scene, an effect name and {atlas,ramp,palette}. Drive time in seconds and daylight between 0 and 1. Use the outline material on a duplicate mesh. Supply a shoreline mask in the red channel for the water material; the shore splat channel is suitable. The UI sprite padding is measured in source pixels.
+
+## Review and validation
+world-contact-sheet.png compares the four zones; contact-sheet.png retains the original Beach presentation. The validator reads the exported GLBs and manifest, checks triangle, material, pivot, scale, filename and dependency rules, inventory counts, animation and dye channels, then records exact bytes and per-model budgets in design/validation-world.json. Zone sizes include the common manifest and shared assets. Rebuild data and run validation after individual stages that change asset bytes. The earlier Beach-only report in design/validation-beach.json is the original review snapshot.
+
+For playback verification, assets:validate decodes the eight primary OGG files, checks their exact sample counts and measures gated loudness after compression. See design/audio-validation.json. The rendering shaders compiled and linked on the build workstation through OpenGL ES 2 / ANGLE. Real-device frame rate and touch integration require a game client.

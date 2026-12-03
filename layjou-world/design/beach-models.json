@@ -1,0 +1,104 @@
+[
+  {
+    "id": "palm",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "coral",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "shell",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "starfish",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "dune-grass",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "buoy",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "trail-sign",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "bucket",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "stool",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "bench",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "parasol",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "lantern",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "crate",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "pebbles",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "life-ring",
+    "category": "prop",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "shell-cabin",
+    "category": "building",
+    "biome": "beach",
+    "kind": "prop"
+  },
+  {
+    "id": "melo",
+    "category": "character",
+    "biome": "beach",
+    "kind": "prop"
+  }
+]

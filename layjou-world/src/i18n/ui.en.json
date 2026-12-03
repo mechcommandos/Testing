@@ -1,0 +1,14 @@
+{
+  "loading.title": "Layjou World",
+  "loading.assets": "Loading {zone}… {done}/{total}",
+  "loading.error": "The game could not load: {error}",
+  "zone.beach": "the Beach",
+  "zone.forest": "the Forest",
+  "zone.mountain": "the Mountain",
+  "zone.park": "the Park",
+  "debug.fps": "FPS",
+  "debug.drawCalls": "Draw calls",
+  "debug.missing": "Missing assets",
+  "debug.dataIssues": "Data issues",
+  "anim.title": "Character animation"
+}

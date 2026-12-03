@@ -1,0 +1,51 @@
+{
+  "player": {
+    "model": "model.chibi-base",
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "glide",
+      "swim",
+      "fish",
+      "cook"
+    ]
+  },
+  "terrain": {
+    "subdivisions": 128,
+    "channelColors": {
+      "shore": "dune",
+      "sand": "sand",
+      "soil": "bark",
+      "grass": "mint",
+      "stone": "stone"
+    }
+  },
+  "water": {
+    "beach": {
+      "levelRatio": 0.08
+    },
+    "forest": {
+      "levelRatio": 0.06
+    },
+    "mountain": {
+      "levelRatio": 0.05
+    },
+    "park": {
+      "levelRatio": 0.06
+    }
+  },
+  "camera": {
+    "radius": 7,
+    "beta": 1.15,
+    "minRadius": 3,
+    "maxRadius": 22
+  },
+  "render": {
+    "maxDevicePixelRatio": 2,
+    "drawCallBudget": 150,
+    "toonRamp": "texture.toon-ramp",
+    "clearColor": "sky"
+  }
+}

@@ -1,0 +1,13 @@
+.cache/
+__pycache__/
+node_modules/
+.tools/
+*.blend1
+dist/
+test-results/
+playwright-report/
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/

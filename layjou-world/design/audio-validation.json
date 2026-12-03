@@ -1,0 +1,58 @@
+[
+  {
+    "id": "tide-melody",
+    "decodedLUFS": -16.01,
+    "sampleRate": 48000,
+    "loopFrames": 3072000,
+    "boundaryStep": 0.00309
+  },
+  {
+    "id": "moon-tide",
+    "decodedLUFS": -15.99,
+    "sampleRate": 48000,
+    "loopFrames": 3456000,
+    "boundaryStep": 0.00017
+  },
+  {
+    "id": "spore-waltz",
+    "decodedLUFS": -15.98,
+    "sampleRate": 48000,
+    "loopFrames": 3141818,
+    "boundaryStep": 0.00173
+  },
+  {
+    "id": "lantern-glen",
+    "decodedLUFS": -16.0,
+    "sampleRate": 48000,
+    "loopFrames": 3840000,
+    "boundaryStep": 0.00104
+  },
+  {
+    "id": "kite-path",
+    "decodedLUFS": -15.97,
+    "sampleRate": 48000,
+    "loopFrames": 3291429,
+    "boundaryStep": 0.00195
+  },
+  {
+    "id": "star-summit",
+    "decodedLUFS": -15.99,
+    "sampleRate": 48000,
+    "loopFrames": 3637895,
+    "boundaryStep": 0.00116
+  },
+  {
+    "id": "painted-wheel",
+    "decodedLUFS": -15.99,
+    "sampleRate": 48000,
+    "loopFrames": 2941277,
+    "boundaryStep": 0.00157
+  },
+  {
+    "id": "quiet-midway",
+    "decodedLUFS": -15.99,
+    "sampleRate": 48000,
+    "loopFrames": 3544615,
+    "boundaryStep": 0.0001
+  }
+]

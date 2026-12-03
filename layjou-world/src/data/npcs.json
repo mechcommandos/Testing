@@ -1,0 +1,127 @@
+[
+  {
+    "id": "melo",
+    "name": "Mélo",
+    "shape": "otter",
+    "biome": "beach",
+    "species": "otter automaton",
+    "personality": "Patient tinkerer",
+    "colors": [
+      "wood",
+      "lagoon",
+      "cream",
+      "ink",
+      "candy"
+    ],
+    "likes": [
+      "quiet tides"
+    ],
+    "favoriteGifts": [
+      "shell"
+    ],
+    "model": "model.melo",
+    "icon": "icon.melo",
+    "sound": "audio.melo-blip.ogg",
+    "dialogue": "melo-welcome"
+  },
+  {
+    "id": "sivelle",
+    "name": "Sivelle",
+    "shape": "fox",
+    "biome": "forest",
+    "species": "fox automaton",
+    "personality": "Curious seed archivist",
+    "colors": [
+      "peach",
+      "sage",
+      "cream",
+      "ink",
+      "candy"
+    ],
+    "likes": [
+      "fern spores"
+    ],
+    "favoriteGifts": [
+      "plum"
+    ],
+    "model": "model.sivelle",
+    "icon": "icon.sivelle",
+    "sound": "audio.sivelle-blip.ogg",
+    "dialogue": "sivelle-welcome"
+  },
+  {
+    "id": "nuvin",
+    "name": "Nuvin",
+    "shape": "hare",
+    "biome": "mountain",
+    "species": "hare automaton",
+    "personality": "Shy cloud observer",
+    "colors": [
+      "cream",
+      "lavender",
+      "cream",
+      "ink",
+      "candy"
+    ],
+    "likes": [
+      "misty mornings"
+    ],
+    "favoriteGifts": [
+      "carrot"
+    ],
+    "model": "model.nuvin",
+    "icon": "icon.nuvin",
+    "sound": "audio.nuvin-blip.ogg",
+    "dialogue": "nuvin-welcome"
+  },
+  {
+    "id": "orlune",
+    "name": "Orlune",
+    "shape": "owl",
+    "biome": "forest",
+    "species": "owl automaton",
+    "personality": "Thoughtful astronomer",
+    "colors": [
+      "plum",
+      "mint",
+      "cream",
+      "ink",
+      "candy"
+    ],
+    "likes": [
+      "starlit clearings"
+    ],
+    "favoriteGifts": [
+      "fig"
+    ],
+    "model": "model.orlune",
+    "icon": "icon.orlune",
+    "sound": "audio.orlune-blip.ogg",
+    "dialogue": "orlune-welcome"
+  },
+  {
+    "id": "pibou",
+    "name": "Pibou",
+    "shape": "puffin",
+    "biome": "park",
+    "species": "puffin automaton",
+    "personality": "Cheerful ride mechanic",
+    "colors": [
+      "ink",
+      "coral",
+      "cream",
+      "ink",
+      "candy"
+    ],
+    "likes": [
+      "painted wheels"
+    ],
+    "favoriteGifts": [
+      "apricot"
+    ],
+    "model": "model.pibou",
+    "icon": "icon.pibou",
+    "sound": "audio.pibou-blip.ogg",
+    "dialogue": "pibou-welcome"
+  }
+]

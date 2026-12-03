@@ -1,0 +1,64 @@
+import { z } from 'zod';
+import * as S from './schemas';
+import { parseData } from './parse';
+
+export { parseData };
+import itemsJson from './items.json';
+import recipesJson from './recipes.json';
+import fishJson from './fish.json';
+import bugsJson from './bugs.json';
+import clothesJson from './clothes.json';
+import furnitureJson from './furniture.json';
+import cabinsJson from './cabins.json';
+import npcsJson from './npcs.json';
+import questsJson from './quests.json';
+import eventsJson from './events.json';
+import parkJson from './park-restoration.json';
+import musicJson from './music.json';
+import soundscapeJson from './soundscape.json';
+import interfaceJson from './interface.json';
+import engineJson from './engine.json';
+import dialoguesFr from './dialogues/fr.json';
+import dialoguesEn from './dialogues/en.json';
+import beachJson from './zones/beach.json';
+import forestJson from './zones/forest.json';
+import mountainJson from './zones/mountain.json';
+import parkZoneJson from './zones/park.json';
+import charactersJson from '../../design/characters.json';
+import paletteJson from '../../tools/assets/palette.json';
+
+export const Palette = z.record(z.string(), z.string().regex(/^#[0-9a-f]{6}$/i));
+
+export function loadGameData() {
+  return {
+    items: parseData('items.json', S.Items, itemsJson),
+    recipes: parseData('recipes.json', S.Recipes, recipesJson),
+    fish: parseData('fish.json', S.FishList, fishJson),
+    bugs: parseData('bugs.json', S.Bugs, bugsJson),
+    clothes: parseData('clothes.json', S.Clothes, clothesJson),
+    furniture: parseData('furniture.json', S.FurnitureList, furnitureJson),
+    cabins: parseData('cabins.json', S.Cabins, cabinsJson),
+    npcs: parseData('npcs.json', S.Npcs, npcsJson),
+    quests: parseData('quests.json', S.Quests, questsJson),
+    events: parseData('events.json', S.GameEvents, eventsJson),
+    parkRestoration: parseData('park-restoration.json', S.ParkRestoration, parkJson),
+    music: parseData('music.json', S.Music, musicJson),
+    soundscape: parseData('soundscape.json', S.Soundscape, soundscapeJson),
+    ui: parseData('interface.json', S.Interface, interfaceJson),
+    engine: parseData('engine.json', S.EngineSettings, engineJson),
+    dialogues: {
+      fr: parseData('dialogues/fr.json', S.Dialogues, dialoguesFr),
+      en: parseData('dialogues/en.json', S.Dialogues, dialoguesEn),
+    },
+    zones: {
+      beach: parseData('zones/beach.json', S.Zone, beachJson),
+      forest: parseData('zones/forest.json', S.Zone, forestJson),
+      mountain: parseData('zones/mountain.json', S.Zone, mountainJson),
+      park: parseData('zones/park.json', S.Zone, parkZoneJson),
+    } satisfies Record<S.BiomeId, S.Zone>,
+    characters: parseData('design/characters.json', S.Characters, charactersJson),
+    palette: parseData('tools/assets/palette.json', Palette, paletteJson),
+  };
+}
+
+export type GameData = ReturnType<typeof loadGameData>;

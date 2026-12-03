@@ -1,0 +1,145 @@
+{
+  "models": 17,
+  "triangles": 9370,
+  "packBytes": 1280885,
+  "assets": 58,
+  "errors": [],
+  "results": [
+    {
+      "model": "bench",
+      "triangles": 648,
+      "budget": 800,
+      "bytes": 8244,
+      "materials": 1,
+      "heightM": 0.88
+    },
+    {
+      "model": "bucket",
+      "triangles": 428,
+      "budget": 800,
+      "bytes": 5924,
+      "materials": 1,
+      "heightM": 0.512
+    },
+    {
+      "model": "buoy",
+      "triangles": 368,
+      "budget": 800,
+      "bytes": 4608,
+      "materials": 1,
+      "heightM": 0.85
+    },
+    {
+      "model": "coral",
+      "triangles": 340,
+      "budget": 800,
+      "bytes": 5124,
+      "materials": 1,
+      "heightM": 0.891
+    },
+    {
+      "model": "crate",
+      "triangles": 432,
+      "budget": 800,
+      "bytes": 6376,
+      "materials": 1,
+      "heightM": 0.52
+    },
+    {
+      "model": "dune-grass",
+      "triangles": 112,
+      "budget": 800,
+      "bytes": 3360,
+      "materials": 1,
+      "heightM": 0.611
+    },
+    {
+      "model": "lantern",
+      "triangles": 436,
+      "budget": 800,
+      "bytes": 6176,
+      "materials": 1,
+      "heightM": 0.693
+    },
+    {
+      "model": "life-ring",
+      "triangles": 192,
+      "budget": 800,
+      "bytes": 3520,
+      "materials": 1,
+      "heightM": 0.13
+    },
+    {
+      "model": "melo",
+      "triangles": 3304,
+      "budget": 6000,
+      "bytes": 45136,
+      "materials": 1,
+      "heightM": 1.725
+    },
+    {
+      "model": "palm",
+      "triangles": 460,
+      "budget": 800,
+      "bytes": 4240,
+      "materials": 1,
+      "heightM": 2.398
+    },
+    {
+      "model": "parasol",
+      "triangles": 36,
+      "budget": 800,
+      "bytes": 2116,
+      "materials": 1,
+      "heightM": 2.05
+    },
+    {
+      "model": "pebbles",
+      "triangles": 144,
+      "budget": 800,
+      "bytes": 2260,
+      "materials": 1,
+      "heightM": 0.378
+    },
+    {
+      "model": "shell-cabin",
+      "triangles": 1534,
+      "budget": 2000,
+      "bytes": 17816,
+      "materials": 1,
+      "heightM": 3.183
+    },
+    {
+      "model": "shell",
+      "triangles": 288,
+      "budget": 800,
+      "bytes": 3108,
+      "materials": 1,
+      "heightM": 0.157
+    },
+    {
+      "model": "starfish",
+      "triangles": 148,
+      "budget": 800,
+      "bytes": 3412,
+      "materials": 1,
+      "heightM": 0.184
+    },
+    {
+      "model": "stool",
+      "triangles": 220,
+      "budget": 800,
+      "bytes": 4608,
+      "materials": 1,
+      "heightM": 0.445
+    },
+    {
+      "model": "trail-sign",
+      "triangles": 280,
+      "budget": 800,
+      "bytes": 3848,
+      "materials": 1,
+      "heightM": 1.05
+    }
+  ]
+}

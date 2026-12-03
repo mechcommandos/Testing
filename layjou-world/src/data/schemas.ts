@@ -1,0 +1,240 @@
+import { z } from 'zod';
+
+/**
+ * Zod schemas for every pipeline-generated file (public/assets/manifest.json and src/data/*.json).
+ * Schemas are strict: an unknown key means the pipeline changed and the code must be reviewed.
+ * Cross-file references (item ids, npc ids, asset ids) are checked in references.ts.
+ */
+
+const assetId = (prefix: string) =>
+  z.string().regex(new RegExp(`^${prefix.replace('.', '\\.')}[a-z0-9-]+(\\.(ogg|aac))?$`), `expected ${prefix}<id>`);
+
+export const ModelId = assetId('model.');
+export const IconId = assetId('icon.');
+export const AudioId = assetId('audio.');
+export const TextureId = assetId('texture.');
+export const UiId = assetId('ui.');
+export const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'expected kebab-case id');
+export const Vec3 = z.tuple([z.number(), z.number(), z.number()]);
+
+export const BiomeId = z.enum(['beach', 'forest', 'mountain', 'park']);
+export type BiomeId = z.infer<typeof BiomeId>;
+
+// ---------- manifest ----------
+export const AssetType = z.enum(['model', 'icon', 'audio', 'texture', 'ui']);
+export type AssetType = z.infer<typeof AssetType>;
+
+export const ManifestAsset = z.strictObject({
+  id: z.string().min(1),
+  path: z.string().min(1),
+  type: AssetType,
+  bytes: z.number().int().nonnegative(),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  biome: z.union([BiomeId, z.literal('shared')]),
+  triangleBudget: z.number().int().nonnegative(),
+  dependencies: z.array(z.string()),
+});
+export type ManifestAsset = z.infer<typeof ManifestAsset>;
+
+export const Manifest = z.strictObject({
+  version: z.number().int().positive(),
+  base: z.string(),
+  initialZone: BiomeId,
+  zones: z.record(BiomeId, z.array(z.string())),
+  assets: z.array(ManifestAsset),
+});
+export type Manifest = z.infer<typeof Manifest>;
+
+// ---------- shared shapes ----------
+const Presentation = {
+  model: ModelId,
+  icon: IconId,
+  sound: AudioId,
+};
+
+// ---------- gameplay data ----------
+/** `kind` is missing on 6 beach collectibles (shell, starfish, bucket, lantern, crate, pebbles): see docs/AUDIT.md. */
+export const ItemKind = z.enum(['food', 'clothes', 'tool', 'fish', 'butterfly']);
+export const Item = z.strictObject({ id: Slug, kind: ItemKind.optional(), ...Presentation });
+export const Items = z.array(Item);
+export type Item = z.infer<typeof Item>;
+
+export const Recipe = z.strictObject({
+  id: Slug,
+  inputs: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })).min(1),
+  result: Slug,
+  ...Presentation,
+});
+export const Recipes = z.array(Recipe);
+export type Recipe = z.infer<typeof Recipe>;
+
+export const Fish = z.strictObject({
+  id: Slug,
+  biome: BiomeId,
+  minLengthCm: z.number().positive(),
+  maxLengthCm: z.number().positive(),
+  ...Presentation,
+}).refine((f) => f.maxLengthCm >= f.minLengthCm, 'maxLengthCm < minLengthCm');
+export const FishList = z.array(Fish);
+export type Fish = z.infer<typeof Fish>;
+
+export const Bug = z.strictObject({
+  id: Slug,
+  biome: BiomeId,
+  time: z.enum(['dawn', 'day', 'dusk', 'night', 'any']),
+  ...Presentation,
+});
+export const Bugs = z.array(Bug);
+export type Bug = z.infer<typeof Bug>;
+
+export const Garment = z.strictObject({
+  id: Slug,
+  socket: z.enum(['head', 'body', 'leg-left', 'leg-right', 'arm-left', 'arm-right']),
+  offset: Vec3,
+  dyeAttribute: z.literal('COLOR_0'),
+  ...Presentation,
+});
+export const Clothes = z.array(Garment);
+export type Garment = z.infer<typeof Garment>;
+
+export const FurnitureVariant = z.strictObject({ color: Slug, ...Presentation });
+export const Furniture = z.strictObject({ id: Slug, ...Presentation, variants: z.array(FurnitureVariant).min(1) });
+export const FurnitureList = z.array(Furniture);
+export type Furniture = z.infer<typeof Furniture>;
+
+export const CabinPart = z.strictObject({
+  model: ModelId,
+  position: Vec3,
+  yaw: z.number(),
+  scale: Vec3.optional(),
+});
+export const Cabin = z.strictObject({
+  id: Slug,
+  gridMeters: z.number().positive(),
+  widthMeters: z.number().positive(),
+  depthMeters: z.number().positive(),
+  ...Presentation,
+  parts: z.array(CabinPart).min(1),
+});
+export const Cabins = z.array(Cabin);
+export type Cabin = z.infer<typeof Cabin>;
+
+export const Npc = z.strictObject({
+  id: Slug,
+  name: z.string().min(1),
+  shape: z.string(),
+  biome: BiomeId,
+  species: z.string(),
+  personality: z.string(),
+  colors: z.array(z.string()),
+  likes: z.array(z.string()),
+  favoriteGifts: z.array(Slug),
+  ...Presentation,
+  dialogue: Slug,
+});
+export const Npcs = z.array(Npc);
+export type Npc = z.infer<typeof Npc>;
+
+export const Character = Npc.omit({ model: true, icon: true, sound: true, dialogue: true });
+export const Characters = z.array(Character);
+
+export const Quest = z.strictObject({
+  id: Slug,
+  giver: Slug,
+  item: Slug,
+  quantity: z.number().int().positive(),
+  reward: Slug,
+  ...Presentation,
+});
+export const Quests = z.array(Quest);
+export type Quest = z.infer<typeof Quest>;
+
+export const GameEvent = z.strictObject({ id: Slug, quest: Slug, dialogue: Slug, ...Presentation });
+export const GameEvents = z.array(GameEvent);
+export type GameEvent = z.infer<typeof GameEvent>;
+
+export const DialogueLine = z.strictObject({ id: Slug, speaker: Slug, text: z.string().min(1), ...Presentation });
+export const Dialogues = z.array(DialogueLine);
+export type DialogueLine = z.infer<typeof DialogueLine>;
+
+export const ParkRestoration = z.array(
+  z.strictObject({
+    id: Slug,
+    ruin: z.strictObject(Presentation),
+    restored: z.strictObject(Presentation),
+  }),
+);
+
+export const Track = z.strictObject({
+  id: Slug,
+  sound: AudioId,
+  fallback: AudioId,
+  tempo: z.number().positive(),
+  key: z.string(),
+  bars: z.number().int().positive(),
+  seconds: z.number().positive(),
+  loopSamples: z.tuple([z.number().int().nonnegative(), z.number().int().positive()]),
+  masterLUFS: z.number(),
+  biome: BiomeId,
+  period: z.enum(['day', 'night']),
+  contexts: z.array(z.string()),
+});
+export const Music = z.array(Track);
+export type Track = z.infer<typeof Track>;
+
+export const Soundscape = z.strictObject({ effects: z.array(AudioId), ambiences: z.array(AudioId) });
+
+const NineSlice = z.strictObject({ texture: UiId, slices: z.tuple([z.number(), z.number(), z.number(), z.number()]) });
+export const Interface = z.strictObject({
+  panel: NineSlice,
+  button: NineSlice,
+  joystick: UiId,
+  thumb: UiId,
+  bar: UiId,
+  fill: UiId,
+  cursor: UiId,
+  inventory: UiId,
+});
+export type Interface = z.infer<typeof Interface>;
+
+export const ZoneProp = z.strictObject({ ...Presentation, position: Vec3 });
+export const Zone = z.strictObject({
+  id: BiomeId,
+  atlas: TextureId,
+  heightmap: TextureId,
+  splat: TextureId,
+  splatChannels: z.tuple([z.string(), z.string(), z.string(), z.string()]),
+  music: AudioId,
+  nightMusic: AudioId,
+  ambience: AudioId,
+  step: AudioId.optional(),
+  water: AudioId.optional(),
+  props: z.array(ZoneProp),
+  npcs: z.array(z.strictObject({ npc: Slug, ...Presentation, position: Vec3 })),
+  pointsOfInterest: z.array(z.strictObject({ id: Slug, ...Presentation, position: Vec3 })),
+  triggers: z.array(z.strictObject({ event: Slug, position: Vec3, radius: z.number().positive() })),
+  terrainMeters: z.strictObject({ width: z.number().positive(), depth: z.number().positive(), height: z.number().positive() }),
+  placementHeight: z.literal('offset-from-terrain'),
+});
+export type Zone = z.infer<typeof Zone>;
+
+/**
+ * Engine settings authored by the dev team (not by the asset pipeline).
+ * Every value here is provisional until the pipeline provides it; see MISSING_ASSETS.md.
+ */
+export const EngineSettings = z.strictObject({
+  player: z.strictObject({ model: ModelId, animations: z.array(z.string()).min(1) }),
+  terrain: z.strictObject({
+    subdivisions: z.number().int().min(16).max(512),
+    channelColors: z.record(z.string(), z.string().regex(/^[a-z]+$/)),
+  }),
+  water: z.record(BiomeId, z.strictObject({ levelRatio: z.number().min(0).max(1) })),
+  camera: z.strictObject({ radius: z.number().positive(), beta: z.number(), minRadius: z.number().positive(), maxRadius: z.number().positive() }),
+  render: z.strictObject({
+    maxDevicePixelRatio: z.number().positive(),
+    drawCallBudget: z.number().int().positive(),
+    toonRamp: TextureId,
+    clearColor: z.string(),
+  }),
+});
+export type EngineSettings = z.infer<typeof EngineSettings>;

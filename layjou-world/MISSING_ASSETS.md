@@ -1,0 +1,71 @@
+# Assets et données manquants
+
+Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu affiche un placeholder (cube rose) ou utilise une valeur provisoire de `src/data/engine.json`. Le HUD de debug compte les assets manquants en temps réel.
+
+État au build actuel (étape 1, scène de la plage) : **0 asset manquant à l'exécution**.
+
+## Corrections de la pipeline (données existantes)
+
+- [ ] `model.chibi-base` et `texture.beach-atlas` : passer en biome `shared` (aujourd'hui `beach`).
+- [ ] `manifest.json` : `base` relatif (`assets/`) ou supprimé.
+- [ ] `clothes.json` : les chaussons n'ont qu'un socket (`leg-left`). Prévoir une attache par pied.
+- [ ] `items.json` : ajouter `kind` à shell, starfish, bucket, lantern, crate, pebbles.
+- [ ] `recipes.json` : ingrédients cohérents avec le nom du plat ; recettes pour les 10 plats qui n'en ont pas (milk-roll, sesame-loaf, rye-bun, ginger-biscuit, honey-cake, oat-cookie, berry-scone, apple-tart, sweet-bun, rice-cake).
+- [ ] `cabins.json` : un modèle et une icône par cabane (les 6 utilisent `shell-cabin`).
+- [ ] `zones/forest|mountain|park.json` : vraie disposition des objets (aujourd'hui en grille régulière), plus une orientation `yaw` pour chaque objet.
+- [ ] Documenter l'orientation des heightmaps et des splat maps (ligne d'image → axe du monde).
+
+## Par étape
+
+### Étape 2 : joueur et contrôles
+- [ ] Animations du rig : `climb`, `dive`, `interact`/`pickup`, `land`, `fall`, plus une animation de coup par outil (filet, hache, pelle, arrosoir).
+- [ ] Sprites mobiles : boutons d'action (sauter, interagir, outil), icône de planeur.
+- [ ] Données de déplacement (vitesses, hauteur de saut, endurance du planeur et de la nage) : sinon valeurs provisoires dans `engine.json`.
+
+### Étape 3 : monde
+- [ ] Niveau d'eau par zone (provisoire : `engine.json > water`).
+- [ ] Couleur ou région d'atlas pour chaque canal de splat (provisoire : `engine.json > terrain.channelColors`).
+- [ ] Surfaces d'escalade (volumes ou tags dans les zones).
+- [ ] Météo par zone et par saison ; durée d'une journée.
+- [ ] Zones de végétation à instancier (densité, modèles) pour l'herbe au vent.
+- [ ] Liaisons entre biomes : portails ou bandes de transition, points d'apparition.
+- [ ] Niveaux de LOD, ou distances de visibilité par catégorie.
+
+### Étape 4 : interactions, inventaire, craft
+- [ ] Objets : noms et descriptions fr/en, prix, taille de pile, rareté, catégorie d'inventaire.
+- [ ] Recettes : station (atelier `tool-workbench`, four `tool-oven`, casserole `tool-saucepan`), durée, distinction entre craft et cuisine.
+- [ ] Outils : action associée, durabilité éventuelle, objets récoltables par outil.
+- [ ] Points de récolte dans les zones (quoi, où, fréquence de réapparition).
+
+### Étape 5 : PNJ, dialogues, amitié, quêtes
+- [ ] Routines horaires par PNJ (lieux, heures).
+- [ ] Graphe de navigation (points de passage) par zone.
+- [ ] Amitié : seuils des 5 niveaux, points par cadeau (aimé, neutre, pas aimé), récompenses par niveau.
+- [ ] Dialogues : plusieurs répliques par PNJ et par niveau d'amitié, réponses au joueur, textes de quête.
+- [ ] Quêtes : étapes, prérequis, déblocage de zones, récompenses variées.
+
+### Étape 6 : cuisine, pêche, collection
+- [ ] Cuisine : fenêtres de timing, nombre d'étapes, sons et icônes par étape.
+- [ ] Poissons : rareté, heure, météo, type d'eau, difficulté. Poissons pour la forêt, la montagne et le parc.
+- [ ] Insectes : rareté, lieux d'apparition. Insectes pour la plage, la montagne et le parc.
+- [ ] Album : catégories, textes de description fr/en.
+
+### Étape 7 : décoration de cabane
+- [ ] Meubles : style (tags), empreinte sur la grille, type (sol, mur, plafond, tapis), prix.
+- [ ] Règles d'apparition des visiteurs selon le style.
+
+### Étape 8 : énigmes, autres biomes
+- [ ] Modèles : plaque de pression, bloc à pousser, cristal (éteint et allumé), porte ou barrière de ruine.
+- [ ] Données d'énigme : disposition, solution, récompense, lien avec la restauration du parc.
+- [ ] `park-restoration.json` : coût de restauration de chaque attraction.
+
+### Étape 12 : UI
+- [ ] Chaînes d'interface fr/en fournies par la pipeline (provisoire : `src/i18n/ui.{fr,en}.json`).
+- [ ] Police de l'interface.
+- [ ] Cadres 9-slice pour la barre de progression (`ui.bar`/`ui.fill` n'ont pas de marges dans `interface.json`).
+
+### Étape 13 : événements saisonniers
+- [ ] `events.json` ne contient que des rencontres. Il faut des événements saisonniers : dates, contenus, objets, décorations, musiques.
+
+### Étape 9 : publication
+- [ ] Logo, écran-titre, splash, icônes iOS et Android (voir `assets_ai/README.md` ; `assets_ai/inbox/` est vide).

@@ -1,0 +1,189 @@
+[
+  {
+    "id": "shell-lantern",
+    "inputs": [
+      {
+        "item": "shell",
+        "count": 3
+      },
+      {
+        "item": "pebbles",
+        "count": 1
+      }
+    ],
+    "result": "lantern",
+    "model": "model.lantern",
+    "icon": "icon.lantern",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "cook-tomato-soup",
+    "inputs": [
+      {
+        "item": "apricot",
+        "count": 1
+      },
+      {
+        "item": "turnip",
+        "count": 1
+      }
+    ],
+    "result": "tomato-soup",
+    "model": "model.tomato-soup",
+    "icon": "icon.tomato-soup",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-herb-stew",
+    "inputs": [
+      {
+        "item": "apple",
+        "count": 1
+      },
+      {
+        "item": "carrot",
+        "count": 1
+      }
+    ],
+    "result": "herb-stew",
+    "model": "model.herb-stew",
+    "icon": "icon.herb-stew",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-peach-compote",
+    "inputs": [
+      {
+        "item": "pear",
+        "count": 1
+      },
+      {
+        "item": "radish",
+        "count": 1
+      }
+    ],
+    "result": "peach-compote",
+    "model": "model.peach-compote",
+    "icon": "icon.peach-compote",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-corn-puree",
+    "inputs": [
+      {
+        "item": "plum",
+        "count": 1
+      },
+      {
+        "item": "beet",
+        "count": 1
+      }
+    ],
+    "result": "corn-puree",
+    "model": "model.corn-puree",
+    "icon": "icon.corn-puree",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-berry-jam",
+    "inputs": [
+      {
+        "item": "melon",
+        "count": 1
+      },
+      {
+        "item": "yam",
+        "count": 1
+      }
+    ],
+    "result": "berry-jam",
+    "model": "model.berry-jam",
+    "icon": "icon.berry-jam",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-pumpkin-soup",
+    "inputs": [
+      {
+        "item": "peach",
+        "count": 1
+      },
+      {
+        "item": "squash",
+        "count": 1
+      }
+    ],
+    "result": "pumpkin-soup",
+    "model": "model.pumpkin-soup",
+    "icon": "icon.pumpkin-soup",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-mint-salad",
+    "inputs": [
+      {
+        "item": "persimmon",
+        "count": 1
+      },
+      {
+        "item": "pepper",
+        "count": 1
+      }
+    ],
+    "result": "mint-salad",
+    "model": "model.mint-salad",
+    "icon": "icon.mint-salad",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-fruit-bowl",
+    "inputs": [
+      {
+        "item": "lemon",
+        "count": 1
+      },
+      {
+        "item": "leek",
+        "count": 1
+      }
+    ],
+    "result": "fruit-bowl",
+    "model": "model.fruit-bowl",
+    "icon": "icon.fruit-bowl",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-noodle-bowl",
+    "inputs": [
+      {
+        "item": "cherry",
+        "count": 1
+      },
+      {
+        "item": "onion",
+        "count": 1
+      }
+    ],
+    "result": "noodle-bowl",
+    "model": "model.noodle-bowl",
+    "icon": "icon.noodle-bowl",
+    "sound": "audio.recipe-ready.ogg"
+  },
+  {
+    "id": "cook-lavender-cream",
+    "inputs": [
+      {
+        "item": "fig",
+        "count": 1
+      },
+      {
+        "item": "garlic",
+        "count": 1
+      }
+    ],
+    "result": "lavender-cream",
+    "model": "model.lavender-cream",
+    "icon": "icon.lavender-cream",
+    "sound": "audio.recipe-ready.ogg"
+  }
+]

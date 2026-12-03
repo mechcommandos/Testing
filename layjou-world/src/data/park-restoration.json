@@ -1,0 +1,93 @@
+[
+  {
+    "id": "wheel",
+    "ruin": {
+      "model": "model.park-wheel-ruin",
+      "icon": "icon.park-wheel-ruin",
+      "sound": "audio.collect.ogg"
+    },
+    "restored": {
+      "model": "model.park-wheel-restored",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio.success.ogg"
+    }
+  },
+  {
+    "id": "carousel",
+    "ruin": {
+      "model": "model.park-carousel-ruin",
+      "icon": "icon.park-carousel-ruin",
+      "sound": "audio.collect.ogg"
+    },
+    "restored": {
+      "model": "model.park-carousel-restored",
+      "icon": "icon.park-carousel-restored",
+      "sound": "audio.success.ogg"
+    }
+  },
+  {
+    "id": "balloon",
+    "ruin": {
+      "model": "model.park-balloon-ruin",
+      "icon": "icon.park-balloon-ruin",
+      "sound": "audio.collect.ogg"
+    },
+    "restored": {
+      "model": "model.park-balloon-restored",
+      "icon": "icon.park-balloon-restored",
+      "sound": "audio.success.ogg"
+    }
+  },
+  {
+    "id": "booth",
+    "ruin": {
+      "model": "model.park-booth-ruin",
+      "icon": "icon.park-booth-ruin",
+      "sound": "audio.collect.ogg"
+    },
+    "restored": {
+      "model": "model.park-booth-restored",
+      "icon": "icon.park-booth-restored",
+      "sound": "audio.success.ogg"
+    }
+  },
+  {
+    "id": "sign",
+    "ruin": {
+      "model": "model.park-sign-ruin",
+      "icon": "icon.park-sign-ruin",
+      "sound": "audio.collect.ogg"
+    },
+    "restored": {
+      "model": "model.park-sign-restored",
+      "icon": "icon.park-sign-restored",
+      "sound": "audio.success.ogg"
+    }
+  },
+  {
+    "id": "fence",
+    "ruin": {
+      "model": "model.park-fence-ruin",
+      "icon": "icon.park-fence-ruin",
+      "sound": "audio.collect.ogg"
+    },
+    "restored": {
+      "model": "model.park-fence-restored",
+      "icon": "icon.park-fence-restored",
+      "sound": "audio.success.ogg"
+    }
+  },
+  {
+    "id": "spinner",
+    "ruin": {
+      "model": "model.park-spinner-ruin",
+      "icon": "icon.park-spinner-ruin",
+      "sound": "audio.collect.ogg"
+    },
+    "restored": {
+      "model": "model.park-spinner-restored",
+      "icon": "icon.park-spinner-restored",
+      "sound": "audio.success.ogg"
+    }
+  }
+]
