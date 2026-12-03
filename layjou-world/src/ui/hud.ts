@@ -2,6 +2,8 @@ import type { Interface } from '../data/schemas';
 import type { ManifestIndex } from '../core/manifest';
 import { t } from '../core/i18n';
 
+const GEAR = '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l3.5 5.2 6.1-1.6 1 6.2 6.2 1-1.6 6.1L44 24l-5.2 3.5 1.6 6.1-6.2 1-1 6.2-6.1-1.6L24 44l-3.5-5.2-6.1 1.6-1-6.2-6.2-1 1.6-6.1L4 24l5.2-3.5-1.6-6.1 6.2-1 1-6.2 6.1 1.6z"/><circle cx="24" cy="24" r="6.5"/></svg>';
+
 /** 9-slice CSS from interface.json (border-image keeps the pipeline sprite corners crisp at any size). */
 export function nineSlice(ui: Interface['panel'], manifest: ManifestIndex): string {
   const [top, right, bottom, left] = ui.slices;
@@ -23,7 +25,7 @@ const css = `
 .lw-spacer{flex:1}
 .lw-top button{pointer-events:auto}
 .lw-hint{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;max-width:min(90vw,720px);text-align:center;font:600 calc(13px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;background:#fff8ebcc;border-radius:10px;padding:4px 10px;pointer-events:none;transition:opacity 1s}
-.lw-btn{min-width:64px;min-height:44px;padding:0 6px;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;background:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.lw-btn{min-width:64px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;background:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .lw-btn[aria-pressed=true]{color:#f268ac}
 .lw-btn:focus-visible{outline:3px solid #f268ac;outline-offset:2px}
 .lw-settings{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#123c6155}
@@ -101,7 +103,9 @@ export class Hud {
 
   /** Re-applies every translated label (after a language change). */
   relabel(): void {
-    this.settingsButton.textContent = `⚙ ${t('button.settings')}`;
+    // Icon only (a cog); the name stays for screen readers and as a tooltip.
+    this.settingsButton.innerHTML = GEAR;
+    this.settingsButton.title = t('button.settings');
     this.settingsButton.setAttribute('aria-label', t('button.settings'));
     if (this.zoneKey) this.zoneChip.textContent = t(this.zoneKey);
     if (this.modeKey) this.modeChip.textContent = t(this.modeKey);

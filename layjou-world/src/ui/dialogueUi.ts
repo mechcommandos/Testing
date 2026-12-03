@@ -42,6 +42,8 @@ export class DialogueBox {
   onChoice: (id: string, quest?: string) => void = () => undefined;
   onGift: (item: string) => void = () => undefined;
   onClose: () => void = () => undefined;
+  /** Called with the text shown for an NPC (read aloud by main when enabled). */
+  onSpeak: (npc: string, text: string) => void = () => undefined;
   current: string | null = null;
 
   constructor(host: HTMLElement, ui: Interface, private readonly manifest: ManifestIndex, private readonly input: InputManager, items: readonly Item[]) {
@@ -118,9 +120,11 @@ export class DialogueBox {
     const body = this.frame(npc, hearts);
     const text = document.createElement('div');
     text.className = 'text';
+    const said: string[] = [];
     for (const l of screen.lines) {
       const p = document.createElement('p');
       p.textContent = tr(l);
+      said.push(p.textContent);
       text.append(p);
     }
     const choices = document.createElement('div');
@@ -128,6 +132,7 @@ export class DialogueBox {
     for (const c of screen.choices) choices.append(this.button(tr({ key: c.key, params: c.params }), () => this.onChoice(c.id, c.quest), c.id));
     body.append(text, choices);
     this.open();
+    this.onSpeak(npc.id, said.join(' '));
   }
 
   /** A single line (reaction) with a "Next" button that returns to the conversation. */
@@ -141,6 +146,7 @@ export class DialogueBox {
     choices.append(this.button(t('choice.next'), next, 'next'));
     body.append(text, choices);
     this.open();
+    this.onSpeak(npc.id, text.textContent ?? '');
   }
 
   pickGift(npc: Npc, hearts: number, owned: Array<{ item: string; count: number }>, back: () => void): void {

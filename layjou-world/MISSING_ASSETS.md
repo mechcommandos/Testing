@@ -112,3 +112,7 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 - [ ] Logo officiel et écran-titre. Provisoire : l'icône (île, palmier, soleil, poisson) est dessinée en code par `tools/pwa/icon.py`, qui produit les icônes PWA, Android (dont l'icône adaptative) et iOS, ainsi que les écrans de démarrage. `npm run icons` les régénère.
 - [ ] Textes de la fiche des stores (description courte et longue fr/en, captures, classification d'âge) et politique de confidentialité (le jeu ne collecte rien, à confirmer).
 - [ ] Hébergeur de layjou.com : le workflow déploie par SSH et rsync (secrets `DEPLOY_*`). À adapter si l'hébergeur impose autre chose (FTP, Netlify…).
+
+### 0.9.1 : outil en main et voix
+- [ ] Os ou point d'attache « main » dans les rigs (`chibi-base.glb`). Provisoire : l'outil est accroché au bas du bras droit, avec une pose réglée à la main par outil dans `engine.json > player.heldTools`.
+- [ ] Voix enregistrées des PNJ (optionnel). Provisoire : synthèse vocale de l'appareil. Le résultat dépend des voix installées. Sur Android, sans moteur de synthèse (Google Speech Services), les dialogues restent muets.

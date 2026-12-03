@@ -8,6 +8,11 @@ test('beach loads with the player, HUD and data intact', async ({ page }) => {
   expect([...(state.missing ?? [])].sort()).toEqual(['model.chibi-base#climb', 'model.chibi-base#dive', 'model.chibi-base#fall']);
   expect(state.issues).toBe(0);
   await expect(page.locator('.lw-top')).toBeVisible();
+  // The settings button is a gear icon only, still named for screen readers.
+  const gear = page.locator('.lw-top .lw-btn').last();
+  await expect(gear.locator('svg')).toBeVisible();
+  await expect(gear).toHaveText('');
+  await expect(gear).toHaveAttribute('aria-label', /.+/);
   await page.waitForTimeout(1000);
   const stats = await page.evaluate(() => window.__layjou?.stats?.());
   expect(stats?.drawCalls).toBeGreaterThan(0);

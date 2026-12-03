@@ -12,6 +12,11 @@ test('meet Mélo, finish "first tide", give a present, friendship grows', async 
   await expect(box).toBeVisible();
   await expect(box).toContainText('Mélo');
   await expect(box).toContainText(/coquillages|shells/);
+  // The line is read aloud with Mélo's own voice profile (platform text-to-speech).
+  await expect.poll(() => page.evaluate(() => window.__layjou!.voice!()?.npc), { timeout: 5000 }).toBe('melo');
+  const spoken = await page.evaluate(() => window.__layjou!.voice!());
+  expect(spoken?.text).toMatch(/coquillages|shells/);
+  expect(spoken?.pitch).toBeGreaterThan(1);
   expect((await page.evaluate(() => window.__layjou!.quests!())).active).toEqual(['first-tide']);
   await expect(page.locator('.lw-quests [data-quest="first-tide"]')).toContainText('0/3');
   await box.locator('[data-choice="bye"]').click();

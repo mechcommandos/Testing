@@ -134,7 +134,7 @@ export class SettingsPanel {
     range('musicVolume', 0, 1, 0.05, 'settings.music');
     range('sfxVolume', 0, 1, 0.05, 'settings.sfx');
 
-    const check = (key: 'invertY' | 'haptics' | 'showDebug', labelKey: string) => {
+    const check = (key: 'invertY' | 'haptics' | 'showDebug' | 'readDialogues', labelKey: string) => {
       const c = document.createElement('input');
       c.type = 'checkbox';
       c.checked = s[key];
@@ -143,6 +143,7 @@ export class SettingsPanel {
     };
     check('invertY', 'settings.invertY');
     check('haptics', 'settings.haptics');
+    check('readDialogues', 'settings.readDialogues');
     check('showDebug', 'settings.debug');
 
     // Step 8: the game save (export, import, start over with a two-tap confirmation).

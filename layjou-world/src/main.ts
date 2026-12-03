@@ -20,6 +20,8 @@ import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Ax
 import { buildBridge, createVertexToon } from './game/world/bridge';
 import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
 import { AdaptiveResolution, resolveLevel } from './core/quality';
+import { HeldTool } from './game/player/heldTool';
+import { SpeechVoice } from './core/voice';
 import { registerServiceWorker } from './core/pwa';
 import { buildUnderwaterSound } from './core/underwaterSound';
 import { FishSchools, UnderwaterView } from './game/world/underwater';
@@ -85,6 +87,8 @@ declare global {
       inventory?: () => { slots: Array<{ item: string; count: number } | null>; equipped: string | null };
       give?: (item: string, count: number) => boolean;
       equip?: (tool: string | null) => boolean;
+      heldTool?: () => { item: string | null; visible: boolean };
+      voice?: () => { npc: string; text: string; voice: number | undefined; pitch: number; rate: number } | null;
       focus?: () => { id: string; kind: string } | null;
       targets?: () => Array<{ id: string; kind: string; x: number; z: number; enabled: boolean }>;
       face?: (x: number, z: number) => void;
@@ -644,6 +648,9 @@ async function boot(): Promise<void> {
     return true;
   };
   itemsHud.onEquip = equip;
+  // The equipped tool in the player's hand (synced every frame: equip, cycling, loading a save, using up).
+  const held = new HeldTool(loader, materials, rig, data.engine.player.heldTools, (id) => itemMap.get(id)?.model);
+  let heldWanted: string | null | undefined;
   bag.onEquip = equip;
   const openBag = () => {
     if (crafting.isOpen || panel.isOpen) return;
@@ -1013,7 +1020,17 @@ async function boot(): Promise<void> {
     }
     dialogue.say(npc, friendship.level(npc.id), { key: `talk.gift.${reaction}`, params: { item: `item.${item}` } }, () => talkTo(npc.id));
   };
-  dialogue.onClose = () => audio!.play(sfx.menuClose);
+  // Spoken dialogues: each NPC reads its lines with its own voice (platform text-to-speech).
+  const speech = new SpeechVoice(data.gameplay.voice, data.npcs.map((n) => n.id));
+  dialogue.onSpeak = (npc, text) => {
+    speech.enabled = settings.readDialogues;
+    if (speech.enabled) void speech.speak(npc, text, getLang());
+  };
+  dialogue.onClose = () => {
+    speech.stop();
+    audio!.play(sfx.menuClose);
+  };
+  state.voice = () => speech.last;
   bus.on('npc:talk', (e) => talkTo(e.npc));
   // Encounter triggers (zones/*.json > triggers, events.json): once per save, start the quest and play the dialogue.
   const encounters = new Map(data.events.map((e) => [e.id, e]));
@@ -1139,6 +1156,7 @@ async function boot(): Promise<void> {
     return ok;
   };
   state.equip = equip;
+  state.heldTool = () => ({ item: held.current, visible: held.visible });
   state.focus = () => (gameplay.focus ? { id: gameplay.focus.id, kind: gameplay.focus.kind } : null);
   state.targets = () => gameplay.allTargets().map(({ id, kind, x, z, enabled }) => ({ id, kind, x, z, enabled }));
   state.face = (x, z) => (player.state.yaw = Math.atan2(x - player.state.pos.x, z - player.state.pos.z));
@@ -1300,6 +1318,11 @@ async function boot(): Promise<void> {
     }
     // Interactions and tools (step 4).
     env.canGlide = inv.has('tool-leaf-glider');
+    if (inv.state.equipped !== heldWanted) {
+      heldWanted = inv.state.equipped;
+      void held.set(heldWanted);
+    }
+    held.setMode(player.state.mode);
     const ps = player.state;
     const canAct = ps.mode === 'ground';
     const focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);

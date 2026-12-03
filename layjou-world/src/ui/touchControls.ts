@@ -56,7 +56,7 @@ const css = `
 .lw-bubble[aria-pressed=true]{transform:translateY(4px) scale(.92);box-shadow:0 2px 0 var(--c3),0 4px 8px #123c6140}
 .lw-bubble .lbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 calc(11px*var(--lw-scale)) system-ui,sans-serif;
   color:#123c61;background:#fff8ebdd;border-radius:8px;padding:1px 6px;pointer-events:none}
-.lw-bubble[data-action=jump]{right:0;bottom:0;width:96px;height:96px;--c1:#ffe48f;--c2:#f2c14e;--c3:#c9962c}
+.lw-bubble[data-action=jump]{right:0;bottom:0;width:96px;height:96px;--c1:#6b7078;--c2:#3d4248;--c3:#22262a}
 .lw-bubble[data-action=interact]{right:102px;bottom:2px;width:74px;height:74px;--c1:#a8e8c2;--c2:#5fc493;--c3:#3c8f68}
 .lw-bubble[data-action=useTool]{right:4px;bottom:102px;width:74px;height:74px;--c1:#ffc2d6;--c2:#f27fa9;--c3:#b94f78}
 .lw-bubble[data-action=dive]{right:88px;bottom:84px;width:60px;height:60px;--c1:#8fe9f0;--c2:#16c3c6;--c3:#0f8c97}

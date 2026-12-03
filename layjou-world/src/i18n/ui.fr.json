@@ -170,5 +170,6 @@
   "quality.auto": "Automatique",
   "quality.low": "Économe",
   "quality.medium": "Équilibrée",
-  "quality.high": "Belle"
+  "quality.high": "Belle",
+  "settings.readDialogues": "Lire les dialogues à voix haute"
 }

@@ -170,5 +170,6 @@
   "quality.auto": "Automatic",
   "quality.low": "Battery saver",
   "quality.medium": "Balanced",
-  "quality.high": "Beautiful"
+  "quality.high": "Beautiful",
+  "settings.readDialogues": "Read dialogues aloud"
 }

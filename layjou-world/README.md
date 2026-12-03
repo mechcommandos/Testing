@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 9)** : [`release/LayjouWorld-0.9.0-etape9-debug.apk`](release/LayjouWorld-0.9.0-etape9-debug.apk)
+- **APK de test (0.9.1)** : [`release/LayjouWorld-0.9.1-debug.apk`](release/LayjouWorld-0.9.1-debug.apk)
 - **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
@@ -32,6 +32,32 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 0.9.1 : outil en main, voix des PNJ, boutons
+
+### Ce qui marche
+- **Outil porté** (`src/game/player/heldTool.ts`) : l'outil équipé apparaît dans la main droite et suit l'animation du bras.
+  - Les rigs de la pipeline sont rigides, sans os de main. L'outil s'accroche donc au bas du bras droit.
+  - Taille, point de prise et inclinaison de chaque outil sont réglés dans `engine.json > player.heldTools`.
+  - L'outil est rangé pendant la nage, la plongée et l'escalade.
+  - Les modèles sont mis en cache : changer d'outil ne coûte rien.
+- **Voix des PNJ** (`src/core/voice.ts`) : le texte des dialogues est lu par le moteur de synthèse vocale de la plateforme.
+  - Web Speech dans le navigateur ; synthèse native sur Android et iOS via `@capacitor-community/text-to-speech`.
+  - Chaque PNJ reçoit une voix différente parmi celles installées dans la langue du jeu. Les voix de femmes passent en premier, puis les voix locales (elles marchent hors ligne). Une voix d'homme n'est utilisée que s'il n'existe aucune autre voix.
+  - Chaque PNJ a aussi sa hauteur et son débit (`gameplay.json > voice.profiles`) : aigus et un peu lents, pour un ton doux d'enfant. Les PNJ restent ainsi distincts même avec une seule voix installée.
+  - La lecture s'arrête quand on ferme le dialogue. Réglage **Lire les dialogues à voix haute**, activé par défaut (réglages v4, migration depuis v3).
+- **Boutons** : le bouton tactile « Sauter » est anthracite ; le bouton des réglages n'est plus qu'une icône d'engrenage (le nom reste lu par les lecteurs d'écran).
+
+### Critères d'acceptation
+- Choisir un outil dans la barre le montre aussitôt dans la main ; il disparaît dans l'eau et revient sur la terre.
+- Parler à Mélo, Sivelle, Nuvin, Orlune ou Pibou lit la réplique avec une voix propre à chacun.
+- Fermer le dialogue coupe la voix. Décocher le réglage rend les dialogues muets.
+- Les draw calls restent ≤ 150 (un outil en main = 1 à 3 draw calls de plus).
+
+### Comment tester
+- `npm test` : 126 tests unitaires, dont l'attribution des voix (`tests/unit/voice.test.ts`).
+- `npm run e2e` : 24 scénarios. `items.spec` vérifie l'outil en main, `npcs.spec` la voix de Mélo, `smoke.spec` le bouton engrenage.
+- Sur téléphone : installer l'APK, équiper chaque outil, parler aux cinq PNJ.
 
 ## Étape 9 : optimisation mobile, PWA, builds et publication
 

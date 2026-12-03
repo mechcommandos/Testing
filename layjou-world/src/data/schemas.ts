@@ -326,6 +326,13 @@ export type CameraSettings = z.infer<typeof CameraSettings>;
 export const EngineSettings = z.strictObject({
   player: z.strictObject({
     model: ModelId,
+    /** Equipped tool shown in the hand (src/game/player/heldTool.ts). */
+    heldTools: z.strictObject({
+      hand: z.string(),
+      grip: z.number().min(0).max(1),
+      hiddenIn: z.array(z.string()),
+      tools: z.record(z.string(), z.strictObject({ length: Positive, pitch: z.number(), yaw: z.number(), roll: z.number() })),
+    }),
     animations: z.array(z.string()).min(1),
     /** Ordered candidates per state: the first clip present in the rig is used. */
     animationMap: z.record(AnimationKey, z.array(z.string()).min(1)),
@@ -568,6 +575,13 @@ export const Gameplay = z.strictObject({
       turnJitter: z.number().min(0),
       individual: z.number().min(0),
     }),
+  }),
+  /** Spoken dialogues (src/core/voice.ts): voice-name hints and a pitch/rate per NPC. */
+  voice: z.strictObject({
+    femaleHints: z.array(z.string()),
+    maleHints: z.array(z.string()),
+    profiles: z.record(z.string(), z.strictObject({ pitch: z.number().min(0.5).max(2), rate: z.number().min(0.5).max(2) })),
+    fallback: z.strictObject({ pitch: z.number().min(0.5).max(2), rate: z.number().min(0.5).max(2) }),
   }),
   /** Step 8: automatic save (debounced after these events, plus a periodic save). */
   save: z.strictObject({ autosaveSeconds: Positive, debounceSeconds: Positive, triggers: z.array(z.string()) }),

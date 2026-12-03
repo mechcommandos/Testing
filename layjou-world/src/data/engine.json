@@ -42,6 +42,53 @@
         "climb",
         "walk"
       ]
+    },
+    "heldTools": {
+      "hand": "arm-right",
+      "grip": 0.22,
+      "hiddenIn": [
+        "swim",
+        "dive",
+        "climb"
+      ],
+      "tools": {
+        "tool-rod": {
+          "length": 0.95,
+          "pitch": 40,
+          "yaw": 0,
+          "roll": 0
+        },
+        "tool-net": {
+          "length": 0.9,
+          "pitch": 18,
+          "yaw": 0,
+          "roll": 0
+        },
+        "tool-shovel": {
+          "length": 0.75,
+          "pitch": 12,
+          "yaw": 0,
+          "roll": 0
+        },
+        "tool-axe": {
+          "length": 0.6,
+          "pitch": 12,
+          "yaw": 90,
+          "roll": 0
+        },
+        "tool-watering-can": {
+          "length": 0.45,
+          "pitch": 0,
+          "yaw": 90,
+          "roll": 0
+        },
+        "tool-leaf-glider": {
+          "length": 0.75,
+          "pitch": 8,
+          "yaw": 0,
+          "roll": 0
+        }
+      }
     }
   },
   "terrain": {
