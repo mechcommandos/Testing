@@ -123,6 +123,21 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     const hasSign = data.zones[z].props.some((p) => p.model === g.travel.sign);
     if (!hasSign && !g.travel.signs[z]) err('gameplay.json', `travel: zone ${z} has no trail sign and no signs.${z} position`);
   }
+  // Archipelago: every zone on the grid, links between side-by-side islands, palette colors.
+  const w = data.engine.world;
+  const cells = w.cells as Record<string, readonly [number, number] | undefined>;
+  for (const z of Object.keys(data.zones)) if (!cells[z]) err('engine.json', `world: zone ${z} has no grid cell`);
+  for (const [a, b] of w.links) {
+    const ca = cells[a];
+    const cb = cells[b];
+    if (!ca || !cb) err('engine.json', `world link ${a}-${b}: unknown zone`);
+    else if (Math.abs(ca[0] - cb[0]) + Math.abs(ca[1] - cb[1]) !== 1) err('engine.json', `world link ${a}-${b}: islands are not side by side`);
+  }
+  const bc = w.bridge.colors;
+  const r = data.engine.terrain.realism;
+  const tints = [...bc.planks, bc.posts, bc.rope, ...bc.flags, r.cliff, r.cliffShade, r.warm, r.cool, r.snow, r.deep, r.haze, r.underwaterHaze, g.underwater.colors.shallow, g.underwater.colors.bright];
+  for (const zr of Object.values(r.zones)) tints.push(...[zr?.cliff, zr?.cliffShade, zr?.warm, zr?.cool].filter((c): c is string => !!c));
+  for (const c of tints) if (!data.palette[c]) err('engine.json', `palette color ${c} does not exist`);
   const rides = new Set(data.parkRestoration.map((r) => r.id));
   for (const [ride, r] of Object.entries(g.park.rides)) {
     if (!rides.has(ride)) err('gameplay.json', `park ride ${ride} is not in park-restoration.json`);

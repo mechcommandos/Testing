@@ -265,6 +265,14 @@ export const VegetationRule = z.strictObject({
   wind: z.boolean(),
   /** Free radius kept around each plant and away from colliders (meters). */
   clearance: z.number().min(0).optional(),
+  /** Groves and meadows: plants only where a smooth noise of this size (meters) passes the threshold. */
+  cluster: z.strictObject({ size: Positive, threshold: z.number().min(0).max(1), invert: z.boolean().optional(), seed: z.number().int().optional() }).optional(),
+  /** Maximum ground slope (rise over run); trees do not grow on cliffs. */
+  maxSlope: Positive.optional(),
+  /** Maximum height above the water (meters). */
+  maxAboveWater: z.number().optional(),
+  /** Floats on the water (lily pads): placed where the ground is 0.1 to `floatDepth` meters under the surface. */
+  floatDepth: Positive.optional(),
 });
 export type VegetationRule = z.infer<typeof VegetationRule>;
 
@@ -335,6 +343,24 @@ export const EngineSettings = z.strictObject({
         speckle: z.number().min(0).max(1),
       }),
     ),
+    /** Realism layer: cliffs, macro tint, snow, seabed, caustics, aerial haze. Zones may override a few keys. */
+    realism: z.strictObject({
+      cliff: PaletteKey,
+      cliffShade: PaletteKey,
+      warm: PaletteKey,
+      cool: PaletteKey,
+      macro: z.number().min(0).max(1),
+      snow: PaletteKey,
+      deep: PaletteKey,
+      caustics: z.number().min(0).max(1),
+      haze: PaletteKey,
+      hazeDensity: z.number().min(0),
+      underwaterHaze: PaletteKey,
+      zones: z.partialRecord(
+        z.enum(['beach', 'forest', 'mountain', 'park']),
+        z.strictObject({ cliff: PaletteKey, cliffShade: PaletteKey, warm: PaletteKey, cool: PaletteKey, macro: z.number().min(0).max(1), snowLine: z.number().min(0).max(1) }).partial(),
+      ),
+    }),
     /** Per-biome overrides of the channel looks (the forest's grass is darker than the beach's). */
     zoneChannels: z.partialRecord(z.enum(['beach', 'forest', 'mountain', 'park']), z.record(z.string(), z.strictObject({ base: PaletteKey, shade: PaletteKey, accent: PaletteKey, ripple: z.number().min(0).max(1), speckle: z.number().min(0).max(1) }))).optional(),
   }),
@@ -363,6 +389,26 @@ export const EngineSettings = z.strictObject({
     sunElevationMax: Positive,
   }),
   weather: WeatherSettings,
+  /** Step 8+: the archipelago (island grid, bridges between linked islands, horizon impostors). */
+  world: z.strictObject({
+    spacing: Positive,
+    cells: z.partialRecord(BiomeId, z.tuple([z.number().int(), z.number().int()])),
+    links: z.array(z.tuple([BiomeId, BiomeId])),
+    bridge: z.strictObject({
+      width: Positive,
+      deckAbove: Positive,
+      ramp: Positive,
+      lateralRange: z.number().min(0),
+      step: Positive,
+      /** A landing must be this far above the water. */
+      margin: z.number().min(0),
+      /** The player arrives this far inside the middle line of the channel. */
+      inset: Positive,
+      colors: z.strictObject({ planks: z.array(PaletteKey).min(1), posts: PaletteKey, rope: PaletteKey, flags: z.array(PaletteKey).min(1) }),
+      lantern: ModelId.optional(),
+    }),
+    impostor: z.strictObject({ subdivisions: z.number().int().min(8).max(256), vegetationDistance: Positive }),
+  }),
   vegetation: z.strictObject({
     chunkSize: Positive,
     maxDistance: Positive,
@@ -480,6 +526,22 @@ export const Gameplay = z.strictObject({
     rides: z.record(Slug, z.strictObject({ needs: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })).min(1) })),
     reward: z.strictObject({ item: Slug, count: z.number().int().positive() }),
     fail: AudioId,
+  }),
+  /** Step 8+: fish schools seen while swimming and diving (fish.json species, scaled from their real length). */
+  underwater: z.strictObject({
+    schools: z.number().int().min(0),
+    schoolSize: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+    spawnRadius: z.tuple([Positive, Positive]),
+    minDepth: Positive,
+    /** Species at least this long swim alone or in pairs. */
+    bigFishCm: Positive,
+    /** Visual exaggeration of the real length, so a 10 cm fish reads on a phone screen. */
+    sizeScale: Positive,
+    speed: Positive,
+    fleeRadius: Positive,
+    /** Yaw that turns the model's head toward +Z. */
+    modelYaw: z.number(),
+    colors: z.strictObject({ shallow: z.string(), bright: z.string() }),
   }),
   /** Step 8: automatic save (debounced after these events, plus a periodic save). */
   save: z.strictObject({ autosaveSeconds: Positive, debounceSeconds: Positive, triggers: z.array(z.string()) }),

@@ -127,7 +127,7 @@ test.describe('gamepad', () => {
     const errors = await boot(page);
     const start = await player(page);
     await page.evaluate(() => ((window as unknown as { __pad: { axes: number[] } }).__pad.axes[1] = -1));
-    await page.waitForTimeout(1200);
+    await waitPlayer(page, `p.anim === 'run' && Math.hypot(p.x - ${start.x}, p.z - ${start.z}) > 2`);
     const moved = await player(page);
     expect(moved.anim).toBe('run');
     expect(Math.hypot(moved.x - start.x, moved.z - start.z)).toBeGreaterThan(2);

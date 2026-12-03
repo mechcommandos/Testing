@@ -488,6 +488,27 @@
     },
     "fail": "audio.menu-focus.ogg"
   },
+  "underwater": {
+    "schools": 5,
+    "schoolSize": [
+      3,
+      7
+    ],
+    "spawnRadius": [
+      4,
+      12
+    ],
+    "minDepth": 1.0,
+    "bigFishCm": 25,
+    "sizeScale": 3,
+    "speed": 0.9,
+    "fleeRadius": 1.8,
+    "modelYaw": 0,
+    "colors": {
+      "shallow": "aqua",
+      "bright": "foam"
+    }
+  },
   "save": {
     "autosaveSeconds": 30,
     "debounceSeconds": 2,

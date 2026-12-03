@@ -26,14 +26,6 @@ const css = `
 .lw-btn{min-width:64px;min-height:44px;padding:0 6px;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;background:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .lw-btn[aria-pressed=true]{color:#f268ac}
 .lw-btn:focus-visible{outline:3px solid #f268ac;outline-offset:2px}
-.lw-touch{position:fixed;inset:0;z-index:8;touch-action:none;user-select:none;-webkit-user-select:none}
-.lw-touch-zone{position:absolute;inset:0}
-.lw-stick{position:absolute;width:112px;height:112px;background-size:100% 100%;opacity:.85;pointer-events:none}
-.lw-thumb{position:absolute;left:32px;top:32px;width:48px;height:48px;background-size:100% 100%;pointer-events:none}
-.lw-buttons{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;grid-template-areas:"i d" "j j";gap:10px;align-items:end}
-.lw-touch-btn{min-width:76px;min-height:56px}
-.lw-touch-btn[data-action=interact]{grid-area:i}.lw-touch-btn[data-action=dive]{grid-area:d}
-.lw-touch-btn.big{grid-area:j;min-height:72px;font-size:calc(17px*var(--lw-scale))}
 .lw-settings{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#123c6155}
 .lw-settings[hidden]{display:none}
 .lw-settings .lw-panel{max-height:86vh;overflow:auto;text-align:left;width:min(92vw,560px)}

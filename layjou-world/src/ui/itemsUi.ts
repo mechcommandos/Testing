@@ -33,8 +33,6 @@ const css = `
 .lw-recipe .in span.miss{color:#d0457f}
 .lw-recipe .in img{width:26px;height:26px}
 .lw-recipe button:disabled{opacity:.45;cursor:default}
-.lw-buttons{grid-template-areas:"t i" "d j"}
-.lw-touch-btn[data-action=useTool]{grid-area:t}
 `;
 
 let styled = false;

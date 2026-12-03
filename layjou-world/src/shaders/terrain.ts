@@ -33,6 +33,9 @@ uniform vec4 ripple, speckle;
 uniform vec3 wetColor, foamColor;
 uniform vec3 lightDir, nightTint;
 uniform float daylight, weatherLight, time, waterLevel, wetHeight, foamWidth, sharpness, patternScale;
+uniform vec2 origin;
+uniform vec3 cliffColor, cliffShade, warmColor, coolColor, snowColor, deepColor, hazeColor, underwaterColor, eye;
+uniform float macroStrength, snowLine, caustics, hazeDensity, underwater;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p){
@@ -48,8 +51,15 @@ vec3 channel(vec3 b, vec3 s, vec3 a, float rip, float spk, float tone, float rip
   return mix(c, a, dots * spk * 3.0);
 }
 
+// Animated caustics: two drifting noise layers, bright where they meet.
+float caustic(vec2 p, float t){
+  vec2 q = p + vec2(t * 0.22, t * 0.15);
+  float a = vnoise(q * 1.4);
+  float b = vnoise(q * 2.3 - vec2(t * 0.31, -t * 0.12) + 5.0);
+  return pow(clamp(1.0 - abs(a - b) * 3.5, 0.0, 1.0), 5.0);
+}
 void main(){
-  vec2 P = vWorld.xz * patternScale;
+  vec2 P = (vWorld.xz - origin) * patternScale;
   float large = fbm(P * 0.18);
   float detail = vnoise(P * 1.7);
   float tone = large * 0.75 + detail * 0.25;
@@ -72,8 +82,29 @@ void main(){
     channel(base2, shade2, accent2, ripple.z, speckle.z, tone, rippleLine, dots) * w.b +
     channel(base3, shade3, accent3, ripple.w, speckle.w, tone, rippleLine, dots) * w.a;
 
+  vec3 n = normalize(vNormal);
+  // Macro variation: warm sunny patches and cool damp hollows, tens of meters wide.
+  float macro = fbm(P * 0.05 + 3.3);
+  c = mix(c, mix(c, warmColor, 0.45), smoothstep(0.58, 0.82, macro) * macroStrength);
+  c = mix(c, mix(c, coolColor, 0.5), smoothstep(0.42, 0.18, macro) * macroStrength);
+  // Fine grain (blades, grit) so close ground never looks flat.
+  c *= 0.965 + 0.05 * vnoise(P * 6.0);
+  // Cliffs: steep slopes show layered rock.
+  float cliff = 1.0 - smoothstep(0.6, 0.8, n.y + (detail - 0.5) * 0.12);
+  vec3 rock = mix(cliffColor, cliffShade, smoothstep(0.35, 0.7, fbm(P * 0.7 + 9.0)));
+  rock *= 1.0 - 0.12 * step(0.55, fract((vWorld.y + large * 0.7) * 1.8));
+  c = mix(c, rock, cliff);
+  // Snow above the snow line (mountain), only where it can settle.
+  float snow = smoothstep(snowLine - 0.5, snowLine + 0.3, vWorld.y + (large - 0.5) * 1.6) * smoothstep(0.5, 0.78, n.y);
+  // Snowfields, not a white sheet: patches that thin out toward their edges.
+  snow *= smoothstep(0.6, 0.72, fbm(P * 0.09 + 21.0));
+  c = mix(c, snowColor, snow);
   // Shoreline: wet sand just above the water, plus a soft animated foam line.
   float above = vWorld.y - waterLevel;
+  // Under the water: sand turns turquoise with depth, caustics dance on the seabed.
+  float depth = max(0.0, -above);
+  c = mix(c, deepColor, clamp(depth / 5.0, 0.0, 0.75));
+  c += caustic(P * 0.8, time) * caustics * exp(-depth * 0.3) * step(0.02, depth);
   float wet = 1.0 - smoothstep(0.0, wetHeight, above);
   c = mix(c, wetColor * 0.92, wet * 0.6);
   float surge = 0.5 + 0.5 * sin(time * 0.9 + large * 6.0);
@@ -81,10 +112,15 @@ void main(){
   c = mix(c, foamColor, foam * 0.75);
 
   // Toon lighting (shared ramp) and a gentle slope shade.
-  vec3 n = normalize(vNormal);
   float l = clamp(dot(n, normalize(lightDir)) * 0.5 + 0.5, 0.0, 0.999);
   vec3 toneRamp = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
   c *= mix(vec3(1.0), toneRamp, 0.28);
   c *= mix(0.86, 1.0, smoothstep(0.55, 0.95, n.y));
-  gl_FragColor = vec4(c * mix(nightTint, vec3(1.0), daylight) * weatherLight, 1.0);
+  vec3 lit = mix(nightTint, vec3(1.0), daylight) * weatherLight;
+  c *= lit;
+  // Aerial perspective: far islands fade into the sky; under water, into turquoise.
+  float dist = length(vWorld - eye);
+  float k = mix((1.0 - exp(-dist * hazeDensity)) * 0.85, 1.0 - exp(-dist * 0.045), underwater);
+  c = mix(c, mix(hazeColor, underwaterColor, underwater) * lit, k);
+  gl_FragColor = vec4(c, 1.0);
 }`;

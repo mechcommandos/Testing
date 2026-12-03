@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 8)** : [`release/LayjouWorld-0.8.0-etape8-debug.apk`](release/LayjouWorld-0.8.0-etape8-debug.apk)
+- **APK de test (étape 8+)** : [`release/LayjouWorld-0.8.1-etape8-debug.apk`](release/LayjouWorld-0.8.1-etape8-debug.apk)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +31,61 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 8+ : archipel, ponts, sols réalistes, poissons, commandes tactiles
+
+![L'archipel vu du ciel : quatre îles reliées par des ponts de corde](release/apercu-archipel.png)
+
+| Plongée et bancs de poissons | Commandes tactiles |
+| --- | --- |
+| ![Plongée](release/apercu-plongee.png) | ![Bulles tactiles](release/apercu-tactile.png) |
+
+### Ce qui marche
+- **Archipel** : les 4 biomes sont des îles sur une grille (`engine.json > world`, espacement 80 m). Les îles voisines sont reliées par un pont de corde généré (`bridge.ts`) : planches de 3 tons, poteaux plantés jusqu'au fond, cordes qui pendent, fanions colorés. Tout le pont = 1 draw call.
+- Le pont est planifié à l'identique depuis les deux îles (traversée la plus courte entre les rivages). Passer le milieu du chenal, à pied sur le pont ou à la nage, emmène sur l'île voisine au même endroit.
+- Les autres îles sont visibles à l'horizon (relief et arbres en versions allégées), et un fond marin relie les îles.
+- **Sols** : grandes taches chaudes et fraîches, grain fin, falaises en strates, plaques de neige sur la montagne, eau qui verdit avec la profondeur, reflets de lumière animés au fond, brume au loin. Les couleurs de chaque biome sont dans `terrain.realism` et `zoneChannels`.
+- **Végétation** : les plantes poussent en bosquets et en clairières (bruit de grappes), avec des contraintes de pente et d'altitude, et des nénuphars qui flottent.
+- **Sous l'eau** : teinte turquoise, rayons de lumière, surface vue d'en dessous, bulles. Des bancs de poissons apparaissent autour du joueur. Il y a 6 espèces issues de `fish.json`, à leur taille réelle multipliée par `sizeScale`. Les petits nagent en banc, les gros (plus de 25 cm) seuls, et tous fuient quand on s'approche.
+- **Commandes tactiles** : des « bulles » rondes comme des bonbons, en arc sous le pouce droit, avec des icônes au lieu du texte.
+  - Bulle jaune : saut. Elle devient une feuille de planeur en l'air quand le planeur est obtenu.
+  - Bulle verte : action. Elle montre ce qu'elle va faire (main, bulle de dialogue, outil, panneau, clé…) et pulse quand quelque chose est à portée.
+  - Bulle rose : outil, avec l'icône de l'outil équipé.
+  - Petite bulle violette : outil suivant.
+  - Goutte turquoise : plonger. Elle n'apparaît que dans l'eau.
+  - Les bulles s'enfoncent quand on appuie et font vibrer le téléphone. Elles respectent les zones sûres et les réglages d'animation réduite.
+
+### Critères d'acceptation
+- Les 4 zones sont reliées entre elles. Un test vérifie que les liens forment un seul archipel et que chaque lien relie deux îles côte à côte.
+- On traverse le pont plage → parc à pied et on arrive dans le parc au même endroit du pont (e2e).
+- En plongée, au moins 8 poissons d'au moins 2 espèces sont visibles (e2e). Ils n'apparaissent pas hors de l'eau.
+- Les boutons tactiles font au moins 44 px, la goutte n'apparaît que dans l'eau, et l'icône d'outil suit l'outil équipé (e2e).
+- Aucune valeur de jeu codée en dur : la grille, les ponts, le réalisme des sols, les poissons et les grappes de végétation sont dans `engine.json` et `gameplay.json`.
+
+### Comment tester
+- Sur ordinateur, marcher vers l'est depuis la cabane jusqu'au pont, puis le traverser : on arrive au parc.
+- Plonger avec `C` dans l'eau profonde.
+- Sur téléphone (ou en mode appareil mobile de Chrome), vérifier que les bulles changent selon le contexte.
+
+```bash
+npm test
+```
+
+```bash
+npm run build && npx playwright test --trace off tests/e2e/archipelago.spec.ts
+```
+
+### Métriques (Chromium logiciel, plage)
+
+| Situation | Draw calls |
+| --- | --- |
+| Plage avec les 3 îles à l'horizon | environ 88 à 100 |
+| Forêt, montagne ou parc | environ 47 à 62 |
+| En plongée avec 22 poissons | environ 100 |
+
+Le budget de 150 draw calls est respecté partout.
+
+Tests : 113 tests unitaires et 21 tests e2e.
 
 ## Étape 8 : sauvegarde, biomes, puzzle du parc
 

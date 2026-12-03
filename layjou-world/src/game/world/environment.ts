@@ -7,9 +7,8 @@ import type { Zone } from '../../data/schemas';
 import type { WorldMaterials } from './materials';
 
 /** Water plane and sky dome for a zone, using the pipeline's water and sky effects. */
-export function createEnvironment(scene: Scene, zone: Zone, waterLevel: number, materials: WorldMaterials, atlas: BaseTexture): Mesh[] {
-  const size = Math.max(zone.terrainMeters.width, zone.terrainMeters.depth) * 3;
-  const water = CreateGround(`water-${zone.id}`, { width: size, height: size, subdivisions: 48 }, scene);
+export function createEnvironment(scene: Scene, zone: Zone, waterLevel: number, materials: WorldMaterials, atlas: BaseTexture, size = Math.max(zone.terrainMeters.width, zone.terrainMeters.depth) * 3): Mesh[] {
+  const water = CreateGround(`water-${zone.id}`, { width: size, height: size, subdivisions: 64 }, scene);
   water.position.y = waterLevel;
   water.material = materials.create('water', atlas);
   water.isPickable = false;

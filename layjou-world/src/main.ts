@@ -1,5 +1,5 @@
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Animations/animatable';
 // scene.pick (decoration taps) is registered by this side-effect import in the tree-shaken build.
 import '@babylonjs/core/Culling/ray';
@@ -14,7 +14,12 @@ import { initPlatform } from './core/platform';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from './core/settings';
 import { impact, setHaptics } from './core/haptics';
 import { decodeHeightmap, createTerrain, createSplatTexture } from './game/world/terrain';
-import { withSeabed } from './game/world/heightfield';
+import { HeightField, withSeabed } from './game/world/heightfield';
+import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
+import { buildBridge, createVertexToon } from './game/world/bridge';
+import { FishSchools, UnderwaterView } from './game/world/underwater';
+import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { createEnvironment } from './game/world/environment';
 import { WorldMaterials } from './game/world/materials';
 import { placeZone, toonForModel, zoneRequirements } from './game/world/zone';
@@ -55,7 +60,7 @@ import { Hud } from './ui/hud';
 import { TouchControls } from './ui/touchControls';
 import { SettingsPanel, keyLabel } from './ui/settingsPanel';
 import { RidePanel, TravelPanel } from './ui/worldUi';
-import { BiomeId } from './data/schemas';
+import { BiomeId, type Zone } from './data/schemas';
 import { SAVE_VERSION, SaveStore, exportName, parseSave, preferencesStore, pruneSave, type SaveData } from './core/save';
 
 declare global {
@@ -70,6 +75,7 @@ declare global {
       teleport?: (x: number, z: number) => void;
       boxes?: () => Array<{ id: string; minX: number; maxX: number; minZ: number; maxZ: number; maxY: number; climbable: boolean }>;
       world?: () => { zone: string; hour: number; day: number; daylight: number; weather: string; vegetation: number; vegetationDrawCalls: number; raining: boolean };
+      bridges?: () => Array<{ a: string; b: string; axis: 'x' | 'z'; lateral: number; start: number; end: number; walkable: boolean }>;
       setHour?: (hour: number) => void;
       setWeather?: (state: string) => void;
       inventory?: () => { slots: Array<{ item: string; count: number } | null>; equipped: string | null };
@@ -87,6 +93,9 @@ declare global {
       fishing?: () => { phase: string };
       /** Test hook: speeds up the wait before a bite (slow headless renderers). */
       fishingSpeed?: (factor: number) => void;
+      /** Dev aid for screenshots: [x, y, z, targetX, targetY, targetZ], or null for the follow camera. */
+      freeCam?: (c: number[] | null) => void;
+      underwater?: () => { view: boolean; fish: number; species: string[] };
       saveInfo?: { loaded: boolean; migratedFrom: number | null; fromBackup: boolean };
       snapshot?: () => SaveData;
       save?: () => Promise<boolean>;
@@ -183,8 +192,75 @@ async function boot(): Promise<void> {
   const waterLevel = water.levelRatio * zone.terrainMeters.height;
   const splat = createSplatTexture(scene, await loader.bytes(zone.splat), zone);
   const terrain = createTerrain(scene, zone, field, { splat: splat.texture, ramp }, data.engine, data.palette, waterLevel);
-  const ground = withSeabed(field, water.seabedSlope, water.seabedDepth);
-  createEnvironment(scene, zone, waterLevel, materials, atlas);
+  const seabed = withSeabed(field, water.seabedSlope, water.seabedDepth);
+
+  // ----- archipelago: the other islands on the horizon, bridges to the linked ones -----
+  const worldRules = data.engine.world;
+  const spacing = worldRules.spacing;
+  const others = otherIslands(worldRules, zone.id);
+  const waterOf = (z: Zone) => (data.engine.water[z.id as BiomeId]?.levelRatio ?? 0) * z.terrainMeters.height;
+  const islands = await Promise.all(
+    others.map(async (o) => {
+      const oz = data.zones[o.zone as BiomeId];
+      const [hb, sb] = await Promise.all([loader.bytes(oz.heightmap), loader.bytes(oz.splat)]);
+      return { o, zone: oz, field: decodeHeightmap(hb, oz), splat: createSplatTexture(scene, sb, oz), water: waterOf(oz) };
+    }),
+  );
+  const bridgeRules = worldRules.bridge;
+  interface PlacedBridge { axis: Axis; lateral: number; start: number; end: number; deckAt(t: number): number; a: string; b: string; walkable: boolean }
+  const bridges: PlacedBridge[] = [];
+  // Every island in this island's frame (us at 0, 0), for bridges near and far.
+  const world = new Map<string, { island: Island; offset: { x: number; z: number }; water: number }>([
+    [zone.id, { island: { heightAt: (x, z) => field.heightAt(x, z), waterLevel, half: zone.terrainMeters.width / 2 }, offset: { x: 0, z: 0 }, water: waterLevel }],
+    ...islands.map((d) => [d.zone.id, { island: { heightAt: (x: number, z: number) => d.field.heightAt(x, z), waterLevel: d.water, half: d.zone.terrainMeters.width / 2 }, offset: d.o.offset, water: d.water }] as const),
+  ]);
+  for (const [na, nb] of worldRules.links) {
+    const A = world.get(na);
+    const B = world.get(nb);
+    if (!A || !B) continue;
+    const dx = B.offset.x - A.offset.x;
+    const dz = B.offset.z - A.offset.z;
+    if (Math.abs(dx) + Math.abs(dz) !== spacing) continue;
+    const axis: Axis = dx !== 0 ? 'x' : 'z';
+    const [low, high] = (axis === 'x' ? dx : dz) > 0 ? [A, B] : [B, A];
+    const plan = planBridge(low.island, high.island, axis, spacing, bridgeRules);
+    if (!plan) continue;
+    // Plan coordinates are in the low island's frame: shift into ours.
+    const shiftAlong = axis === 'x' ? low.offset.x : low.offset.z;
+    const shiftLat = axis === 'x' ? low.offset.z : low.offset.x;
+    const start = plan.from + shiftAlong;
+    const end = plan.to + shiftAlong;
+    const lateral = plan.lateral + shiftLat;
+    const at = (along: number) => (axis === 'z' ? { x: lateral, z: along } : { x: along, z: lateral });
+    const heightIn = (w: { island: Island; offset: { x: number; z: number }; water: number }, p: { x: number; z: number }) =>
+      w.island.heightAt(p.x - w.offset.x, p.z - w.offset.z) - w.water + waterLevel;
+    const g0 = heightIn(low, at(start));
+    const g1 = heightIn(high, at(end));
+    const length = end - start;
+    bridges.push({
+      axis,
+      lateral,
+      start,
+      end,
+      deckAt: (t) => deckProfile(t, length, g0, g1, waterLevel + bridgeRules.deckAbove, bridgeRules.ramp),
+      a: na,
+      b: nb,
+      walkable: na === zone.id || nb === zone.id,
+    });
+  }
+  const halfDeck = bridgeRules.width / 2;
+  const deckAt = (x: number, z: number): number => {
+    for (const b of bridges) {
+      if (!b.walkable) continue;
+      const lat = b.axis === 'z' ? x : z;
+      const along = b.axis === 'z' ? z : x;
+      if (Math.abs(lat - b.lateral) <= halfDeck && along >= b.start && along <= b.end) return b.deckAt((along - b.start) / (b.end - b.start));
+    }
+    return -Infinity;
+  };
+  /** Walkable height: terrain, seabed beyond the edge, and the bridge decks. */
+  const ground = (x: number, z: number) => Math.max(seabed(x, z), deckAt(x, z));
+  createEnvironment(scene, zone, waterLevel, materials, atlas, (spacing + zone.terrainMeters.width) * 2.4);
   const placed = await placeZone(scene, zone, field, loader, materials);
   state.missing.push(...placed.placeholders);
 
@@ -205,6 +281,124 @@ async function boot(): Promise<void> {
     built.root.parent = placed.root;
     home = { ...built, interior: interiorOf(homeCabin, homeRules.wallMargin) };
     boxes.push({ id: 'home', minX: hx + walls.minX, maxX: hx + walls.maxX, minZ: hz + walls.minZ, maxZ: hz + walls.maxZ, minY: built.root.position.y - 1, maxY: built.root.position.y + 2.6, climbable: false });
+  }
+
+  // Bridge meshes (one merged mesh each), rails, lanterns at our end.
+  const vertexToon = materials.register(createVertexToon(scene, ramp));
+  const pal = (k: string) => data.palette[k] ?? '#ffffff';
+  const bridgeKeepClear: Array<{ x: number; z: number; radius: number }> = [];
+  for (const b of bridges) {
+    const pair = [b.a, b.b].sort().join('+');
+    const built = buildBridge(
+      scene,
+      {
+        ...b,
+        width: bridgeRules.width,
+        groundAt: seabed,
+        colors: { planks: bridgeRules.colors.planks.map(pal), posts: pal(bridgeRules.colors.posts), rope: pal(bridgeRules.colors.rope), flags: bridgeRules.colors.flags.map(pal) },
+        seed: [...pair].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7),
+      },
+      vertexToon,
+      `bridge-${pair}`,
+    );
+    built.mesh.parent = placed.root;
+    if (!b.walkable) continue;
+    boxes.push(...built.rails);
+    for (let a = b.start; a <= b.end; a += 1.5) bridgeKeepClear.push({ ...(b.axis === 'z' ? { x: b.lateral, z: a } : { x: a, z: b.lateral }), radius: halfDeck + 0.8 });
+    if (bridgeRules.lantern) {
+      // Lanterns on our landing (the end closest to the island center).
+      const landing = Math.abs(b.start) < Math.abs(b.end) ? b.start : b.end;
+      for (const side of [-1, 1]) {
+        const lx = b.axis === 'z' ? b.lateral + side * (halfDeck + 0.45) : landing;
+        const lz = b.axis === 'z' ? landing : b.lateral + side * (halfDeck + 0.45);
+        const lantern = await instance(loader, materials, bridgeRules.lantern, `bridge-lantern-${pair}`).catch(() => null);
+        if (!lantern) continue;
+        lantern.parent = placed.root;
+        lantern.position.set(lx, field.heightAt(lx, lz), lz);
+        circles.push({ x: lx, z: lz, radius: 0.2, top: lantern.position.y + 1 });
+      }
+    }
+  }
+
+  const impostorTerrainsEarly: ShaderMaterial[] = [];
+  // Seabed between the islands (the terrains stop at their edge): one low-poly mesh, terrain shader.
+  {
+    const seabedOf = [
+      { f: seabed, ox: 0, oz: 0, dy: 0 },
+      ...islands.map((d) => {
+        const wb = data.engine.water[d.zone.id as BiomeId];
+        return { f: withSeabed(d.field, wb?.seabedSlope ?? 0.6, wb?.seabedDepth ?? 3.5), ox: d.o.offset.x, oz: d.o.offset.z, dy: waterLevel - d.water };
+      }),
+    ];
+    const reach = spacing * 1.5;
+    // Centered on the archipelago (the centroid of all islands in our frame).
+    const ccx = seabedOf.reduce((a, sb) => a + sb.ox, 0) / seabedOf.length;
+    const ccz = seabedOf.reduce((a, sb) => a + sb.oz, 0) / seabedOf.length;
+    const n = 97;
+    const heights = new Float32Array(n * n);
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) {
+        const x = (c / (n - 1) - 0.5) * reach * 2 + ccx;
+        const z = (r / (n - 1) - 0.5) * reach * 2 + ccz;
+        // Each island's own seabed, blended by how far the point is from each island's square;
+        // under a terrain (distance 0) the mesh hides just below it.
+        let sum = 0;
+        let wsum = 0;
+        const half = zone.terrainMeters.width / 2;
+        for (const sb of seabedOf) {
+          const out = Math.hypot(Math.max(0, Math.abs(x - sb.ox) - half), Math.max(0, Math.abs(z - sb.oz) - half));
+          const w = 1 / Math.pow(out + 0.5, 4);
+          sum += (sb.f(x - sb.ox, z - sb.oz) + sb.dy) * w;
+          wsum += w;
+        }
+        const h = sum / wsum - 0.12;
+        heights[r * n + c] = h;
+        lo = Math.min(lo, h);
+        hi = Math.max(hi, h);
+      }
+    for (let i = 0; i < heights.length; i++) heights[i] = heights[i]! - lo;
+    const sbField = new HeightField(heights, n, n, { width: reach * 2, depth: reach * 2, height: Math.max(0.01, hi - lo) }, 1);
+    const sand = RawTexture.CreateRGBATexture(new Uint8Array([255, 0, 0, 0]), 1, 1, scene, false, false);
+    const sbTerrain = createTerrain(scene, zone, sbField, { splat: sand, ramp }, { ...data.engine, terrain: { ...data.engine.terrain, subdivisions: n - 1 } }, data.palette, waterLevel);
+    sbTerrain.mesh.position.set(ccx, lo, ccz);
+    sbTerrain.mesh.isPickable = false;
+    sbTerrain.mesh.freezeWorldMatrix();
+    sbTerrain.material.setVector2('origin', new Vector2(0, 0));
+    impostorTerrainsEarly.push(sbTerrain.material);
+  }
+
+  // Horizon impostors: the other islands' terrain (one draw call each) and their trees and rocks.
+  const impostorTerrains: ShaderMaterial[] = [...impostorTerrainsEarly];
+  const impostorVegetation: Vegetation[] = [];
+  const impostorEngine = { ...data.engine, terrain: { ...data.engine.terrain, subdivisions: worldRules.impostor.subdivisions } };
+  for (const d of islands) {
+    const tr = createTerrain(scene, d.zone, d.field, { splat: d.splat.texture, ramp }, impostorEngine, data.palette, waterLevel);
+    tr.mesh.position.set(d.o.offset.x, waterLevel - d.water, d.o.offset.z);
+    tr.mesh.isPickable = false;
+    tr.mesh.freezeWorldMatrix();
+    tr.material.setVector2('origin', new Vector2(d.o.offset.x, d.o.offset.z));
+    const snowRatio = data.engine.terrain.realism.zones[d.zone.id]?.snowLine;
+    if (snowRatio !== undefined) tr.material.setFloat('snowLine', snowRatio * d.zone.terrainMeters.height + waterLevel - d.water);
+    impostorTerrains.push(tr.material);
+    const rules = (data.engine.vegetation.zones[d.zone.id] ?? []).filter((r) => !r.wind);
+    if (!rules.length) continue;
+    const far = scatter(
+      rules,
+      {
+        width: d.zone.terrainMeters.width,
+        depth: d.zone.terrainMeters.depth,
+        heightAt: (x, z) => d.field.heightAt(x, z),
+        channelWeight: (ch, x, z) => d.splat.map.weight(ch, x, z),
+        waterLevel: d.water,
+        circles: d.zone.props.map((p) => ({ x: p.position[0], z: p.position[2], radius: 0.6, top: 0 })),
+        boxes: [],
+        keepClear: d.zone.npcs.map((n) => ({ x: n.position[0], z: n.position[2], radius: 1.5 })),
+      },
+      data.engine.weather.seed,
+    ).map((p) => ({ ...p, x: p.x + d.o.offset.x, y: p.y + waterLevel - d.water, z: p.z + d.o.offset.z }));
+    impostorVegetation.push(await Vegetation.create(loader, materials, rules, far, { chunkSize: 32, maxDistance: worldRules.impostor.vegetationDistance }, (id) => state.missing.push(id)));
   }
 
   // ----- step 8: the trail sign (travel between biomes) -----
@@ -236,7 +430,7 @@ async function boot(): Promise<void> {
       waterLevel,
       circles,
       boxes,
-      keepClear: [{ x: sx, z: sz, radius: 2 }, ...zone.npcs.map((n) => ({ x: n.position[0], z: n.position[2], radius: 1.5 }))],
+      keepClear: [{ x: sx, z: sz, radius: 2 }, ...zone.npcs.map((n) => ({ x: n.position[0], z: n.position[2], radius: 1.5 })), ...bridgeKeepClear],
     },
     data.engine.weather.seed,
   );
@@ -306,6 +500,10 @@ async function boot(): Promise<void> {
   bursts.add('pickup', await loadTex('texture.star'), data.palette.butter ?? '#ffe08a', 2);
   bursts.add('dig', await loadTex('texture.spark'), data.palette.sand ?? '#e8c98f', 9);
   bursts.add('shake', await loadTex('texture.leaf'), data.palette.mint ?? '#7fd6a4', 3);
+  // Under the sea: turquoise view, surface from below, bubbles, fish schools.
+  const uwRules = data.gameplay.underwater;
+  const underwater = new UnderwaterView(scene, waterLevel, (spacing + zone.terrainMeters.width) * 2.4, { shallow: pal(uwRules.colors.shallow), bright: pal(uwRules.colors.bright) }, await loadTex('texture.bubble'));
+  const fishSchools = new FishSchools(loader, materials, uwRules, data.fish, rng(data.engine.weather.seed + 303), ground, waterLevel);
   if (zone.ambience) audio.loop(zone.ambience, 'sfx', 0.5);
   if (manifest.has('audio.rain.ogg')) audio.loop('audio.rain.ogg', 'sfx', 0);
   if (zone.music) audio.loop(zone.music, 'music', 1);
@@ -315,7 +513,13 @@ async function boot(): Promise<void> {
   const env: PlayerEnv = {
     terrainHeight: ground,
     waterLevel,
-    bounds: { minX: -halfW, maxX: halfW, minZ: -halfD, maxZ: halfD },
+    // Toward a linked island the channel can be crossed up to its middle line (then we travel).
+    bounds: {
+      minX: others.some((o) => o.linked && o.offset.x < 0) ? -spacing / 2 - 1 : -halfW,
+      maxX: others.some((o) => o.linked && o.offset.x > 0) ? spacing / 2 + 1 : halfW,
+      minZ: others.some((o) => o.linked && o.offset.z < 0) ? -spacing / 2 - 1 : -halfD,
+      maxZ: others.some((o) => o.linked && o.offset.z > 0) ? spacing / 2 + 1 : halfD,
+    },
     circles,
     boxes,
     canGlide: true,
@@ -354,6 +558,7 @@ async function boot(): Promise<void> {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const touch = new TouchControls(uiHost, data.ui, manifest, input);
   touch.visible = coarse;
+  touch.onNextTool = () => equip(inv.cycleTool());
   const panel = new SettingsPanel(uiHost, data.ui, manifest, input, settings, (s) => {
     settings = s;
     applySettings(s);
@@ -410,12 +615,17 @@ async function boot(): Promise<void> {
   travelUi.onClose = () => audio!.play(sfx.menuClose);
   travelUi.onTravel = (to) => void travel(to);
   /** Saves with the new zone and reloads: the old zone's assets and GPU memory are released all at once. */
-  const travel = async (to: string) => {
+  let travelling = false;
+  /** `at`: where the player appears (island frame); null = the island's usual spawn point. */
+  const travel = async (to: string, at: { x: number; z: number; yaw: number } | null = null) => {
+    if (travelling) return;
+    travelling = true;
     audio!.play(travelRules.sound);
     travelUi.close();
+    document.body.classList.add('lw-fading');
     state.events.push(`travel:${to}`);
     bus.emit('zone:released', { zone: zone.id });
-    await saveNow('travel', { ...snapshot(), zone: to, player: null });
+    await saveNow('travel', { ...snapshot(), zone: to, player: at });
     wiping = true;
     location.replace(location.pathname);
   };
@@ -850,6 +1060,7 @@ async function boot(): Promise<void> {
     vegetationDrawCalls: vegetation.drawCalls,
     raining: sky.raining,
   });
+  state.bridges = () => bridges.map(({ a, b, axis, lateral, start, end, walkable }) => ({ a, b, axis, lateral, start, end, walkable }));
   state.setHour = (h) => (clock.hour = h);
   state.setWeather = (w) => weather.set(w);
   bus.on('time:period', (e) => state.events.push(`period:${e.period}`));
@@ -975,6 +1186,9 @@ async function boot(): Promise<void> {
   bus.emit('zone:ready', { zone: zone.id });
 
   let lastHud = 0;
+  let freeCam: number[] | null = null;
+  state.freeCam = (c) => (freeCam = c);
+  state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))] });
   let last = performance.now();
   engine.runRenderLoop(() => {
     const now = performance.now();
@@ -1000,6 +1214,12 @@ async function boot(): Promise<void> {
       env,
       dt,
     );
+    // Past the middle of a channel (bridge or swimming): the next island takes over.
+    const crossed = crossedTo(player.state.pos, others, spacing);
+    if (crossed && !travelling) {
+      const arrive = arrivalPoint(player.state.pos, crossed, spacing, bridgeRules.inset);
+      void travel(crossed.zone, { ...arrive, yaw: player.state.yaw });
+    }
     // Interactions and tools (step 4).
     env.canGlide = inv.has('tool-leaf-glider');
     const ps = player.state;
@@ -1007,6 +1227,16 @@ async function boot(): Promise<void> {
     const focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);
     const keyFor = (action: 'interact') => (frame.device === 'keyboard' ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
     itemsHud.setPrompt(focus?.verb ?? null, focus?.label, keyFor('interact'));
+    if (touch.visible) {
+      const tool = inv.state.equipped ? itemMap.get(inv.state.equipped) : undefined;
+      touch.setContext({
+        verb: line.active ? 'prompt.pull' : (focus?.verb ?? null),
+        inWater: ps.mode === 'swim' || ps.mode === 'dive',
+        airborne: ps.mode === 'air' || ps.mode === 'glide',
+        canGlide: env.canGlide,
+        toolIcon: tool && manifest.has(tool.icon) ? manifest.get(tool.icon).url : null,
+      });
+    }
     // Fishing: any action pulls the line; moving away reels it in.
     if (line.active) {
       const ev = line.update(line.phase === 'bite' ? dt : dt * fishingSpeed);
@@ -1061,8 +1291,14 @@ async function boot(): Promise<void> {
       const span = Math.max(i.maxX - i.minX, i.maxZ - i.minZ);
       camera.position.set(cx, c.y + span * 1.7, cz - span * 1.15);
       camera.setTarget(new Vector3(cx, c.y + 0.3, cz));
+    } else if (freeCam) {
+      const [cx, cy, cz, tx, ty, tz] = freeCam as [number, number, number, number, number, number];
+      camera.position.set(cx, cy, cz);
+      camera.setTarget(new Vector3(tx, ty, tz));
     } else {
       const cp = updateOrbit(target, orbit, cam, env, dt);
+      // Diving: the camera follows the player under the surface.
+      if (player.state.mode === 'dive') cp.y = Math.min(cp.y, waterLevel - 0.3);
       camera.position.set(cp.x, cp.y, cp.z);
       camera.setTarget(new Vector3(target.x, target.y, target.z));
     }
@@ -1075,13 +1311,20 @@ async function boot(): Promise<void> {
     const sun = clock.sunDirection;
     const lighting = { time: now / 1000, daylight: clock.daylight, sunDir: sun, nightTint, weatherLight: weather.mix.light, wind: weather.mix.wind };
     materials.update(lighting);
-    const tm = terrain.material;
-    tm.setFloat('time', lighting.time);
-    tm.setFloat('daylight', lighting.daylight);
-    tm.setFloat('weatherLight', lighting.weatherLight);
-    tm.setColor3('nightTint', nightTint);
-    tm.setVector3('lightDir', new Vector3(sun.x, sun.y, sun.z));
+    for (const tm of [terrain.material, ...impostorTerrains]) {
+      tm.setFloat('time', lighting.time);
+      tm.setFloat('daylight', lighting.daylight);
+      tm.setFloat('weatherLight', lighting.weatherLight);
+      tm.setColor3('nightTint', nightTint);
+      tm.setVector3('lightDir', new Vector3(sun.x, sun.y, sun.z));
+      tm.setVector3('eye', camera.position);
+      tm.setFloat('underwater', camera.position.y < waterLevel ? 1 : 0);
+    }
+    const pm = player.state.mode;
+    underwater.update(camera.position.y, waterLevel, player.state.pos, pm === 'dive', lighting.time, lighting.daylight);
+    fishSchools.update(dt, lighting.time, player.state.pos, pm === 'swim' || pm === 'dive');
     vegetation.update(camera.position.x, camera.position.z);
+    for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
     sky.update(dt, weather.mix, camera.position);
     hud.setClock(clock.label, `weather.${weather.state}`);
     audio!.setLoopLevel('audio.rain.ogg', weather.mix.rain * 0.8);

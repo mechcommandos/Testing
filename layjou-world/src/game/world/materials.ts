@@ -70,6 +70,12 @@ export class WorldMaterials {
     return m;
   }
 
+  /** Adds a custom shader material that uses the same lighting uniforms (procedural props). */
+  register<T extends ShaderMaterial>(m: T): T {
+    this.all.add(m);
+    return m;
+  }
+
   /** Per-frame uniforms shared by every pipeline shader. */
   update(l: Lighting): void {
     this.sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);

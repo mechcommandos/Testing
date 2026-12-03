@@ -43,7 +43,13 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 - [ ] Liaisons entre biomes : position des panneaux de sentier (provisoire : `travel.signs`, en `[-1, -6]` hors plage), ordre des zones, éventuels déblocages.
 - [ ] Végétation de la forêt, de la montagne et du parc (provisoire : `engine.json > vegetation`). La montagne emprunte l'herbe des dunes de la plage : il manque une herbe alpine.
 - [ ] Couleurs du sol par biome (provisoire : `engine.json > terrain.zoneChannels`).
-- [ ] Les quatre zones sont des îles entourées de mer : à confirmer, ou fournir un horizon par biome.
+- [x] Les quatre zones sont des îles reliées par des ponts. Le choix est fait : un archipel, positions dans `engine.json > world`.
+- [ ] Pont : modèle généré en code (`bridge.ts`, planches, poteaux, cordes, fanions). Un modèle `model.rope-bridge` (tronçon répétable et rampes) le remplacerait.
+- [ ] Poissons : l'axe avant des modèles n'est pas documenté (provisoire : `underwater.modelYaw = 0`), et il manque une animation de nage (ondulation). Les tailles sont tirées de `fish.json` (cm) × `sizeScale`.
+- [ ] Sous l'eau : pas de textures de rayons de lumière, de reflets ni de surface vue d'en dessous. Ils sont générés en code (dégradés CSS et shader). Il manque aussi un son d'ambiance sous-marine et un son de bulles, des algues et des coraux pour le fond, et un modèle de fond marin (provisoire : sable généré).
+- [ ] Commandes tactiles : il manque des sprites de boutons (`ui.button-jump`, `ui.button-action`…) et des icônes de verbes (parler, ramasser, fabriquer, voyager, réparer). Provisoire : icônes SVG dessinées en code dans `touchControls.ts`.
+- [ ] Herbe alpine, fleurs alpines et arbres de montagne enneigés (la montagne réutilise l'herbe des dunes et les arbres de la forêt).
+- [ ] Textures de détail du sol (herbe, sable, roche, neige) : aujourd'hui du bruit procédural dans le shader.
 - [ ] Icônes des biomes pour l'écran de voyage (aujourd'hui du texte).
 - [ ] Animation de réparation d'un manège (aujourd'hui une gerbe d'étoiles et le son `restored`).
 

@@ -3,7 +3,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
-import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector';
+import { Vector2, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
@@ -59,7 +59,8 @@ export function createTerrain(
   const material = new ShaderMaterial(`terrain-${zone.id}`, scene, { vertexSource: terrainVertex, fragmentSource: terrainFragment }, {
     attributes: ['position', 'normal', 'uv'],
     uniforms: [
-      'world', 'worldViewProjection', 'lightDir', 'nightTint', 'weatherLight', 'daylight', 'time', 'waterLevel', 'wetHeight', 'foamWidth', 'sharpness', 'patternScale',
+      'world', 'worldViewProjection', 'lightDir', 'nightTint', 'weatherLight', 'daylight', 'time', 'waterLevel', 'wetHeight', 'foamWidth', 'sharpness', 'patternScale', 'origin',
+      'cliffColor', 'cliffShade', 'warmColor', 'coolColor', 'snowColor', 'deepColor', 'hazeColor', 'underwaterColor', 'eye', 'macroStrength', 'snowLine', 'caustics', 'hazeDensity', 'underwater',
       'ripple', 'speckle', 'wetColor', 'foamColor',
       ...[0, 1, 2, 3].flatMap((i) => [`base${i}`, `shade${i}`, `accent${i}`]),
     ],
@@ -92,6 +93,24 @@ export function createTerrain(
   material.setFloat('patternScale', t.patternScale);
   material.setFloat('waterLevel', waterLevel);
   material.setFloat('time', 0);
+  material.setVector2('origin', Vector2.Zero());
+  const r = t.realism;
+  const zr = r.zones[zone.id] ?? {};
+  material.setColor3('cliffColor', color(zr.cliff ?? r.cliff));
+  material.setColor3('cliffShade', color(zr.cliffShade ?? r.cliffShade));
+  material.setColor3('warmColor', color(zr.warm ?? r.warm));
+  material.setColor3('coolColor', color(zr.cool ?? r.cool));
+  material.setFloat('macroStrength', zr.macro ?? r.macro);
+  material.setColor3('snowColor', color(r.snow));
+  // Snow line as a fraction of the terrain height (the impostor's y offset is added by the caller).
+  material.setFloat('snowLine', zr.snowLine !== undefined ? zr.snowLine * zone.terrainMeters.height : 1e6);
+  material.setColor3('deepColor', color(r.deep));
+  material.setFloat('caustics', r.caustics);
+  material.setColor3('hazeColor', color(r.haze));
+  material.setFloat('hazeDensity', r.hazeDensity);
+  material.setColor3('underwaterColor', color(r.underwaterHaze));
+  material.setFloat('underwater', 0);
+  material.setVector3('eye', Vector3.Zero());
   material.setTexture('splat', textures.splat);
   material.setTexture('ramp', textures.ramp);
   material.setVector3('lightDir', new Vector3(-0.4, 0.85, 0.35));
