@@ -109,3 +109,23 @@ describe('clusterNoise', () => {
     expect(clusterNoise(10, 10, 12, 1)).not.toBe(clusterNoise(10, 10, 12, 2));
   });
 });
+
+describe('sea-floor scatter', () => {
+  it('places depth rules only where the water depth is in range', async () => {
+    const { scatter } = await import('../../src/game/world/scatter');
+    // Seabed sloping from 0 (x = -20) to -10 m (x = +20); water at 0.
+    const input = { width: 40, depth: 40, heightAt: (x: number) => -((x + 20) / 40) * 10, channelWeight: () => 0, waterLevel: 0, circles: [], boxes: [], keepClear: [] };
+    const out = scatter([{ models: ['proc.kelp'], channel: 'any', minWeight: 0, density: 1, scale: [1, 1], aboveWater: 0, wind: true, depth: [2, 5] }], input, 3);
+    expect(out.length).toBeGreaterThan(50);
+    for (const p of out) {
+      expect(-p.y).toBeGreaterThanOrEqual(2);
+      expect(-p.y).toBeLessThanOrEqual(5);
+    }
+  });
+  it('every procedural plant used by the data exists', async () => {
+    const { isFloraId } = await import('../../src/game/world/floraIds');
+    const used = Object.values(engine.vegetation.zones).flatMap((rules) => rules.flatMap((r) => r.models)).filter((m) => m.startsWith('proc.'));
+    expect(used.length).toBeGreaterThan(0);
+    for (const m of used) expect(isFloraId(m)).toBe(true);
+  });
+});

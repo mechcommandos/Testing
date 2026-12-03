@@ -124,6 +124,11 @@ interface Swimmer {
   oy: number;
   oz: number;
   phase: number;
+  /** Personal wander target around its slot, re-drawn every few seconds. */
+  wx: number;
+  wy: number;
+  wz: number;
+  wanderIn: number;
   x: number;
   y: number;
   z: number;
@@ -137,6 +142,13 @@ interface School {
   cy: number;
   heading: number;
   turn: number;
+  /** Speed multiplier easing toward `paceTarget`: pauses, cruising, sudden bursts. */
+  pace: number;
+  paceTarget: number;
+  paceIn: number;
+  /** Depth the school drifts toward, and when it next changes its mind. */
+  cyTarget: number;
+  moodIn: number;
   members: Swimmer[];
 }
 
@@ -221,7 +233,8 @@ export class FishSchools {
     const [n0, n1] = big ? [1, 2] : this.rules.schoolSize;
     const size = n0 + Math.floor(this.random() * (n1 - n0 + 1));
     const depth = this.depthAt(cx, cz);
-    const school: School = { fish, cx, cz, cy: this.waterLevel - Math.min(depth - 0.4, 0.6 + this.random() * (depth - 0.8)), heading: this.random() * Math.PI * 2, turn: 0, members: [] };
+    const school: School = { fish, cx, cz, cy: this.waterLevel - Math.min(depth - 0.4, 0.6 + this.random() * (depth - 0.8)), heading: this.random() * Math.PI * 2, turn: 0, pace: 1, paceTarget: 1, paceIn: 0, cyTarget: 0, moodIn: 0, members: [] };
+    school.cyTarget = school.cy;
     for (let i = 0; i < size; i++) {
       const node = new TransformNode(`fish-${fish.id}`, this.loader.scene);
       for (const m of proto.meshes) {
@@ -233,7 +246,7 @@ export class FishSchools {
       const cm = fish.minLengthCm + this.random() * (fish.maxLengthCm - fish.minLengthCm);
       node.scaling.setAll(((cm / 100) * this.rules.sizeScale) / proto.length);
       const spread = big ? 0.8 : 0.35 + size * 0.12;
-      school.members.push({ node, ox: (this.random() - 0.5) * 2 * spread, oy: (this.random() - 0.5) * 0.6, oz: (this.random() - 0.5) * 2 * spread, phase: this.random() * 10, x: cx, y: school.cy, z: cz, yaw: school.heading });
+      school.members.push({ node, ox: (this.random() - 0.5) * 2 * spread, oy: (this.random() - 0.5) * 0.6, oz: (this.random() - 0.5) * 2 * spread, phase: this.random() * 10, wx: 0, wy: 0, wz: 0, wanderIn: this.random() * 2, x: cx, y: school.cy, z: cz, yaw: school.heading });
     }
     this.schools.push(school);
   }
@@ -257,10 +270,27 @@ export class FishSchools {
         this.schools.splice(si, 1);
         continue;
       }
+      // Random moods: drift, pause, cruise or burst; sometimes a sharp turn or a change of depth.
+      const w = r.wander;
+      s.paceIn -= dt;
+      if (s.paceIn <= 0) {
+        const roll = this.random();
+        s.paceTarget = roll < w.pauseChance ? 0.15 : roll < w.pauseChance + w.burstChance ? w.burstSpeed : 0.6 + this.random() * 0.7;
+        s.paceIn = w.moodSeconds[0] + this.random() * (w.moodSeconds[1] - w.moodSeconds[0]);
+      }
+      s.pace += (s.paceTarget - s.pace) * Math.min(1, dt * 2);
+      s.moodIn -= dt;
+      if (s.moodIn <= 0) {
+        s.moodIn = w.moodSeconds[0] + this.random() * (w.moodSeconds[1] - w.moodSeconds[0]);
+        if (this.random() < w.sharpTurnChance) s.turn += (this.random() < 0.5 ? -1 : 1) * (1.5 + this.random() * 2);
+        const depth = this.depthAt(s.cx, s.cz);
+        s.cyTarget = this.waterLevel - Math.min(Math.max(0.5, depth - 0.4), 0.5 + this.random() * Math.max(0.1, depth - 0.8));
+      }
+      s.cy += (s.cyTarget - s.cy) * Math.min(1, dt * 0.6);
       // The school wanders, turning away from shallow water.
-      s.turn += (this.random() - 0.5) * dt * 1.5;
-      s.turn *= 0.98;
-      const speed = r.speed * (s.fish.maxLengthCm >= r.bigFishCm ? 0.7 : 1);
+      s.turn += (this.random() - 0.5) * dt * w.turnJitter;
+      s.turn *= 1 - Math.min(1, dt * 1.2);
+      const speed = r.speed * s.pace * (s.fish.maxLengthCm >= r.bigFishCm ? 0.7 : 1);
       let nx = s.cx + Math.sin(s.heading) * speed * dt;
       let nz = s.cz + Math.cos(s.heading) * speed * dt;
       if (this.depthAt(nx + Math.sin(s.heading) * 2, nz + Math.cos(s.heading) * 2) < r.minDepth) {
@@ -271,16 +301,24 @@ export class FishSchools {
       s.cx = nx;
       s.cz = nz;
       for (const m of s.members) {
+        // Each fish picks its own little detour now and then, so the school never moves as a block.
+        m.wanderIn -= dt;
+        if (m.wanderIn <= 0) {
+          m.wanderIn = 0.8 + this.random() * 2.5;
+          m.wx = (this.random() - 0.5) * 2 * w.individual;
+          m.wz = (this.random() - 0.5) * 2 * w.individual;
+          m.wy = (this.random() - 0.5) * w.individual * 0.5;
+        }
         const sway = Math.sin(time * 1.3 + m.phase);
-        let tx = s.cx + m.ox + Math.cos(time * 0.7 + m.phase) * 0.25;
-        let tz = s.cz + m.oz + sway * 0.25;
-        let ty = s.cy + m.oy + Math.sin(time * 0.9 + m.phase) * 0.12;
+        let tx = s.cx + m.ox + m.wx + Math.cos(time * 0.7 + m.phase) * 0.25;
+        let tz = s.cz + m.oz + m.wz + sway * 0.25;
+        let ty = s.cy + m.oy + m.wy + Math.sin(time * 0.9 + m.phase) * 0.12;
         // Dart away from the player.
         const dx = m.x - player.x;
         const dy = m.y - player.y;
         const dz = m.z - player.z;
         const d = Math.hypot(dx, dy, dz);
-        let k = 2.5;
+        let k = 1.2 + s.pace * 1.6;
         if (d < r.fleeRadius) {
           const push = (r.fleeRadius - d) * 2.2;
           tx = m.x + (dx / (d || 1)) * push;

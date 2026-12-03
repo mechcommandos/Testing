@@ -45,6 +45,8 @@ test.describe('archipelago & sea life', () => {
     const uw = await page.evaluate(() => window.__layjou!.underwater!());
     expect(uw.fish).toBeGreaterThanOrEqual(8);
     expect(uw.species.length).toBeGreaterThanOrEqual(2);
+    // The procedural underwater ambience is playing.
+    expect(uw.sound).toBeGreaterThan(0);
     await page.keyboard.up('KeyC');
   });
 });

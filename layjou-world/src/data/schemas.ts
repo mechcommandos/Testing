@@ -252,8 +252,10 @@ export const MovementSettings = z.strictObject({
 });
 export type MovementSettings = z.infer<typeof MovementSettings>;
 
+/** Procedural plant id (src/game/world/floraIds.ts), for plants the pipeline does not ship yet. */
+export const FloraModelId = z.string().regex(/^proc\.[a-z0-9-]+$/, 'expected proc.<id>');
 export const VegetationRule = z.strictObject({
-  models: z.array(ModelId).min(1),
+  models: z.array(z.union([ModelId, FloraModelId])).min(1),
   /** Splat channel name the plants grow on, and the minimum weight of that channel. */
   channel: z.string(),
   minWeight: z.number().min(0).max(1),
@@ -273,6 +275,8 @@ export const VegetationRule = z.strictObject({
   maxAboveWater: z.number().optional(),
   /** Floats on the water (lily pads): placed where the ground is 0.1 to `floatDepth` meters under the surface. */
   floatDepth: Positive.optional(),
+  /** Grows on the sea floor: where the water is between these depths (meters). */
+  depth: z.tuple([z.number().min(0), Positive]).optional(),
 });
 export type VegetationRule = z.infer<typeof VegetationRule>;
 
@@ -412,6 +416,8 @@ export const EngineSettings = z.strictObject({
   vegetation: z.strictObject({
     chunkSize: Positive,
     maxDistance: Positive,
+    /** Sway (m at the tip) of the procedural plants: sea floor (current) and land (times the wind). */
+    flora: z.strictObject({ seaSway: Positive, landSway: Positive }),
     zones: z.record(BiomeId, z.array(VegetationRule)),
   }),
   render: z.strictObject({
@@ -542,6 +548,18 @@ export const Gameplay = z.strictObject({
     /** Yaw that turns the model's head toward +Z. */
     modelYaw: z.number(),
     colors: z.strictObject({ shallow: z.string(), bright: z.string() }),
+    /** Procedural ambience under water; other sounds go through a low-pass at muffleHz. */
+    sound: z.strictObject({ level: z.number().min(0).max(1), muffleHz: Positive, duckAmbience: z.number().min(0).max(1), rumbleHz: Positive, bubblesPerSecond: z.number().min(0) }),
+    /** Random behaviour: mood changes (pause / cruise / burst), sharp turns, individual detours (m). */
+    wander: z.strictObject({
+      moodSeconds: z.tuple([Positive, Positive]),
+      pauseChance: z.number().min(0).max(1),
+      burstChance: z.number().min(0).max(1),
+      burstSpeed: Positive,
+      sharpTurnChance: z.number().min(0).max(1),
+      turnJitter: z.number().min(0),
+      individual: z.number().min(0),
+    }),
   }),
   /** Step 8: automatic save (debounced after these events, plus a periodic save). */
   save: z.strictObject({ autosaveSeconds: Positive, debounceSeconds: Positive, triggers: z.array(z.string()) }),

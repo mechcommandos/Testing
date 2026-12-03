@@ -9,6 +9,9 @@ export class AudioSystem {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  /** Master low-pass: wide open on land, closed under water (everything sounds muffled). */
+  private filter: BiquadFilterNode | null = null;
+  private readonly synths: Array<{ build: (ctx: AudioContext, out: GainNode) => void; gain: GainNode | null; level: number }> = [];
   private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
   private readonly loops = new Map<string, { gain: GainNode; source: AudioBufferSourceNode | null; level: number; bus: 'sfx' | 'music' }>();
   private volumes = { music: 0.6, sfx: 0.8 };
@@ -30,8 +33,13 @@ export class AudioSystem {
     this.ctx = new Ctor();
     this.sfxGain = this.ctx.createGain();
     this.musicGain = this.ctx.createGain();
-    this.sfxGain.connect(this.ctx.destination);
-    this.musicGain.connect(this.ctx.destination);
+    this.filter = this.ctx.createBiquadFilter();
+    this.filter.type = 'lowpass';
+    this.filter.frequency.value = 22000;
+    this.filter.connect(this.ctx.destination);
+    this.sfxGain.connect(this.filter);
+    this.musicGain.connect(this.filter);
+    for (const s of this.synths) this.buildSynth(s);
     this.setVolumes(this.volumes.music, this.volumes.sfx);
     return this.ctx;
   }
@@ -97,6 +105,40 @@ export class AudioSystem {
     src.connect(loop.gain);
     src.start();
     loop.source = src;
+  }
+
+  /**
+   * A procedural loop on the sfx bus (for sounds the pipeline does not ship). `build` wires its
+   * nodes into `out` once the audio context exists; the handle fades it like `setLoopLevel`.
+   */
+  synth(build: (ctx: AudioContext, out: GainNode) => void): { setLevel(level: number, seconds?: number): void; readonly level: number } {
+    const entry = { build, gain: null as GainNode | null, level: 0 };
+    this.synths.push(entry);
+    if (this.ctx) this.buildSynth(entry);
+    return {
+      setLevel: (level: number, seconds = 1) => {
+        if (Math.abs(entry.level - level) < 0.01) return;
+        entry.level = level;
+        if (entry.gain && this.ctx) entry.gain.gain.setTargetAtTime(level, this.ctx.currentTime, seconds / 3);
+      },
+      get level() {
+        return entry.level;
+      },
+    };
+  }
+
+  private buildSynth(entry: { build: (ctx: AudioContext, out: GainNode) => void; gain: GainNode | null; level: number }): void {
+    if (!this.ctx || entry.gain) return;
+    entry.gain = this.ctx.createGain();
+    entry.gain.gain.value = entry.level;
+    entry.gain.connect(this.sfxGain!);
+    entry.build(this.ctx, entry.gain);
+  }
+
+  /** Muffles every sound through a low-pass at `cutoffHz` (null = open). */
+  setMuffle(cutoffHz: number | null, seconds = 0.4): void {
+    if (!this.filter || !this.ctx) return;
+    this.filter.frequency.setTargetAtTime(cutoffHz ?? 22000, this.ctx.currentTime, seconds / 3);
   }
 
   setLoopLevel(id: string, level: number, seconds = 1.5): void {

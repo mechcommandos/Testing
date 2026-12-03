@@ -507,6 +507,25 @@
     "colors": {
       "shallow": "aqua",
       "bright": "foam"
+    },
+    "wander": {
+      "moodSeconds": [
+        1.5,
+        4.5
+      ],
+      "pauseChance": 0.2,
+      "burstChance": 0.15,
+      "burstSpeed": 2.6,
+      "sharpTurnChance": 0.35,
+      "turnJitter": 3.0,
+      "individual": 0.6
+    },
+    "sound": {
+      "level": 0.8,
+      "muffleHz": 650,
+      "duckAmbience": 0.08,
+      "rumbleHz": 320,
+      "bubblesPerSecond": 1.6
     }
   },
   "save": {

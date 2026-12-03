@@ -65,7 +65,8 @@ export function scatter(rules: readonly VegetationRule[], input: ScatterInput, s
         const yawR = random();
         const scaleR = random();
         const modelR = random();
-        const w = input.channelWeight(rule.channel, x, z);
+        // `any`: grows on every ground type (sea floor plants).
+        const w = rule.channel === 'any' ? 1 : input.channelWeight(rule.channel, x, z);
         if (w < rule.minWeight) continue;
         if (roll > (w - rule.minWeight) / (1 - rule.minWeight + 1e-6)) continue;
         if (rule.cluster) {
@@ -75,7 +76,10 @@ export function scatter(rules: readonly VegetationRule[], input: ScatterInput, s
           if (random() > Math.min(1, Math.max(0, (v - rule.cluster.threshold) / 0.12))) continue;
         }
         let y = input.heightAt(x, z);
-        if (rule.floatDepth !== undefined) {
+        if (rule.depth) {
+          const depth = input.waterLevel - y;
+          if (depth < rule.depth[0] || depth > rule.depth[1]) continue;
+        } else if (rule.floatDepth !== undefined) {
           const depth = input.waterLevel - y;
           if (depth < 0.1 || depth > rule.floatDepth) continue;
           y = input.waterLevel + 0.01;

@@ -1,3 +1,4 @@
+import { isFloraId } from '../game/world/floraIds';
 import type { Manifest } from './schemas';
 import type { GameData } from './index';
 
@@ -123,6 +124,8 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     const hasSign = data.zones[z].props.some((p) => p.model === g.travel.sign);
     if (!hasSign && !g.travel.signs[z]) err('gameplay.json', `travel: zone ${z} has no trail sign and no signs.${z} position`);
   }
+  for (const [zoneId, rules] of Object.entries(data.engine.vegetation.zones))
+    for (const r of rules ?? []) for (const m of r.models) if (m.startsWith('proc.') && !isFloraId(m)) err('engine.json', `vegetation ${zoneId}: unknown procedural plant ${m}`);
   // Archipelago: every zone on the grid, links between side-by-side islands, palette colors.
   const w = data.engine.world;
   const cells = w.cells as Record<string, readonly [number, number] | undefined>;

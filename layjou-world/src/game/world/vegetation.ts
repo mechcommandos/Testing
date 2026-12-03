@@ -1,10 +1,13 @@
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import type { Material } from '@babylonjs/core/Materials/material';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Meshes/thinInstanceMesh';
 import type { AssetLoader } from '../../core/loader';
 import type { VegetationRule } from '../../data/schemas';
 import type { WorldMaterials } from './materials';
 import { chunkKey, type Placement } from './scatter';
+import { isFloraId } from './floraIds';
+import { buildFlora } from './flora';
 
 interface Batch {
   mesh: Mesh;
@@ -38,7 +41,7 @@ export class Vegetation {
     materials: WorldMaterials,
     rules: readonly VegetationRule[],
     placements: readonly Placement[],
-    opts: { chunkSize: number; maxDistance: number },
+    opts: { chunkSize: number; maxDistance: number; flora?: (id: string) => Material },
     onMissing: (id: string) => void,
   ): Promise<Vegetation> {
     const veg = new Vegetation(opts.chunkSize, opts.maxDistance);
@@ -52,6 +55,21 @@ export class Vegetation {
     await Promise.all(
       [...byModel].map(async ([modelId, list]) => {
         try {
+          if (isFloraId(modelId)) {
+            // Procedural plant: one generated mesh, no asset to load.
+            if (!opts.flora) throw new Error('no flora material');
+            const m = buildFlora(modelId, loader.scene);
+            m.material = opts.flora(modelId);
+            m.isPickable = false;
+            m.alwaysSelectAsActiveMesh = true;
+            m.doNotSyncBoundingInfo = true;
+            const buffer = new Float32Array(list.length * 16);
+            m.thinInstanceSetBuffer('matrix', buffer, 16, false);
+            m.thinInstanceCount = 0;
+            m.freezeWorldMatrix();
+            veg.groups.set(modelId, { batches: [{ mesh: m, base: Matrix.Identity(), buffer }], chunks: chunksOf(list, opts.chunkSize) });
+            return;
+          }
           const container = await loader.model(modelId);
           const atlasId = loader.manifest.get(modelId).dependencies.find((d) => d.startsWith('texture.'));
           if (!atlasId) throw new Error(`${modelId} has no atlas dependency`);
@@ -80,15 +98,9 @@ export class Vegetation {
             root.dispose(false, false);
           }
           for (const g of entries.animationGroups) g.dispose();
-          const chunks = new Map<string, Placement[]>();
-          for (const p of list) {
-            const k = chunkKey(p.x, p.z, opts.chunkSize);
-            let c = chunks.get(k);
-            if (!c) chunks.set(k, (c = []));
-            c.push(p);
-          }
-          veg.groups.set(modelId, { batches, chunks });
-        } catch {
+          veg.groups.set(modelId, { batches, chunks: chunksOf(list, opts.chunkSize) });
+        } catch (e) {
+          console.warn(`vegetation: ${modelId} unavailable`, e instanceof Error ? e.message : e);
           onMissing(modelId);
         }
       }),
@@ -144,4 +156,15 @@ export class Vegetation {
     for (const g of this.groups.values()) for (const b of g.batches) b.mesh.dispose(false, false);
     this.groups.clear();
   }
+}
+
+function chunksOf(list: readonly Placement[], size: number): Map<string, Placement[]> {
+  const chunks = new Map<string, Placement[]>();
+  for (const p of list) {
+    const k = chunkKey(p.x, p.z, size);
+    let c = chunks.get(k);
+    if (!c) chunks.set(k, (c = []));
+    c.push(p);
+  }
+  return chunks;
 }

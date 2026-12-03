@@ -29,6 +29,11 @@ const VERTEX_PATCHES: Patch[] = [
 ];
 
 const FRAGMENT_PATCHES: Patch[] = [
+  // Sea: one even color. The pipeline reads foam from the zone atlas through the plane's UVs, which
+  // on the archipelago-wide water plane printed random light patches; shore foam is drawn by the
+  // terrain shader instead. The wave glints stay, softer.
+  { find: 'float edge=smoothstep(.72,.93,texture2D(atlas,vUV).r);', replace: 'float edge=0.0;' },
+  { find: 'c=mix(lagoon,foam,clamp(.17*w+', replace: 'c=mix(lagoon,foam,clamp(.06*w+' },
   { find: 'uniform float time, daylight;', replace: 'uniform float time, daylight, weatherLight;\nuniform vec3 sunDir, nightTint;' },
   { find: 'normalize(vec3(-.4,.85,.35))', replace: 'normalize(sunDir)' },
   {

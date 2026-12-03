@@ -7,7 +7,8 @@ test('beach world: vegetation, day/night, weather, draw-call budget', async ({ p
 
   const w0 = await world();
   expect(w0.vegetation).toBeGreaterThan(100);
-  expect(w0.vegetationDrawCalls).toBeLessThanOrEqual(12);
+  // One draw call per plant kind (thin instances): models, shells, and the procedural sea-floor plants.
+  expect(w0.vegetationDrawCalls).toBeLessThanOrEqual(30);
 
   // Night: daylight drops and the period event fires.
   await page.evaluate(() => window.__layjou!.setHour!(18.99));

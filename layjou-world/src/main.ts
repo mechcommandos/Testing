@@ -18,6 +18,8 @@ import { HeightField, withSeabed } from './game/world/heightfield';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
 import { buildBridge, createVertexToon } from './game/world/bridge';
+import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
+import { buildUnderwaterSound } from './core/underwaterSound';
 import { FishSchools, UnderwaterView } from './game/world/underwater';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { createEnvironment } from './game/world/environment';
@@ -95,7 +97,7 @@ declare global {
       fishingSpeed?: (factor: number) => void;
       /** Dev aid for screenshots: [x, y, z, targetX, targetY, targetZ], or null for the follow camera. */
       freeCam?: (c: number[] | null) => void;
-      underwater?: () => { view: boolean; fish: number; species: string[] };
+      underwater?: () => { view: boolean; fish: number; species: string[]; sound: number };
       saveInfo?: { loaded: boolean; migratedFrom: number | null; fromBackup: boolean };
       snapshot?: () => SaveData;
       save?: () => Promise<boolean>;
@@ -286,6 +288,13 @@ async function boot(): Promise<void> {
   // Bridge meshes (one merged mesh each), rails, lanterns at our end.
   const vertexToon = materials.register(createVertexToon(scene, ramp));
   const pal = (k: string) => data.palette[k] ?? '#ffffff';
+  // Procedural plants (kelp, corals, alpine tufts): sway with the current under water, with the wind on land.
+  const floraRules = data.engine.vegetation.flora;
+  const floraSea = materials.register(createFloraMaterial(scene, ramp, true, floraRules.seaSway));
+  const floraLand = materials.register(createFloraMaterial(scene, ramp, false, floraRules.landSway));
+  floraSea.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
+  floraLand.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
+  const floraMaterial = (id: string) => (isUnderwaterFlora(id) ? floraSea : floraLand);
   const bridgeKeepClear: Array<{ x: number; z: number; radius: number }> = [];
   for (const b of bridges) {
     const pair = [b.a, b.b].sort().join('+');
@@ -382,7 +391,8 @@ async function boot(): Promise<void> {
     const snowRatio = data.engine.terrain.realism.zones[d.zone.id]?.snowLine;
     if (snowRatio !== undefined) tr.material.setFloat('snowLine', snowRatio * d.zone.terrainMeters.height + waterLevel - d.water);
     impostorTerrains.push(tr.material);
-    const rules = (data.engine.vegetation.zones[d.zone.id] ?? []).filter((r) => !r.wind);
+    // Trees and rocks only: sea-floor plants are invisible from that far.
+    const rules = (data.engine.vegetation.zones[d.zone.id] ?? []).filter((r) => !r.wind && !r.depth);
     if (!rules.length) continue;
     const far = scatter(
       rules,
@@ -398,7 +408,7 @@ async function boot(): Promise<void> {
       },
       data.engine.weather.seed,
     ).map((p) => ({ ...p, x: p.x + d.o.offset.x, y: p.y + waterLevel - d.water, z: p.z + d.o.offset.z }));
-    impostorVegetation.push(await Vegetation.create(loader, materials, rules, far, { chunkSize: 32, maxDistance: worldRules.impostor.vegetationDistance }, (id) => state.missing.push(id)));
+    impostorVegetation.push(await Vegetation.create(loader, materials, rules, far, { chunkSize: 32, maxDistance: worldRules.impostor.vegetationDistance, flora: floraMaterial }, (id) => state.missing.push(id)));
   }
 
   // ----- step 8: the trail sign (travel between biomes) -----
@@ -421,7 +431,7 @@ async function boot(): Promise<void> {
   const sz = spawn[2] + 1.5;
   const vegRules = data.engine.vegetation.zones[zone.id] ?? [];
   const placements = scatter(
-    vegRules,
+    vegRules.filter((r) => !r.depth),
     {
       width: zone.terrainMeters.width,
       depth: zone.terrainMeters.depth,
@@ -434,9 +444,27 @@ async function boot(): Promise<void> {
     },
     data.engine.weather.seed,
   );
-  const vegetation = await Vegetation.create(loader, materials, vegRules, placements, data.engine.vegetation, (id) => state.missing.push(id));
+  // Sea-floor plants (corals, kelp, sea grass) grow on the seabed around the island, out to the
+  // middle of the channels (the island's heightmap itself is only a shallow shelf).
+  placements.push(
+    ...scatter(
+      vegRules.filter((r) => r.depth),
+      {
+        width: spacing,
+        depth: spacing,
+        heightAt: (x, z) => seabed(x, z),
+        channelWeight: () => 1,
+        waterLevel,
+        circles: [],
+        boxes: [],
+        keepClear: bridgeKeepClear,
+      },
+      data.engine.weather.seed + 1,
+    ),
+  );
+  const vegetation = await Vegetation.create(loader, materials, vegRules, placements, { ...data.engine.vegetation, flora: floraMaterial }, (id) => state.missing.push(id));
   // Rigid vegetation (no wind sway: trees) blocks the player with a trunk-sized cylinder.
-  const solid = new Set(vegRules.filter((r) => !r.wind).flatMap((r) => r.models));
+  const solid = new Set(vegRules.filter((r) => !r.wind && !r.depth).flatMap((r) => r.models));
   for (const p of placements) if (solid.has(p.model)) circles.push({ x: p.x, z: p.z, radius: data.engine.collision.minPropRadius * p.scale, top: Number.POSITIVE_INFINITY });
 
   // ----- time & weather -----
@@ -507,6 +535,10 @@ async function boot(): Promise<void> {
   if (zone.ambience) audio.loop(zone.ambience, 'sfx', 0.5);
   if (manifest.has('audio.rain.ogg')) audio.loop('audio.rain.ogg', 'sfx', 0);
   if (zone.music) audio.loop(zone.music, 'music', 1);
+  // Under water: procedural ambience, the zone ambience ducks and every sound is muffled.
+  const uwSound = data.gameplay.underwater.sound;
+  let underwaterNow = false;
+  const underwaterSound = audio.synth(buildUnderwaterSound(uwSound, () => underwaterNow));
 
   const halfW = zone.terrainMeters.width / 2 + water.swimMargin;
   const halfD = zone.terrainMeters.depth / 2 + water.swimMargin;
@@ -1188,7 +1220,7 @@ async function boot(): Promise<void> {
   let lastHud = 0;
   let freeCam: number[] | null = null;
   state.freeCam = (c) => (freeCam = c);
-  state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))] });
+  state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))], sound: underwaterSound.level });
   let last = performance.now();
   engine.runRenderLoop(() => {
     const now = performance.now();
@@ -1320,8 +1352,18 @@ async function boot(): Promise<void> {
       tm.setVector3('eye', camera.position);
       tm.setFloat('underwater', camera.position.y < waterLevel ? 1 : 0);
     }
+    for (const fm of [floraSea, floraLand]) {
+      fm.setVector3('eye', camera.position);
+      fm.setFloat('underwater', camera.position.y < waterLevel ? 1 : 0);
+    }
     const pm = player.state.mode;
     underwater.update(camera.position.y, waterLevel, player.state.pos, pm === 'dive', lighting.time, lighting.daylight);
+    if (underwater.active !== underwaterNow) {
+      underwaterNow = underwater.active;
+      underwaterSound.setLevel(underwaterNow ? uwSound.level : 0, 0.6);
+      audio!.setMuffle(underwaterNow ? uwSound.muffleHz : null);
+      if (zone.ambience) audio!.setLoopLevel(zone.ambience, underwaterNow ? uwSound.duckAmbience : 0.5);
+    }
     fishSchools.update(dt, lighting.time, player.state.pos, pm === 'swim' || pm === 'dive');
     vegetation.update(camera.position.x, camera.position.z);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);

@@ -28,7 +28,8 @@ export function zoneRequirements(zone: Zone, settings: EngineSettings): string[]
     ...zone.props.map((p) => p.model),
     ...zone.npcs.map((n) => n.model),
     ...zone.pointsOfInterest.map((p) => p.model),
-    ...(settings.vegetation.zones[zone.id] ?? []).flatMap((r) => r.models),
+    // Procedural plants (proc.*) are generated, not loaded.
+    ...(settings.vegetation.zones[zone.id] ?? []).flatMap((r) => r.models).filter((m) => !m.startsWith('proc.')),
     settings.weather.rainTexture,
   ];
 }
