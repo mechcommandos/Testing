@@ -79,13 +79,15 @@ export class Hud {
     this.modeChip = el('div', 'lw-chip');
     this.modeChip.setAttribute('style', nineSlice(ui.panel, manifest));
     this.modeChip.setAttribute('aria-live', 'polite');
+    this.clockChip = el('div', 'lw-chip');
+    this.clockChip.setAttribute('style', nineSlice(ui.panel, manifest));
     this.debug = el('div', 'lw-debug');
     this.debug.setAttribute('style', nineSlice(ui.panel, manifest));
     this.debug.hidden = true;
     this.settingsButton = el('button', 'lw-btn');
     this.settingsButton.type = 'button';
     this.settingsButton.setAttribute('style', nineSlice(ui.button, manifest));
-    top.append(this.zoneChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.settingsButton);
+    top.append(this.zoneChip, this.clockChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.settingsButton);
     top.hidden = true;
     this.top = top;
     this.hint = el('div', 'lw-hint');
@@ -97,6 +99,8 @@ export class Hud {
   private readonly top: HTMLDivElement;
   private readonly zoneChip: HTMLDivElement;
   private readonly modeChip: HTMLDivElement;
+  private readonly clockChip: HTMLDivElement;
+  private clock: { label: string; weatherKey: string } | null = null;
   private readonly hint: HTMLDivElement;
   readonly settingsButton: HTMLButtonElement;
   private zoneKey = '';
@@ -110,6 +114,14 @@ export class Hud {
     if (this.zoneKey) this.zoneChip.textContent = t(this.zoneKey);
     if (this.modeKey) this.modeChip.textContent = t(this.modeKey);
     if (this.hintKey) this.hint.textContent = t(this.hintKey);
+    if (this.clock) this.setClock(this.clock.label, this.clock.weatherKey);
+  }
+
+  /** In-game time and weather, e.g. "10:30 · Beau temps". */
+  setClock(label: string, weatherKey: string): void {
+    this.clock = { label, weatherKey };
+    const text = `${label} · ${t(weatherKey)}`;
+    if (this.clockChip.textContent !== text) this.clockChip.textContent = text;
   }
 
   setZone(zoneKey: string): void {

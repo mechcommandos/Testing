@@ -284,7 +284,9 @@ export const WeatherSettings = z.strictObject({
   rainParticles: z.number().int().min(0),
   rainTexture: TextureId,
   cloudHeight: Positive,
-  cloudTexture: TextureId,
+  cloudCount: z.number().int().min(0),
+  cloudSize: Positive,
+  rainArea: Positive,
 });
 export type WeatherSettings = z.infer<typeof WeatherSettings>;
 

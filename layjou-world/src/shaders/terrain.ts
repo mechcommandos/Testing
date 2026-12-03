@@ -31,8 +31,8 @@ uniform vec3 shade0, shade1, shade2, shade3;
 uniform vec3 accent0, accent1, accent2, accent3;
 uniform vec4 ripple, speckle;
 uniform vec3 wetColor, foamColor;
-uniform vec3 lightDir;
-uniform float daylight, time, waterLevel, wetHeight, foamWidth, sharpness, patternScale;
+uniform vec3 lightDir, nightTint;
+uniform float daylight, weatherLight, time, waterLevel, wetHeight, foamWidth, sharpness, patternScale;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p){
@@ -86,5 +86,5 @@ void main(){
   vec3 toneRamp = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
   c *= mix(vec3(1.0), toneRamp, 0.28);
   c *= mix(0.86, 1.0, smoothstep(0.55, 0.95, n.y));
-  gl_FragColor = vec4(c * mix(0.45, 1.0, daylight), 1.0);
+  gl_FragColor = vec4(c * mix(nightTint, vec3(1.0), daylight) * weatherLight, 1.0);
 }`;

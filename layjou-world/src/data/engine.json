@@ -222,7 +222,7 @@
     "rainParticles": 900,
     "rainTexture": "texture.spark",
     "cloudHeight": 38,
-    "cloudTexture": "texture.cloud"
+    "cloudCount": 9, "cloudSize": 70, "rainArea": 30
   },
   "vegetation": {
     "chunkSize": 16,

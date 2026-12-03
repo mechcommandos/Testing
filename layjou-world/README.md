@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 2)** : [`release/LayjouWorld-0.2.0-etape2-debug.apk`](release/LayjouWorld-0.2.0-etape2-debug.apk)
+- **APK de test (étape 3)** : [`release/LayjouWorld-0.3.0-etape3-debug.apk`](release/LayjouWorld-0.3.0-etape3-debug.apk)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +31,40 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 3 : le monde de la Plage
+
+### Ce qui marche
+
+- **Sol** refait : sable clair à rides de vent, galets, herbe, sable mouillé et écume animée au bord de l'eau (`src/shaders/terrain.ts`, couleurs tirées de la palette).
+- **PNJ** : les 5 nouveaux robots de l'archive remplacent les anciens modèles.
+- **Jour et nuit** (`src/game/world/clock.ts`) : une journée dure 24 minutes réelles. Le soleil se déplace, la lumière baisse au crépuscule, la nuit est teintée de bleu. L'heure s'affiche dans le HUD.
+- **Météo** (`src/game/world/weather.ts`) : beau temps, nuageux, pluie, tirés au hasard avec une graine fixe, pour 3 à 7 minutes, avec une transition douce. Nuages (effet `cloud` de la pipeline) et pluie (un seul système de particules qui suit la caméra).
+- **Herbe au vent et palmiers** (`scatter.ts`, `vegetation.ts`) : placement déterministe selon la splat map, hors bâtiments, objets et points d'apparition. Rendu en *thin instances* : 283 plantes pour 4 draw calls, avec un tri par blocs de 16 m autour de la caméra. Le vent de la météo fait onduler l'herbe. Les palmiers bloquent le joueur.
+- **Shaders de la pipeline** adaptés au chargement sans modifier `materials.js` (`src/shaders/pipelineAdapt.ts`).
+- Paramètres de debug : `?hour=21&weather=rain&cam=yaw,pitch,distance`.
+
+### Critères d'acceptation
+
+- L'heure avance ; à 23 h, la scène est sombre et bleutée ; les événements `time:period` et `weather:changed` sont émis.
+- La pluie démarre en douceur quand la météo passe à « pluie ».
+- Plus de 100 plantes visibles pour au plus 12 draw calls de végétation ; moins de 150 draw calls au total (≈ 36 de jour, 45 sous la pluie).
+- Même graine, même île (placements identiques à chaque lancement).
+
+### Comment tester
+
+1. `npm test` : 58 tests unitaires, dont 15 pour l'étape 3 (horloge, météo, placement, splat map, adaptation des shaders).
+2. `npm run build && npm run test:e2e` : 8 scénarios, dont `world.spec.ts` (nuit, pluie, budget de draw calls). Capture dans `test-results/beach-night-rain.png`.
+3. Dans le navigateur : `http://localhost:5173/?hour=18.5&weather=cloudy` pour voir le crépuscule.
+
+### Métriques
+
+| Métrique | Mesure | Cible |
+| --- | --- | --- |
+| Draw calls | 36 (jour), 45 (pluie) | ≤ 150 |
+| Végétation | 283 instances, 4 draw calls | — |
+| Particules de pluie | 900 au maximum, 1 draw call | — |
+| Chargement de la Plage | ~360 ms (desktop) | < 3 s sur mobile |
 
 ## Étape 2 : joueur, caméra, contrôles, HUD
 

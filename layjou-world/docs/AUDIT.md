@@ -107,3 +107,9 @@ Principes :
 | Dérive de la pipeline | — | Schémas stricts et tests de références : le build casse au lieu de planter en jeu. |
 | Audio sur iOS | OGG non lu avant iOS 17 | Repli automatique sur l'AAC. |
 | Données de gameplay absentes | Étapes 4 à 8 et 13 | Liste détaillée dans MISSING_ASSETS.md, à transmettre à la pipeline Codex. |
+
+## 7. Mises à jour après l'étape 2
+
+- **PNJ remplacés** (archive « 5 PNJ ») : `melo`, `sivelle`, `nuvin`, `orlune` et `pibou` sont désormais des robots (5 719 triangles chacun, mêmes nœuds et mêmes 8 animations). Le manifeste a été mis à jour (taille, sha256). **Incohérence** : `npcs.json` décrit toujours une loutre, un renard, un lièvre, une chouette et un macareux (`shape`, `species`). Les données ne sont pas modifiées à la main ; à corriger dans la pipeline.
+- **Sol** : le canal `stone` du centre de l'île était rendu en gris. Le shader de terrain a été réécrit (sable clair à rides, galets, herbe, sable mouillé et écume animée au bord de l'eau). Les couleurs viennent de la palette via `engine.json > terrain.channels`.
+- **Shaders de la pipeline** : `materials.js` n'est pas modifié. `src/shaders/pipelineAdapt.ts` le corrige au chargement : instanciation (végétation), direction du soleil, teinte de nuit, lumière météo, force du vent. Un test échoue si la pipeline change le code source.

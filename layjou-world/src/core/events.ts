@@ -40,4 +40,6 @@ export interface GameEvents extends Record<string, unknown> {
   'load:error': { id: string; error: string };
   'zone:ready': { zone: string };
   'zone:released': { zone: string };
+  'time:period': { period: 'day' | 'night'; day: number };
+  'weather:changed': { state: string };
 }

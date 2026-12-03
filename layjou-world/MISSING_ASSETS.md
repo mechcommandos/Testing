@@ -8,6 +8,7 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 
 - [ ] `model.chibi-base` et `texture.beach-atlas` : passer en biome `shared` (aujourd'hui `beach`).
 - [ ] `manifest.json` : `base` relatif (`assets/`) ou supprimé.
+- [ ] `npcs.json` : `shape` et `species` (loutre, renard, lièvre, chouette, macareux) ne correspondent plus aux nouveaux modèles robots des 5 PNJ.
 - [ ] `clothes.json` : les chaussons n'ont qu'un socket (`leg-left`). Prévoir une attache par pied.
 - [ ] `items.json` : ajouter `kind` à shell, starfish, bucket, lantern, crate, pebbles.
 - [ ] `recipes.json` : ingrédients cohérents avec le nom du plat ; recettes pour les 10 plats qui n'en ont pas (milk-roll, sesame-loaf, rye-bun, ginger-biscuit, honey-cake, oat-cookie, berry-scone, apple-tart, sweet-bun, rice-cake).
@@ -27,10 +28,12 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 
 ### Étape 3 : monde
 - [ ] Niveau d'eau par zone (provisoire : `engine.json > water`).
-- [ ] Couleur ou région d'atlas pour chaque canal de splat (provisoire : `engine.json > terrain.channelColors`).
+- [ ] Aspect du sol par canal de splat : couleurs, rides, mouchetures (provisoire : `engine.json > terrain.channels`).
 - [ ] Surfaces d'escalade (volumes ou tags dans les zones).
-- [ ] Météo par zone et par saison ; durée d'une journée.
-- [ ] Zones de végétation à instancier (densité, modèles) pour l'herbe au vent.
+- [ ] Météo par zone et par saison, durée d'une journée, heures d'aube et de crépuscule (provisoire : `engine.json > time` et `weather`).
+- [ ] Végétation par biome : modèles, canal, densité, échelle (provisoire : `engine.json > vegetation`, seule la plage est remplie).
+- [ ] Texture de pluie dédiée (provisoire : `texture.spark`) ; sons de pluie et de vent.
+- [ ] Hauteur réelle des troncs (provisoire : collision cylindrique de rayon `collision.minPropRadius × échelle`).
 - [ ] Liaisons entre biomes : portails ou bandes de transition, points d'apparition.
 - [ ] Niveaux de LOD, ou distances de visibilité par catégorie.
 

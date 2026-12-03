@@ -47,5 +47,8 @@
   "zoneName.beach": "Beach",
   "zoneName.forest": "Forest",
   "zoneName.mountain": "Mountain",
-  "zoneName.park": "Park"
+  "zoneName.park": "Park",
+  "weather.clear": "Clear",
+  "weather.cloudy": "Cloudy",
+  "weather.rain": "Rain"
 }

@@ -11,6 +11,7 @@ import type { Scene as BScene } from '@babylonjs/core/scene';
 import { decode } from 'fast-png';
 import type { Zone, EngineSettings } from '../../data/schemas';
 import { HeightField, gridNormals } from './heightfield';
+import { SplatMap } from './splat';
 import { terrainFragment, terrainVertex } from '../../shaders/terrain';
 
 /** Decodes a heightmap PNG with full 16-bit precision (canvas decoding would truncate to 8 bits). */
@@ -26,12 +27,13 @@ export function decodeHeightmap(bytes: ArrayBuffer, zone: Zone): HeightField {
  * Browser image decoding may premultiply (notably WebKit), which would wipe the RGB weights there,
  * so the PNG is decoded in JS and uploaded raw.
  */
-export function createSplatTexture(scene: BScene, bytes: ArrayBuffer, id: string): RawTexture {
+export function createSplatTexture(scene: BScene, bytes: ArrayBuffer, zone: Zone): { texture: RawTexture; map: SplatMap } {
   const png = decode(new Uint8Array(bytes));
-  if (png.channels !== 4 || png.depth !== 8) throw new Error(`${id}: expected an 8-bit RGBA splat map`);
-  const tex = RawTexture.CreateRGBATexture(new Uint8Array(png.data.buffer, png.data.byteOffset, png.data.byteLength), png.width, png.height, scene, false, false);
-  tex.name = id;
-  return tex;
+  if (png.channels !== 4 || png.depth !== 8) throw new Error(`${zone.splat}: expected an 8-bit RGBA splat map`);
+  const pixels = new Uint8Array(png.data.buffer, png.data.byteOffset, png.data.byteLength);
+  const texture = RawTexture.CreateRGBATexture(pixels, png.width, png.height, scene, false, false);
+  texture.name = zone.splat;
+  return { texture, map: new SplatMap(pixels, png.width, png.height, zone) };
 }
 
 export function createTerrain(
@@ -57,7 +59,7 @@ export function createTerrain(
   const material = new ShaderMaterial(`terrain-${zone.id}`, scene, { vertexSource: terrainVertex, fragmentSource: terrainFragment }, {
     attributes: ['position', 'normal', 'uv'],
     uniforms: [
-      'world', 'worldViewProjection', 'lightDir', 'daylight', 'time', 'waterLevel', 'wetHeight', 'foamWidth', 'sharpness', 'patternScale',
+      'world', 'worldViewProjection', 'lightDir', 'nightTint', 'weatherLight', 'daylight', 'time', 'waterLevel', 'wetHeight', 'foamWidth', 'sharpness', 'patternScale',
       'ripple', 'speckle', 'wetColor', 'foamColor',
       ...[0, 1, 2, 3].flatMap((i) => [`base${i}`, `shade${i}`, `accent${i}`]),
     ],
@@ -94,6 +96,8 @@ export function createTerrain(
   material.setTexture('ramp', textures.ramp);
   material.setVector3('lightDir', new Vector3(-0.4, 0.85, 0.35));
   material.setFloat('daylight', 1);
+  material.setFloat('weatherLight', 1);
+  material.setColor3('nightTint', Color3.White());
   material.backFaceCulling = false;
   mesh.material = material;
   return { mesh, material };

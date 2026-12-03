@@ -47,5 +47,8 @@
   "zoneName.beach": "Plage",
   "zoneName.forest": "Forêt",
   "zoneName.mountain": "Montagne",
-  "zoneName.park": "Parc"
+  "zoneName.park": "Parc",
+  "weather.clear": "Beau temps",
+  "weather.cloudy": "Nuageux",
+  "weather.rain": "Pluie"
 }

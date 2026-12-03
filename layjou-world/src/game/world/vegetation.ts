@@ -1,0 +1,147 @@
+import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import '@babylonjs/core/Meshes/thinInstanceMesh';
+import type { AssetLoader } from '../../core/loader';
+import type { VegetationRule } from '../../data/schemas';
+import type { WorldMaterials } from './materials';
+import { chunkKey, type Placement } from './scatter';
+
+interface Batch {
+  mesh: Mesh;
+  /** Mesh transform inside the model, baked into every instance matrix. */
+  base: Matrix;
+  buffer: Float32Array;
+}
+
+interface ModelGroup {
+  batches: Batch[];
+  chunks: Map<string, Placement[]>;
+}
+
+/**
+ * Vegetation rendered with thin instances: one draw call per (model, sub-mesh), whatever the count.
+ * Placements are bucketed in square chunks; when the camera changes chunk, the instance buffers are
+ * refilled with the chunks within maxDistance only (distance culling, cheap on mobile).
+ */
+export class Vegetation {
+  private readonly groups = new Map<string, ModelGroup>();
+  private lastKey = '';
+  visible = 0;
+
+  private constructor(
+    private readonly chunkSize: number,
+    private readonly maxDistance: number,
+  ) {}
+
+  static async create(
+    loader: AssetLoader,
+    materials: WorldMaterials,
+    rules: readonly VegetationRule[],
+    placements: readonly Placement[],
+    opts: { chunkSize: number; maxDistance: number },
+    onMissing: (id: string) => void,
+  ): Promise<Vegetation> {
+    const veg = new Vegetation(opts.chunkSize, opts.maxDistance);
+    const windy = new Set(rules.filter((r) => r.wind).flatMap((r) => r.models));
+    const byModel = new Map<string, Placement[]>();
+    for (const p of placements) {
+      let list = byModel.get(p.model);
+      if (!list) byModel.set(p.model, (list = []));
+      list.push(p);
+    }
+    await Promise.all(
+      [...byModel].map(async ([modelId, list]) => {
+        try {
+          const container = await loader.model(modelId);
+          const atlasId = loader.manifest.get(modelId).dependencies.find((d) => d.startsWith('texture.'));
+          if (!atlasId) throw new Error(`${modelId} has no atlas dependency`);
+          const atlas = await loader.texture(atlasId);
+          const material = windy.has(modelId) ? materials.grassFor(atlasId, atlas) : materials.toonFor(atlasId, atlas);
+          const entries = container.instantiateModelsToScene((n) => `veg-${modelId}:${n}`, false, { doNotInstantiate: true });
+          const batches: Batch[] = [];
+          for (const root of entries.rootNodes) {
+            for (const m of root.getChildMeshes(false) as Mesh[]) {
+              if (!m.getTotalVertices()) continue;
+              const base = m.computeWorldMatrix(true).clone();
+              m.setParent(null);
+              m.position.setAll(0);
+              m.rotationQuaternion = Quaternion.Identity();
+              m.scaling.setAll(1);
+              m.material = material;
+              m.isPickable = false;
+              m.alwaysSelectAsActiveMesh = true; // culling is done per chunk below
+              m.doNotSyncBoundingInfo = true;
+              const buffer = new Float32Array(list.length * 16);
+              m.thinInstanceSetBuffer('matrix', buffer, 16, false);
+              m.thinInstanceCount = 0;
+              m.freezeWorldMatrix();
+              batches.push({ mesh: m, base, buffer });
+            }
+            root.dispose(false, false);
+          }
+          for (const g of entries.animationGroups) g.dispose();
+          const chunks = new Map<string, Placement[]>();
+          for (const p of list) {
+            const k = chunkKey(p.x, p.z, opts.chunkSize);
+            let c = chunks.get(k);
+            if (!c) chunks.set(k, (c = []));
+            c.push(p);
+          }
+          veg.groups.set(modelId, { batches, chunks });
+        } catch {
+          onMissing(modelId);
+        }
+      }),
+    );
+    return veg;
+  }
+
+  /** Refills the instance buffers around (x, z) when the viewer changes chunk. */
+  update(x: number, z: number, force = false): void {
+    const key = chunkKey(x, z, this.chunkSize);
+    if (!force && key === this.lastKey) return;
+    this.lastKey = key;
+    const s = this.chunkSize;
+    const reach = this.maxDistance + s * 0.71;
+    const placement = new Matrix();
+    const scale = new Vector3();
+    const rot = new Quaternion();
+    const pos = new Vector3();
+    const tmp = new Matrix();
+    this.visible = 0;
+    for (const group of this.groups.values()) {
+      let n = 0;
+      for (const [k, list] of group.chunks) {
+        const [cx, cz] = k.split(',').map(Number) as [number, number];
+        if (Math.hypot((cx + 0.5) * s - x, (cz + 0.5) * s - z) > reach) continue;
+        for (const p of list) {
+          scale.setAll(p.scale);
+          Quaternion.RotationYawPitchRollToRef(p.yaw, 0, 0, rot);
+          pos.set(p.x, p.y, p.z);
+          Matrix.ComposeToRef(scale, rot, pos, placement);
+          for (const b of group.batches) {
+            b.base.multiplyToRef(placement, tmp);
+            tmp.copyToArray(b.buffer, n * 16);
+          }
+          n++;
+        }
+      }
+      for (const b of group.batches) {
+        b.mesh.thinInstanceCount = n;
+        b.mesh.thinInstanceBufferUpdated('matrix');
+      }
+      this.visible += n;
+    }
+  }
+
+  get drawCalls(): number {
+    let n = 0;
+    for (const g of this.groups.values()) n += g.batches.length;
+    return n;
+  }
+
+  dispose(): void {
+    for (const g of this.groups.values()) for (const b of g.batches) b.mesh.dispose(false, false);
+    this.groups.clear();
+  }
+}
