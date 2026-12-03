@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 6)** : [`release/LayjouWorld-0.6.0-etape6-debug.apk`](release/LayjouWorld-0.6.0-etape6-debug.apk)
+- **APK de test (étape 7)** : [`release/LayjouWorld-0.7.0-etape7-debug.apk`](release/LayjouWorld-0.7.0-etape7-debug.apk)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +31,41 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 7 : la cabane et la décoration
+
+![Décoration de la cabane](release/apercu-cabane.png)
+
+### Ce qui marche
+
+- **Cabane** (`src/game/home/cabin.ts`) : la cabane `cloud-lodge` est posée sur la plage (`gameplay.json > home`, position provisoire `[-5, 0]`), avec collision. La porte, en haut des marches, est une cible « Entrer ».
+- **Mode décoration** (`src/ui/decorUi.ts`) : vue « maison de poupée » vue de dessus ; le toit, la cheminée et les murs de façade sont masqués. Le HUD de jeu disparaît.
+- **Placer, déplacer, tourner, changer de couleur, ranger** (`layout.ts`) : choisir un meuble dans le catalogue (`furniture.json`), toucher le sol. Grille de 0,5 m, pas de chevauchement, pas de sortie des murs ; si la case est prise, le meuble va à la place libre la plus proche. Clavier : R tourner, C couleur, flèches déplacer, Suppr ranger, Échap terminer.
+- **Pas d'échec bloquant** : un emplacement impossible joue un petit son et ne fait rien d'autre.
+- **Événements** : `home:enter`, `home:changed` (la sauvegarde de l'étape 8 s'y abonne).
+
+### Critères d'acceptation
+
+- Deux meubles ne se chevauchent jamais et restent dans la pièce, quelle que soit la rotation.
+- Seuls les meubles et variantes de couleur de `furniture.json` sont proposés ; rien n'est inventé.
+- Le mode décoration avec 7 meubles reste sous 50 draw calls (≈ 44 mesurés).
+- Les clics de décoration ne capturent plus la souris (le pointer lock ne s'active que si les contrôles de jeu sont actifs).
+
+### Comment tester
+
+1. `npm test` : 94 tests unitaires, dont 5 pour l'étape 7 (`home.test.ts` : grille, collisions, rotation, place libre la plus proche).
+2. `npm run build && npm run test:e2e` : 15 scénarios, dont `home.spec.ts` (entrer, poser une table, tourner, recolorer, déplacer, ranger, sortir).
+3. Dans le jeu : aller à la cabane à gauche du départ, monter les marches, « Entrer ».
+
+### Métriques
+
+| Mesure | Valeur |
+| --- | --- |
+| Draw calls, plage de jour | ≈ 67 |
+| Draw calls, décoration (7 meubles) | ≈ 44 |
+| Tests unitaires / e2e | 94 / 15 |
+
+Le test de pêche est maintenant stable : `__layjou.fishingSpeed(n)` accélère l'attente avant la touche (test uniquement), car le rendu logiciel de Playwright tourne à 1–2 FPS.
 
 ## Étape 6 : cuisine, pêche, collection
 

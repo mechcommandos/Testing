@@ -38,7 +38,7 @@ export class AssetLoader {
 
   constructor(
     readonly manifest: ManifestIndex,
-    private readonly scene: Scene,
+    readonly scene: Scene,
     private readonly bus: EventBus<GameEvents>,
   ) {}
 

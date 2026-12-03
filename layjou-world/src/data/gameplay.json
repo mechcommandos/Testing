@@ -361,5 +361,21 @@
       "miss": "audio.sizzle.ogg",
       "start": "audio.boil.ogg"
     }
+  },
+  "home": {
+    "zone": "beach",
+    "cabin": "cloud-lodge",
+    "position": [
+      -5,
+      0
+    ],
+    "gridStep": 0.5,
+    "wallMargin": 0.12,
+    "sounds": {
+      "enter": "audio.door.ogg",
+      "rotate": "audio.creak.ogg",
+      "store": "audio.sweep.ogg",
+      "fail": "audio.menu-focus.ogg"
+    }
   }
 }

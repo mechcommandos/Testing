@@ -18,9 +18,12 @@ test.describe('step 6: fishing, cooking, album', () => {
           const x = dx * r;
           const z = dz * r;
           if (l.ground!(x, z) < l.waterLevel! + 0.1) {
-            const fx = x + dx * 5.5;
-            const fz = z + dz * 5.5;
-            if (l.ground!(fx, fz) < l.waterLevel! - 0.8) return { x: x - dx * 0.5, z: z - dz * 0.5, yaw: a };
+            // Stand on dry sand just before the shoreline.
+            let back = 0.5;
+            while (l.ground!(x - dx * back, z - dz * back) < l.waterLevel! + 0.05 && back < 4) back += 0.25;
+            const fx2 = x - dx * back + dx * 5.5;
+            const fz2 = z - dz * back + dz * 5.5;
+            if (l.ground!(fx2, fz2) < l.waterLevel! - 0.8) return { x: x - dx * back, z: z - dz * back, yaw: a };
             break;
           }
         }
@@ -33,8 +36,9 @@ test.describe('step 6: fishing, cooking, album', () => {
       l.teleport!(s.x, s.z);
       l.face!(s.x + Math.sin(s.yaw), s.z + Math.cos(s.yaw));
       l.equip!('tool-rod');
+      l.fishingSpeed!(20);
     }, spot!);
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(600);
     expect((await page.evaluate(() => window.__layjou!.player!())).mode).toBe('ground');
     await page.keyboard.press('KeyF');
     await expect.poll(() => page.evaluate(() => window.__layjou!.fishing!().phase)).toMatch(/waiting|nibble/);

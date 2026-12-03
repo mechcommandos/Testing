@@ -117,6 +117,7 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
       if (!pois.has(p.poi)) err('gameplay.json', `${zoneId}: ${p.poi} is not a point of interest`);
     }
   }
+  if (!data.cabins.some((c) => c.id === g.home.cabin)) err('gameplay.json', `home cabin ${g.home.cabin} does not exist`);
   const fishIds = new Set(data.fish.map((f) => f.id));
   for (const f of Object.keys(g.fishing.weights)) if (!fishIds.has(f)) err('gameplay.json', `fishing weight for unknown fish ${f}`);
   for (const f of data.fish) if (kind.get(f.id) !== 'fish') err('fish.json', `${f.id} has no fish item`);

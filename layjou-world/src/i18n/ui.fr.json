@@ -127,5 +127,16 @@
   "fish.record": "Nouveau record !",
   "net.caught": "Tu as attrapé : {bug} !",
   "net.miss": "Raté ! Approche-toi doucement.",
-  "prompt.pull": "Tirer !"
+  "prompt.pull": "Tirer !",
+  "decor.rotate": "↻ Tourner",
+  "decor.color": "🎨 Couleur",
+  "decor.store": "📦 Ranger",
+  "decor.done": "✓ Terminer",
+  "decor.pick": "Choisis un meuble, puis touche le sol",
+  "decor.placeHint": "Touche le sol pour poser : {item}",
+  "decor.selected": "{item} : touche le sol pour le déplacer",
+  "decor.blocked": "Pas de place ici",
+  "decor.enter": "Décorer",
+  "poi.home": "Ma cabane",
+  "prompt.home": "Décorer"
 }

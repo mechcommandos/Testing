@@ -1,6 +1,8 @@
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Animations/animatable';
+// scene.pick (decoration taps) is registered by this side-effect import in the tree-shaken build.
+import '@babylonjs/core/Culling/ray';
 import { loadGameData } from './data/index';
 import { checkReferences } from './data/references';
 import { EventBus, type GameEvents } from './core/events';
@@ -38,6 +40,9 @@ import { Album } from './game/activities/album';
 import { bugsFor, dayPart, netTarget } from './game/activities/bugs';
 import { BugSwarm } from './game/world/bugsSwarm';
 import { CookingOverlay, AlbumPanel, BiteIndicator } from './ui/activitiesUi';
+import { buildCabin, FurnitureView, type BuiltCabin } from './game/home/cabin';
+import { CabinLayout, interiorOf } from './game/home/layout';
+import { DecorUi } from './ui/decorUi';
 import { checkRecipe } from './game/items/crafting';
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
@@ -76,9 +81,16 @@ declare global {
       npcs?: () => Array<{ id: string; x: number; z: number }>;
       skipEncounters?: () => void;
       fishing?: () => { phase: string };
+      /** Test hook: speeds up the wait before a bite (slow headless renderers). */
+      fishingSpeed?: (factor: number) => void;
       ground?: (x: number, z: number) => number;
       waterLevel?: number;
       album?: () => unknown;
+      decor?: () => { active: boolean; items: Array<{ uid: number; furniture: string; variant: number; x: number; z: number; rot: number }>; selected: number | null };
+      enterDecor?: () => void;
+      decorTap?: (x: number, z: number) => Promise<boolean>;
+      decorTool?: (tool: 'rotate' | 'color' | 'store' | 'done') => Promise<void>;
+      decorPick?: (furniture: string) => void;
       cooking?: () => { cursor: number; zone: { start: number; end: number }; round: number; done: boolean } | null;
       events: string[];
     };
@@ -149,6 +161,19 @@ async function boot(): Promise<void> {
   const circles: CircleCollider[] = [...placed.props, ...[...placed.npcs.values()].map((r) => r.root)]
     .map((n) => circleFor(n, data.engine.collision.radiusScale, data.engine.collision.minPropRadius))
     .filter((c): c is CircleCollider => c !== null);
+  // ----- step 7: the player's cabin, built from cabins.json parts -----
+  const homeRules = data.gameplay.home;
+  const homeCabin = data.cabins.find((c) => c.id === homeRules.cabin)!;
+  let home: (BuiltCabin & { interior: ReturnType<typeof interiorOf> }) | null = null;
+  if (homeRules.zone === zone.id) {
+    const [hx, hz] = homeRules.position;
+    const walls = interiorOf(homeCabin, 0);
+    const built = await buildCabin(loader, materials, homeCabin, { x: hx, y: field.heightAt(hx + (walls.minX + walls.maxX) / 2, hz + (walls.minZ + walls.maxZ) / 2), z: hz });
+    built.root.parent = placed.root;
+    home = { ...built, interior: interiorOf(homeCabin, homeRules.wallMargin) };
+    boxes.push({ id: 'home', minX: hx + walls.minX, maxX: hx + walls.maxX, minZ: hz + walls.minZ, maxZ: hz + walls.maxZ, minY: built.root.position.y - 1, maxY: built.root.position.y + 2.6, climbable: false });
+  }
+
   // ----- vegetation (deterministic scatter, thin instances) -----
   const spawn = zone.npcs[0]?.position ?? [0, 0, 0];
   const sx = spawn[0] - 1.5;
@@ -191,6 +216,11 @@ async function boot(): Promise<void> {
   });
   gameplay.addPickups(placed.props, circles);
   gameplay.addStations(new Map(boxes.map((b) => [b.id, { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, radius: Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 }])));
+  if (home) {
+    const door = homeCabin.parts.find((p) => p.model.endsWith('cabin-door'));
+    const stairs = homeCabin.parts.find((p) => p.model.endsWith('cabin-stairs')) ?? door;
+    if (stairs) gameplay.addHome(home.root.position.x + stairs.position[0], home.root.position.z + stairs.position[2] - 0.4);
+  }
   for (const [npc, rig] of placed.npcs) gameplay.addNpc(npc, data.npcs.find((n) => n.id === npc)?.name ?? npc, rig.root.position.x, rig.root.position.z);
   const bursts = new Bursts(scene);
   const loadTex = (id: string) => (manifest.has(id) ? loader.texture(id).catch(() => null) : Promise.resolve(null));
@@ -296,6 +326,7 @@ async function boot(): Promise<void> {
   albumUi.onClose = () => audio!.play(sfx.menuClose);
   const bite = new BiteIndicator(uiHost);
   const fishRandom = rng(data.engine.weather.seed + 101);
+  let fishingSpeed = 1;
   const line = new FishingLine(data.gameplay.fishing, data.fish.filter((f) => f.biome === zone.id), fishRandom);
   const bobber = CreateSphere('bobber', { diameter: 0.18, segments: 8 }, scene);
   bobber.material = Object.assign(new StandardMaterial('bobber', scene), { diffuseColor: Color3.FromHexString(data.palette.candy ?? '#f268ac'), specularColor: Color3.Black() });
@@ -305,7 +336,8 @@ async function boot(): Promise<void> {
   const swarm = new BugSwarm(loader, materials, data.gameplay.bugs, rng(data.engine.weather.seed + 202), (x, z) => field.heightAt(x, z), (x, z) =>
     field.heightAt(x, z) > waterLevel + 0.2 && !boxes.some((b) => x > b.minX - 1 && x < b.maxX + 1 && z > b.minZ - 1 && z < b.maxZ + 1));
   const fishName = (id: string) => t(`item.${id}`);
-  const endLine = () => {
+  const endLine = (reason = 'done') => {
+    state.events.push(`line:${reason}`);
     line.reset();
     bobber.setEnabled(false);
     bite.visible = false;
@@ -346,6 +378,112 @@ async function boot(): Promise<void> {
     if (rec.isNew) itemsHud.toast(t('fish.new'));
     bus.emit('item:collected', { item: f.bug, count: 1, source: 'net' });
   };
+
+  // ----- step 7: decoration mode -----
+  const furnitureMap = new Map(data.furniture.map((f) => [f.id, f]));
+  const decorUi = new DecorUi(uiHost, data.furniture, manifest);
+  const view = home ? new FurnitureView(loader, materials, furnitureMap, home, homeRules.gridStep) : null;
+  const layout = home && view ? new CabinLayout(home.interior, homeRules.gridStep, view.size, { cabin: homeCabin.id, items: [], nextUid: 1 }) : null;
+  const decor = { active: false, pick: null as string | null, selected: null as number | null, touchWasVisible: false };
+  const fname = (id: string) => t(`furniture.${id}`);
+  const decorStatus = () => {
+    const sel = decor.selected !== null ? layout?.get(decor.selected) : undefined;
+    decorUi.setStatus(decor.pick ? t('decor.placeHint', { item: fname(decor.pick) }) : sel ? t('decor.selected', { item: fname(sel.furniture) }) : t('decor.pick'));
+    decorUi.highlight(decor.pick);
+  };
+  const enterDecor = () => {
+    if (!home || decor.active) return;
+    decor.active = true;
+    input.releasePointer();
+    input.enabled = false;
+    for (const r of home.roof) r.setEnabled(false);
+    decor.touchWasVisible = touch.visible;
+    touch.visible = false;
+    document.body.classList.add('lw-decorating');
+    decorUi.active = true;
+    audio!.play(homeRules.sounds.enter);
+    decorStatus();
+    bus.emit('home:enter', {});
+  };
+  const exitDecor = () => {
+    if (!home || !decor.active) return;
+    decor.active = false;
+    decor.pick = null;
+    decor.selected = null;
+    input.enabled = true;
+    for (const r of home.roof) r.setEnabled(true);
+    touch.visible = decor.touchWasVisible;
+    document.body.classList.remove('lw-decorating');
+    decorUi.active = false;
+    audio!.play(homeRules.sounds.enter);
+  };
+  const failDecor = () => {
+    audio!.play(homeRules.sounds.fail);
+    decorUi.setStatus(t('decor.blocked'));
+  };
+  /** A tap at cabin-space (x, z), optionally on a piece of furniture. */
+  const decorTap = async (x: number, z: number, onUid?: number): Promise<boolean> => {
+    if (!layout || !view) return false;
+    if (decor.pick) {
+      await view.measure(decor.pick);
+      const it = layout.place(decor.pick, 0, x, z);
+      if (!it) return (failDecor(), false);
+      decor.selected = it.uid;
+      decor.pick = null;
+      await view.sync(layout);
+      audio!.play(furnitureMap.get(it.furniture)?.sound ?? data.gameplay.pickups.sound);
+      bus.emit('home:changed', {});
+    } else if (onUid !== undefined && onUid !== decor.selected) {
+      decor.selected = onUid;
+    } else if (decor.selected !== null) {
+      if (!layout.move(decor.selected, x, z)) return (failDecor(), false);
+      await view.sync(layout);
+      audio!.play(furnitureMap.get(layout.get(decor.selected)!.furniture)?.sound ?? data.gameplay.pickups.sound, 0.6);
+      bus.emit('home:changed', {});
+    } else {
+      const hit = layout.at(x, z);
+      if (hit) decor.selected = hit.uid;
+    }
+    decorStatus();
+    return true;
+  };
+  const decorTool = async (tool: 'rotate' | 'color' | 'store' | 'done') => {
+    if (tool === 'done') return exitDecor();
+    if (!layout || !view || decor.selected === null) return;
+    const it = layout.get(decor.selected);
+    if (!it) return;
+    if (tool === 'rotate') {
+      if (!layout.rotate(it.uid)) return failDecor();
+      audio!.play(homeRules.sounds.rotate);
+    } else if (tool === 'color') {
+      it.variant = (it.variant + 1) % (furnitureMap.get(it.furniture)?.variants.length ?? 1);
+      audio!.play(sfx.equip);
+    } else {
+      layout.remove(it.uid);
+      decor.selected = null;
+      audio!.play(homeRules.sounds.store);
+    }
+    await view.sync(layout);
+    bus.emit('home:changed', {});
+    decorStatus();
+  };
+  decorUi.onPick = (id) => {
+    decor.pick = decor.pick === id ? null : id;
+    decor.selected = null;
+    decorStatus();
+  };
+  decorUi.onTool = (tool) => void decorTool(tool);
+  decorUi.onNudge = (dx, dz) => {
+    const it = decor.selected !== null ? layout?.get(decor.selected) : undefined;
+    if (it) void decorTap(it.x + dx * homeRules.gridStep, it.z + dz * homeRules.gridStep);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!decor.active || !home || !view) return;
+    const floors = new Set(home.floors);
+    const hit = scene.pick(e.offsetX, e.offsetY, (m) => floors.has(m) || view.byMesh.has(m));
+    if (!hit?.hit || !hit.pickedPoint || !hit.pickedMesh) return;
+    void decorTap(hit.pickedPoint.x - home.root.position.x, hit.pickedPoint.z - home.root.position.z, view.byMesh.get(hit.pickedMesh));
+  });
 
   crafting.onCraft = (recipe) => {
     if (cookStation(recipe.id)) {
@@ -528,6 +666,9 @@ async function boot(): Promise<void> {
         audio!.play(data.gameplay.fishing.sounds.cast);
         itemsHud.toast(t('fish.cast'), 'tool-rod');
         break;
+      case 'home':
+        enterDecor();
+        break;
       case 'net':
         audio!.play(data.gameplay.tools['tool-net']?.sound ?? sfx.equip);
         swingNet();
@@ -580,10 +721,16 @@ async function boot(): Promise<void> {
   state.quests = () => JSON.parse(JSON.stringify(quests.state)) as { active: string[]; done: string[]; seen: string[] };
   state.friendship = (npc) => ({ points: friendship.points(npc), level: friendship.level(npc) });
   state.fishing = () => ({ phase: line.phase });
+  state.fishingSpeed = (f) => (fishingSpeed = Math.max(1, f));
   state.ground = (x, z) => ground(x, z);
   state.waterLevel = waterLevel;
   state.album = () => JSON.parse(JSON.stringify(album.state));
   state.cooking = () => cookingUi.state;
+  state.decor = () => ({ active: decor.active, items: JSON.parse(JSON.stringify(layout?.state.items ?? [])), selected: decor.selected });
+  state.enterDecor = enterDecor;
+  state.decorTap = (x, z) => decorTap(x, z);
+  state.decorTool = decorTool;
+  state.decorPick = (f) => decorUi.onPick(f);
   state.skipEncounters = () => zone.triggers.forEach((tr) => quests.markSeen(tr.event));
   state.npcs = () => [...placed.npcs].map(([id, r]) => ({ id, x: r.root.position.x, z: r.root.position.z }));
   bus.on('quest:started', (e) => state.events.push(`quest-start:${e.quest}`));
@@ -629,7 +776,7 @@ async function boot(): Promise<void> {
     itemsHud.setPrompt(focus?.verb ?? null, focus?.label, keyFor('interact'));
     // Fishing: any action pulls the line; moving away reels it in.
     if (line.active) {
-      const ev = line.update(dt);
+      const ev = line.update(line.phase === 'bite' ? dt : dt * fishingSpeed);
       const fs = data.gameplay.fishing.sounds;
       if (ev === 'nibble') {
         audio!.play(fs.nibble);
@@ -641,14 +788,15 @@ async function boot(): Promise<void> {
         bite.visible = true;
       } else if (ev === 'escaped') {
         itemsHud.toast(t('fish.escaped'));
-        endLine();
+        endLine('escaped');
       }
       bobberDip = Math.max(0, bobberDip - dt * 3);
       bobber.position.y = waterLevel - (line.phase === 'bite' ? 0.12 : 0.05 * bobberDip) + Math.sin(now / 300) * 0.015;
       if (frame.useToolPressed || frame.interactPressed) {
         pullLine();
         frame.useToolPressed = frame.interactPressed = false;
-      } else if (Math.hypot(frame.stickX, frame.stickY) > 0.3 || ps.mode !== 'ground') endLine();
+      } else if (Math.hypot(frame.stickX, frame.stickY) > 0.3) endLine('moved');
+      else if (ps.mode !== 'ground') endLine(`mode-${ps.mode}`);
     }
     if (frame.interactPressed && canAct) showOutcome(gameplay.interact(nowHours()));
     if (frame.useToolPressed && canAct) showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
@@ -671,9 +819,20 @@ async function boot(): Promise<void> {
     target.x += (p.x - target.x) * k;
     target.y += (p.y + cam.targetHeight - target.y) * k;
     target.z += (p.z - target.z) * k;
-    const cp = updateOrbit(target, orbit, cam, env, dt);
-    camera.position.set(cp.x, cp.y, cp.z);
-    camera.setTarget(new Vector3(target.x, target.y, target.z));
+    if (decor.active && home) {
+      // Dollhouse view: roof hidden, looking down into the cabin from the door side.
+      const i = home.interior;
+      const c = home.root.position;
+      const cx = c.x + (i.minX + i.maxX) / 2;
+      const cz = c.z + (i.minZ + i.maxZ) / 2;
+      const span = Math.max(i.maxX - i.minX, i.maxZ - i.minZ);
+      camera.position.set(cx, c.y + span * 1.7, cz - span * 1.15);
+      camera.setTarget(new Vector3(cx, c.y + 0.3, cz));
+    } else {
+      const cp = updateOrbit(target, orbit, cam, env, dt);
+      camera.position.set(cp.x, cp.y, cp.z);
+      camera.setTarget(new Vector3(target.x, target.y, target.z));
+    }
 
     // World: clock, weather, lighting, vegetation streaming.
     const period = clock.advance(dt);

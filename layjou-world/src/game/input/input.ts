@@ -118,7 +118,7 @@ export class InputManager {
   private onPointerDown(e: PointerEvent): void {
     if (e.pointerType === 'touch') return; // touch look is handled by the touch layer
     this.device = 'keyboard';
-    if (document.pointerLockElement !== this.canvas && this.canvas.requestPointerLock && e.button === 0) {
+    if (this.enabled && document.pointerLockElement !== this.canvas && this.canvas.requestPointerLock && e.button === 0) {
       try {
         const r = this.canvas.requestPointerLock() as unknown;
         if (r instanceof Promise) r.catch(() => undefined);

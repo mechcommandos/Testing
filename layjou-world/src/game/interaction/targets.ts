@@ -1,4 +1,4 @@
-export type TargetKind = 'pickup' | 'station' | 'npc';
+export type TargetKind = 'pickup' | 'station' | 'npc' | 'home';
 
 export interface Target {
   id: string;

@@ -127,5 +127,16 @@
   "fish.record": "New record!",
   "net.caught": "You caught: {bug}!",
   "net.miss": "Missed! Move in gently.",
-  "prompt.pull": "Pull!"
+  "prompt.pull": "Pull!",
+  "decor.rotate": "↻ Rotate",
+  "decor.color": "🎨 Colour",
+  "decor.store": "📦 Store",
+  "decor.done": "✓ Done",
+  "decor.pick": "Pick a piece of furniture, then tap the floor",
+  "decor.placeHint": "Tap the floor to place: {item}",
+  "decor.selected": "{item}: tap the floor to move it",
+  "decor.blocked": "No room here",
+  "decor.enter": "Decorate",
+  "poi.home": "My cabin",
+  "prompt.home": "Decorate"
 }

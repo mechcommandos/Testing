@@ -37,6 +37,13 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 - [ ] Liaisons entre biomes : portails ou bandes de transition, points d'apparition.
 - [ ] Niveaux de LOD, ou distances de visibilité par catégorie.
 
+### Étape 7 : cabane et décoration
+- [ ] Emplacement de la maison du joueur et choix de la cabane (provisoire : `gameplay.json > home`, `cloud-lodge` en `[-5, 0]` sur la plage).
+- [ ] Prix, tags et surface au sol des meubles : aujourd'hui tout le catalogue est gratuit et l'emprise est mesurée sur le modèle.
+- [ ] Règles de visite (PNJ qui viennent voir la cabane, bonus d'amitié selon les meubles).
+- [ ] Le toit de `cloud-lodge` laisse des jours vus de l'intérieur : un modèle intérieur, ou un toit séparé, serait plus propre.
+- [ ] Icônes des outils de décoration (tourner, couleur, ranger) : aujourd'hui du texte.
+
 ### Étape 4 : interactions, inventaire, craft
 Tout est provisoire dans `src/data/gameplay.json` (validé par zod et par les références croisées) :
 - [ ] Objets : noms et descriptions fr/en (provisoire : `src/i18n/items.{fr,en}.json`, noms seulement), prix, taille de pile, rareté.

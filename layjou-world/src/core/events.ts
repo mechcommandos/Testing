@@ -48,4 +48,6 @@ export interface GameEvents extends Record<string, unknown> {
   'npc:gift': { npc: string; item: string; reaction: string };
   'quest:started': { quest: string };
   'quest:completed': { quest: string };
+  'home:enter': Record<string, never>;
+  'home:changed': Record<string, never>;
 }

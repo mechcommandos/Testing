@@ -454,6 +454,16 @@ export const Gameplay = z.strictObject({
   }),
   /** Step 6: butterflies and other bugs caught with the net (bugs.json, by biome and time of day). */
   bugs: z.strictObject({ maxActive: z.number().int().min(0), spawnRadius: z.tuple([Positive, Positive]), height: z.tuple([z.number(), z.number()]), speed: Positive, respawnSeconds: Positive }),
+  /** Step 7: the player's cabin (built from cabins.json parts) and its decoration grid. */
+  home: z.strictObject({
+    zone: BiomeId,
+    cabin: Slug,
+    /** Cabin origin (first floor cell) in world space; y is taken from the terrain. */
+    position: z.tuple([z.number(), z.number()]),
+    gridStep: Positive,
+    wallMargin: z.number().min(0),
+    sounds: z.strictObject({ enter: AudioId, rotate: AudioId, store: AudioId, fail: AudioId }),
+  }),
   /** Step 6: cooking mini-game at the cooking stations. */
   cooking: z.strictObject({
     stations: z.array(Slug),

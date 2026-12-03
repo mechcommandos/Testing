@@ -20,7 +20,8 @@ export type Outcome =
   | { type: 'station'; stations: string[]; recipes: Recipe[] }
   | { type: 'npc'; npc: string }
   | { type: 'cast'; at: { x: number; z: number } }
-  | { type: 'net' };
+  | { type: 'net' }
+  | { type: 'home' };
 
 interface PickupState {
   item: string;
@@ -85,6 +86,11 @@ export class ZoneGameplay {
   }
   private readonly stationsAt = new Map<string, string[]>();
 
+  /** The player's cabin door (step 7). */
+  addHome(x: number, z: number): void {
+    this.targets.set('home', { id: 'home', kind: 'home', x, z, radius: 0.4, verb: 'prompt.home', label: 'poi.home', enabled: true });
+  }
+
   /** `name` is a proper noun from npcs.json, shown as-is in every language. */
   addNpc(npc: string, name: string, x: number, z: number): void {
     this.targets.set(`npc:${npc}`, { id: `npc:${npc}`, kind: 'npc', x, z, radius: 0.3, verb: 'prompt.npc', label: name, enabled: true });
@@ -114,6 +120,7 @@ export class ZoneGameplay {
     const t = this.focus;
     if (!t) return null;
     if (t.kind === 'npc') return { type: 'npc', npc: t.id.slice(4) };
+    if (t.kind === 'home') return { type: 'home' };
     if (t.kind === 'station') {
       const stations = this.stationsAt.get(t.id) ?? [];
       const ids = new Set(stations.flatMap((s) => this.data.gameplay.stations[s]?.recipes ?? []));
