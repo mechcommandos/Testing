@@ -223,6 +223,7 @@ export type Zone = z.infer<typeof Zone>;
  * Every value here is provisional until the pipeline provides it; see MISSING_ASSETS.md.
  */
 const Positive = z.number().positive();
+const PaletteKey = z.string().regex(/^[a-z]+$/);
 
 export const MovementSettings = z.strictObject({
   radius: Positive,
@@ -250,6 +251,42 @@ export const MovementSettings = z.strictObject({
   hardLandingSpeed: Positive,
 });
 export type MovementSettings = z.infer<typeof MovementSettings>;
+
+export const VegetationRule = z.strictObject({
+  models: z.array(ModelId).min(1),
+  /** Splat channel name the plants grow on, and the minimum weight of that channel. */
+  channel: z.string(),
+  minWeight: z.number().min(0).max(1),
+  /** Plants per square meter where the channel is fully present. */
+  density: z.number().min(0),
+  scale: z.tuple([Positive, Positive]),
+  /** Minimum height above the water level (meters). */
+  aboveWater: z.number(),
+  wind: z.boolean(),
+  /** Free radius kept around each plant and away from colliders (meters). */
+  clearance: z.number().min(0).optional(),
+});
+export type VegetationRule = z.infer<typeof VegetationRule>;
+
+export const WeatherState = z.strictObject({
+  weight: z.number().min(0),
+  clouds: z.number().min(0).max(1),
+  rain: z.number().min(0).max(1),
+  wind: z.number().min(0),
+  light: z.number().min(0).max(1),
+});
+export type WeatherState = z.infer<typeof WeatherState>;
+export const WeatherSettings = z.strictObject({
+  seed: z.number().int(),
+  minMinutes: Positive,
+  maxMinutes: Positive,
+  states: z.record(z.string(), WeatherState),
+  rainParticles: z.number().int().min(0),
+  rainTexture: TextureId,
+  cloudHeight: Positive,
+  cloudTexture: TextureId,
+});
+export type WeatherSettings = z.infer<typeof WeatherSettings>;
 
 export const AnimationKey = z.enum(['idle', 'walk', 'run', 'jump', 'fall', 'glide', 'swim', 'dive', 'climb']);
 export type AnimationKey = z.infer<typeof AnimationKey>;
@@ -281,7 +318,21 @@ export const EngineSettings = z.strictObject({
   }),
   terrain: z.strictObject({
     subdivisions: z.number().int().min(16).max(512),
-    channelColors: z.record(z.string(), z.string().regex(/^[a-z]+$/)),
+    /** >1 gives crisper, organic borders between splat channels. */
+    blendSharpness: z.number().min(1).max(8),
+    patternScale: Positive,
+    shoreline: z.strictObject({ wet: PaletteKey, foam: PaletteKey, wetHeight: z.number().min(0), foamWidth: z.number().min(0) }),
+    /** Look of each splat channel name used by the zones: palette colors plus procedural pattern amounts. */
+    channels: z.record(
+      z.string(),
+      z.strictObject({
+        base: PaletteKey,
+        shade: PaletteKey,
+        accent: PaletteKey,
+        ripple: z.number().min(0).max(1),
+        speckle: z.number().min(0).max(1),
+      }),
+    ),
   }),
   /**
    * levelRatio: water height as a fraction of terrain height. The pipeline terrains end at height 0,
@@ -297,6 +348,22 @@ export const EngineSettings = z.strictObject({
   /** Point-of-interest ids whose bounds can be climbed, per zone. */
   climbable: z.record(BiomeId, z.array(Slug)),
   collision: z.strictObject({ minPropRadius: z.number().min(0), radiusScale: Positive }),
+  time: z.strictObject({
+    dayLengthMinutes: Positive,
+    startHour: z.number().min(0).max(24),
+    dawnHour: z.number().min(0).max(24),
+    duskHour: z.number().min(0).max(24),
+    transitionHours: Positive,
+    nightTint: PaletteKey,
+    nightStrength: z.number().min(0).max(1),
+    sunElevationMax: Positive,
+  }),
+  weather: WeatherSettings,
+  vegetation: z.strictObject({
+    chunkSize: Positive,
+    maxDistance: Positive,
+    zones: z.record(BiomeId, z.array(VegetationRule)),
+  }),
   render: z.strictObject({
     maxDevicePixelRatio: z.number().positive(),
     drawCallBudget: z.number().int().positive(),

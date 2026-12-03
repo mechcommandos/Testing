@@ -77,7 +77,7 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     for (const p of [...zone.props, ...zone.npcs, ...zone.pointsOfInterest])
       if (!preload.has(p.model)) warn(file, `${p.model} is not in the manifest preload list of ${zone.id}`);
     for (const ch of zone.splatChannels)
-      if (!data.engine.terrain.channelColors[ch]) err('engine.json', `no color for splat channel ${ch}`);
+      if (!data.engine.terrain.channels[ch]) err('engine.json', `no look for splat channel ${ch}`);
   }
 
   const chars = new Map(data.characters.map((c) => [c.id, c]));
@@ -86,8 +86,9 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     if (!c) warn('npcs.json', `${n.id} absent from design/characters.json`);
     else if (c.name !== n.name || c.biome !== n.biome) warn('npcs.json', `${n.id} differs from design/characters.json`);
   }
-  for (const color of Object.values(data.engine.terrain.channelColors))
-    if (!data.palette[color]) err('engine.json', `palette color ${color} does not exist`);
+  const { channels, shoreline } = data.engine.terrain;
+  const colors = [shoreline.wet, shoreline.foam, ...Object.values(channels).flatMap((c) => [c.base, c.shade, c.accent])];
+  for (const color of colors) if (!data.palette[color]) err('engine.json', `palette color ${color} does not exist`);
   for (const [zoneId, ids] of Object.entries(data.engine.climbable)) {
     const pois = new Set(data.zones[zoneId as keyof GameData['zones']].pointsOfInterest.map((p) => p.id));
     for (const id of ids) if (!pois.has(id)) err('engine.json', `climbable ${id} is not a point of interest of ${zoneId}`);

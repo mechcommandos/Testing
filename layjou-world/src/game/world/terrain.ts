@@ -3,7 +3,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
@@ -41,6 +41,7 @@ export function createTerrain(
   textures: { splat: BaseTexture; ramp: Texture },
   settings: EngineSettings,
   palette: Record<string, string>,
+  waterLevel: number,
 ): { mesh: Mesh; material: ShaderMaterial } {
   const { positions, uvs, indices } = field.buildGrid(settings.terrain.subdivisions);
   const vd = new VertexData();
@@ -55,15 +56,40 @@ export function createTerrain(
 
   const material = new ShaderMaterial(`terrain-${zone.id}`, scene, { vertexSource: terrainVertex, fragmentSource: terrainFragment }, {
     attributes: ['position', 'normal', 'uv'],
-    uniforms: ['world', 'worldViewProjection', 'c0', 'c1', 'c2', 'c3', 'lightDir', 'daylight'],
+    uniforms: [
+      'world', 'worldViewProjection', 'lightDir', 'daylight', 'time', 'waterLevel', 'wetHeight', 'foamWidth', 'sharpness', 'patternScale',
+      'ripple', 'speckle', 'wetColor', 'foamColor',
+      ...[0, 1, 2, 3].flatMap((i) => [`base${i}`, `shade${i}`, `accent${i}`]),
+    ],
     samplers: ['splat', 'ramp'],
   });
-  zone.splatChannels.forEach((channel, i) => {
-    const key = settings.terrain.channelColors[channel];
-    const hex = key ? palette[key] : undefined;
-    if (!hex) throw new Error(`No palette color for splat channel ${channel}`);
-    material.setColor3(`c${i}`, Color3.FromHexString(hex));
+  const t = settings.terrain;
+  const color = (key: string) => {
+    const hex = palette[key];
+    if (!hex) throw new Error(`Unknown palette color ${key}`);
+    return Color3.FromHexString(hex);
+  };
+  const ripple: number[] = [];
+  const speckle: number[] = [];
+  zone.splatChannels.forEach((name, i) => {
+    const look = t.channels[name];
+    if (!look) throw new Error(`No terrain look for splat channel ${name}`);
+    material.setColor3(`base${i}`, color(look.base));
+    material.setColor3(`shade${i}`, color(look.shade));
+    material.setColor3(`accent${i}`, color(look.accent));
+    ripple.push(look.ripple);
+    speckle.push(look.speckle);
   });
+  material.setVector4('ripple', new Vector4(...(ripple as [number, number, number, number])));
+  material.setVector4('speckle', new Vector4(...(speckle as [number, number, number, number])));
+  material.setColor3('wetColor', color(t.shoreline.wet));
+  material.setColor3('foamColor', color(t.shoreline.foam));
+  material.setFloat('wetHeight', t.shoreline.wetHeight);
+  material.setFloat('foamWidth', t.shoreline.foamWidth);
+  material.setFloat('sharpness', t.blendSharpness);
+  material.setFloat('patternScale', t.patternScale);
+  material.setFloat('waterLevel', waterLevel);
+  material.setFloat('time', 0);
   material.setTexture('splat', textures.splat);
   material.setTexture('ramp', textures.ramp);
   material.setVector3('lightDir', new Vector3(-0.4, 0.85, 0.35));

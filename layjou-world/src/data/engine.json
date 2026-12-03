@@ -46,12 +46,50 @@
   },
   "terrain": {
     "subdivisions": 128,
-    "channelColors": {
-      "shore": "dune",
-      "sand": "sand",
-      "soil": "bark",
-      "grass": "mint",
-      "stone": "stone"
+    "blendSharpness": 2.6,
+    "patternScale": 1.0,
+    "shoreline": {
+      "wet": "dune",
+      "foam": "foam",
+      "wetHeight": 0.35,
+      "foamWidth": 0.08
+    },
+    "channels": {
+      "shore": {
+        "base": "sand",
+        "shade": "dune",
+        "accent": "foam",
+        "ripple": 0.35,
+        "speckle": 0.05
+      },
+      "sand": {
+        "base": "cream",
+        "shade": "sand",
+        "accent": "drift",
+        "ripple": 0.55,
+        "speckle": 0.08
+      },
+      "soil": {
+        "base": "wood",
+        "shade": "bark",
+        "accent": "sand",
+        "ripple": 0.0,
+        "speckle": 0.12
+      },
+      "grass": {
+        "base": "mint",
+        "shade": "sage",
+        "accent": "butter",
+        "ripple": 0.0,
+        "speckle": 0.1
+      },
+      "stone": {
+        "base": "cream",
+        "shade": "sand",
+        "accent": "stone",
+        "ripple": 0.0,
+        "speckle": 0.35
+      }
     }
   },
   "water": {
@@ -143,5 +181,108 @@
   "collision": {
     "minPropRadius": 0.25,
     "radiusScale": 0.8
+  },
+  "time": {
+    "dayLengthMinutes": 24,
+    "startHour": 10,
+    "dawnHour": 6,
+    "duskHour": 19,
+    "transitionHours": 1.5,
+    "nightTint": "ink",
+    "nightStrength": 0.55,
+    "sunElevationMax": 1.2
+  },
+  "weather": {
+    "seed": 7,
+    "minMinutes": 3,
+    "maxMinutes": 7,
+    "states": {
+      "clear": {
+        "weight": 5,
+        "clouds": 0.15,
+        "rain": 0,
+        "wind": 1.0,
+        "light": 1.0
+      },
+      "cloudy": {
+        "weight": 3,
+        "clouds": 0.6,
+        "rain": 0,
+        "wind": 1.6,
+        "light": 0.88
+      },
+      "rain": {
+        "weight": 2,
+        "clouds": 0.9,
+        "rain": 1,
+        "wind": 2.2,
+        "light": 0.72
+      }
+    },
+    "rainParticles": 900,
+    "rainTexture": "texture.spark",
+    "cloudHeight": 38,
+    "cloudTexture": "texture.cloud"
+  },
+  "vegetation": {
+    "chunkSize": 16,
+    "maxDistance": 55,
+    "zones": {
+      "beach": [
+        {
+          "models": [
+            "model.dune-grass"
+          ],
+          "channel": "grass",
+          "minWeight": 0.35,
+          "density": 0.55,
+          "scale": [
+            0.8,
+            1.4
+          ],
+          "aboveWater": 0.25,
+          "wind": true
+        },
+        {
+          "models": [
+            "model.sea-1",
+            "model.sea-2",
+            "model.sea-3",
+            "model.sea-4",
+            "model.sea-5",
+            "model.sea-6",
+            "model.sea-7",
+            "model.sea-8"
+          ],
+          "channel": "shore",
+          "minWeight": 0.45,
+          "density": 0.12,
+          "scale": [
+            0.9,
+            1.5
+          ],
+          "aboveWater": 0.0,
+          "wind": true
+        },
+        {
+          "models": [
+            "model.palm"
+          ],
+          "channel": "grass",
+          "minWeight": 0.5,
+          "density": 0.012,
+          "scale": [
+            0.85,
+            1.25
+          ],
+          "aboveWater": 0.4,
+          "wind": false,
+          "clearance": 1.5
+        }
+      ],
+      "forest": [],
+      "mountain": [],
+      "park": []
+    }
   }
 }

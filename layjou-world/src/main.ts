@@ -87,9 +87,9 @@ async function boot(): Promise<void> {
   const ramp = await loader.texture(data.engine.render.toonRamp, { nearest: true });
   const atlas = await loader.texture(zone.atlas);
   const materials = new WorldMaterials(scene, ramp, data.palette);
-  createTerrain(scene, zone, field, { splat: createSplatTexture(scene, await loader.bytes(zone.splat), zone.splat), ramp }, data.engine, data.palette);
   const water = data.engine.water[zone.id] ?? { levelRatio: 0, swimMargin: 0, seabedDepth: 0, seabedSlope: 1 };
   const waterLevel = water.levelRatio * zone.terrainMeters.height;
+  const terrain = createTerrain(scene, zone, field, { splat: createSplatTexture(scene, await loader.bytes(zone.splat), zone.splat), ramp }, data.engine, data.palette, waterLevel);
   const ground = withSeabed(field, water.seabedSlope, water.seabedDepth);
   createEnvironment(scene, zone, waterLevel, materials, atlas);
   const placed = await placeZone(scene, zone, field, loader, materials);
@@ -123,6 +123,12 @@ async function boot(): Promise<void> {
   // ----- camera -----
   const cam = data.engine.camera;
   const orbit = createOrbit(cam, Math.PI);
+  // Dev aid: ?cam=yaw,pitch,distance (radians, radians, meters) to frame screenshots; distance is not clamped.
+  const camParam = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
+  if (camParam?.length === 3 && camParam.every(Number.isFinite)) {
+    [orbit.yaw, orbit.pitch, orbit.distance] = camParam as [number, number, number];
+    orbit.current = orbit.distance;
+  }
   const camera = new TargetCamera('camera', new Vector3(0, 5, -5), scene);
   camera.minZ = 0.1;
   camera.maxZ = 400;
@@ -203,6 +209,7 @@ async function boot(): Promise<void> {
     camera.setTarget(new Vector3(target.x, target.y, target.z));
 
     materials.update(now / 1000, 1);
+    terrain.material.setFloat('time', now / 1000);
     scene.render();
 
     hud.setMode(player.state.mode);
