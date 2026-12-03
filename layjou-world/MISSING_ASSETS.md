@@ -58,10 +58,13 @@ Tout est provisoire dans `src/data/gameplay.json` (validé par zod et par les r�
 - [ ] Déclencheurs de rencontre pour Sivelle, Nuvin, Orlune et Pibou dans leurs zones (seul `meet-melo` est placé).
 
 ### Étape 6 : cuisine, pêche, collection
-- [ ] Cuisine : fenêtres de timing, nombre d'étapes, sons et icônes par étape.
-- [ ] Poissons : rareté, heure, météo, type d'eau, difficulté. Poissons pour la forêt, la montagne et le parc.
-- [ ] Insectes : rareté, lieux d'apparition. Insectes pour la plage, la montagne et le parc.
-- [ ] Album : catégories, textes de description fr/en.
+Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
+- [ ] Cuisine : nombre d'étapes, vitesse du curseur, largeur de la zone, étapes différentes selon le plat ; station de chaque plat (le four n'a aucune recette).
+- [ ] Poissons : rareté (provisoire : poids décroissants selon la taille), heure, météo, difficulté. Poissons pour la forêt, la montagne et le parc (les 6 poissons sont de la plage).
+- [ ] Papillons : rareté, lieux d'apparition. Papillons pour la plage, la montagne et le parc (les 4 sont dans la forêt : le système de filet est prêt et testé, il s'activera à l'étape 8).
+- [ ] Modèle de bouchon et de fil de pêche (provisoire : sphère rose).
+- [ ] Album : textes de description fr/en ; icône du bouton Album.
+- [ ] Arrosoir : rien à arroser dans les données (pas de cultures).
 
 ### Étape 7 : décoration de cabane
 - [ ] Meubles : style (tags), empreinte sur la grille, type (sol, mur, plafond, tapis), prix.

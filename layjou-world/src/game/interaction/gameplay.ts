@@ -18,7 +18,9 @@ export type Outcome =
   | { type: 'soon'; tool: string }
   | { type: 'glider' }
   | { type: 'station'; stations: string[]; recipes: Recipe[] }
-  | { type: 'npc'; npc: string };
+  | { type: 'npc'; npc: string }
+  | { type: 'cast'; at: { x: number; z: number } }
+  | { type: 'net' };
 
 interface PickupState {
   item: string;
@@ -147,6 +149,14 @@ export class ZoneGameplay {
         return this.shake(settings, player, fx, fz, nowHours);
       case 'glide':
         return { type: 'glider' };
+      case 'cast': {
+        const x = player.x + fx * settings.range;
+        const z = player.z + fz * settings.range;
+        const deep = this.world.waterLevel - this.world.heightAt(x, z) >= this.data.gameplay.fishing.minDepth;
+        return deep ? { type: 'cast', at: { x, z } } : { type: 'nothing' };
+      }
+      case 'net':
+        return { type: 'net' };
       default:
         return { type: 'soon', tool };
     }

@@ -63,6 +63,7 @@ export class ItemsHud {
   private lastPrompt = '';
   onEquip: (tool: string | null) => void = () => undefined;
   onBag: () => void = () => undefined;
+  onAlbum: () => void = () => undefined;
 
   constructor(host: HTMLElement, items: readonly Item[], private readonly manifest: ManifestIndex) {
     style();
@@ -125,7 +126,17 @@ export class ItemsHud {
       this.onBag();
     });
     bag.addEventListener('pointerdown', (e) => e.stopPropagation());
-    this.hotbar.append(bag);
+    const album = document.createElement('button');
+    album.type = 'button';
+    album.className = 'lw-btn lw-album-btn';
+    album.textContent = `📖 ${t('button.album')}`;
+    album.setAttribute('style', 'background:#fff8ebd9;border-radius:12px');
+    album.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.onAlbum();
+    });
+    album.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.hotbar.append(bag, album);
   }
 
   toast(text: string, item?: string): void {
@@ -145,7 +156,7 @@ export class ItemsHud {
 }
 
 /** Shared modal behavior: blocks game input, Escape and backdrop close, focus on open. */
-abstract class Modal {
+export abstract class Modal {
   protected readonly root = document.createElement('div');
   protected readonly panel = document.createElement('div');
   onClose: () => void = () => undefined;

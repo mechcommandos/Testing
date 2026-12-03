@@ -117,5 +117,10 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
       if (!pois.has(p.poi)) err('gameplay.json', `${zoneId}: ${p.poi} is not a point of interest`);
     }
   }
+  const fishIds = new Set(data.fish.map((f) => f.id));
+  for (const f of Object.keys(g.fishing.weights)) if (!fishIds.has(f)) err('gameplay.json', `fishing weight for unknown fish ${f}`);
+  for (const f of data.fish) if (kind.get(f.id) !== 'fish') err('fish.json', `${f.id} has no fish item`);
+  for (const b of data.bugs) if (kind.get(b.id) !== 'butterfly') err('bugs.json', `${b.id} has no butterfly item`);
+  for (const st of g.cooking.stations) if (kind.get(st) !== 'tool') err('gameplay.json', `cooking station ${st} is not a tool item`);
   return issues;
 }

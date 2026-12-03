@@ -441,5 +441,26 @@ export const Gameplay = z.strictObject({
     questSound: AudioId,
     giftSound: AudioId,
   }),
+  /** Step 6: fishing with the rod (fish come from fish.json, filtered by biome). */
+  fishing: z.strictObject({
+    waitSeconds: z.tuple([Positive, Positive]),
+    nibbles: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+    nibbleSeconds: Positive,
+    biteWindow: Positive,
+    minDepth: Positive,
+    /** Relative chance per fish id (missing = 1). */
+    weights: z.record(Slug, Positive),
+    sounds: z.strictObject({ cast: AudioId, nibble: AudioId, bite: AudioId, catch: AudioId, escape: AudioId }),
+  }),
+  /** Step 6: butterflies and other bugs caught with the net (bugs.json, by biome and time of day). */
+  bugs: z.strictObject({ maxActive: z.number().int().min(0), spawnRadius: z.tuple([Positive, Positive]), height: z.tuple([z.number(), z.number()]), speed: Positive, respawnSeconds: Positive }),
+  /** Step 6: cooking mini-game at the cooking stations. */
+  cooking: z.strictObject({
+    stations: z.array(Slug),
+    rounds: z.number().int().positive(),
+    cursorSpeed: Positive,
+    zoneWidth: z.number().gt(0).lt(1),
+    sounds: z.strictObject({ hit: AudioId, miss: AudioId, start: AudioId }),
+  }),
 });
 export type Gameplay = z.infer<typeof Gameplay>;

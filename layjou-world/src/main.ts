@@ -20,7 +20,7 @@ import { boxFor, circleFor } from './game/world/colliders';
 import { CharacterRig } from './game/player/rig';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { GameClock } from './game/world/clock';
-import { WeatherSystem } from './game/world/weather';
+import { WeatherSystem, rng } from './game/world/weather';
 import { scatter } from './game/world/scatter';
 import { Vegetation } from './game/world/vegetation';
 import { SkyWeather } from './game/world/sky';
@@ -32,6 +32,15 @@ import { Friendship } from './game/social/friendship';
 import { QuestLog } from './game/social/quests';
 import { conversation } from './game/social/conversation';
 import { DialogueBox, QuestTracker } from './ui/dialogueUi';
+import { FishingLine } from './game/activities/fishing';
+import { CookingGame } from './game/activities/cooking';
+import { Album } from './game/activities/album';
+import { bugsFor, dayPart, netTarget } from './game/activities/bugs';
+import { BugSwarm } from './game/world/bugsSwarm';
+import { CookingOverlay, AlbumPanel, BiteIndicator } from './ui/activitiesUi';
+import { checkRecipe } from './game/items/crafting';
+import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
 import { applyLook, cameraRelative, createOrbit, updateOrbit } from './game/camera/followCamera';
@@ -66,6 +75,11 @@ declare global {
       friendship?: (npc: string) => { points: number; level: number };
       npcs?: () => Array<{ id: string; x: number; z: number }>;
       skipEncounters?: () => void;
+      fishing?: () => { phase: string };
+      ground?: (x: number, z: number) => number;
+      waterLevel?: number;
+      album?: () => unknown;
+      cooking?: () => { cursor: number; zone: { start: number; end: number }; round: number; done: boolean } | null;
       events: string[];
     };
   }
@@ -171,7 +185,7 @@ async function boot(): Promise<void> {
   // ----- step 4: interactions, inventory, tools, crafting -----
   const gameplay = new ZoneGameplay(data, zone, {
     waterLevel,
-    heightAt: (x, z) => field.heightAt(x, z),
+    heightAt: (x, z) => ground(x, z), // includes the seabed beyond the terrain edge
     channelWeight: (ch, x, z) => splat.map.weight(ch, x, z),
     vegetation: placements,
   });
@@ -261,7 +275,97 @@ async function boot(): Promise<void> {
   itemsHud.onBag = openBag;
   bag.onClose = () => audio!.play(sfx.menuClose);
   crafting.onClose = bag.onClose;
+  // ----- step 6: cooking mini-game, fishing, bugs, album -----
+  const album = new Album();
+  const itemMap = new Map(data.items.map((i) => [i.id, i]));
+  const cookingRules = data.gameplay.cooking;
+  const cookStation = (recipeId: string) =>
+    Object.entries(data.gameplay.stations).find(([id, st]) => cookingRules.stations.includes(id) && st.recipes.includes(recipeId));
+  const dishes = [...new Set(Object.entries(data.gameplay.stations).filter(([id]) => cookingRules.stations.includes(id)).flatMap(([, st]) => st.recipes))]
+    .map((r) => data.recipes.find((x) => x.id === r)!.result);
+  const cookingUi = new CookingOverlay(uiHost, data.ui, manifest, input, itemMap);
+  cookingUi.roundsTotal = cookingRules.rounds;
+  cookingUi.onPress = (r) => audio!.play(r === 'hit' ? cookingRules.sounds.hit : cookingRules.sounds.miss);
+  const albumUi = new AlbumPanel(uiHost, data.ui, manifest, input, itemMap, album, { fish: data.fish, bugs: data.bugs, dishes });
+  itemsHud.onAlbum = () => {
+    if (bag.isOpen || crafting.isOpen || panel.isOpen || dialogue.isOpen) return;
+    if (albumUi.isOpen) return albumUi.close();
+    audio!.play(sfx.menuOpen);
+    albumUi.open();
+  };
+  albumUi.onClose = () => audio!.play(sfx.menuClose);
+  const bite = new BiteIndicator(uiHost);
+  const fishRandom = rng(data.engine.weather.seed + 101);
+  const line = new FishingLine(data.gameplay.fishing, data.fish.filter((f) => f.biome === zone.id), fishRandom);
+  const bobber = CreateSphere('bobber', { diameter: 0.18, segments: 8 }, scene);
+  bobber.material = Object.assign(new StandardMaterial('bobber', scene), { diffuseColor: Color3.FromHexString(data.palette.candy ?? '#f268ac'), specularColor: Color3.Black() });
+  bobber.isPickable = false;
+  bobber.setEnabled(false);
+  let bobberDip = 0;
+  const swarm = new BugSwarm(loader, materials, data.gameplay.bugs, rng(data.engine.weather.seed + 202), (x, z) => field.heightAt(x, z), (x, z) =>
+    field.heightAt(x, z) > waterLevel + 0.2 && !boxes.some((b) => x > b.minX - 1 && x < b.maxX + 1 && z > b.minZ - 1 && z < b.maxZ + 1));
+  const fishName = (id: string) => t(`item.${id}`);
+  const endLine = () => {
+    line.reset();
+    bobber.setEnabled(false);
+    bite.visible = false;
+  };
+  const pullLine = () => {
+    const ev = line.pull();
+    const fs = data.gameplay.fishing.sounds;
+    if (ev === 'caught' && line.catch) {
+      const c = line.catch;
+      if (!inv.add(c.fish, 1)) {
+        audio!.play(sfx.fail);
+        itemsHud.toast(t('inventory.full'));
+      } else {
+        audio!.play(fs.catch);
+        impact('medium');
+        const rec = album.record('fish', c.fish, clock.day, { cm: c.lengthCm });
+        itemsHud.toast(t('fish.caught', { fish: fishName(c.fish), cm: c.lengthCm }), c.fish);
+        if (rec.isNew) itemsHud.toast(t('fish.new'));
+        else if (rec.isRecord) itemsHud.toast(t('fish.record'));
+        bus.emit('item:collected', { item: c.fish, count: 1, source: 'fishing' });
+      }
+    } else if (ev === 'tooEarly') {
+      audio!.play(fs.escape);
+      itemsHud.toast(t('fish.tooEarly'));
+    }
+    endLine();
+  };
+  const swingNet = () => {
+    const p = player.state.pos;
+    const i = netTarget(swarm.live, { x: p.x, z: p.z, yaw: player.state.yaw }, data.gameplay.tools['tool-net']?.range ?? 1.5);
+    if (i < 0) return itemsHud.toast(t('net.miss'));
+    const f = swarm.live[i]!;
+    if (!inv.add(f.bug, 1)) return itemsHud.toast(t('inventory.full'));
+    swarm.remove(i);
+    audio!.play(data.bugs.find((b) => b.id === f.bug)?.sound ?? data.gameplay.pickups.sound);
+    const rec = album.record('bugs', f.bug, clock.day);
+    itemsHud.toast(t('net.caught', { bug: t(`item.${f.bug}`) }), f.bug);
+    if (rec.isNew) itemsHud.toast(t('fish.new'));
+    bus.emit('item:collected', { item: f.bug, count: 1, source: 'net' });
+  };
+
   crafting.onCraft = (recipe) => {
+    if (cookStation(recipe.id)) {
+      const check = checkRecipe(recipe, inv);
+      if (!check.ok) {
+        audio!.play(sfx.fail);
+        return itemsHud.toast(t(check.reason === 'full' ? 'craft.full' : 'craft.missing'));
+      }
+      crafting.close();
+      audio!.play(cookingRules.sounds.start);
+      cookingUi.start(recipe, new CookingGame(cookingRules, rng(Math.floor(performance.now()))), (stars) => {
+        if (!gameplay.craft(recipe).ok) return itemsHud.toast(t('craft.full'));
+        const station = cookStation(recipe.id);
+        audio!.play(station?.[1].sound ?? sfx.equip);
+        album.record('dishes', recipe.result, clock.day, { stars });
+        itemsHud.toast(`${t('craft.done', { item: t(`item.${recipe.result}`) })} ${'★'.repeat(stars)}`, recipe.result);
+        bus.emit('item:crafted', { recipe: recipe.id, item: recipe.result });
+      });
+      return;
+    }
     const res = gameplay.craft(recipe);
     if (res.ok) {
       const station = Object.entries(data.gameplay.stations).find(([, st]) => st.recipes.includes(recipe.id));
@@ -417,6 +521,17 @@ async function boot(): Promise<void> {
       case 'npc':
         bus.emit('npc:talk', { npc: o.npc });
         break;
+      case 'cast':
+        line.cast();
+        bobber.position.set(o.at.x, waterLevel, o.at.z);
+        bobber.setEnabled(true);
+        audio!.play(data.gameplay.fishing.sounds.cast);
+        itemsHud.toast(t('fish.cast'), 'tool-rod');
+        break;
+      case 'net':
+        audio!.play(data.gameplay.tools['tool-net']?.sound ?? sfx.equip);
+        swingNet();
+        break;
     }
   };
   hud.setZone(`zoneName.${zone.id}`);
@@ -464,6 +579,11 @@ async function boot(): Promise<void> {
   state.sounds = () => audio!.played.slice();
   state.quests = () => JSON.parse(JSON.stringify(quests.state)) as { active: string[]; done: string[]; seen: string[] };
   state.friendship = (npc) => ({ points: friendship.points(npc), level: friendship.level(npc) });
+  state.fishing = () => ({ phase: line.phase });
+  state.ground = (x, z) => ground(x, z);
+  state.waterLevel = waterLevel;
+  state.album = () => JSON.parse(JSON.stringify(album.state));
+  state.cooking = () => cookingUi.state;
   state.skipEncounters = () => zone.triggers.forEach((tr) => quests.markSeen(tr.event));
   state.npcs = () => [...placed.npcs].map(([id, r]) => ({ id, x: r.root.position.x, z: r.root.position.z }));
   bus.on('quest:started', (e) => state.events.push(`quest-start:${e.quest}`));
@@ -484,6 +604,8 @@ async function boot(): Promise<void> {
     const frame = input.frame(dt);
     if (frame.menuPressed) {
       if (dialogue.isOpen) dialogue.close();
+      else if (cookingUi.isOpen) cookingUi.close();
+      else if (albumUi.isOpen) albumUi.close();
       else if (bag.isOpen) bag.close();
       else if (crafting.isOpen) crafting.close();
       else panel.isOpen ? panel.close() : panel.open();
@@ -505,11 +627,35 @@ async function boot(): Promise<void> {
     const focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);
     const keyFor = (action: 'interact') => (frame.device === 'keyboard' ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
     itemsHud.setPrompt(focus?.verb ?? null, focus?.label, keyFor('interact'));
+    // Fishing: any action pulls the line; moving away reels it in.
+    if (line.active) {
+      const ev = line.update(dt);
+      const fs = data.gameplay.fishing.sounds;
+      if (ev === 'nibble') {
+        audio!.play(fs.nibble);
+        impact('light');
+        bobberDip = 1;
+      } else if (ev === 'bite') {
+        audio!.play(fs.bite);
+        impact('medium');
+        bite.visible = true;
+      } else if (ev === 'escaped') {
+        itemsHud.toast(t('fish.escaped'));
+        endLine();
+      }
+      bobberDip = Math.max(0, bobberDip - dt * 3);
+      bobber.position.y = waterLevel - (line.phase === 'bite' ? 0.12 : 0.05 * bobberDip) + Math.sin(now / 300) * 0.015;
+      if (frame.useToolPressed || frame.interactPressed) {
+        pullLine();
+        frame.useToolPressed = frame.interactPressed = false;
+      } else if (Math.hypot(frame.stickX, frame.stickY) > 0.3 || ps.mode !== 'ground') endLine();
+    }
     if (frame.interactPressed && canAct) showOutcome(gameplay.interact(nowHours()));
     if (frame.useToolPressed && canAct) showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
     if (frame.nextToolPressed) equip(inv.cycleTool());
     gameplay.tick(nowHours());
     checkTriggers();
+    swarm.update(dt, now / 1000, bugsFor(data.bugs, zone.id, dayPart(clock.hour, data.engine.time)), ps.pos);
     updateTracker();
 
     for (const e of events) {

@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 5)** : [`release/LayjouWorld-0.5.0-etape5-debug.apk`](release/LayjouWorld-0.5.0-etape5-debug.apk)
+- **APK de test (étape 6)** : [`release/LayjouWorld-0.6.0-etape6-debug.apk`](release/LayjouWorld-0.6.0-etape6-debug.apk)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +31,27 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 6 : cuisine, pêche, collection
+
+### Ce qui marche
+
+- **Pêche** (`src/game/activities/fishing.ts`) : canne en main, face à l'eau profonde, « Outil » lance la ligne. Le bouchon frémit (`audio.nibble`, vibration), puis un grand « ! » apparaît : appuyer sur « Outil » ou « Action » à ce moment attrape le poisson. Trop tôt, il a peur ; trop tard, il s'échappe ; bouger rembobine. Les 6 poissons de la plage (`fish.json`) ont une taille tirée entre leur minimum et leur maximum.
+- **Cuisine** (`cooking.ts`) : à l'atelier, les plats de la casserole lancent un mini-jeu en 3 étapes : appuyer sur « Remuer ! » (ou Espace / Entrée) quand le curseur est dans la zone verte. Le plat est toujours réussi (1 à 3 étoiles), jamais d'échec pour les 4 ans et plus.
+- **Papillons et filet** (`bugs.ts`, `bugsSwarm.ts`) : apparition selon le biome et le moment de la journée (`bugs.json`), vol autour d'un point, capture au filet. Les 4 papillons vivent dans la forêt : le système est prêt et testé, il sera visible à l'étape 8.
+- **Album** (`album.ts`) : poissons, papillons, plats ; silhouettes pour ce qui n'est pas encore trouvé, record de taille et meilleures étoiles. Bouton « Album » à côté du sac.
+
+### Critères d'acceptation
+
+- Un poisson n'est attrapé que pendant la touche ; il va dans le sac et dans l'album.
+- Un plat cuisiné consomme les ingrédients, rejoint le sac, et l'album retient la meilleure note.
+- Aucun poisson ni papillon inventé : seuls ceux de `fish.json` et `bugs.json`, filtrés par biome.
+
+### Comment tester
+
+1. `npm test` : 89 tests unitaires, dont 10 pour l'étape 6.
+2. `npm run build && npm run test:e2e` : 14 scénarios, dont `activities.spec.ts` (pêche jusqu'à l'album, cuisine avec le mini-jeu).
+3. Dans le jeu : prendre la canne, aller au bord de l'eau, « Outil », attendre le « ! ». Puis cuisiner à l'atelier avec un abricot et un navet.
 
 ## Étape 5 : PNJ, dialogues, amitié, quêtes
 
