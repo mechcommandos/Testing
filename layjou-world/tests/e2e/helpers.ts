@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
-export async function boot(page: Page): Promise<string[]> {
+/** Boots the game. Encounter triggers (step 5) are skipped unless asked, so movement tests are not interrupted. */
+export async function boot(page: Page, opts: { encounters?: boolean } = {}): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
@@ -9,6 +10,7 @@ export async function boot(page: Page): Promise<string[]> {
   await page.goto('/');
   await page.waitForFunction(() => window.__layjou?.ready || window.__layjou?.error, null, { timeout: 80_000 });
   expect(await page.evaluate(() => window.__layjou?.error)).toBeUndefined();
+  if (!opts.encounters) await page.evaluate(() => window.__layjou!.skipEncounters!());
   return errors;
 }
 

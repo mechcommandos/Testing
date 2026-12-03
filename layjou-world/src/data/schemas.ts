@@ -433,5 +433,13 @@ export const Gameplay = z.strictObject({
   /** Where stations stand: point of interest id per biome. */
   stationPlacements: z.record(BiomeId, z.array(z.strictObject({ station: Slug, poi: Slug }))),
   sounds: z.strictObject({ equip: AudioId, menuOpen: AudioId, menuClose: AudioId, fail: AudioId }),
+  /** Step 5: friendship (5 levels) and how many points each action gives. */
+  social: z.strictObject({
+    levels: z.array(z.number().int().min(0)).length(5),
+    points: z.strictObject({ talk: z.number().int(), favorite: z.number().int(), liked: z.number().int(), neutral: z.number().int(), quest: z.number().int() }),
+    likedKinds: z.array(ItemKind),
+    questSound: AudioId,
+    giftSound: AudioId,
+  }),
 });
 export type Gameplay = z.infer<typeof Gameplay>;

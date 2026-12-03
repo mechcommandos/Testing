@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 4)** : [`release/LayjouWorld-0.4.0-etape4-debug.apk`](release/LayjouWorld-0.4.0-etape4-debug.apk)
+- **APK de test (étape 5)** : [`release/LayjouWorld-0.5.0-etape5-debug.apk`](release/LayjouWorld-0.5.0-etape5-debug.apk)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +31,28 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 5 : PNJ, dialogues, amitié, quêtes
+
+### Ce qui marche
+
+- **Rencontre** : en approchant Mélo la première fois, le déclencheur `meet-melo` de la zone lance sa réplique (`dialogues/fr.json` ou `en.json`) et la quête « Première marée » (`events.json`, `quests.json`). Une rencontre ne se joue qu'une fois.
+- **Dialogue** : portrait, nom, cœurs d'amitié, répliques et boutons de choix accessibles au clavier, à la souris et au toucher. Le PNJ se tourne vers le joueur. Sons `audio.<pnj>-blip`.
+- **Quêtes de livraison** : suivi en haut à gauche (« Coquillage 2/3 »), qui passe au vert quand tout est réuni ; « Donner » échange les objets contre la récompense, de façon atomique.
+- **Amitié** (`src/game/social/friendship.ts`) : 5 niveaux ; points en parlant (une fois par jour), en offrant un cadeau (préféré, aimé, neutre ; un par jour) et en terminant une quête. Gerbe de cœurs (`texture.heart`) et notification à chaque niveau.
+- Sivelle, Nuvin, Orlune et Pibou ont leurs données (quêtes, répliques) mais vivent dans la forêt, la montagne et le parc, construits à l'étape 8.
+
+### Critères d'acceptation
+
+- La quête démarre à la rencontre, se termine avec 3 coquillages, rapporte une lanterne, et ne peut pas être refaite.
+- Un cadeau préféré rapporte plus de points ; un 2e cadeau le même jour est refusé gentiment.
+- Les textes suivent la langue choisie ; aucune réplique n'est inventée pour un PNJ (les répliques génériques sont signalées comme provisoires).
+
+### Comment tester
+
+1. `npm test` : 79 tests unitaires, dont 8 pour l'étape 5 (amitié, quêtes, conversation, cohérence rencontres / quêtes / répliques).
+2. `npm run build && npm run test:e2e` : 12 scénarios, dont `npcs.spec.ts` (rencontre, quête, cadeau).
+3. Dans le jeu : marcher vers Mélo, ramasser 3 coquillages (ou creuser), revenir lui parler avec E ou « Action ».
 
 ## Étape 4 : interactions, inventaire, outils, fabrication
 

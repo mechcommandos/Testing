@@ -7,7 +7,7 @@ import { EventBus, type GameEvents } from './core/events';
 import { ManifestIndex } from './core/manifest';
 import { AssetLoader, configureDraco } from './core/loader';
 import { createEngine } from './core/engine';
-import { detectLang, setLang, t } from './core/i18n';
+import { detectLang, getLang, setLang, t } from './core/i18n';
 import { initPlatform } from './core/platform';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from './core/settings';
 import { impact, setHaptics } from './core/haptics';
@@ -28,6 +28,10 @@ import { Bursts } from './game/world/effects';
 import { ZoneGameplay, type Outcome } from './game/interaction/gameplay';
 import { AudioSystem } from './core/audio';
 import { ItemsHud, InventoryPanel, CraftPanel } from './ui/itemsUi';
+import { Friendship } from './game/social/friendship';
+import { QuestLog } from './game/social/quests';
+import { conversation } from './game/social/conversation';
+import { DialogueBox, QuestTracker } from './ui/dialogueUi';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
 import { applyLook, cameraRelative, createOrbit, updateOrbit } from './game/camera/followCamera';
@@ -58,6 +62,10 @@ declare global {
       face?: (x: number, z: number) => void;
       sounds?: () => string[];
       trees?: () => Array<{ x: number; z: number }>;
+      quests?: () => { active: string[]; done: string[]; seen: string[] };
+      friendship?: (npc: string) => { points: number; level: number };
+      npcs?: () => Array<{ id: string; x: number; z: number }>;
+      skipEncounters?: () => void;
       events: string[];
     };
   }
@@ -266,6 +274,114 @@ async function boot(): Promise<void> {
     }
   };
   itemsHud.setTools(inv.tools(), inv.state.equipped);
+
+  // ----- step 5: NPCs, dialogues, friendship, quests -----
+  const social = data.gameplay.social;
+  const friendship = new Friendship(social, data.items, Object.fromEntries(data.npcs.map((n) => [n.id, n.favoriteGifts])));
+  const quests = new QuestLog(data.quests);
+  const dialogue = new DialogueBox(uiHost, data.ui, manifest, input, data.items);
+  const tracker = new QuestTracker(uiHost);
+  const heartTex = await loadTex('texture.heart');
+  bursts.add('heart', heartTex, data.palette.candy ?? '#f268ac', -0.5);
+  const npcById = new Map(data.npcs.map((n) => [n.id, n]));
+  const giftable = () => {
+    const out: Array<{ item: string; count: number }> = [];
+    for (const sl of inv.state.slots) {
+      if (!sl || data.items.find((i) => i.id === sl.item)?.kind === 'tool') continue;
+      const o = out.find((x) => x.item === sl.item);
+      if (o) o.count += sl.count;
+      else out.push({ ...sl });
+    }
+    return out;
+  };
+  const faceEachOther = (npcId: string) => {
+    const rig = placed.npcs.get(npcId);
+    if (!rig) return;
+    const p = player.state.pos;
+    const n = rig.root.position;
+    rig.root.rotationQuaternion = null;
+    rig.root.rotation.y = Math.atan2(p.x - n.x, p.z - n.z);
+    player.state.yaw = Math.atan2(n.x - p.x, n.z - p.z);
+  };
+  const levelToast = (npcId: string, gained: number) => {
+    if (gained <= 0) return;
+    const rig = placed.npcs.get(npcId);
+    if (rig) bursts.emit('heart', rig.root.position.x, rig.root.position.y + 1.6, rig.root.position.z, 12);
+    itemsHud.toast(`${npcById.get(npcId)?.name ?? npcId} · ${t('friend.level', { level: friendship.level(npcId) + 1 })}`);
+  };
+  const talkTo = (npcId: string, opening?: string) => {
+    const npc = npcById.get(npcId);
+    if (!npc) return;
+    faceEachOther(npcId);
+    if (!dialogue.isOpen) audio!.play(npc.sound);
+    levelToast(npcId, friendship.talk(npcId, clock.day));
+    dialogue.show(npc, friendship.level(npcId), conversation(npc, { friendship, quests, inventory: inv, opening }));
+  };
+  dialogue.onChoice = (id, questId) => {
+    const npcId = dialogue.current;
+    const npc = npcId ? npcById.get(npcId) : undefined;
+    if (!npc) return;
+    if (id === 'bye') return dialogue.close();
+    if (id === 'gift') {
+      return dialogue.pickGift(npc, friendship.level(npc.id), giftable(), () => talkTo(npc.id));
+    }
+    if (id === 'give' && questId) {
+      const q = quests.get(questId);
+      if (!quests.complete(questId, inv)) {
+        audio!.play(sfx.fail);
+        itemsHud.toast(t('inventory.full'));
+        return;
+      }
+      audio!.play(social.questSound);
+      itemsHud.toast(t('quest.done', { quest: t(`quest.${questId}`) }), q.reward);
+      bus.emit('quest:completed', { quest: questId });
+      levelToast(npc.id, friendship.questDone(npc.id));
+      itemsHud.setTools(inv.tools(), inv.state.equipped);
+      dialogue.say(npc, friendship.level(npc.id), { key: 'talk.questThanks', params: { reward: `item.${q.reward}` } }, () => talkTo(npc.id));
+    }
+  };
+  dialogue.onGift = (item) => {
+    const npcId = dialogue.current;
+    const npc = npcId ? npcById.get(npcId) : undefined;
+    if (!npc) return;
+    const { reaction, levelUp } = friendship.gift(npc.id, item, clock.day);
+    if (reaction !== 'already') {
+      inv.remove(item, 1);
+      audio!.play(social.giftSound);
+      const rig = placed.npcs.get(npc.id);
+      if (rig) bursts.emit('heart', rig.root.position.x, rig.root.position.y + 1.4, rig.root.position.z, reaction === 'favorite' ? 16 : 6);
+      bus.emit('npc:gift', { npc: npc.id, item, reaction });
+      levelToast(npc.id, levelUp);
+    }
+    dialogue.say(npc, friendship.level(npc.id), { key: `talk.gift.${reaction}`, params: { item: `item.${item}` } }, () => talkTo(npc.id));
+  };
+  dialogue.onClose = () => audio!.play(sfx.menuClose);
+  bus.on('npc:talk', (e) => talkTo(e.npc));
+  // Encounter triggers (zones/*.json > triggers, events.json): once per save, start the quest and play the dialogue.
+  const encounters = new Map(data.events.map((e) => [e.id, e]));
+  const checkTriggers = () => {
+    if (dialogue.isOpen || player.state.mode !== 'ground') return;
+    const p = player.state.pos;
+    for (const tr of zone.triggers) {
+      if (Math.hypot(p.x - tr.position[0], p.z - tr.position[2]) > tr.radius || quests.state.seen.includes(tr.event)) continue;
+      const ev = encounters.get(tr.event);
+      if (!ev) continue;
+      quests.markSeen(tr.event);
+      const line = data.dialogues[getLang()].find((d) => d.id === ev.dialogue) ?? data.dialogues.fr.find((d) => d.id === ev.dialogue);
+      if (quests.start(ev.quest)) {
+        audio!.play(social.questSound, 0.6);
+        itemsHud.toast(t('quest.new', { quest: t(`quest.${ev.quest}`) }), quests.get(ev.quest).item);
+        bus.emit('quest:started', { quest: ev.quest });
+      }
+      if (line) talkTo(line.speaker, line.text);
+    }
+  };
+  const updateTracker = () =>
+    tracker.set(quests.state.active.map((id) => {
+      const q = quests.get(id);
+      return { quest: id, item: q.item, have: inv.count(q.item), need: q.quantity };
+    }));
+
   const nowHours = () => clock.day * 24 + clock.hour;
   const showOutcome = (o: Outcome | null) => {
     if (!o) return;
@@ -346,6 +462,13 @@ async function boot(): Promise<void> {
   state.targets = () => gameplay.allTargets().map(({ id, kind, x, z, enabled }) => ({ id, kind, x, z, enabled }));
   state.face = (x, z) => (player.state.yaw = Math.atan2(x - player.state.pos.x, z - player.state.pos.z));
   state.sounds = () => audio!.played.slice();
+  state.quests = () => JSON.parse(JSON.stringify(quests.state)) as { active: string[]; done: string[]; seen: string[] };
+  state.friendship = (npc) => ({ points: friendship.points(npc), level: friendship.level(npc) });
+  state.skipEncounters = () => zone.triggers.forEach((tr) => quests.markSeen(tr.event));
+  state.npcs = () => [...placed.npcs].map(([id, r]) => ({ id, x: r.root.position.x, z: r.root.position.z }));
+  bus.on('quest:started', (e) => state.events.push(`quest-start:${e.quest}`));
+  bus.on('quest:completed', (e) => state.events.push(`quest-done:${e.quest}`));
+  bus.on('npc:gift', (e) => state.events.push(`gift:${e.npc}:${e.reaction}`));
   const shakeable = new Set(Object.values(data.gameplay.tools).flatMap((t) => t.targets ?? []));
   state.trees = () => placements.filter((p) => shakeable.has(p.model)).map((p) => ({ x: p.x, z: p.z }));
   state.ready = true;
@@ -360,7 +483,8 @@ async function boot(): Promise<void> {
 
     const frame = input.frame(dt);
     if (frame.menuPressed) {
-      if (bag.isOpen) bag.close();
+      if (dialogue.isOpen) dialogue.close();
+      else if (bag.isOpen) bag.close();
       else if (crafting.isOpen) crafting.close();
       else panel.isOpen ? panel.close() : panel.open();
     }
@@ -385,6 +509,8 @@ async function boot(): Promise<void> {
     if (frame.useToolPressed && canAct) showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
     if (frame.nextToolPressed) equip(inv.cycleTool());
     gameplay.tick(nowHours());
+    checkTriggers();
+    updateTracker();
 
     for (const e of events) {
       if (e.type !== 'step') state.events.push(e.type);

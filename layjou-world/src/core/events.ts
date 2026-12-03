@@ -45,4 +45,7 @@ export interface GameEvents extends Record<string, unknown> {
   'item:collected': { item: string; count: number; source: string };
   'item:crafted': { recipe: string; item: string };
   'npc:talk': { npc: string };
+  'npc:gift': { npc: string; item: string; reaction: string };
+  'quest:started': { quest: string };
+  'quest:completed': { quest: string };
 }

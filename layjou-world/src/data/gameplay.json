@@ -1,67 +1,310 @@
 {
   "$comment": "Dev-authored, provisional: the pipeline provides no inventory, tool or station data yet (see MISSING_ASSETS.md, step 4).",
-  "inventory": { "slots": 24, "stackSize": 30, "unstackable": ["tool", "clothes"] },
+  "inventory": {
+    "slots": 24,
+    "stackSize": 30,
+    "unstackable": [
+      "tool",
+      "clothes"
+    ]
+  },
   "startInventory": [
-    { "item": "tool-shovel", "count": 1 },
-    { "item": "tool-axe", "count": 1 },
-    { "item": "tool-net", "count": 1 },
-    { "item": "tool-rod", "count": 1 },
-    { "item": "tool-watering-can", "count": 1 },
-    { "item": "tool-leaf-glider", "count": 1 }
+    {
+      "item": "tool-shovel",
+      "count": 1
+    },
+    {
+      "item": "tool-axe",
+      "count": 1
+    },
+    {
+      "item": "tool-net",
+      "count": 1
+    },
+    {
+      "item": "tool-rod",
+      "count": 1
+    },
+    {
+      "item": "tool-watering-can",
+      "count": 1
+    },
+    {
+      "item": "tool-leaf-glider",
+      "count": 1
+    }
   ],
-  "interaction": { "radius": 1.8, "facingDot": 0.2 },
-  "pickups": { "respawnHours": 24, "sound": "audio.collect.ogg" },
-  "dig": { "channels": ["shore", "sand", "stone"], "minWeight": 0.4, "cellSize": 2, "respawnHours": 24 },
-  "harvest": { "respawnHours": 12 },
+  "interaction": {
+    "radius": 1.8,
+    "facingDot": 0.2
+  },
+  "pickups": {
+    "respawnHours": 24,
+    "sound": "audio.collect.ogg"
+  },
+  "dig": {
+    "channels": [
+      "shore",
+      "sand",
+      "stone"
+    ],
+    "minWeight": 0.4,
+    "cellSize": 2,
+    "respawnHours": 24
+  },
+  "harvest": {
+    "respawnHours": 12
+  },
   "tools": {
-    "tool-shovel": { "action": "dig", "range": 1.0, "cooldown": 0.6, "loot": "dig-beach", "sound": "audio.dig.ogg" },
-    "tool-axe": { "action": "shake", "range": 2.0, "cooldown": 0.8, "loot": "palm-fruit", "targets": ["model.palm"], "sound": "audio.chop.ogg" },
-    "tool-net": { "action": "net", "range": 1.6, "cooldown": 0.5, "sound": "audio.sweep.ogg" },
-    "tool-rod": { "action": "cast", "range": 6, "cooldown": 1.0, "sound": "audio.cast.ogg" },
-    "tool-watering-can": { "action": "water", "range": 1.4, "cooldown": 0.6, "sound": "audio.pour.ogg" },
-    "tool-leaf-glider": { "action": "glide", "range": 0.1, "cooldown": 0, "sound": "audio.glide.ogg" }
+    "tool-shovel": {
+      "action": "dig",
+      "range": 1.0,
+      "cooldown": 0.6,
+      "loot": "dig-beach",
+      "sound": "audio.dig.ogg"
+    },
+    "tool-axe": {
+      "action": "shake",
+      "range": 2.0,
+      "cooldown": 0.8,
+      "loot": "palm-fruit",
+      "targets": [
+        "model.palm"
+      ],
+      "sound": "audio.chop.ogg"
+    },
+    "tool-net": {
+      "action": "net",
+      "range": 1.6,
+      "cooldown": 0.5,
+      "sound": "audio.sweep.ogg"
+    },
+    "tool-rod": {
+      "action": "cast",
+      "range": 6,
+      "cooldown": 1.0,
+      "sound": "audio.cast.ogg"
+    },
+    "tool-watering-can": {
+      "action": "water",
+      "range": 1.4,
+      "cooldown": 0.6,
+      "sound": "audio.pour.ogg"
+    },
+    "tool-leaf-glider": {
+      "action": "glide",
+      "range": 0.1,
+      "cooldown": 0,
+      "sound": "audio.glide.ogg"
+    }
   },
   "loot": {
     "dig-beach": [
-      { "item": "shell", "weight": 5, "min": 1, "max": 2 },
-      { "item": "pebbles", "weight": 4, "min": 1, "max": 1 },
-      { "item": "starfish", "weight": 1, "min": 1, "max": 1 },
-      { "item": "turnip", "weight": 2, "min": 1, "max": 1 },
-      { "item": "carrot", "weight": 2, "min": 1, "max": 1 },
-      { "item": "radish", "weight": 2, "min": 1, "max": 1 },
-      { "item": "beet", "weight": 1, "min": 1, "max": 1 },
-      { "item": "yam", "weight": 1, "min": 1, "max": 1 },
-      { "item": "squash", "weight": 1, "min": 1, "max": 1 },
-      { "item": "pepper", "weight": 1, "min": 1, "max": 1 },
-      { "item": "leek", "weight": 1, "min": 1, "max": 1 },
-      { "item": "onion", "weight": 1, "min": 1, "max": 1 },
-      { "item": "garlic", "weight": 1, "min": 1, "max": 1 }
+      {
+        "item": "shell",
+        "weight": 5,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "pebbles",
+        "weight": 4,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "starfish",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "turnip",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "carrot",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "radish",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "beet",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "yam",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "squash",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "pepper",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "leek",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "onion",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "garlic",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
     ],
     "palm-fruit": [
-      { "item": "apricot", "weight": 2, "min": 1, "max": 2 },
-      { "item": "apple", "weight": 2, "min": 1, "max": 2 },
-      { "item": "pear", "weight": 2, "min": 1, "max": 1 },
-      { "item": "plum", "weight": 1, "min": 1, "max": 1 },
-      { "item": "melon", "weight": 1, "min": 1, "max": 1 },
-      { "item": "peach", "weight": 2, "min": 1, "max": 1 },
-      { "item": "persimmon", "weight": 1, "min": 1, "max": 1 },
-      { "item": "lemon", "weight": 2, "min": 1, "max": 1 },
-      { "item": "cherry", "weight": 1, "min": 1, "max": 2 },
-      { "item": "fig", "weight": 1, "min": 1, "max": 1 }
+      {
+        "item": "apricot",
+        "weight": 2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "apple",
+        "weight": 2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "pear",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "plum",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "melon",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "peach",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "persimmon",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "lemon",
+        "weight": 2,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "item": "cherry",
+        "weight": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "item": "fig",
+        "weight": 1,
+        "min": 1,
+        "max": 1
+      }
     ]
   },
   "stations": {
-    "tool-workbench": { "recipes": ["shell-lantern"], "sound": "audio.craft.ogg" },
+    "tool-workbench": {
+      "recipes": [
+        "shell-lantern"
+      ],
+      "sound": "audio.craft.ogg"
+    },
     "tool-saucepan": {
-      "recipes": ["cook-tomato-soup", "cook-herb-stew", "cook-peach-compote", "cook-corn-puree", "cook-berry-jam", "cook-pumpkin-soup", "cook-mint-salad", "cook-fruit-bowl", "cook-noodle-bowl", "cook-lavender-cream"],
+      "recipes": [
+        "cook-tomato-soup",
+        "cook-herb-stew",
+        "cook-peach-compote",
+        "cook-corn-puree",
+        "cook-berry-jam",
+        "cook-pumpkin-soup",
+        "cook-mint-salad",
+        "cook-fruit-bowl",
+        "cook-noodle-bowl",
+        "cook-lavender-cream"
+      ],
       "sound": "audio.recipe-ready.ogg"
     }
   },
   "stationPlacements": {
-    "beach": [{ "station": "tool-workbench", "poi": "workshop" }, { "station": "tool-saucepan", "poi": "workshop" }],
+    "beach": [
+      {
+        "station": "tool-workbench",
+        "poi": "workshop"
+      },
+      {
+        "station": "tool-saucepan",
+        "poi": "workshop"
+      }
+    ],
     "forest": [],
     "mountain": [],
     "park": []
   },
-  "sounds": { "equip": "audio.equip.ogg", "menuOpen": "audio.menu-open.ogg", "menuClose": "audio.menu-close.ogg", "fail": "audio.menu-focus.ogg" }
+  "sounds": {
+    "equip": "audio.equip.ogg",
+    "menuOpen": "audio.menu-open.ogg",
+    "menuClose": "audio.menu-close.ogg",
+    "fail": "audio.menu-focus.ogg"
+  },
+  "social": {
+    "levels": [
+      0,
+      20,
+      50,
+      90,
+      140
+    ],
+    "points": {
+      "talk": 2,
+      "favorite": 12,
+      "liked": 5,
+      "neutral": 2,
+      "quest": 15
+    },
+    "likedKinds": [
+      "food"
+    ],
+    "questSound": "audio.success.ogg",
+    "giftSound": "audio.gift.ogg"
+  }
 }

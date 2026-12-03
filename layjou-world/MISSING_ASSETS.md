@@ -49,11 +49,13 @@ Tout est provisoire dans `src/data/gameplay.json` (validé par zod et par les r�
 - [ ] Modèles 3D des stations (établi, casserole, four) à poser dans l'atelier ; animation de ramassage et d'outil (déjà listées à l'étape 2).
 
 ### Étape 5 : PNJ, dialogues, amitié, quêtes
-- [ ] Routines horaires par PNJ (lieux, heures).
-- [ ] Graphe de navigation (points de passage) par zone.
-- [ ] Amitié : seuils des 5 niveaux, points par cadeau (aimé, neutre, pas aimé), récompenses par niveau.
-- [ ] Dialogues : plusieurs répliques par PNJ et par niveau d'amitié, réponses au joueur, textes de quête.
-- [ ] Quêtes : étapes, prérequis, déblocage de zones, récompenses variées.
+- [ ] Routines horaires par PNJ (lieux, heures) et graphe de navigation par zone : aujourd'hui les PNJ restent à leur place et se tournent vers le joueur.
+- [ ] Amitié : seuils des 5 niveaux, points par action, récompenses par niveau (provisoire : `gameplay.json > social`).
+- [ ] Dialogues : une seule réplique par PNJ dans `dialogues/*.json`. Il faut des répliques par niveau d'amitié, des réactions aux cadeaux et des textes de quête par PNJ (provisoire : répliques génériques `talk.*` dans `src/i18n/ui.*.json`).
+- [ ] Noms de quêtes fr/en (provisoire : `quest.*` dans `src/i18n`).
+- [ ] Formes plurielles des noms d'objets (aujourd'hui « Coquillage × 3 »).
+- [ ] Quêtes : étapes multiples, prérequis, déblocage de zones, récompenses variées.
+- [ ] Déclencheurs de rencontre pour Sivelle, Nuvin, Orlune et Pibou dans leurs zones (seul `meet-melo` est placé).
 
 ### Étape 6 : cuisine, pêche, collection
 - [ ] Cuisine : fenêtres de timing, nombre d'étapes, sons et icônes par étape.
