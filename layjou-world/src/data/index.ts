@@ -10,6 +10,7 @@ import bugsJson from './bugs.json';
 import clothesJson from './clothes.json';
 import furnitureJson from './furniture.json';
 import cabinsJson from './cabins.json';
+import playerSkinsJson from './player-skins.json';
 import npcsJson from './npcs.json';
 import questsJson from './quests.json';
 import eventsJson from './events.json';
@@ -40,6 +41,7 @@ export function loadGameData() {
     clothes: parseData('clothes.json', S.Clothes, clothesJson),
     furniture: parseData('furniture.json', S.FurnitureList, furnitureJson),
     cabins: parseData('cabins.json', S.Cabins, cabinsJson),
+    skins: parseData('player-skins.json', S.PlayerSkins, playerSkinsJson),
     npcs: parseData('npcs.json', S.Npcs, npcsJson),
     quests: parseData('quests.json', S.Quests, questsJson),
     events: parseData('events.json', S.GameEvents, eventsJson),

@@ -20,7 +20,8 @@ test('beach world: vegetation, day/night, weather, draw-call budget', async ({ p
   await page.evaluate(() => window.__layjou!.setWeather!('rain'));
   await expect.poll(async () => (await world()).raining, { timeout: 20_000 }).toBe(true);
   expect((await world()).weather).toBe('rain');
-  await expect(page.locator('#ui')).toContainText(/23:\d\d/);
+  // The clock is not shown any more (only the place name): check the game time itself.
+  expect(Math.floor((await world()).hour)).toBe(23);
   await page.screenshot({ path: 'test-results/beach-night-rain.png' });
 
   const stats = await page.evaluate(() => window.__layjou!.stats!());

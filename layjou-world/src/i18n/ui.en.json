@@ -171,5 +171,13 @@
   "quality.low": "Battery saver",
   "quality.medium": "Balanced",
   "quality.high": "Beautiful",
-  "settings.readDialogues": "Read dialogues aloud"
+  "settings.readDialogues": "Read dialogues aloud",
+  "button.wardrobe": "Wardrobe",
+  "wardrobe.title": "Layjou's wardrobe",
+  "skin.skin-berry": "Wild strawberry",
+  "skin.skin-royal": "Sun crown",
+  "skin.skin-snow": "Frosty beanie",
+  "skin.skin-pixel": "Midnight pixel",
+  "skin.skin-dj": "DJ Coral",
+  "skin.skin-courier": "Lagoon courier"
 }

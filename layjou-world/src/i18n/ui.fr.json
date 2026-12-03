@@ -171,5 +171,13 @@
   "quality.low": "Économe",
   "quality.medium": "Équilibrée",
   "quality.high": "Belle",
-  "settings.readDialogues": "Lire les dialogues à voix haute"
+  "settings.readDialogues": "Lire les dialogues à voix haute",
+  "button.wardrobe": "Vestiaire",
+  "wardrobe.title": "Le vestiaire de Layjou",
+  "skin.skin-berry": "Fraise des bois",
+  "skin.skin-royal": "Couronne solaire",
+  "skin.skin-snow": "Bonnet givré",
+  "skin.skin-pixel": "Pixel minuit",
+  "skin.skin-dj": "DJ Corail",
+  "skin.skin-courier": "Courrier du lagon"
 }

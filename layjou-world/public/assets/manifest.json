@@ -10308,6 +10308,138 @@
       "biome": "shared",
       "triangleBudget": 0,
       "dependencies": []
+    },
+    {
+      "id": "model.skin-berry",
+      "path": "models/skin-berry.glb",
+      "type": "model",
+      "bytes": 49900,
+      "sha256": "8c78a92e02a900d25cb3aca908f13ad3e6ef96569e7533bd60e7242a40256239",
+      "biome": "shared",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "icon.skin-berry",
+      "path": "ui/skin-berry.png",
+      "type": "icon",
+      "bytes": 6274,
+      "sha256": "f554df096ae26fda2c9dd2cf0d32b64e30bc8cae39bec4ae3386dbba91579e50",
+      "biome": "shared",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "model.skin-royal",
+      "path": "models/skin-royal.glb",
+      "type": "model",
+      "bytes": 50432,
+      "sha256": "4afe3662a8722978bb59bee5a86b7fed524d76813dc537416b974d632f100ceb",
+      "biome": "shared",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "icon.skin-royal",
+      "path": "ui/skin-royal.png",
+      "type": "icon",
+      "bytes": 6216,
+      "sha256": "d2e691f8fcb88ad106cf8ed38bd2fee91f1eebb4d870fd5f221b18d986f8ce1d",
+      "biome": "shared",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "model.skin-snow",
+      "path": "models/skin-snow.glb",
+      "type": "model",
+      "bytes": 50048,
+      "sha256": "997a062990ca3367e484a88eb7cb7f70a7dcfdff364b903724c5137ccc083e1d",
+      "biome": "shared",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "icon.skin-snow",
+      "path": "ui/skin-snow.png",
+      "type": "icon",
+      "bytes": 6275,
+      "sha256": "086e33bc18495107cd80f79bb2b500c7ea3aa8b930383cd1b1b2869aeb8ca3fd",
+      "biome": "shared",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "model.skin-pixel",
+      "path": "models/skin-pixel.glb",
+      "type": "model",
+      "bytes": 50908,
+      "sha256": "5baab8e47ece1ec98aa7d69f40d118a567f5920e0f8b2285df74d6e09b763ca4",
+      "biome": "shared",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "icon.skin-pixel",
+      "path": "ui/skin-pixel.png",
+      "type": "icon",
+      "bytes": 5929,
+      "sha256": "8748675a4ec5a5f66ae651f399a4c86704f517c33fbec89526e002452dc2c933",
+      "biome": "shared",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "model.skin-dj",
+      "path": "models/skin-dj.glb",
+      "type": "model",
+      "bytes": 55352,
+      "sha256": "93393d613a4f87cedb96ca000f1396316f9d8284756000b63464f950924123fc",
+      "biome": "shared",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "icon.skin-dj",
+      "path": "ui/skin-dj.png",
+      "type": "icon",
+      "bytes": 6337,
+      "sha256": "5c49f2d257a6d00f811ff16c38b068c15312bbcd6480d606c6cac12f212164de",
+      "biome": "shared",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "model.skin-courier",
+      "path": "models/skin-courier.glb",
+      "type": "model",
+      "bytes": 54120,
+      "sha256": "918c586cc743d5e1df01048d2cddf6a30d31f1c1a340f5e2676cc592a6d1ba3d",
+      "biome": "shared",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "icon.skin-courier",
+      "path": "ui/skin-courier.png",
+      "type": "icon",
+      "bytes": 6304,
+      "sha256": "0093269ba7473df59909e5913a119c5a7060ba336a78104e3ec2063370300926",
+      "biome": "shared",
+      "triangleBudget": 0,
+      "dependencies": []
     }
   ]
 }

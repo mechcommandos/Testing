@@ -1,8 +1,18 @@
 import type { Interface } from '../data/schemas';
 import type { ManifestIndex } from '../core/manifest';
 import { t } from '../core/i18n';
+// Elegant serif for the place name (bundled, works offline).
+import '@fontsource/marcellus/latin-400.css';
 
-const GEAR = '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l3.5 5.2 6.1-1.6 1 6.2 6.2 1-1.6 6.1L44 24l-5.2 3.5 1.6 6.1-6.2 1-1 6.2-6.1-1.6L24 44l-3.5-5.2-6.1 1.6-1-6.2-6.2-1 1.6-6.1L4 24l5.2-3.5-1.6-6.1 6.2-1 1-6.2 6.1 1.6z"/><circle cx="24" cy="24" r="6.5"/></svg>';
+// Round icon buttons of the top bar. The gear: eight rounded teeth around a soft hub.
+const GEAR =
+  '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><g fill="#fff">' +
+  [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="19.5" y="3.5" width="9" height="11" rx="3.6" transform="rotate(${a} 24 24)"/>`).join('') +
+  '<circle cx="24" cy="24" r="14.5"/></g><circle cx="24" cy="24" r="6" fill="currentColor"/><circle cx="21.5" cy="21.5" r="1.8" fill="#fff" opacity=".75"/></svg>';
+// The wardrobe: a coat hanger.
+const HANGER =
+  '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M20 12.5a4.5 4.5 0 1 1 6 4.2c-1.3.5-2 1.4-2 2.8v1.8"/><path d="M24 21.3L6.8 32.6c-1.8 1.2-1 4 1.2 4h32c2.2 0 3-2.8 1.2-4L24 21.3z"/></svg>';
 
 /** 9-slice CSS from interface.json (border-image keeps the pipeline sprite corners crisp at any size). */
 export function nineSlice(ui: Interface['panel'], manifest: ManifestIndex): string {
@@ -21,6 +31,14 @@ const css = `
 .lw-bar > div{height:100%;width:0;background:#f268ac;transition:width .15s}
 .lw-top{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));z-index:10;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .lw-chip{padding:0 8px;color:#123c61;font:700 calc(14px*var(--lw-scale))/1.6 system-ui,sans-serif;white-space:nowrap}
+.lw-place{padding:2px 6px 0;color:#fffdf6;font:400 calc(30px*var(--lw-scale))/1.15 Marcellus,'Cormorant Garamond',Georgia,serif;letter-spacing:.06em;white-space:nowrap;text-shadow:0 1px 0 #2d6f8f,0 2px 10px rgba(18,60,97,.55),0 0 2px rgba(18,60,97,.6)}
+.lw-place::after{content:'';display:block;width:64%;height:2px;margin:3px 0 0 2px;border-radius:2px;background:linear-gradient(90deg,#fffdf6,#fffdf600);box-shadow:0 1px 3px rgba(18,60,97,.4)}
+.lw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lw-round{width:54px;height:54px;padding:0;border-radius:50%;border:3px solid #fffdf6;display:grid;place-items:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.lw-round:active{transform:translateY(2px) scale(.96)}
+.lw-round:focus-visible{outline:3px solid #f268ac;outline-offset:3px}
+.lw-gear{color:#2b8e86;background:radial-gradient(circle at 32% 26%,#d8fbef 0,#7fdcc6 38%,#38ab9d 78%,#2b8e86);box-shadow:0 4px 0 #23766f,0 7px 14px rgba(18,60,97,.32)}
+.lw-hanger{color:#d4588f;background:radial-gradient(circle at 32% 26%,#ffe3ef 0,#f7a3c6 38%,#e66fa3 78%,#cf5b8f);box-shadow:0 4px 0 #ad4676,0 7px 14px rgba(18,60,97,.32)}
 .lw-debug{font:calc(12px*var(--lw-scale))/1.5 ui-monospace,monospace;color:#123c61;padding:0 6px}
 .lw-spacer{flex:1}
 .lw-top button{pointer-events:auto}
@@ -68,20 +86,19 @@ export class Hud {
     panel.append(title, barWrap, this.label);
     this.overlay.append(panel);
     const top = el('div', 'lw-top');
-    this.zoneChip = el('div', 'lw-chip');
-    this.zoneChip.setAttribute('style', nineSlice(ui.panel, manifest));
-    this.modeChip = el('div', 'lw-chip');
-    this.modeChip.setAttribute('style', nineSlice(ui.panel, manifest));
+    // Only the place name is shown; the movement mode stays for screen readers, the clock is not shown.
+    this.zoneChip = el('div', 'lw-place');
+    this.modeChip = el('div', 'lw-sr');
     this.modeChip.setAttribute('aria-live', 'polite');
     this.clockChip = el('div', 'lw-chip');
-    this.clockChip.setAttribute('style', nineSlice(ui.panel, manifest));
     this.debug = el('div', 'lw-debug');
     this.debug.setAttribute('style', nineSlice(ui.panel, manifest));
     this.debug.hidden = true;
-    this.settingsButton = el('button', 'lw-btn');
+    this.wardrobeButton = el('button', 'lw-round lw-hanger');
+    this.wardrobeButton.type = 'button';
+    this.settingsButton = el('button', 'lw-round lw-gear');
     this.settingsButton.type = 'button';
-    this.settingsButton.setAttribute('style', nineSlice(ui.button, manifest));
-    top.append(this.zoneChip, this.clockChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.settingsButton);
+    top.append(this.zoneChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.wardrobeButton, this.settingsButton);
     top.hidden = true;
     this.top = top;
     this.hint = el('div', 'lw-hint');
@@ -97,6 +114,7 @@ export class Hud {
   private clock: { label: string; weatherKey: string } | null = null;
   private readonly hint: HTMLDivElement;
   readonly settingsButton: HTMLButtonElement;
+  readonly wardrobeButton: HTMLButtonElement;
   private zoneKey = '';
   private modeKey = '';
   private hintKey = '';
@@ -107,6 +125,9 @@ export class Hud {
     this.settingsButton.innerHTML = GEAR;
     this.settingsButton.title = t('button.settings');
     this.settingsButton.setAttribute('aria-label', t('button.settings'));
+    this.wardrobeButton.innerHTML = HANGER;
+    this.wardrobeButton.title = t('button.wardrobe');
+    this.wardrobeButton.setAttribute('aria-label', t('button.wardrobe'));
     if (this.zoneKey) this.zoneChip.textContent = t(this.zoneKey);
     if (this.modeKey) this.modeChip.textContent = t(this.modeKey);
     if (this.hintKey) this.hint.textContent = t(this.hintKey);

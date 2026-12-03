@@ -24,7 +24,9 @@ const DEG = Math.PI / 180;
  * child of the arm node. Models are cached: switching tools back and forth costs nothing.
  */
 export class HeldTool {
-  private readonly holder: TransformNode | null;
+  private readonly holder: TransformNode;
+  private armScale = 1;
+  private hasHand = false;
   private readonly cache = new Map<string, Promise<TransformNode | null>>();
   private shown: TransformNode | null = null;
   private wanted: string | null = null;
@@ -38,19 +40,40 @@ export class HeldTool {
     private readonly rules: HeldToolRules,
     private readonly modelOf: (item: string) => string | undefined,
   ) {
+    this.holder = new TransformNode('held-tool', loader.scene);
+    this.attach(rig);
+  }
+
+  /** Moves the tool to another character (wardrobe): the tool stays in hand. */
+  attach(rig: CharacterRig): void {
     // The arm is a mesh node in the rigid rig; the hand is the lowest point of the arm, in arm space.
-    const arm = rig.root.getChildMeshes(false).find((n) => n.name.endsWith(rules.hand)) ?? null;
-    this.holder = arm ? new TransformNode('held-tool', loader.scene) : null;
-    if (arm && this.holder) {
-      this.holder.parent = arm;
-      const box = arm.getBoundingInfo().boundingBox;
-      this.holder.position.set((box.minimum.x + box.maximum.x) / 2, box.minimum.y + 0.04, (box.minimum.z + box.maximum.z) / 2);
+    const arm = rig.root.getChildMeshes(false).find((n) => n.name.endsWith(this.rules.hand)) ?? null;
+    this.hasHand = arm !== null;
+    this.holder.parent = arm;
+    this.holder.setEnabled(this.hasHand);
+    if (!arm) return;
+    const box = arm.getBoundingInfo().boundingBox;
+    this.holder.position.set((box.minimum.x + box.maximum.x) / 2, box.minimum.y + 0.04, (box.minimum.z + box.maximum.z) / 2);
+    arm.computeWorldMatrix(true);
+    const scale = arm.absoluteScaling.y || 1;
+    // Tools are sized in world meters: rescale the cached ones if the new arm is scaled differently.
+    if (scale !== this.armScale) {
+      const k = this.armScale / scale;
+      for (const p of this.cache.values())
+        void p.then((pivot) =>
+          pivot?.getChildren().forEach((n) => {
+            const node = n as TransformNode;
+            node.scaling.scaleInPlace(k);
+            node.position.scaleInPlace(k);
+          }),
+        );
+      this.armScale = scale;
     }
   }
 
   /** True when the rig has a hand to hold tools. */
   get available(): boolean {
-    return this.holder !== null;
+    return this.hasHand;
   }
 
   private load(item: string): Promise<TransformNode | null> {
@@ -59,14 +82,13 @@ export class HeldTool {
       const pose = this.rules.tools[item];
       const model = this.modelOf(item);
       p =
-        pose && model && this.holder
+        pose && model
           ? instance(this.loader, this.materials, model, `held-${item}`)
               .then((node) => {
                 const { min, max } = node.getHierarchyBoundingVectors(true);
                 const size = Math.max(max.x - min.x, max.y - min.y, max.z - min.z) || 1;
                 // Undo the arm's own scaling so `length` is in world meters.
-                const armScale = this.holder!.parent instanceof TransformNode ? this.holder!.parent.absoluteScaling.y || 1 : 1;
-                const s = pose.length / size / armScale;
+                const s = pose.length / size / this.armScale;
                 const pivot = new TransformNode(`held-pivot-${item}`, this.loader.scene);
                 pivot.parent = this.holder;
                 pivot.rotation.set(pose.pitch * DEG, pose.yaw * DEG, pose.roll * DEG);

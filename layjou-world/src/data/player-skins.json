@@ -1,0 +1,38 @@
+[
+  {
+    "id": "skin-berry",
+    "name": "Fraise des bois",
+    "model": "model.skin-berry",
+    "icon": "icon.skin-berry"
+  },
+  {
+    "id": "skin-royal",
+    "name": "Couronne solaire",
+    "model": "model.skin-royal",
+    "icon": "icon.skin-royal"
+  },
+  {
+    "id": "skin-snow",
+    "name": "Bonnet givré",
+    "model": "model.skin-snow",
+    "icon": "icon.skin-snow"
+  },
+  {
+    "id": "skin-pixel",
+    "name": "Pixel minuit",
+    "model": "model.skin-pixel",
+    "icon": "icon.skin-pixel"
+  },
+  {
+    "id": "skin-dj",
+    "name": "DJ Corail",
+    "model": "model.skin-dj",
+    "icon": "icon.skin-dj"
+  },
+  {
+    "id": "skin-courier",
+    "name": "Courrier du lagon",
+    "model": "model.skin-courier",
+    "icon": "icon.skin-courier"
+  }
+]

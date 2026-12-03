@@ -33,6 +33,7 @@ describe('save: parse and migrate', () => {
     expect(r.migratedFrom).toBe(1);
     expect(r.save.version).toBe(SAVE_VERSION);
     expect(r.save.puzzles).toEqual({ solved: [], progress: {} });
+    expect(r.save.skin).toBeNull(); // v3: default outfit
     expect(r.save.inventory.slots[0]).toEqual({ item: 'shell', count: 2 });
     expect(r.save.layout?.items).toHaveLength(1);
   });
@@ -72,6 +73,9 @@ describe('save: parse and migrate', () => {
     expect(pruned.zone).toBe('forest');
     expect(pruned.player).toBeNull();
     expect(r.save.inventory.slots[2]).not.toBeNull(); // the original is untouched
+    // An outfit removed from the wardrobe falls back to the default one.
+    expect(pruneSave({ ...r.save, skin: 'skin-gone' }, { items: new Set(), quests: new Set(), furniture: new Set(), zones: new Set(['beach']), fallbackZone: 'beach', skins: new Set(['skin-berry']) }).skin).toBeNull();
+    expect(pruneSave({ ...r.save, skin: 'skin-berry' }, { items: new Set(), quests: new Set(), furniture: new Set(), zones: new Set(['beach']), fallbackZone: 'beach', skins: new Set(['skin-berry']) }).skin).toBe('skin-berry');
   });
 
   it('names exports after the save date', () => {

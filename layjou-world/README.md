@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (0.9.1)** : [`release/LayjouWorld-0.9.1-debug.apk`](release/LayjouWorld-0.9.1-debug.apk)
+- **APK de test (0.9.2)** : [`release/LayjouWorld-0.9.2-debug.apk`](release/LayjouWorld-0.9.2-debug.apk)
 - **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
@@ -33,6 +33,41 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.9.2 : ciel peint, mer ronde, vestiaire de Layjou
+
+### Ce qui marche
+- **Ciel peint** (`src/game/world/skyDome.ts`, réglages dans `engine.json > sky`) : un seul draw call pour tout le ciel.
+  - Le jour : dégradé lumineux, soleil avec halo, quelques nuages qui dérivent et s'éclairent du côté du soleil.
+  - À l'aube et au crépuscule : l'horizon se réchauffe en orange et rose.
+  - La nuit : bleu profond, étoiles qui scintillent, et un croissant de lune avec son halo, à l'opposé du soleil. La lune est assez basse pour qu'on la voie avec la caméra de jeu.
+  - La couverture nuageuse suit la météo. Par temps de pluie, le ciel grisonne et les étoiles se cachent.
+  - Les anciens nuages plats sont supprimés.
+- **Mer ronde** : la mer est un disque de 300 m centré sur l'archipel, au lieu d'un carré.
+  - Entre 110 et 285 m, elle se fond dans la couleur d'horizon du ciel : on ne voit ni bord ni pointe.
+  - Cette couleur d'horizon sert aussi à la brume des îles lointaines et à la couleur de fond.
+- **Bug corrigé** : le fond marin commun aux îles avait des hauteurs comptées deux fois, ce qui dressait un mur de sable jusqu'à 376 m autour de l'archipel (la bande brune en haut de l'écran). Il est maintenant à la bonne profondeur.
+- **Barre du haut** :
+  - Il ne reste que le nom de l'endroit, en police Marcellus, empaquetée avec le jeu, donc disponible hors ligne. L'heure et le mode de déplacement ne sont plus affichés ; le mode reste annoncé aux lecteurs d'écran.
+  - Deux boutons ronds en icône : un cintre rose pour le vestiaire, un engrenage turquoise pour les réglages.
+- **Vestiaire de Layjou** (`src/ui/wardrobeUi.ts`, données `player-skins.json`) : le personnage principal porte une des 6 tenues livrées, à la place de l'ancien modèle de base (la loutre).
+  - Les 6 tenues : Fraise des bois (par défaut), Couronne solaire, Bonnet givré, Pixel minuit, DJ Corail, Courrier du lagon.
+  - Changer de tenue se fait en direct : même position, même animation, l'outil reste en main.
+  - La tenue est enregistrée : sauvegarde v3, avec migration depuis la v2.
+- **PNJ** : Mélo s'appelle maintenant **LayJou**, avec une voix d'enfant (la plus aiguë des cinq PNJ).
+
+### Critères d'acceptation
+- Aucun bord carré à l'horizon : la mer se termine en douceur dans le ciel, quelle que soit la direction.
+- Ciel bleu et nuageux le jour, soleil visible, croissant de lune et étoiles la nuit.
+- En haut de l'écran : seulement le nom du lieu, plus les boutons vestiaire et réglages.
+- Le vestiaire affiche 6 tenues ; en choisir une change le personnage aussitôt, et le choix revient après un rechargement.
+- La bulle de dialogue affiche « LayJou ».
+- Draw calls ≤ 150 (le ciel en fait 1, et les anciens nuages en faisaient jusqu'à 9).
+
+### Comment tester
+- `npm test` : 131 tests unitaires, dont les couleurs du ciel, la lune et le fondu de la mer (`tests/unit/sky.test.ts`), et la migration de sauvegarde v3.
+- `npm run e2e` : 26 scénarios, dont deux nouveaux dans `smoke.spec` : le vestiaire (choix, outil en main, rechargement) et la mer ronde avec le ciel.
+- En jeu : `?hour=18.5` pour le coucher de soleil, `?hour=22.5` pour la lune.
+
 ## 0.9.1 : outil en main, voix des PNJ, boutons
 
 ### Ce qui marche
@@ -50,13 +85,13 @@ L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prére
 
 ### Critères d'acceptation
 - Choisir un outil dans la barre le montre aussitôt dans la main ; il disparaît dans l'eau et revient sur la terre.
-- Parler à Mélo, Sivelle, Nuvin, Orlune ou Pibou lit la réplique avec une voix propre à chacun.
+- Parler à LayJou, Sivelle, Nuvin, Orlune ou Pibou lit la réplique avec une voix propre à chacun.
 - Fermer le dialogue coupe la voix. Décocher le réglage rend les dialogues muets.
 - Les draw calls restent ≤ 150 (un outil en main = 1 à 3 draw calls de plus).
 
 ### Comment tester
 - `npm test` : 126 tests unitaires, dont l'attribution des voix (`tests/unit/voice.test.ts`).
-- `npm run e2e` : 24 scénarios. `items.spec` vérifie l'outil en main, `npcs.spec` la voix de Mélo, `smoke.spec` le bouton engrenage.
+- `npm run e2e` : 24 scénarios. `items.spec` vérifie l'outil en main, `npcs.spec` la voix de LayJou, `smoke.spec` le bouton engrenage.
 - Sur téléphone : installer l'APK, équiper chaque outil, parler aux cinq PNJ.
 
 ## Étape 9 : optimisation mobile, PWA, builds et publication

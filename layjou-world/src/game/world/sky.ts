@@ -1,46 +1,23 @@
 import type { Scene } from '@babylonjs/core/scene';
-import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder';
-import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
 import { Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { WeatherSettings } from '../../data/schemas';
-import type { WorldMaterials } from './materials';
 import type { WeatherMix } from './weather';
-import { rng } from './weather';
 
 /**
- * Weather visuals: pipeline `cloud` planes drifting with the wind (the number shown follows the cloud
- * cover) and one rain particle system that follows the camera. 2 draw calls at most for the rain,
- * one per visible cloud.
+ * Weather visuals: one rain particle system that follows the camera (clouds are painted in the sky
+ * dome, skyDome.ts, and follow the weather cover there).
  */
 export class SkyWeather {
-  private readonly clouds: Mesh[] = [];
   private readonly rain: ParticleSystem;
-  private readonly span: number;
 
   constructor(
     scene: Scene,
-    materials: WorldMaterials,
     private readonly w: WeatherSettings,
     rainTexture: Texture | null,
-    worldSize: number,
   ) {
-    const material = materials.create('cloud');
-    material.backFaceCulling = false;
-    const random = rng(w.seed + 1);
-    this.span = worldSize * 1.5;
-    for (let i = 0; i < w.cloudCount; i++) {
-      const plane = CreatePlane(`cloud-${i}`, { size: w.cloudSize * (0.7 + random() * 0.6) }, scene);
-      plane.rotation.x = Math.PI / 2; // face down so it is seen from below
-      plane.position.set((random() - 0.5) * this.span, w.cloudHeight + random() * 8, (random() - 0.5) * this.span);
-      plane.material = material;
-      plane.isPickable = false;
-      plane.applyFog = false;
-      this.clouds.push(plane);
-    }
-
     this.rain = new ParticleSystem('rain', Math.max(1, w.rainParticles), scene);
     if (rainTexture) this.rain.particleTexture = rainTexture;
     const a = w.rainArea / 2;
@@ -67,14 +44,7 @@ export class SkyWeather {
     this.rain.start();
   }
 
-  update(dt: number, mix: WeatherMix, cameraPos: { x: number; y: number; z: number }): void {
-    const shown = Math.round(mix.clouds * this.clouds.length);
-    const half = this.span / 2;
-    this.clouds.forEach((c, i) => {
-      c.setEnabled(i < shown);
-      c.position.x += dt * mix.wind * 0.8;
-      if (c.position.x > half) c.position.x -= this.span;
-    });
+  update(mix: WeatherMix, cameraPos: { x: number; y: number; z: number }): void {
     (this.rain.emitter as Vector3).set(cameraPos.x, cameraPos.y, cameraPos.z);
     this.rain.emitRate = mix.rain * this.w.rainParticles;
   }
@@ -84,7 +54,6 @@ export class SkyWeather {
   }
 
   dispose(): void {
-    for (const c of this.clouds) c.dispose();
     this.rain.dispose();
   }
 }

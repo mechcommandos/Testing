@@ -1,7 +1,7 @@
 import type { Scene } from '@babylonjs/core/scene';
 import { ShaderMaterial, type IShaderMaterialOptions } from '@babylonjs/core/Materials/shaderMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
 import { createWorldMaterial, type WorldEffect } from '../../shaders/materials.js';
 import { ADAPTED_UNIFORMS, adaptSource } from '../../shaders/pipelineAdapt';
@@ -24,6 +24,8 @@ export interface Lighting {
   nightTint: Color3;
   weatherLight: number;
   wind: number;
+  /** Sky horizon color: the far sea fades into it. */
+  horizon: Color3;
 }
 
 /**
@@ -47,6 +49,8 @@ export class WorldMaterials {
     m.setColor3('nightTint', Color3.White());
     m.setFloat('weatherLight', 1);
     m.setFloat('wind', 1);
+    m.setColor3('horizonColor', Color3.White());
+    m.setVector2('seaFade', new Vector2(1e5, 2e5));
     this.all.add(m);
     return m;
   }
@@ -86,6 +90,7 @@ export class WorldMaterials {
       m.setColor3('nightTint', l.nightTint);
       m.setFloat('weatherLight', l.weatherLight);
       m.setFloat('wind', l.wind);
+      m.setColor3('horizonColor', l.horizon);
     }
   }
 

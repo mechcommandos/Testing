@@ -46,7 +46,7 @@ async function main(): Promise<void> {
   const cam = new ArcRotateCamera('cam', -Math.PI / 2, 1.35, Math.max(4, ids.length * 1.25), new Vector3(0, 0.6, 0), scene);
   cam.attachControl(canvas, true);
   engine.runRenderLoop(() => {
-    materials.update({ time: performance.now() / 1000, daylight: 1, sunDir: { x: -0.4, y: 0.85, z: 0.35 }, nightTint: Color3.White(), weatherLight: 1, wind: 1 });
+    materials.update({ time: performance.now() / 1000, daylight: 1, sunDir: { x: -0.4, y: 0.85, z: 0.35 }, nightTint: Color3.White(), weatherLight: 1, wind: 1, horizon: Color3.White() });
     scene.render();
   });
   await scene.whenReadyAsync();

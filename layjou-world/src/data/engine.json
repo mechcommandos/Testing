@@ -1,6 +1,7 @@
 {
   "player": {
     "model": "model.chibi-base",
+    "defaultSkin": "skin-berry",
     "animations": [
       "idle",
       "walk",
@@ -397,6 +398,27 @@
     "nightStrength": 0.55,
     "sunElevationMax": 1.2
   },
+  "sky": {
+    "dayZenith": "#3f9ee6",
+    "dayHorizon": "#cdeefa",
+    "sunsetHorizon": "#ffc6a0",
+    "sunsetGlow": "#ff9a7a",
+    "nightZenith": "#0d1a45",
+    "nightHorizon": "#2c3f7a",
+    "overcast": "#9fb3c4",
+    "sun": "#fff6d6",
+    "moon": "#fff3cf",
+    "sunSize": 0.045,
+    "moonSize": 0.075,
+    "crescentOffset": [0.42, 0.18],
+    "cloudBase": 0.12,
+    "cloudScale": 1.6,
+    "cloudSpeed": 0.012,
+    "starDensity": 0.035,
+    "seaRadius": 300,
+    "seaFade": [110, 285],
+    "skyRadius": 360
+  },
   "weather": {
     "seed": 7,
     "minMinutes": 3,
@@ -426,9 +448,6 @@
     },
     "rainParticles": 900,
     "rainTexture": "texture.spark",
-    "cloudHeight": 38,
-    "cloudCount": 9,
-    "cloudSize": 70,
     "rainArea": 30
   },
   "world": {

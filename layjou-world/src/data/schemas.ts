@@ -288,6 +288,31 @@ export const WeatherState = z.strictObject({
   light: z.number().min(0).max(1),
 });
 export type WeatherState = z.infer<typeof WeatherState>;
+const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'expected #rrggbb');
+/** Painted sky and round sea (src/game/world/skyDome.ts, environment.ts). */
+export const SkySettings = z.strictObject({
+  dayZenith: Hex,
+  dayHorizon: Hex,
+  sunsetHorizon: Hex,
+  sunsetGlow: Hex,
+  nightZenith: Hex,
+  nightHorizon: Hex,
+  overcast: Hex,
+  sun: Hex,
+  moon: Hex,
+  sunSize: Positive,
+  moonSize: Positive,
+  crescentOffset: z.tuple([z.number(), z.number()]),
+  cloudBase: z.number().min(0).max(1),
+  cloudScale: Positive,
+  cloudSpeed: z.number().min(0),
+  starDensity: z.number().min(0).max(1),
+  seaRadius: Positive,
+  seaFade: z.tuple([Positive, Positive]),
+  skyRadius: Positive,
+});
+export type SkySettings = z.infer<typeof SkySettings>;
+
 export const WeatherSettings = z.strictObject({
   seed: z.number().int(),
   minMinutes: Positive,
@@ -295,9 +320,6 @@ export const WeatherSettings = z.strictObject({
   states: z.record(z.string(), WeatherState),
   rainParticles: z.number().int().min(0),
   rainTexture: TextureId,
-  cloudHeight: Positive,
-  cloudCount: z.number().int().min(0),
-  cloudSize: Positive,
   rainArea: Positive,
 });
 export type WeatherSettings = z.infer<typeof WeatherSettings>;
@@ -323,9 +345,23 @@ export type CameraSettings = z.infer<typeof CameraSettings>;
  * Engine settings authored by the dev team (not by the asset pipeline).
  * Every value here is provisional until the pipeline provides it; see MISSING_ASSETS.md.
  */
+/** Outfits of the main character (player-skins.json, "Le vestiaire de Layjou"). */
+export const PlayerSkin = z.strictObject({
+  id: Slug,
+  /** French display name from the pipeline; the UI uses i18n `skin.<id>`. */
+  name: z.string().min(1),
+  model: ModelId,
+  icon: IconId,
+});
+export const PlayerSkins = z.array(PlayerSkin).min(1);
+export type PlayerSkin = z.infer<typeof PlayerSkin>;
+
 export const EngineSettings = z.strictObject({
   player: z.strictObject({
+    /** Fallback model when no skin can be loaded. */
     model: ModelId,
+    /** Outfit worn in a new game (player-skins.json id). */
+    defaultSkin: Slug,
     /** Equipped tool shown in the hand (src/game/player/heldTool.ts). */
     heldTools: z.strictObject({
       hand: z.string(),
@@ -400,6 +436,7 @@ export const EngineSettings = z.strictObject({
     sunElevationMax: Positive,
   }),
   weather: WeatherSettings,
+  sky: SkySettings,
   /** Step 8+: the archipelago (island grid, bridges between linked islands, horizon impostors). */
   world: z.strictObject({
     spacing: Positive,

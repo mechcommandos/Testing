@@ -6,10 +6,12 @@
  *  - a moving sun (day/night): fixed light vector -> `sunDir`;
  *  - night and weather darkening: `nightTint`, `weatherLight` applied to every effect but the sky,
  *    whose gradient already follows `daylight`;
- *  - wind strength for the grass sway: `wind`.
+ *  - wind strength for the grass sway: `wind`;
+ *  - a round sea: the water melts into the sky's horizon color between `seaFade.x` and `seaFade.y`
+ *    meters from the archipelago center, so its edge is never seen (no square corners on the horizon).
  * Every patch must apply exactly once; a pipeline change that breaks one fails loudly (and in tests).
  */
-export const ADAPTED_UNIFORMS = ['viewProjection', 'sunDir', 'nightTint', 'weatherLight', 'wind'] as const;
+export const ADAPTED_UNIFORMS = ['viewProjection', 'sunDir', 'nightTint', 'weatherLight', 'wind', 'horizonColor', 'seaFade'] as const;
 
 interface Patch {
   find: string;
@@ -34,11 +36,12 @@ const FRAGMENT_PATCHES: Patch[] = [
   // terrain shader instead. The wave glints stay, softer.
   { find: 'float edge=smoothstep(.72,.93,texture2D(atlas,vUV).r);', replace: 'float edge=0.0;' },
   { find: 'c=mix(lagoon,foam,clamp(.17*w+', replace: 'c=mix(lagoon,foam,clamp(.06*w+' },
-  { find: 'uniform float time, daylight;', replace: 'uniform float time, daylight, weatherLight;\nuniform vec3 sunDir, nightTint;' },
+  { find: 'uniform float time, daylight;', replace: 'uniform float time, daylight, weatherLight;\nuniform vec3 sunDir, nightTint, horizonColor;\nuniform vec2 seaFade;' },
   { find: 'normalize(vec3(-.4,.85,.35))', replace: 'normalize(sunDir)' },
   {
     find: 'gl_FragColor=vec4(c,alpha);',
-    replace: '#ifndef SKY\n  c*=mix(nightTint,vec3(1.0),daylight);\n#endif\n  c*=weatherLight;\n  gl_FragColor=vec4(c,alpha);',
+    replace:
+      '#ifndef SKY\n  c*=mix(nightTint,vec3(1.0),daylight);\n#endif\n  c*=weatherLight;\n#ifdef WATER\n  c=mix(c,horizonColor,smoothstep(seaFade.x,seaFade.y,length(vWorld.xz)));\n#endif\n  gl_FragColor=vec4(c,alpha);',
   },
 ];
 

@@ -116,3 +116,9 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 ### 0.9.1 : outil en main et voix
 - [ ] Os ou point d'attache « main » dans les rigs (`chibi-base.glb`). Provisoire : l'outil est accroché au bas du bras droit, avec une pose réglée à la main par outil dans `engine.json > player.heldTools`.
 - [ ] Voix enregistrées des PNJ (optionnel). Provisoire : synthèse vocale de l'appareil. Le résultat dépend des voix installées. Sur Android, sans moteur de synthèse (Google Speech Services), les dialogues restent muets.
+
+### 0.9.2 : ciel, tenues
+- [ ] Les entrées des 6 tenues (`model.skin-*`, `icon.skin-*`) ont été ajoutées à la main dans `manifest.json` (taille et sha256 calculés), car l'archive « 6 Skins » ne contenait pas de manifeste. La pipeline devra les régénérer.
+- [ ] Les tenues n'ont pas d'animation `climb`, `dive` ni `fall` : ce sont les mêmes remplacements que pour l'ancien modèle de base.
+- [ ] Ciel : dessiné par un shader du jeu (`skyDome.ts`), à la place de l'effet `sky` de la pipeline. Une texture de ciel ou de lune de la pipeline pourra le remplacer.
+- [ ] `npcs.json` et `design/characters.json` : le nom « LayJou » a été changé à la main. La pipeline devra le reprendre.

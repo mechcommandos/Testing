@@ -95,6 +95,7 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     for (const id of ids) if (!pois.has(id)) err('engine.json', `climbable ${id} is not a point of interest of ${zoneId}`);
   }
   if (!assets.has(data.engine.player.model)) err('engine.json', `unknown player model ${data.engine.player.model}`);
+  if (!data.skins.some((s) => s.id === data.engine.player.defaultSkin)) err('engine.json', `default skin ${data.engine.player.defaultSkin} is not in player-skins.json`);
 
   // gameplay.json (step 4)
   const g = data.gameplay;

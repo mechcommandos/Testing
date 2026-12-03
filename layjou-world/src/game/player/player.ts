@@ -9,19 +9,28 @@ const MAX_STEPS = 5;
 /** Binds the pure controller to the Babylon rig: fixed-step simulation, visual sync, animation choice. */
 export class PlayerAvatar {
   readonly state: PlayerState;
-  readonly missingClips: AnimationKey[];
-  private readonly clips: Map<AnimationKey, string>;
+  missingClips: AnimationKey[];
+  private clips: Map<AnimationKey, string>;
   private accumulator = 0;
   key: AnimationKey = 'idle';
 
   constructor(
-    readonly rig: CharacterRig,
+    public rig: CharacterRig,
     private readonly settings: EngineSettings,
     spawn: Vec3,
     yaw: number,
   ) {
     this.state = createPlayer(spawn, yaw);
     const resolved = resolveClips(settings.player.animationMap, new Set(rig.animations.keys()));
+    this.clips = resolved.clips;
+    this.missingClips = resolved.missing;
+    this.sync();
+  }
+
+  /** Swaps the character model (wardrobe): same position, pose and current animation. */
+  setRig(rig: CharacterRig): void {
+    this.rig = rig;
+    const resolved = resolveClips(this.settings.player.animationMap, new Set(rig.animations.keys()));
     this.clips = resolved.clips;
     this.missingClips = resolved.missing;
     this.sync();

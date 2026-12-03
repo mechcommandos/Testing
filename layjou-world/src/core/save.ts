@@ -37,13 +37,19 @@ export const SaveV2 = SaveV1.extend({
   version: z.literal(2),
   puzzles: z.object({ solved: z.array(z.string()), progress: z.record(z.string(), z.number()) }),
 });
-export const SAVE_VERSION = 2;
-export type SaveData = z.infer<typeof SaveV2>;
+/** V3 (0.9.2, wardrobe): the outfit the player wears (null = the default skin). */
+export const SaveV3 = SaveV2.extend({
+  version: z.literal(3),
+  skin: z.string().nullable(),
+});
+export const SAVE_VERSION = 3;
+export type SaveData = z.infer<typeof SaveV3>;
 
 type Raw = Record<string, unknown> & { version?: unknown };
 /** MIGRATIONS[n] upgrades a version-n save to version n + 1. Never edit a published migration. */
 export const MIGRATIONS: Record<number, (s: Raw) => Raw> = {
   1: (s) => ({ ...s, version: 2, puzzles: { solved: [], progress: {} } }),
+  2: (s) => ({ ...s, version: 3, skin: null }),
 };
 
 export type LoadResult = { ok: true; save: SaveData; migratedFrom: number | null } | { ok: false; reason: 'empty' | 'json' | 'version' | 'invalid'; detail?: string };
@@ -64,18 +70,19 @@ export function parseSave(input: unknown): LoadResult {
   const from = s.version;
   if (typeof from !== 'number' || !Number.isInteger(from) || from < 1 || from > SAVE_VERSION) return { ok: false, reason: 'version', detail: String(from) };
   for (let v = from; v < SAVE_VERSION; v++) s = MIGRATIONS[v]!(s);
-  const parsed = SaveV2.safeParse(s);
+  const parsed = SaveV3.safeParse(s);
   if (!parsed.success) return { ok: false, reason: 'invalid', detail: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
   return { ok: true, save: parsed.data, migratedFrom: from === SAVE_VERSION ? null : from };
 }
 
 /** Drops references to ids the current data no longer has (removed items, quests, furniture…). */
-export function pruneSave(save: SaveData, known: { items: Set<string>; quests: Set<string>; furniture: Set<string>; zones: Set<string>; fallbackZone: string }): SaveData {
+export function pruneSave(save: SaveData, known: { items: Set<string>; quests: Set<string>; furniture: Set<string>; zones: Set<string>; fallbackZone: string; skins?: Set<string> }): SaveData {
   const s: SaveData = structuredClone(save);
   s.inventory.slots = s.inventory.slots.map((slot) => (slot && known.items.has(slot.item) ? slot : null));
   if (s.inventory.equipped && !s.inventory.slots.some((slot) => slot?.item === s.inventory.equipped)) s.inventory.equipped = null;
   s.quests.active = s.quests.active.filter((q) => known.quests.has(q));
   s.quests.done = s.quests.done.filter((q) => known.quests.has(q));
+  if (s.skin && known.skins && !known.skins.has(s.skin)) s.skin = null;
   if (s.layout) s.layout.items = s.layout.items.filter((it) => known.furniture.has(it.furniture));
   if (!known.zones.has(s.zone)) {
     s.zone = known.fallbackZone;

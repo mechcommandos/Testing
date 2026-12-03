@@ -1,7 +1,7 @@
 {
   "name": "layjou-world",
   "private": true,
-  "version": "0.9.1",
+  "version": "0.9.2",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -39,6 +39,7 @@
     "@capacitor/ios": "^8.6.3",
     "@capacitor/preferences": "^8.0.1",
     "@capacitor/screen-orientation": "^8.0.2",
+    "@fontsource/marcellus": "^5.3.0",
     "fast-png": "^8.0.0",
     "zod": "^4.6.7"
   },

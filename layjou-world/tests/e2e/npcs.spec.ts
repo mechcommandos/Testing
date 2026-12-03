@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { boot } from './helpers';
 
-test('meet Mélo, finish "first tide", give a present, friendship grows', async ({ page }) => {
+test('meet LayJou, finish "first tide", give a present, friendship grows', async ({ page }) => {
   const errors = await boot(page, { encounters: true });
   await page.locator('canvas').click();
   const melo = (await page.evaluate(() => window.__layjou!.npcs!())).find((n) => n.id === 'melo')!;
@@ -10,9 +10,9 @@ test('meet Mélo, finish "first tide", give a present, friendship grows', async 
   await page.evaluate(([x, z]) => window.__layjou!.teleport!(x + 1, z + 1), [melo.x, melo.z] as const);
   const box = page.locator('.lw-dialogue');
   await expect(box).toBeVisible();
-  await expect(box).toContainText('Mélo');
+  await expect(box).toContainText('LayJou');
   await expect(box).toContainText(/coquillages|shells/);
-  // The line is read aloud with Mélo's own voice profile (platform text-to-speech).
+  // The line is read aloud with LayJou's own voice profile (platform text-to-speech).
   await expect.poll(() => page.evaluate(() => window.__layjou!.voice!()?.npc), { timeout: 5000 }).toBe('melo');
   const spoken = await page.evaluate(() => window.__layjou!.voice!());
   expect(spoken?.text).toMatch(/coquillages|shells/);
@@ -40,7 +40,7 @@ test('meet Mélo, finish "first tide", give a present, friendship grows', async 
   expect(items.slots.some((s) => s?.item === 'shell')).toBe(false);
   await expect(page.locator('.lw-quests [data-quest="first-tide"]')).toHaveCount(0);
 
-  // A present: shell is Mélo's favorite; only one present per day.
+  // A present: shell is LayJou's favorite; only one present per day.
   await box.locator('[data-choice="next"]').click();
   await page.evaluate(() => window.__layjou!.give!('shell', 2));
   const before = await page.evaluate(() => window.__layjou!.friendship!('melo'));

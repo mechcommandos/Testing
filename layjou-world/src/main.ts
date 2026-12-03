@@ -41,6 +41,7 @@ import { Bursts } from './game/world/effects';
 import { ZoneGameplay, type Outcome } from './game/interaction/gameplay';
 import { AudioSystem } from './core/audio';
 import { ItemsHud, InventoryPanel, CraftPanel } from './ui/itemsUi';
+import { WardrobePanel } from './ui/wardrobeUi';
 import { Friendship } from './game/social/friendship';
 import { QuestLog } from './game/social/quests';
 import { conversation } from './game/social/conversation';
@@ -75,6 +76,10 @@ declare global {
       ready: boolean;
       error?: string;
       stats?: () => Record<string, number>;
+      /** Debug: meshes in view (name, enabled) to diagnose rendering. */
+      meshes?: () => Array<{ name: string; enabled: boolean; material: string; box: number[] }>;
+      showMesh?: (name: string, on: boolean) => void;
+      sky?: () => { horizon: number[]; moon: number[] };
       missing: string[];
       dataIssues: number;
       player?: () => { mode: string; x: number; y: number; z: number; anim: string; yaw: number };
@@ -88,6 +93,8 @@ declare global {
       give?: (item: string, count: number) => boolean;
       equip?: (tool: string | null) => boolean;
       heldTool?: () => { item: string | null; visible: boolean };
+      skin?: () => { skin: string; model: string };
+      wear?: (skin: string) => Promise<void>;
       voice?: () => { npc: string; text: string; voice: number | undefined; pitch: number; rate: number } | null;
       focus?: () => { id: string; kind: string } | null;
       targets?: () => Array<{ id: string; kind: string; x: number; z: number; enabled: boolean }>;
@@ -205,6 +212,7 @@ async function boot(): Promise<void> {
         furniture: new Set(data.furniture.map((f) => f.id)),
         zones: new Set(Object.keys(data.zones)),
         fallbackZone: manifest.manifest.initialZone,
+        skins: new Set(data.skins.map((s) => s.id)),
       })
     : null;
   let puzzleState: SaveData['puzzles'] = saved ? structuredClone(saved.puzzles) : { solved: [], progress: {} };
@@ -298,7 +306,7 @@ async function boot(): Promise<void> {
   };
   /** Walkable height: terrain, seabed beyond the edge, and the bridge decks. */
   const ground = (x: number, z: number) => Math.max(seabed(x, z), deckAt(x, z));
-  createEnvironment(scene, zone, waterLevel, materials, atlas, (spacing + zone.terrainMeters.width) * 2.4);
+  const env3d = createEnvironment(scene, zone, waterLevel, materials, atlas, data.engine.sky, data.engine.sky);
   const placed = await placeZone(scene, zone, field, loader, materials);
   state.missing.push(...placed.placeholders);
 
@@ -404,7 +412,9 @@ async function boot(): Promise<void> {
         hi = Math.max(hi, h);
       }
     for (let i = 0; i < heights.length; i++) heights[i] = heights[i]! - lo;
-    const sbField = new HeightField(heights, n, n, { width: reach * 2, depth: reach * 2, height: Math.max(0.01, hi - lo) }, 1);
+    // Samples are already in meters: scale them by range/range (maxValue = height), not by the range again.
+    const range = Math.max(0.01, hi - lo);
+    const sbField = new HeightField(heights, n, n, { width: reach * 2, depth: reach * 2, height: range }, range);
     const sand = RawTexture.CreateRGBATexture(new Uint8Array([255, 0, 0, 0]), 1, 1, scene, false, false);
     const sbTerrain = createTerrain(scene, zone, sbField, { splat: sand, ramp }, { ...data.engine, terrain: { ...data.engine.terrain, subdivisions: n - 1 } }, data.palette, waterLevel);
     sbTerrain.mesh.position.set(ccx, lo, ccz);
@@ -508,7 +518,7 @@ async function boot(): Promise<void> {
   if (saved) clock.day = saved.clock.day;
   const weather = new WeatherSystem(data.engine.weather, params.get('weather') ?? undefined);
   const rainTexture = await loader.texture(data.engine.weather.rainTexture).catch(() => null);
-  const sky = new SkyWeather(scene, materials, data.engine.weather, rainTexture, Math.max(zone.terrainMeters.width, zone.terrainMeters.depth));
+  const sky = new SkyWeather(scene, data.engine.weather, rainTexture);
   const white = Color3.White();
   const nightTint = Color3.Lerp(white, Color3.FromHexString(data.palette[data.engine.time.nightTint] ?? '#000000'), data.engine.time.nightStrength);
 
@@ -594,8 +604,16 @@ async function boot(): Promise<void> {
   };
 
   // ----- player -----
-  const playerModel = data.engine.player.model;
-  const rig = CharacterRig.instantiate(await loader.model(playerModel), 'player', await toonForModel(loader, materials, playerModel));
+  // The main character wears an outfit from the wardrobe (player-skins.json); the base model is the fallback.
+  const skinModel = (id: string) => data.skins.find((s) => s.id === id)?.model ?? data.engine.player.model;
+  const loadRig = async (model: string) => CharacterRig.instantiate(await loader.model(model), 'player', await toonForModel(loader, materials, model));
+  let skinId = saved?.skin ?? data.engine.player.defaultSkin;
+  let playerModel = skinModel(skinId);
+  const rig = await loadRig(playerModel).catch(async () => {
+    state.missing.push(playerModel);
+    playerModel = data.engine.player.model;
+    return loadRig(playerModel);
+  });
   const startAt = saved?.player && saved.zone === zone.id ? saved.player : { x: sx, z: sz, yaw: Math.PI };
   const player = new PlayerAvatar(rig, data.engine, { x: startAt.x, y: ground(startAt.x, startAt.z), z: startAt.z }, startAt.yaw);
   for (const key of player.missingClips) state.missing.push(`${playerModel}#${key}`);
@@ -652,6 +670,37 @@ async function boot(): Promise<void> {
   const held = new HeldTool(loader, materials, rig, data.engine.player.heldTools, (id) => itemMap.get(id)?.model);
   let heldWanted: string | null | undefined;
   bag.onEquip = equip;
+  // Wardrobe: swap the outfit live (same pose, same animation, the tool stays in hand).
+  const wardrobe = new WardrobePanel(uiHost, data.ui, manifest, input, data.skins);
+  wardrobe.current = skinId;
+  let wearing: Promise<void> = Promise.resolve();
+  const wear = (id: string): Promise<void> =>
+    (wearing = wearing
+      .then(async () => {
+        if (id === skinId || !data.skins.some((s) => s.id === id)) return;
+        const model = skinModel(id);
+        const next = await loadRig(model);
+        const old = player.rig;
+        player.setRig(next);
+        held.attach(next);
+        old.dispose();
+        skinId = id;
+        playerModel = model;
+        wardrobe.current = id;
+        void saveNow('wardrobe');
+      })
+      .catch((e: unknown) => console.warn('wardrobe', e)));
+  wardrobe.onWear = (id) => {
+    audio!.play(sfx.equip);
+    void wear(id);
+  };
+  wardrobe.onClose = () => audio!.play(sfx.menuClose);
+  hud.wardrobeButton.addEventListener('click', () => {
+    if (wardrobe.isOpen) return wardrobe.close();
+    if (bag.isOpen || crafting.isOpen || panel.isOpen || dialogue.isOpen) return;
+    audio!.play(sfx.menuOpen);
+    wardrobe.open();
+  });
   const openBag = () => {
     if (crafting.isOpen || panel.isOpen) return;
     if (bag.isOpen) return bag.close();
@@ -1122,6 +1171,13 @@ async function boot(): Promise<void> {
   hud.hideLoading();
   hud.showHint(coarse ? 'hint.touch' : 'hint.keyboard');
 
+  state.meshes = () =>
+    scene.meshes.map((m) => {
+      const { min, max } = m.getHierarchyBoundingVectors(true);
+      return { name: m.name, enabled: m.isEnabled() && m.isVisible, material: m.material?.name ?? '', box: [min.x, min.y, min.z, max.x, max.y, max.z].map((v) => Math.round(v)) };
+    });
+  state.sky = () => ({ horizon: env3d.sky.horizon.asArray(), moon: env3d.sky.moon.asArray() });
+  state.showMesh = (name, on) => scene.meshes.filter((m) => m.name === name).forEach((m) => m.setEnabled(on));
   state.stats = () => ({ ...stats(), loadMs, cachedAssets: loader.size, colliders: circles.length + boxes.length });
   state.player = () => ({ mode: player.state.mode, x: player.state.pos.x, y: player.state.pos.y, z: player.state.pos.z, anim: player.key, yaw: player.state.yaw });
   state.teleport = (x, z) => {
@@ -1157,6 +1213,8 @@ async function boot(): Promise<void> {
   };
   state.equip = equip;
   state.heldTool = () => ({ item: held.current, visible: held.visible });
+  state.skin = () => ({ skin: skinId, model: playerModel });
+  state.wear = wear;
   state.focus = () => (gameplay.focus ? { id: gameplay.focus.id, kind: gameplay.focus.kind } : null);
   state.targets = () => gameplay.allTargets().map(({ id, kind, x, z, enabled }) => ({ id, kind, x, z, enabled }));
   state.face = (x, z) => (player.state.yaw = Math.atan2(x - player.state.pos.x, z - player.state.pos.z));
@@ -1196,6 +1254,7 @@ async function boot(): Promise<void> {
     album: structuredClone(album.state),
     layout: layout ? structuredClone(layout.state) : (saved?.layout ?? null),
     puzzles: structuredClone(puzzleState),
+    skin: skinId,
   });
   let saveTimer: number | null = null;
   let saving: Promise<boolean> = Promise.resolve(true);
@@ -1295,6 +1354,7 @@ async function boot(): Promise<void> {
     if (frame.menuPressed) {
       if (dialogue.isOpen) dialogue.close();
       else if (cookingUi.isOpen) cookingUi.close();
+      else if (wardrobe.isOpen) wardrobe.close();
       else if (albumUi.isOpen) albumUi.close();
       else if (bag.isOpen) bag.close();
       else if (crafting.isOpen) crafting.close();
@@ -1410,13 +1470,18 @@ async function boot(): Promise<void> {
     const changed = weather.update(dt);
     if (changed) bus.emit('weather:changed', { state: changed });
     const sun = clock.sunDirection;
-    const lighting = { time: now / 1000, daylight: clock.daylight, sunDir: sun, nightTint, weatherLight: weather.mix.light, wind: weather.mix.wind };
+    // Painted sky first: its horizon color is shared by the far sea, the island haze and the clear color.
+    env3d.sky.update(now / 1000, clock.daylight, sun, weather.mix.clouds);
+    const horizon = env3d.sky.horizon;
+    scene.clearColor.set(horizon.r, horizon.g, horizon.b, 1);
+    const lighting = { time: now / 1000, daylight: clock.daylight, sunDir: sun, nightTint, weatherLight: weather.mix.light, wind: weather.mix.wind, horizon };
     materials.update(lighting);
     for (const tm of [terrain.material, ...impostorTerrains]) {
       tm.setFloat('time', lighting.time);
       tm.setFloat('daylight', lighting.daylight);
       tm.setFloat('weatherLight', lighting.weatherLight);
       tm.setColor3('nightTint', nightTint);
+      tm.setColor3('hazeColor', horizon);
       tm.setVector3('lightDir', new Vector3(sun.x, sun.y, sun.z));
       tm.setVector3('eye', camera.position);
       tm.setFloat('underwater', camera.position.y < waterLevel ? 1 : 0);
@@ -1436,7 +1501,7 @@ async function boot(): Promise<void> {
     fishSchools.update(dt, lighting.time, player.state.pos, pm === 'swim' || pm === 'dive');
     vegetation.update(camera.position.x, camera.position.z);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
-    sky.update(dt, weather.mix, camera.position);
+    sky.update(weather.mix, camera.position);
     hud.setClock(clock.label, `weather.${weather.state}`);
     audio!.setLoopLevel('audio.rain.ogg', weather.mix.rain * 0.8);
     scene.render();
