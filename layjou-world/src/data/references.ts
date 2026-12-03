@@ -118,6 +118,18 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     }
   }
   if (!data.cabins.some((c) => c.id === g.home.cabin)) err('gameplay.json', `home cabin ${g.home.cabin} does not exist`);
+  if (!assets.has(g.travel.sign)) err('gameplay.json', `unknown travel sign model ${g.travel.sign}`);
+  for (const z of g.travel.order) {
+    const hasSign = data.zones[z].props.some((p) => p.model === g.travel.sign);
+    if (!hasSign && !g.travel.signs[z]) err('gameplay.json', `travel: zone ${z} has no trail sign and no signs.${z} position`);
+  }
+  const rides = new Set(data.parkRestoration.map((r) => r.id));
+  for (const [ride, r] of Object.entries(g.park.rides)) {
+    if (!rides.has(ride)) err('gameplay.json', `park ride ${ride} is not in park-restoration.json`);
+    for (const n of r.needs) if (!items.has(n.item)) err('gameplay.json', `park ride ${ride}: unknown item ${n.item}`);
+  }
+  for (const ride of rides) if (!g.park.rides[ride]) err('gameplay.json', `park ride ${ride} has no repair cost`);
+  if (!items.has(g.park.reward.item)) err('gameplay.json', `park reward ${g.park.reward.item} does not exist`);
   const fishIds = new Set(data.fish.map((f) => f.id));
   for (const f of Object.keys(g.fishing.weights)) if (!fishIds.has(f)) err('gameplay.json', `fishing weight for unknown fish ${f}`);
   for (const f of data.fish) if (kind.get(f.id) !== 'fish') err('fish.json', `${f.id} has no fish item`);

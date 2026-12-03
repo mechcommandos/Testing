@@ -377,5 +377,129 @@
       "store": "audio.sweep.ogg",
       "fail": "audio.menu-focus.ogg"
     }
+  },
+  "travel": {
+    "sign": "model.trail-sign",
+    "signs": {
+      "forest": [
+        -1,
+        -6
+      ],
+      "mountain": [
+        -1,
+        -6
+      ],
+      "park": [
+        -1,
+        -6
+      ]
+    },
+    "order": [
+      "beach",
+      "forest",
+      "mountain",
+      "park"
+    ],
+    "sound": "audio.door.ogg"
+  },
+  "park": {
+    "zone": "park",
+    "rides": {
+      "wheel": {
+        "needs": [
+          {
+            "item": "crate",
+            "count": 2
+          },
+          {
+            "item": "pebbles",
+            "count": 2
+          }
+        ]
+      },
+      "carousel": {
+        "needs": [
+          {
+            "item": "shell",
+            "count": 3
+          },
+          {
+            "item": "lantern",
+            "count": 1
+          }
+        ]
+      },
+      "balloon": {
+        "needs": [
+          {
+            "item": "bucket",
+            "count": 1
+          },
+          {
+            "item": "starfish",
+            "count": 2
+          }
+        ]
+      },
+      "booth": {
+        "needs": [
+          {
+            "item": "crate",
+            "count": 1
+          },
+          {
+            "item": "shell",
+            "count": 2
+          }
+        ]
+      },
+      "sign": {
+        "needs": [
+          {
+            "item": "pebbles",
+            "count": 2
+          }
+        ]
+      },
+      "fence": {
+        "needs": [
+          {
+            "item": "crate",
+            "count": 1
+          }
+        ]
+      },
+      "spinner": {
+        "needs": [
+          {
+            "item": "starfish",
+            "count": 1
+          },
+          {
+            "item": "pebbles",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "reward": {
+      "item": "bow-1",
+      "count": 1
+    },
+    "fail": "audio.menu-focus.ogg"
+  },
+  "save": {
+    "autosaveSeconds": 30,
+    "debounceSeconds": 2,
+    "triggers": [
+      "item:collected",
+      "item:crafted",
+      "npc:gift",
+      "quest:started",
+      "quest:completed",
+      "home:changed",
+      "puzzle:solved",
+      "time:period"
+    ]
   }
 }

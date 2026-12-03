@@ -335,6 +335,8 @@ export const EngineSettings = z.strictObject({
         speckle: z.number().min(0).max(1),
       }),
     ),
+    /** Per-biome overrides of the channel looks (the forest's grass is darker than the beach's). */
+    zoneChannels: z.partialRecord(z.enum(['beach', 'forest', 'mountain', 'park']), z.record(z.string(), z.strictObject({ base: PaletteKey, shade: PaletteKey, accent: PaletteKey, ripple: z.number().min(0).max(1), speckle: z.number().min(0).max(1) }))).optional(),
   }),
   /**
    * levelRatio: water height as a fraction of terrain height. The pipeline terrains end at height 0,
@@ -464,6 +466,23 @@ export const Gameplay = z.strictObject({
     wallMargin: z.number().min(0),
     sounds: z.strictObject({ enter: AudioId, rotate: AudioId, store: AudioId, fail: AudioId }),
   }),
+  /** Step 8: travel between biomes from a trail sign (one per zone; spawned where the zone has none). */
+  travel: z.strictObject({
+    sign: ModelId,
+    /** Where to stand a sign in zones whose props have none, [x, z] in meters. */
+    signs: z.partialRecord(BiomeId, z.tuple([z.number(), z.number()])),
+    order: z.array(BiomeId).min(1),
+    sound: AudioId,
+  }),
+  /** Step 8: park restoration puzzle. Each ride (park-restoration.json) needs items to be repaired. */
+  park: z.strictObject({
+    zone: BiomeId,
+    rides: z.record(Slug, z.strictObject({ needs: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })).min(1) })),
+    reward: z.strictObject({ item: Slug, count: z.number().int().positive() }),
+    fail: AudioId,
+  }),
+  /** Step 8: automatic save (debounced after these events, plus a periodic save). */
+  save: z.strictObject({ autosaveSeconds: Positive, debounceSeconds: Positive, triggers: z.array(z.string()) }),
   /** Step 6: cooking mini-game at the cooking stations. */
   cooking: z.strictObject({
     stations: z.array(Slug),

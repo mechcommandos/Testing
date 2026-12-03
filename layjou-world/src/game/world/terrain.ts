@@ -74,7 +74,7 @@ export function createTerrain(
   const ripple: number[] = [];
   const speckle: number[] = [];
   zone.splatChannels.forEach((name, i) => {
-    const look = t.channels[name];
+    const look = t.zoneChannels?.[zone.id]?.[name] ?? t.channels[name];
     if (!look) throw new Error(`No terrain look for splat channel ${name}`);
     material.setColor3(`base${i}`, color(look.base));
     material.setColor3(`shade${i}`, color(look.shade));

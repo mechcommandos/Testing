@@ -50,4 +50,5 @@ export interface GameEvents extends Record<string, unknown> {
   'quest:completed': { quest: string };
   'home:enter': Record<string, never>;
   'home:changed': Record<string, never>;
+  'puzzle:solved': { puzzle: string };
 }

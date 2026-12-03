@@ -92,7 +92,7 @@ export async function placeZone(
       node.parent = root;
       node.position.set(p.position[0], ground(...p.position), p.position[2]);
       node.rotation.y = (i * 2.399963) % (Math.PI * 2); // golden-angle spread until the data provides a yaw
-      placed.props.push(node);
+      placed.props[i] = node; // by index: addPickups matches props to zone.props[i]
     }),
     ...zone.pointsOfInterest.map(async (p) => {
       const node = await instantiate(p.model, `poi-${p.id}`);

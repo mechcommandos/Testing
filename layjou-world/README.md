@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 7)** : [`release/LayjouWorld-0.7.0-etape7-debug.apk`](release/LayjouWorld-0.7.0-etape7-debug.apk)
+- **APK de test (étape 8)** : [`release/LayjouWorld-0.8.0-etape8-debug.apk`](release/LayjouWorld-0.8.0-etape8-debug.apk)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +31,51 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 8 : sauvegarde, biomes, puzzle du parc
+
+![Le parc avec la grande roue réparée](release/apercu-parc.png)
+
+| Forêt | Montagne | Réparer un manège |
+| --- | --- | --- |
+| ![Forêt](release/apercu-foret.png) | ![Montagne](release/apercu-montagne.png) | ![Manège](release/apercu-manege.png) |
+
+### Ce qui marche
+
+- **Sauvegarde versionnée** (`src/core/save.ts`) : zone, position, heure et jour, inventaire, repousses, amitié, quêtes, album, cabane et puzzles. Elle est écrite dans Capacitor Preferences (SharedPreferences ou UserDefaults sur mobile, localStorage sur le web).
+  - **Quand elle est écrite** : 2 s après chaque événement de progression, toutes les 30 s, et quand l'appli passe en arrière-plan (tout est dans `gameplay.json > save`).
+  - **Copie de secours** : la sauvegarde précédente est gardée. Si la dernière est illisible, le jeu repart de la précédente.
+  - **Migrations** : `MIGRATIONS[n]` fait passer une sauvegarde de la version n à n + 1, puis zod la valide. La v1 → v2 ajoute les puzzles ; elle est testée de bout en bout.
+  - **Données retirées** : les objets, quêtes, meubles et zones qui n'existent plus dans les données sont retirés au chargement, sans planter.
+- **Réglages > Partie** : Exporter (fichier JSON), Importer (le fichier est validé et migré, et refusé s'il est invalide), Nouvelle partie (il faut toucher deux fois pour confirmer, pensé pour les 4 ans et plus).
+- **Quatre biomes** : Plage, Forêt, Montagne, Parc. On voyage depuis le panneau de sentier : celui de la plage existe déjà, et il est posé dans les autres zones (`gameplay.json > travel`). Sivelle et Orlune sont dans la forêt, Nuvin dans la montagne, Pibou au parc, chacun avec sa rencontre.
+  - **Changer de zone** : le jeu sauvegarde puis recharge la page sur la nouvelle zone. Toute la mémoire GPU de l'ancienne zone est libérée d'un coup, ce qui est le plus sûr sur mobile. Dans une zone, la végétation reste chargée par morceaux.
+  - **L'autre option**, non retenue : décharger la scène et en reconstruire une sans recharger la page. Ce serait plus rapide d'environ 0,5 s, mais une fuite de mémoire est plus probable.
+- **Végétation et sol par biome** : arbres, buissons, fleurs et champignons en forêt, rochers et herbe en montagne, fleurs au parc (`engine.json > vegetation`). Chaque biome a ses propres couleurs de sol (`terrain.zoneChannels`) : forêt verte, prairie alpine.
+- **Puzzle du parc** : les 7 manèges en ruine (`park-restoration.json`) se réparent avec des objets (`gameplay.json > park`, provisoire). Le panneau montre ce qu'il faut et ce qu'on a déjà. Une fois réparé, le manège prend son modèle restauré, joue son son, et le reste après une sauvegarde. Quand les 7 sont réparés, on reçoit un cadeau.
+- **Correctif** : les props sont maintenant rangés par index. Avant, le chargement en parallèle pouvait associer un objet ramassable au mauvais modèle.
+
+### Critères d'acceptation
+
+- Recharger la page (ou rouvrir l'appli) remet le joueur au même endroit, avec le même sac, les mêmes quêtes, le même album et la même cabane.
+- Une sauvegarde v1 se charge, est migrée en v2, puis réécrite en v2.
+- Un fichier importé invalide ne touche pas à la sauvegarde.
+- Chaque biome reste sous 50 draw calls (≈ 41 en forêt, 23 en montagne, 29 à 38 au parc).
+
+### Comment tester
+
+1. `npm test` : 102 tests unitaires, dont 8 pour la sauvegarde (`save.test.ts` : migration, aller-retour, rejets, nettoyage, copie de secours, stockage indisponible).
+2. `npm run build && npm run test:e2e` : 18 scénarios, dont `progress.spec.ts` (rechargement, migration v1, import refusé, voyage vers le parc, réparation de la grande roue qui reste réparée, nouvelle partie).
+3. Dans le jeu : aller au panneau de sentier près du départ, « Voyager », puis « Parc ». Approcher un manège en ruine. Pour aller directement à une zone (outil de dev) : `?zone=forest`.
+
+### Métriques
+
+| Zone | Draw calls | Végétation (instances / draw calls) | Chargement (swiftshader) |
+| --- | --- | --- | --- |
+| Plage | ≈ 67 | 283 / 4 | non mesuré ici |
+| Forêt | ≈ 41 | 117 / 18 | ≈ 0,5 s |
+| Montagne | ≈ 23 | 169 / 6 | ≈ 0,4 s |
+| Parc | ≈ 29–38 | 48 / 10 | ≈ 0,4 s |
 
 ## Étape 7 : la cabane et la décoration
 

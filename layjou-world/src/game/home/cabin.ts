@@ -6,7 +6,7 @@ import type { WorldMaterials } from '../world/materials';
 import { toonForModel } from '../world/zone';
 import type { CabinLayout, PlacedFurniture } from './layout';
 
-async function instance(loader: AssetLoader, materials: WorldMaterials, model: string, name: string): Promise<TransformNode> {
+export async function instance(loader: AssetLoader, materials: WorldMaterials, model: string, name: string): Promise<TransformNode> {
   const container = await loader.model(model);
   const material = await toonForModel(loader, materials, model);
   const entries = container.instantiateModelsToScene((n) => `${name}:${n}`, false, { doNotInstantiate: true });

@@ -40,7 +40,8 @@ import { Album } from './game/activities/album';
 import { bugsFor, dayPart, netTarget } from './game/activities/bugs';
 import { BugSwarm } from './game/world/bugsSwarm';
 import { CookingOverlay, AlbumPanel, BiteIndicator } from './ui/activitiesUi';
-import { buildCabin, FurnitureView, type BuiltCabin } from './game/home/cabin';
+import { buildCabin, FurnitureView, instance, type BuiltCabin } from './game/home/cabin';
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { CabinLayout, interiorOf } from './game/home/layout';
 import { DecorUi } from './ui/decorUi';
 import { checkRecipe } from './game/items/crafting';
@@ -53,6 +54,9 @@ import { InputManager } from './game/input/input';
 import { Hud } from './ui/hud';
 import { TouchControls } from './ui/touchControls';
 import { SettingsPanel, keyLabel } from './ui/settingsPanel';
+import { RidePanel, TravelPanel } from './ui/worldUi';
+import { BiomeId } from './data/schemas';
+import { SAVE_VERSION, SaveStore, exportName, parseSave, preferencesStore, pruneSave, type SaveData } from './core/save';
 
 declare global {
   interface Window {
@@ -65,7 +69,7 @@ declare global {
       player?: () => { mode: string; x: number; y: number; z: number; anim: string; yaw: number };
       teleport?: (x: number, z: number) => void;
       boxes?: () => Array<{ id: string; minX: number; maxX: number; minZ: number; maxZ: number; maxY: number; climbable: boolean }>;
-      world?: () => { hour: number; day: number; daylight: number; weather: string; vegetation: number; vegetationDrawCalls: number; raining: boolean };
+      world?: () => { zone: string; hour: number; day: number; daylight: number; weather: string; vegetation: number; vegetationDrawCalls: number; raining: boolean };
       setHour?: (hour: number) => void;
       setWeather?: (state: string) => void;
       inventory?: () => { slots: Array<{ item: string; count: number } | null>; equipped: string | null };
@@ -83,6 +87,12 @@ declare global {
       fishing?: () => { phase: string };
       /** Test hook: speeds up the wait before a bite (slow headless renderers). */
       fishingSpeed?: (factor: number) => void;
+      saveInfo?: { loaded: boolean; migratedFrom: number | null; fromBackup: boolean };
+      snapshot?: () => SaveData;
+      save?: () => Promise<boolean>;
+      exportSave?: () => string;
+      importSave?: (text: string) => Promise<boolean>;
+      newGame?: () => Promise<void>;
       ground?: (x: number, z: number) => number;
       waterLevel?: number;
       album?: () => unknown;
@@ -131,7 +141,30 @@ async function boot(): Promise<void> {
 
   const bus = new EventBus<GameEvents>();
   const loader = new AssetLoader(manifest, scene, bus);
-  const zone = data.zones[manifest.manifest.initialZone];
+  // ----- step 8: the save picks the zone and restores progress -----
+  const params = new URLSearchParams(location.search);
+  const saves = new SaveStore(preferencesStore);
+  const loaded = params.has('newgame') ? ({ ok: false, reason: 'empty' } as const) : await saves.load();
+  if (params.has('newgame')) {
+    // One-shot: a later refresh must load the save again.
+    params.delete('newgame');
+    history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : ''));
+  }
+  if (!loaded.ok && loaded.reason !== 'empty') console.warn(`[save] unreadable (${loaded.reason}): ${loaded.detail ?? ''}`);
+  const saved = loaded.ok
+    ? pruneSave(loaded.save, {
+        items: new Set(data.items.map((i) => i.id)),
+        quests: new Set(data.quests.map((q) => q.id)),
+        furniture: new Set(data.furniture.map((f) => f.id)),
+        zones: new Set(Object.keys(data.zones)),
+        fallbackZone: manifest.manifest.initialZone,
+      })
+    : null;
+  let puzzleState: SaveData['puzzles'] = saved ? structuredClone(saved.puzzles) : { solved: [], progress: {} };
+  state.saveInfo = { loaded: loaded.ok, migratedFrom: loaded.ok ? loaded.migratedFrom : null, fromBackup: 'fromBackup' in loaded && !!loaded.fromBackup };
+  const zoneParam = params.get('zone');
+  const zoneId = BiomeId.catch(BiomeId.parse(manifest.manifest.initialZone)).parse(zoneParam ?? saved?.zone ?? manifest.manifest.initialZone);
+  const zone = data.zones[zoneId];
   const zoneKey = `zone.${zone.id}`;
   bus.on('load:progress', (p) => hud.progress(zoneKey, p.loaded, p.total, p.bytesTotal ? p.bytesLoaded / p.bytesTotal : 1));
   bus.on('load:error', (e) => {
@@ -174,6 +207,20 @@ async function boot(): Promise<void> {
     boxes.push({ id: 'home', minX: hx + walls.minX, maxX: hx + walls.maxX, minZ: hz + walls.minZ, maxZ: hz + walls.maxZ, minY: built.root.position.y - 1, maxY: built.root.position.y + 2.6, climbable: false });
   }
 
+  // ----- step 8: the trail sign (travel between biomes) -----
+  const travelRules = data.gameplay.travel;
+  let signAt: { x: number; z: number } | null = null;
+  const signIndex = zone.props.findIndex((p) => p.model === travelRules.sign);
+  if (signIndex >= 0 && placed.props[signIndex]) signAt = { x: placed.props[signIndex].position.x, z: placed.props[signIndex].position.z };
+  else if (travelRules.signs[zone.id]) {
+    const [x, z] = travelRules.signs[zone.id]!;
+    const sign = await instance(loader, materials, travelRules.sign, 'travel-sign');
+    sign.parent = placed.root;
+    sign.position.set(x, field.heightAt(x, z), z);
+    circles.push({ x, z, radius: 0.25, top: sign.position.y + 2 });
+    signAt = { x, z };
+  }
+
   // ----- vegetation (deterministic scatter, thin instances) -----
   const spawn = zone.npcs[0]?.position ?? [0, 0, 0];
   const sx = spawn[0] - 1.5;
@@ -199,8 +246,8 @@ async function boot(): Promise<void> {
   for (const p of placements) if (solid.has(p.model)) circles.push({ x: p.x, z: p.z, radius: data.engine.collision.minPropRadius * p.scale, top: Number.POSITIVE_INFINITY });
 
   // ----- time & weather -----
-  const params = new URLSearchParams(location.search);
-  const clock = new GameClock(data.engine.time, Number(params.get('hour') ?? data.engine.time.startHour));
+  const clock = new GameClock(data.engine.time, Number(params.get('hour') ?? saved?.clock.hour ?? data.engine.time.startHour));
+  if (saved) clock.day = saved.clock.day;
   const weather = new WeatherSystem(data.engine.weather, params.get('weather') ?? undefined);
   const rainTexture = await loader.texture(data.engine.weather.rainTexture).catch(() => null);
   const sky = new SkyWeather(scene, materials, data.engine.weather, rainTexture, Math.max(zone.terrainMeters.width, zone.terrainMeters.depth));
@@ -214,12 +261,44 @@ async function boot(): Promise<void> {
     channelWeight: (ch, x, z) => splat.map.weight(ch, x, z),
     vegetation: placements,
   });
+  if (saved) {
+    Object.assign(gameplay.inventory.state, structuredClone(saved.inventory));
+    Object.assign(gameplay.respawns.taken, saved.respawns);
+  }
   gameplay.addPickups(placed.props, circles);
+  gameplay.hideTaken();
   gameplay.addStations(new Map(boxes.map((b) => [b.id, { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, radius: Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 }])));
   if (home) {
     const door = homeCabin.parts.find((p) => p.model.endsWith('cabin-door'));
     const stairs = homeCabin.parts.find((p) => p.model.endsWith('cabin-stairs')) ?? door;
     if (stairs) gameplay.addHome(home.root.position.x + stairs.position[0], home.root.position.z + stairs.position[2] - 0.4);
+  }
+  if (signAt && travelRules.order.includes(zone.id)) gameplay.addTravel(signAt.x, signAt.z);
+  // Park rides (step 8 puzzle): ruins from park-restoration.json, swapped for the restored model once repaired.
+  const parkRules = data.gameplay.park;
+  const rideDefs = new Map(data.parkRestoration.map((r) => [r.id, r]));
+  const rideNodes = new Map<string, TransformNode>();
+  const restoreRide = async (id: string) => {
+    const ruin = rideNodes.get(id);
+    if (!ruin) return;
+    const node = await instance(loader, materials, rideDefs.get(id)!.restored.model, `ride-${id}`);
+    node.parent = ruin.parent;
+    node.position.copyFrom(ruin.position);
+    node.rotation.y = ruin.rotation.y;
+    ruin.setEnabled(false);
+    rideNodes.set(id, node);
+  };
+  if (parkRules.zone === zone.id) {
+    for (const [id, def] of rideDefs) {
+      const i = zone.props.findIndex((p) => p.model === def.ruin.model);
+      const node = placed.props[i];
+      if (!node) continue;
+      rideNodes.set(id, node);
+      const c = circles.find((cc) => Math.hypot(cc.x - node.position.x, cc.z - node.position.z) < 0.01);
+      const solved = puzzleState.solved.includes(`park:${id}`);
+      gameplay.setRide(id, node.position.x, node.position.z, Math.max(0.5, c?.radius ?? 1), solved);
+      if (solved) await restoreRide(id);
+    }
   }
   for (const [npc, rig] of placed.npcs) gameplay.addNpc(npc, data.npcs.find((n) => n.id === npc)?.name ?? npc, rig.root.position.x, rig.root.position.z);
   const bursts = new Bursts(scene);
@@ -245,12 +324,13 @@ async function boot(): Promise<void> {
   // ----- player -----
   const playerModel = data.engine.player.model;
   const rig = CharacterRig.instantiate(await loader.model(playerModel), 'player', await toonForModel(loader, materials, playerModel));
-  const player = new PlayerAvatar(rig, data.engine, { x: sx, y: field.heightAt(sx, sz), z: sz }, Math.PI);
+  const startAt = saved?.player && saved.zone === zone.id ? saved.player : { x: sx, z: sz, yaw: Math.PI };
+  const player = new PlayerAvatar(rig, data.engine, { x: startAt.x, y: ground(startAt.x, startAt.z), z: startAt.z }, startAt.yaw);
   for (const key of player.missingClips) state.missing.push(`${playerModel}#${key}`);
 
   // ----- camera -----
   const cam = data.engine.camera;
-  const orbit = createOrbit(cam, Math.PI);
+  const orbit = createOrbit(cam, startAt.yaw);
   // Dev aid: ?cam=yaw,pitch,distance (radians, radians, meters) to frame screenshots; distance is not clamped.
   const camParam = params.get('cam')?.split(',').map(Number);
   if (camParam?.length === 3 && camParam.every(Number.isFinite)) {
@@ -262,7 +342,7 @@ async function boot(): Promise<void> {
   camera.maxZ = 400;
   camera.fov = 0.9;
   scene.activeCamera = camera;
-  const target = { x: sx, y: 0, z: sz };
+  const target = { x: startAt.x, y: 0, z: startAt.z };
 
   // ----- input & UI -----
   const input = new InputManager(data.controls, canvas, settings.keys);
@@ -306,7 +386,7 @@ async function boot(): Promise<void> {
   bag.onClose = () => audio!.play(sfx.menuClose);
   crafting.onClose = bag.onClose;
   // ----- step 6: cooking mini-game, fishing, bugs, album -----
-  const album = new Album();
+  const album = new Album(saved ? structuredClone(saved.album) : undefined);
   const itemMap = new Map(data.items.map((i) => [i.id, i]));
   const cookingRules = data.gameplay.cooking;
   const cookStation = (recipeId: string) =>
@@ -325,6 +405,64 @@ async function boot(): Promise<void> {
   };
   albumUi.onClose = () => audio!.play(sfx.menuClose);
   const bite = new BiteIndicator(uiHost);
+  // ----- step 8: travel panel and park rides -----
+  const travelUi = new TravelPanel(uiHost, data.ui, manifest, input);
+  travelUi.onClose = () => audio!.play(sfx.menuClose);
+  travelUi.onTravel = (to) => void travel(to);
+  /** Saves with the new zone and reloads: the old zone's assets and GPU memory are released all at once. */
+  const travel = async (to: string) => {
+    audio!.play(travelRules.sound);
+    travelUi.close();
+    state.events.push(`travel:${to}`);
+    bus.emit('zone:released', { zone: zone.id });
+    await saveNow('travel', { ...snapshot(), zone: to, player: null });
+    wiping = true;
+    location.replace(location.pathname);
+  };
+  const ridePanel = new RidePanel(uiHost, data.ui, manifest, input, itemMap);
+  ridePanel.onClose = () => audio!.play(sfx.menuClose);
+  let rideOpen: string | null = null;
+  const openRide = (id: string) => {
+    const def = rideDefs.get(id)!;
+    const node = rideNodes.get(id)!;
+    if (puzzleState.solved.includes(`park:${id}`)) {
+      itemsHud.toast(t('ride.thanks', { ride: t(`ride.${id}`) }), undefined);
+      bursts.emit('heart', node.position.x, node.position.y + 1.5, node.position.z, 10);
+      return;
+    }
+    rideOpen = id;
+    audio!.play(sfx.menuOpen);
+    ridePanel.open(id, def.ruin.icon, parkRules.rides[id]!.needs, inv);
+  };
+  ridePanel.onRepair = () => void repairRide();
+  const repairRide = async () => {
+    const id = rideOpen;
+    if (!id) return;
+    const needs = parkRules.rides[id]!.needs;
+    if (!needs.every((n) => inv.has(n.item, n.count))) return audio!.play(parkRules.fail);
+    for (const n of needs) inv.remove(n.item, n.count);
+    ridePanel.close();
+    rideOpen = null;
+    await restoreRide(id);
+    const node = rideNodes.get(id)!;
+    puzzleState.solved.push(`park:${id}`);
+    const done = [...rideDefs.keys()].filter((r) => puzzleState.solved.includes(`park:${r}`)).length;
+    puzzleState.progress.park = done;
+    gameplay.setRide(id, node.position.x, node.position.z, gameplay.allTargets().find((tg) => tg.id === `ride:${id}`)?.radius ?? 1, true);
+    audio!.play(rideDefs.get(id)!.restored.sound);
+    impact('medium');
+    bursts.emit('pickup', node.position.x, node.position.y + 1.2, node.position.z, 30);
+    itemsHud.toast(t('ride.repaired', { ride: t(`ride.${id}`), done, total: rideDefs.size }));
+    itemsHud.setTools(inv.tools(), inv.state.equipped);
+    bus.emit('puzzle:solved', { puzzle: `park:${id}` });
+    state.events.push(`ride:${id}`);
+    if (done === rideDefs.size && !puzzleState.solved.includes('park')) {
+      puzzleState.solved.push('park');
+      inv.add(parkRules.reward.item, parkRules.reward.count);
+      itemsHud.toast(t('park.complete'), parkRules.reward.item);
+      bus.emit('puzzle:solved', { puzzle: 'park' });
+    }
+  };
   const fishRandom = rng(data.engine.weather.seed + 101);
   let fishingSpeed = 1;
   const line = new FishingLine(data.gameplay.fishing, data.fish.filter((f) => f.biome === zone.id), fishRandom);
@@ -383,7 +521,11 @@ async function boot(): Promise<void> {
   const furnitureMap = new Map(data.furniture.map((f) => [f.id, f]));
   const decorUi = new DecorUi(uiHost, data.furniture, manifest);
   const view = home ? new FurnitureView(loader, materials, furnitureMap, home, homeRules.gridStep) : null;
-  const layout = home && view ? new CabinLayout(home.interior, homeRules.gridStep, view.size, { cabin: homeCabin.id, items: [], nextUid: 1 }) : null;
+  const layout = home && view ? new CabinLayout(home.interior, homeRules.gridStep, view.size, saved?.layout?.cabin === homeCabin.id ? structuredClone(saved.layout) : { cabin: homeCabin.id, items: [], nextUid: 1 }) : null;
+  if (layout && view && layout.state.items.length) {
+    for (const id of new Set(layout.state.items.map((i) => i.furniture))) await view.measure(id);
+    await view.sync(layout);
+  }
   const decor = { active: false, pick: null as string | null, selected: null as number | null, touchWasVisible: false };
   const fname = (id: string) => t(`furniture.${id}`);
   const decorStatus = () => {
@@ -519,8 +661,8 @@ async function boot(): Promise<void> {
 
   // ----- step 5: NPCs, dialogues, friendship, quests -----
   const social = data.gameplay.social;
-  const friendship = new Friendship(social, data.items, Object.fromEntries(data.npcs.map((n) => [n.id, n.favoriteGifts])));
-  const quests = new QuestLog(data.quests);
+  const friendship = new Friendship(social, data.items, Object.fromEntries(data.npcs.map((n) => [n.id, n.favoriteGifts])), saved ? structuredClone(saved.friendship) : undefined);
+  const quests = new QuestLog(data.quests, saved ? structuredClone(saved.quests) : undefined);
   const dialogue = new DialogueBox(uiHost, data.ui, manifest, input, data.items);
   const tracker = new QuestTracker(uiHost);
   const heartTex = await loadTex('texture.heart');
@@ -669,6 +811,13 @@ async function boot(): Promise<void> {
       case 'home':
         enterDecor();
         break;
+      case 'travel':
+        audio!.play(sfx.menuOpen);
+        travelUi.open(travelRules.order, zone.id);
+        break;
+      case 'ride':
+        openRide(o.ride);
+        break;
       case 'net':
         audio!.play(data.gameplay.tools['tool-net']?.sound ?? sfx.equip);
         swingNet();
@@ -692,6 +841,7 @@ async function boot(): Promise<void> {
   };
   state.boxes = () => boxes.map((b) => ({ ...b }));
   state.world = () => ({
+    zone: zone.id,
     hour: clock.hour,
     day: clock.day,
     daylight: clock.daylight,
@@ -738,6 +888,89 @@ async function boot(): Promise<void> {
   bus.on('npc:gift', (e) => state.events.push(`gift:${e.npc}:${e.reaction}`));
   const shakeable = new Set(Object.values(data.gameplay.tools).flatMap((t) => t.targets ?? []));
   state.trees = () => placements.filter((p) => shakeable.has(p.model)).map((p) => ({ x: p.x, z: p.z }));
+  // ----- step 8: snapshot, autosave, export / import -----
+  const saveRules = data.gameplay.save;
+  const snapshot = (): SaveData => ({
+    version: SAVE_VERSION,
+    savedAt: new Date().toISOString(),
+    zone: zone.id,
+    player: { x: player.state.pos.x, z: player.state.pos.z, yaw: player.state.yaw },
+    clock: { day: clock.day, hour: clock.hour },
+    inventory: structuredClone(inv.state),
+    respawns: { ...gameplay.respawns.taken },
+    friendship: structuredClone(friendship.state),
+    quests: structuredClone(quests.state),
+    album: structuredClone(album.state),
+    layout: layout ? structuredClone(layout.state) : (saved?.layout ?? null),
+    puzzles: structuredClone(puzzleState),
+  });
+  let saveTimer: number | null = null;
+  let saving: Promise<boolean> = Promise.resolve(true);
+  let wiping = false;
+  const saveNow = (reason: string, data_?: SaveData): Promise<boolean> => {
+    if (saveTimer !== null) clearTimeout(saveTimer);
+    if (wiping) return Promise.resolve(false);
+    data_ ??= snapshot();
+    saveTimer = null;
+    saving = saving.then(() => saves.write(data_)).then((ok) => {
+      state.events.push(`save:${reason}:${ok ? 'ok' : 'failed'}`);
+      return ok;
+    });
+    return saving;
+  };
+  const saveSoon = () => {
+    if (saveTimer === null) saveTimer = window.setTimeout(() => void saveNow('auto'), saveRules.debounceSeconds * 1000);
+  };
+  for (const ev of saveRules.triggers) bus.on(ev, saveSoon);
+  window.setInterval(() => void saveNow('timer'), saveRules.autosaveSeconds * 1000);
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') void saveNow('hidden');
+  };
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', () => void saveNow('hidden'));
+  /** Starts over: the save is erased (the previous one too), then the game reloads on the first zone. */
+  const newGame = async () => {
+    wiping = true;
+    await saving;
+    await saves.clear();
+    location.replace(location.pathname + '?newgame');
+  };
+  const exportSave = () => {
+    const snap = snapshot();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(snap, null, 1)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = exportName(snap);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return snap;
+  };
+  /** Validates (and migrates) an imported file; on success it becomes the save and the game reloads. */
+  const importSave = async (text: string): Promise<boolean> => {
+    const res = parseSave(text);
+    if (!res.ok) {
+      itemsHud.toast(t('save.importFailed'));
+      audio!.play(data.gameplay.home.sounds.fail);
+      return false;
+    }
+    wiping = true;
+    await saving;
+    await saves.write(res.save);
+    location.replace(location.pathname);
+    return true;
+  };
+  panel.onSaveAction = (action, text) => {
+    if (action === 'export') exportSave();
+    else if (action === 'import' && text !== undefined) void importSave(text);
+    else if (action === 'new') void newGame();
+  };
+  state.snapshot = snapshot;
+  state.save = () => saveNow('manual');
+  state.exportSave = () => JSON.stringify(exportSave());
+  state.importSave = importSave;
+  state.newGame = newGame;
+  if (saved && loaded.ok && (loaded.migratedFrom !== null || ('fromBackup' in loaded && loaded.fromBackup))) void saveNow('migrated');
+
   state.ready = true;
   bus.emit('zone:ready', { zone: zone.id });
 

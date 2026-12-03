@@ -29,8 +29,11 @@ test.describe('step 4: interactions, inventory, tools, crafting', () => {
         const focus = await page.evaluate(() => window.__layjou!.focus!());
         if (focus?.id !== p.id) continue;
         await expect(page.locator('.lw-prompt')).toBeVisible();
+        // The toast fades after 2.6 s: start watching before the key press (slow software rendering).
+        const toast = page.locator('.lw-toast').first().waitFor({ state: 'attached', timeout: 10_000 });
         await page.keyboard.press('KeyE');
         await page.waitForFunction((id) => !window.__layjou!.targets!().find((t) => t.id === id)!.enabled, p.id);
+        await toast;
         picked = true;
         break;
       }
@@ -39,7 +42,6 @@ test.describe('step 4: interactions, inventory, tools, crafting', () => {
     expect(picked).toBe(true);
     expect((await inv(page)).slots.filter(Boolean).length).toBe(before + 1);
     expect((await L(page)).events.some((e) => e.startsWith('collected:'))).toBe(true);
-    await expect(page.locator('.lw-toast').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 

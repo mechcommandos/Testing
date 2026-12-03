@@ -26,6 +26,8 @@ export class SettingsPanel {
   private readonly panel: HTMLDivElement;
   private layout: Map<string, string> | undefined;
   onClose: () => void = () => undefined;
+  /** Step 8: save buttons. 'import' carries the chosen file's text. */
+  onSaveAction: (action: 'export' | 'import' | 'new', text?: string) => void = () => undefined;
 
   constructor(
     host: HTMLElement,
@@ -136,6 +138,46 @@ export class SettingsPanel {
     check('invertY', 'settings.invertY');
     check('haptics', 'settings.haptics');
     check('showDebug', 'settings.debug');
+
+    // Step 8: the game save (export, import, start over with a two-tap confirmation).
+    const hs = document.createElement('h2');
+    hs.textContent = t('save.title');
+    const saveRow = document.createElement('div');
+    saveRow.className = 'lw-save-saveRow';
+    saveRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px';
+    const btn = (label: string, action: string) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lw-btn';
+      b.dataset.save = action;
+      b.setAttribute('style', nineSlice(this.ui.button, this.manifest));
+      b.textContent = label;
+      saveRow.append(b);
+      return b;
+    };
+    btn(t('save.export'), 'export').addEventListener('click', () => this.onSaveAction('export'));
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = 'application/json,.json';
+    file.hidden = true;
+    file.addEventListener('change', () => {
+      const f = file.files?.[0];
+      if (f) void f.text().then((text) => this.onSaveAction('import', text));
+      file.value = '';
+    });
+    btn(t('save.import'), 'import').addEventListener('click', () => file.click());
+    const fresh = btn(t('save.new'), 'new');
+    let armed = 0;
+    fresh.addEventListener('click', () => {
+      if (performance.now() - armed < 4000) return this.onSaveAction('new');
+      armed = performance.now();
+      fresh.textContent = t('save.confirmNew');
+      setTimeout(() => (fresh.textContent = t('save.new')), 4000);
+    });
+    const note = document.createElement('p');
+    note.className = 'lw-small';
+    note.textContent = t('save.auto');
+    p.append(hs, note, saveRow, file);
 
     const h3 = document.createElement('h2');
     h3.textContent = t('settings.controls');

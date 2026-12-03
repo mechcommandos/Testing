@@ -90,6 +90,98 @@
         "ripple": 0.0,
         "speckle": 0.35
       }
+    },
+    "zoneChannels": {
+      "forest": {
+        "shore": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "sand",
+          "ripple": 0.0,
+          "speckle": 0.08
+        },
+        "soil": {
+          "base": "wood",
+          "shade": "bark",
+          "accent": "drift",
+          "ripple": 0.0,
+          "speckle": 0.14
+        },
+        "grass": {
+          "base": "sage",
+          "shade": "pine",
+          "accent": "mint",
+          "ripple": 0.0,
+          "speckle": 0.12
+        },
+        "stone": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "butter",
+          "ripple": 0.0,
+          "speckle": 0.18
+        }
+      },
+      "mountain": {
+        "shore": {
+          "base": "sand",
+          "shade": "dune",
+          "accent": "foam",
+          "ripple": 0.3,
+          "speckle": 0.05
+        },
+        "soil": {
+          "base": "drift",
+          "shade": "bark",
+          "accent": "stone",
+          "ripple": 0.0,
+          "speckle": 0.15
+        },
+        "grass": {
+          "base": "sage",
+          "shade": "pine",
+          "accent": "butter",
+          "ripple": 0.0,
+          "speckle": 0.1
+        },
+        "stone": {
+          "base": "mint",
+          "shade": "stone",
+          "accent": "porcelain",
+          "ripple": 0.0,
+          "speckle": 0.3
+        }
+      },
+      "park": {
+        "shore": {
+          "base": "sand",
+          "shade": "dune",
+          "accent": "foam",
+          "ripple": 0.35,
+          "speckle": 0.05
+        },
+        "soil": {
+          "base": "drift",
+          "shade": "wood",
+          "accent": "cream",
+          "ripple": 0.0,
+          "speckle": 0.1
+        },
+        "grass": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "rose",
+          "ripple": 0.0,
+          "speckle": 0.12
+        },
+        "stone": {
+          "base": "cream",
+          "shade": "stone",
+          "accent": "sand",
+          "ripple": 0.0,
+          "speckle": 0.3
+        }
+      }
     }
   },
   "water": {
@@ -222,7 +314,9 @@
     "rainParticles": 900,
     "rainTexture": "texture.spark",
     "cloudHeight": 38,
-    "cloudCount": 9, "cloudSize": 70, "rainArea": 30
+    "cloudCount": 9,
+    "cloudSize": 70,
+    "rainArea": 30
   },
   "vegetation": {
     "chunkSize": 16,
@@ -280,9 +374,152 @@
           "clearance": 1.5
         }
       ],
-      "forest": [],
-      "mountain": [],
-      "park": []
+      "forest": [
+        {
+          "models": [
+            "model.tree-1",
+            "model.tree-2",
+            "model.tree-3",
+            "model.tree-4",
+            "model.tree-5"
+          ],
+          "channel": "grass",
+          "minWeight": 0.4,
+          "density": 0.04,
+          "scale": [
+            0.85,
+            1.3
+          ],
+          "aboveWater": 0.4,
+          "wind": false,
+          "clearance": 1.6
+        },
+        {
+          "models": [
+            "model.bush-1",
+            "model.bush-2"
+          ],
+          "channel": "grass",
+          "minWeight": 0.3,
+          "density": 0.035,
+          "scale": [
+            0.8,
+            1.2
+          ],
+          "aboveWater": 0.3,
+          "wind": true
+        },
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "grass",
+          "minWeight": 0.3,
+          "density": 0.1,
+          "scale": [
+            0.8,
+            1.3
+          ],
+          "aboveWater": 0.25,
+          "wind": true
+        },
+        {
+          "models": [
+            "model.mushroom-1",
+            "model.mushroom-2",
+            "model.mushroom-3"
+          ],
+          "channel": "soil",
+          "minWeight": 0.35,
+          "density": 0.03,
+          "scale": [
+            0.8,
+            1.3
+          ],
+          "aboveWater": 0.25,
+          "wind": true
+        }
+      ],
+      "mountain": [
+        {
+          "models": [
+            "model.rock-1",
+            "model.rock-2",
+            "model.rock-3",
+            "model.rock-4",
+            "model.rock-5"
+          ],
+          "channel": "stone",
+          "minWeight": 0.4,
+          "density": 0.03,
+          "scale": [
+            0.7,
+            1.4
+          ],
+          "aboveWater": 0.3,
+          "wind": false,
+          "clearance": 1.0
+        },
+        {
+          "models": [
+            "model.dune-grass"
+          ],
+          "channel": "grass",
+          "minWeight": 0.4,
+          "density": 0.25,
+          "scale": [
+            0.8,
+            1.2
+          ],
+          "aboveWater": 0.3,
+          "wind": true
+        }
+      ],
+      "park": [
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "grass",
+          "minWeight": 0.35,
+          "density": 0.08,
+          "scale": [
+            0.8,
+            1.3
+          ],
+          "aboveWater": 0.25,
+          "wind": true
+        },
+        {
+          "models": [
+            "model.bush-1",
+            "model.bush-2"
+          ],
+          "channel": "grass",
+          "minWeight": 0.45,
+          "density": 0.02,
+          "scale": [
+            0.8,
+            1.2
+          ],
+          "aboveWater": 0.3,
+          "wind": true
+        }
+      ]
     }
   }
 }

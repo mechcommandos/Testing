@@ -37,6 +37,16 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 - [ ] Liaisons entre biomes : portails ou bandes de transition, points d'apparition.
 - [ ] Niveaux de LOD, ou distances de visibilité par catégorie.
 
+### Étape 8 : sauvegarde, biomes, puzzles
+- [ ] Coût de réparation de chaque manège et récompense finale (provisoire : `gameplay.json > park`, avec des objets de la plage).
+- [ ] Autres types de puzzles : la pipeline ne fournit que la restauration du parc (`park-restoration.json`).
+- [ ] Liaisons entre biomes : position des panneaux de sentier (provisoire : `travel.signs`, en `[-1, -6]` hors plage), ordre des zones, éventuels déblocages.
+- [ ] Végétation de la forêt, de la montagne et du parc (provisoire : `engine.json > vegetation`). La montagne emprunte l'herbe des dunes de la plage : il manque une herbe alpine.
+- [ ] Couleurs du sol par biome (provisoire : `engine.json > terrain.zoneChannels`).
+- [ ] Les quatre zones sont des îles entourées de mer : à confirmer, ou fournir un horizon par biome.
+- [ ] Icônes des biomes pour l'écran de voyage (aujourd'hui du texte).
+- [ ] Animation de réparation d'un manège (aujourd'hui une gerbe d'étoiles et le son `restored`).
+
 ### Étape 7 : cabane et décoration
 - [ ] Emplacement de la maison du joueur et choix de la cabane (provisoire : `gameplay.json > home`, `cloud-lodge` en `[-5, 0]` sur la plage).
 - [ ] Prix, tags et surface au sol des meubles : aujourd'hui tout le catalogue est gratuit et l'emprise est mesurée sur le modèle.

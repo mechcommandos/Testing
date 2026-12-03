@@ -21,7 +21,9 @@ export type Outcome =
   | { type: 'npc'; npc: string }
   | { type: 'cast'; at: { x: number; z: number } }
   | { type: 'net' }
-  | { type: 'home' };
+  | { type: 'home' }
+  | { type: 'travel' }
+  | { type: 'ride'; ride: string };
 
 interface PickupState {
   item: string;
@@ -91,6 +93,16 @@ export class ZoneGameplay {
     this.targets.set('home', { id: 'home', kind: 'home', x, z, radius: 0.4, verb: 'prompt.home', label: 'poi.home', enabled: true });
   }
 
+  /** Step 8: the zone's trail sign (travel to another biome). */
+  addTravel(x: number, z: number): void {
+    this.targets.set('travel', { id: 'travel', kind: 'travel', x, z, radius: 0.4, verb: 'prompt.travel', label: 'poi.travel', enabled: true });
+  }
+
+  /** Step 8: a park ride to repair; `solved` rides show the "look" prompt and say thanks. */
+  setRide(ride: string, x: number, z: number, radius: number, solved: boolean): void {
+    this.targets.set(`ride:${ride}`, { id: `ride:${ride}`, kind: 'ride', x, z, radius, verb: solved ? 'prompt.rideDone' : 'prompt.ride', label: `ride.${ride}`, enabled: true });
+  }
+
   /** `name` is a proper noun from npcs.json, shown as-is in every language. */
   addNpc(npc: string, name: string, x: number, z: number): void {
     this.targets.set(`npc:${npc}`, { id: `npc:${npc}`, kind: 'npc', x, z, radius: 0.3, verb: 'prompt.npc', label: name, enabled: true });
@@ -101,6 +113,16 @@ export class ZoneGameplay {
     const it = this.data.gameplay.interaction;
     this.focus = pickTarget(this.targets.values(), player, it.radius, it.facingDot);
     return this.focus;
+  }
+
+  /** Hides the pickups a loaded save says were taken and have not grown back yet. */
+  hideTaken(): void {
+    for (const [k, p] of this.pickups) {
+      if (this.respawns.taken[k] === undefined) continue;
+      p.node.setEnabled(false);
+      if (p.collider) p.collider.radius = 0;
+      this.targets.get(k)!.enabled = false;
+    }
   }
 
   /** Brings back pickups whose delay has elapsed. */
@@ -121,6 +143,8 @@ export class ZoneGameplay {
     if (!t) return null;
     if (t.kind === 'npc') return { type: 'npc', npc: t.id.slice(4) };
     if (t.kind === 'home') return { type: 'home' };
+    if (t.kind === 'travel') return { type: 'travel' };
+    if (t.kind === 'ride') return { type: 'ride', ride: t.id.slice(5) };
     if (t.kind === 'station') {
       const stations = this.stationsAt.get(t.id) ?? [];
       const ids = new Set(stations.flatMap((s) => this.data.gameplay.stations[s]?.recipes ?? []));
