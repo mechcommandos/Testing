@@ -12,7 +12,7 @@ def generate():
     def render(size, centered=False):
         w, h = size
         frame = ImageOps.fit(artwork, size, method=Image.Resampling.LANCZOS)
-        width = round(min(w * .54, h * .53) if not centered else w * .23)
+        width = round(w * .13 if centered else min(w * .34, h * .24) if h > w else min(w * .16, h * .24))
         mark = logo.resize((width, round(width * logo.height / logo.width)), Image.Resampling.LANCZOS)
         x = (w-width)//2 if centered or h>w else round(w*.035)
         frame.paste(mark, (x,round(h*.045)), mark)

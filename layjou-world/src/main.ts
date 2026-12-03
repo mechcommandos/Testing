@@ -17,6 +17,7 @@ import { decodeHeightmap, createTerrain, createSplatTexture } from './game/world
 import { HeightField, withSeabed } from './game/world/heightfield';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
+import { buildDistantLandmarks, cabinOrigin } from './game/world/landmarks';
 import { buildBridge, createVertexToon } from './game/world/bridge';
 import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
 import { AdaptiveResolution, resolveLevel } from './core/quality';
@@ -327,7 +328,7 @@ async function boot(): Promise<void> {
   if (homeRules.zone === zone.id) {
     const [hx, hz] = homeRules.position;
     const walls = interiorOf(homeCabin, 0);
-    const built = await buildCabin(loader, materials, homeCabin, { x: hx, y: field.heightAt(hx + (walls.minX + walls.maxX) / 2, hz + (walls.minZ + walls.maxZ) / 2), z: hz });
+    const built = await buildCabin(loader, materials, homeCabin, cabinOrigin(homeCabin, homeRules.position, field));
     built.root.parent = placed.root;
     home = { ...built, interior: interiorOf(homeCabin, homeRules.wallMargin) };
     boxes.push({ id: 'home', minX: hx + walls.minX, maxX: hx + walls.maxX, minZ: hz + walls.minZ, maxZ: hz + walls.maxZ, minY: built.root.position.y - 1, maxY: built.root.position.y + 2.6, climbable: false });
@@ -436,6 +437,8 @@ async function boot(): Promise<void> {
   const impostorTerrains: ShaderMaterial[] = [...impostorTerrainsEarly];
   const impostorVegetation: Vegetation[] = [];
   const impostorEngine = { ...data.engine, terrain: { ...data.engine.terrain, subdivisions: worldRules.impostor.subdivisions } };
+  const restoredModels = new Map(data.parkRestoration.filter(r => puzzleState.solved.includes('park:' + r.id))
+    .map(r => [r.ruin.model, r.restored.model]));
   for (const d of islands) {
     const tr = createTerrain(scene, d.zone, d.field, { splat: d.splat.texture, ramp }, impostorEngine, data.palette, waterLevel);
     tr.mesh.position.set(d.o.offset.x, waterLevel - d.water, d.o.offset.z);
@@ -445,6 +448,11 @@ async function boot(): Promise<void> {
     const snowRatio = data.engine.terrain.realism.zones[d.zone.id]?.snowLine;
     if (snowRatio !== undefined) tr.material.setFloat('snowLine', snowRatio * d.zone.terrainMeters.height + waterLevel - d.water);
     impostorTerrains.push(tr.material);
+    await buildDistantLandmarks(loader, materials, d.zone, d.field,
+      { ...d.o.offset, y: waterLevel - d.water }, restoredModels,
+      d.zone.id === homeRules.zone ? { cabin: homeCabin, position: homeRules.position } : null,
+      saved?.respawns ?? {});
+
     // Trees and rocks only: sea-floor plants are invisible from that far.
     const rules = (data.engine.vegetation.zones[d.zone.id] ?? []).filter((r) => !r.wind && !r.depth);
     if (!rules.length) continue;
