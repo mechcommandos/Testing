@@ -27,9 +27,7 @@ export type Outcome =
 
 interface PickupState {
   item: string;
-  node: TransformNode;
-  collider: CircleCollider | null;
-  radius: number;
+  setVisible: (visible: boolean) => void;
 }
 
 /**
@@ -62,16 +60,19 @@ export class ZoneGameplay {
     this.itemByModel = new Map(data.items.filter((i) => !i.kind || i.kind === 'food').map((i) => [i.model, i.id]));
   }
 
-  /** Registers the zone's props that are items as pickups. */
-  addPickups(props: readonly TransformNode[], circles: CircleCollider[]): void {
-    props.forEach((node, i) => {
-      const model = this.zone.props[i]?.model;
-      const item = model ? this.itemByModel.get(model) : undefined;
-      if (!item) return;
-      const id = `pickup:${this.zone.id}:${i}`;
-      const collider = circles.find((c) => Math.hypot(c.x - node.position.x, c.z - node.position.z) < 0.01) ?? null;
-      this.pickups.set(id, { item, node, collider, radius: collider?.radius ?? 0 });
-      this.targets.set(id, { id, kind: 'pickup', x: node.position.x, z: node.position.z, radius: 0, verb: 'prompt.pickup', label: `item.${item}`, enabled: true });
+  addPickup(key: string, model: string, x: number, z: number, setVisible: (on: boolean) => void): void {
+    const item = this.itemByModel.get(model);
+    if (!item) return;
+    const id = `pickup:${this.zone.id}:${key}`;
+    this.pickups.set(id, { item, setVisible });
+    this.targets.set(id, { id, kind: 'pickup', x, z, radius: 0, verb: 'prompt.pickup', label: `item.${item}`, enabled: true });
+  }
+
+  addPropPickup(key: string, model: string, node: TransformNode, collider?: CircleCollider): void {
+    const radius = collider?.radius ?? 0;
+    this.addPickup(key, model, node.position.x, node.position.z, (visible) => {
+      node.setEnabled(visible);
+      if (collider) collider.radius = visible ? radius : 0;
     });
   }
 
@@ -119,8 +120,7 @@ export class ZoneGameplay {
   hideTaken(): void {
     for (const [k, p] of this.pickups) {
       if (this.respawns.taken[k] === undefined) continue;
-      p.node.setEnabled(false);
-      if (p.collider) p.collider.radius = 0;
+      p.setVisible(false);
       this.targets.get(k)!.enabled = false;
     }
   }
@@ -132,8 +132,7 @@ export class ZoneGameplay {
     for (const k of due) {
       const p = this.pickups.get(k);
       if (!p) continue;
-      p.node.setEnabled(true);
-      if (p.collider) p.collider.radius = p.radius;
+      p.setVisible(true);
       this.targets.get(k)!.enabled = true;
     }
   }
@@ -152,8 +151,7 @@ export class ZoneGameplay {
     }
     const p = this.pickups.get(t.id)!;
     if (!this.inventory.add(p.item, 1)) return { type: 'full' };
-    p.node.setEnabled(false);
-    if (p.collider) p.collider.radius = 0;
+    p.setVisible(false);
     t.enabled = false;
     this.respawns.take(t.id, nowHours);
     this.focus = null;

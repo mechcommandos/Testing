@@ -117,7 +117,7 @@ export function supportHeight(env: PlayerEnv, x: number, z: number, feetY: numbe
     if (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && b.maxY <= feetY + p.stepHeight) h = Math.max(h, b.maxY);
   }
   for (const c of env.circles) {
-    if (c.top <= feetY + p.stepHeight && Math.hypot(x - c.x, z - c.z) <= c.radius) h = Math.max(h, c.top);
+    if (c.radius > 0 && c.top <= feetY + p.stepHeight && Math.hypot(x - c.x, z - c.z) <= c.radius) h = Math.max(h, c.top);
   }
   return h;
 }
@@ -133,7 +133,7 @@ function resolveCollisions(s: PlayerState, env: PlayerEnv, p: MovementSettings):
   const r = p.radius;
   let contact: Contact | null = null;
   for (const c of env.circles) {
-    if (c.top <= s.pos.y + p.stepHeight) continue;
+    if (c.radius <= 0 || c.top <= s.pos.y + p.stepHeight) continue;
     const dx = s.pos.x - c.x;
     const dz = s.pos.z - c.z;
     const dist = Math.hypot(dx, dz);

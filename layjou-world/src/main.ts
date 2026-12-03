@@ -77,6 +77,7 @@ declare global {
       error?: string;
       stats?: () => Record<string, number>;
       /** Debug: meshes in view (name, enabled) to diagnose rendering. */
+      renderedOrigins?: (model: string) => Array<[number, number]>;
       meshes?: () => Array<{ name: string; enabled: boolean; material: string; box: number[] }>;
       showMesh?: (name: string, on: boolean) => void;
       sky?: () => { horizon: number[]; moon: number[] };
@@ -313,9 +314,12 @@ async function boot(): Promise<void> {
   // ----- colliders from the real geometry -----
   const climbable = new Set(data.engine.climbable[zone.id] ?? []);
   const boxes: BoxCollider[] = [...placed.pois].map(([id, node]) => boxFor(id, node, climbable.has(id)));
-  const circles: CircleCollider[] = [...placed.props, ...[...placed.npcs.values()].map((r) => r.root)]
-    .map((n) => circleFor(n, data.engine.collision.radiusScale, data.engine.collision.minPropRadius))
-    .filter((c): c is CircleCollider => c !== null);
+  const obstacles = new Map<TransformNode, CircleCollider>();
+  for (const node of [...placed.props, ...[...placed.npcs.values()].map((rig) => rig.root)]) {
+    const circle = circleFor(node, data.engine.collision.radiusScale, data.engine.collision.minPropRadius);
+    if (circle) obstacles.set(node, circle);
+  }
+  const circles = [...obstacles.values()];
   // ----- step 7: the player's cabin, built from cabins.json parts -----
   const homeRules = data.gameplay.home;
   const homeCabin = data.cabins.find((c) => c.id === homeRules.cabin)!;
@@ -339,6 +343,7 @@ async function boot(): Promise<void> {
   floraSea.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
   floraLand.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
   const floraMaterial = (id: string) => (isUnderwaterFlora(id) ? floraSea : floraLand);
+  const bridgePickups: Array<{ key: string; model: string; node: TransformNode }> = [];
   const bridgeKeepClear: Array<{ x: number; z: number; radius: number }> = [];
   for (const b of bridges) {
     const pair = [b.a, b.b].sort().join('+');
@@ -368,7 +373,10 @@ async function boot(): Promise<void> {
         if (!lantern) continue;
         lantern.parent = placed.root;
         lantern.position.set(lx, field.heightAt(lx, lz), lz);
-        circles.push({ x: lx, z: lz, radius: 0.2, top: lantern.position.y + 1 });
+        const circle = { x: lx, z: lz, radius: 0.2, top: lantern.position.y + 1 };
+        circles.push(circle);
+        obstacles.set(lantern, circle);
+        bridgePickups.push({ key: `bridge:${pair}:${side}`, model: bridgeRules.lantern, node: lantern });
       }
     }
   }
@@ -476,6 +484,7 @@ async function boot(): Promise<void> {
   const sx = spawn[0] - 1.5;
   const sz = spawn[2] + 1.5;
   const vegRules = data.engine.vegetation.zones[zone.id] ?? [];
+  const collectibleModels = new Set(data.items.filter((item) => !item.kind || item.kind === 'food').map((item) => item.model));
   const placements = scatter(
     vegRules.filter((r) => !r.depth),
     {
@@ -511,7 +520,7 @@ async function boot(): Promise<void> {
   const vegetation = await Vegetation.create(loader, materials, vegRules, placements, { ...data.engine.vegetation, flora: floraMaterial }, (id) => state.missing.push(id));
   // Rigid vegetation (no wind sway: trees) blocks the player with a trunk-sized cylinder.
   const solid = new Set(vegRules.filter((r) => !r.wind && !r.depth).flatMap((r) => r.models));
-  for (const p of placements) if (solid.has(p.model)) circles.push({ x: p.x, z: p.z, radius: data.engine.collision.minPropRadius * p.scale, top: Number.POSITIVE_INFINITY });
+  for (const p of placements) if (solid.has(p.model) && !collectibleModels.has(p.model)) circles.push({ x: p.x, z: p.z, radius: data.engine.collision.minPropRadius * p.scale, top: Number.POSITIVE_INFINITY });
 
   // ----- time & weather -----
   const clock = new GameClock(data.engine.time, Number(params.get('hour') ?? saved?.clock.hour ?? data.engine.time.startHour));
@@ -533,7 +542,13 @@ async function boot(): Promise<void> {
     Object.assign(gameplay.inventory.state, structuredClone(saved.inventory));
     Object.assign(gameplay.respawns.taken, saved.respawns);
   }
-  gameplay.addPickups(placed.props, circles);
+  placed.props.forEach((node, i) => gameplay.addPropPickup(String(i), zone.props[i]!.model, node, obstacles.get(node)));
+  for (const { key, model, node } of bridgePickups) gameplay.addPropPickup(key, model, node, obstacles.get(node));
+  for (const p of placements) {
+    if (!collectibleModels.has(p.model)) continue;
+    const key = `scatter:${p.model}:${p.x.toFixed(5)}:${p.z.toFixed(5)}`;
+    gameplay.addPickup(key, p.model, p.x, p.z, (visible) => vegetation.setPlacementVisible(p, visible));
+  }
   gameplay.hideTaken();
   gameplay.addStations(new Map(boxes.map((b) => [b.id, { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, radius: Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 }])));
   if (home) {
@@ -1171,6 +1186,7 @@ async function boot(): Promise<void> {
   hud.hideLoading();
   hud.showHint(coarse ? 'hint.touch' : 'hint.keyboard');
 
+  state.renderedOrigins = (model) => vegetation.renderedOrigins(model);
   state.meshes = () =>
     scene.meshes.map((m) => {
       const { min, max } = m.getHierarchyBoundingVectors(true);

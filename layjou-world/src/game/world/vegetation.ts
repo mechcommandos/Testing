@@ -28,6 +28,7 @@ interface ModelGroup {
  */
 export class Vegetation {
   private readonly groups = new Map<string, ModelGroup>();
+  private readonly hidden = new Set<Placement>();
   private lastKey = '';
   visible = 0;
 
@@ -46,6 +47,12 @@ export class Vegetation {
 
   setEnabled(on: boolean): void {
     this.enabled = on;
+    this.lastKey = '';
+  }
+
+  setPlacementVisible(placement: Placement, visible: boolean): void {
+    if (visible) this.hidden.delete(placement);
+    else this.hidden.add(placement);
     this.lastKey = '';
   }
 
@@ -140,6 +147,7 @@ export class Vegetation {
         const [cx, cz] = k.split(',').map(Number) as [number, number];
         if (Math.hypot((cx + 0.5) * s - x, (cz + 0.5) * s - z) > reach) continue;
         for (const p of list) {
+          if (this.hidden.has(p)) continue;
           scale.setAll(p.scale);
           Quaternion.RotationYawPitchRollToRef(p.yaw, 0, 0, rot);
           pos.set(p.x, p.y, p.z);
@@ -152,11 +160,20 @@ export class Vegetation {
         }
       }
       for (const b of group.batches) {
+        b.mesh.setEnabled(n > 0);
         b.mesh.thinInstanceCount = n;
         b.mesh.thinInstanceBufferUpdated('matrix');
       }
       this.visible += n;
     }
+  }
+
+  /** World origins currently submitted to the GPU, used by the scene inspector. */
+  renderedOrigins(model: string): Array<[number, number]> {
+    const batch = this.groups.get(model)?.batches[0];
+    if (!batch) return [];
+    return Array.from({ length: batch.mesh.thinInstanceCount }, (_, i) =>
+      [batch.buffer[i * 16 + 12]!, batch.buffer[i * 16 + 14]!] as [number, number]);
   }
 
   get drawCalls(): number {
