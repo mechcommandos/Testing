@@ -96,5 +96,8 @@ describe('settings', () => {
     expect(migrateSettings(null, d)).toEqual(d);
     expect(migrateSettings({ textScale: 1.4 }, d).textScale).toBe(1.4);
     expect(migrateSettings({ textScale: 99 }, d)).toEqual(d);
+    // v1 (step 2) -> v2 keeps the player's choices and adds the volumes.
+    const v1 = { version: 1, lang: 'en', textScale: 1.2, invertY: true, lookSensitivity: 1.5, haptics: false, showDebug: true, keys: { jump: ['KeyJ'] } };
+    expect(migrateSettings(v1, d)).toEqual({ ...v1, version: 2, musicVolume: d.musicVolume, sfxVolume: d.sfxVolume });
   });
 });

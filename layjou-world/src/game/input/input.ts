@@ -1,4 +1,4 @@
-import type { Action, Controls } from '../../data/schemas';
+import type { Action, ButtonAction, Controls } from '../../data/schemas';
 import { Bindings, clampUnit, deadzone } from './bindings';
 
 export type Device = 'keyboard' | 'gamepad' | 'touch';
@@ -12,6 +12,9 @@ export interface FrameInput {
   jumpHeld: boolean;
   dive: boolean;
   interactPressed: boolean;
+  useToolPressed: boolean;
+  nextToolPressed: boolean;
+  inventoryPressed: boolean;
   menuPressed: boolean;
   /** Camera deltas in radians (already scaled by sensitivity) and zoom in meters. */
   lookYaw: number;
@@ -32,7 +35,10 @@ export interface TouchState {
   jump: boolean;
   dive: boolean;
   interact: boolean;
+  useTool: boolean;
 }
+
+const EDGE_ACTIONS = ['jump', 'interact', 'useTool', 'nextTool', 'inventory', 'menu'] as const;
 
 /**
  * Merges keyboard + mouse, gamepad and touch into one FrameInput per frame.
@@ -41,7 +47,7 @@ export interface TouchState {
  */
 export class InputManager {
   readonly bindings: Bindings;
-  readonly touch: TouchState = { stickX: 0, stickY: 0, jump: false, dive: false, interact: false };
+  readonly touch: TouchState = { stickX: 0, stickY: 0, jump: false, dive: false, interact: false, useTool: false };
   look: LookOptions = { sensitivity: 1, invertY: false };
   device: Device = 'keyboard';
   enabled = true;
@@ -52,7 +58,7 @@ export class InputManager {
   private lookDY = 0;
   private zoom = 0;
   private prevPad = new Map<number, boolean>();
-  private prevTouch = { jump: false, interact: false };
+  private prevTouch = { jump: false, interact: false, useTool: false };
   private readonly cleanups: Array<() => void> = [];
   /** When set, the next key press is captured for remapping instead of being played. */
   captureKey: ((code: string) => void) | null = null;
@@ -177,7 +183,7 @@ export class InputManager {
       const move = deadzone(pad.axes[ax.moveX] ?? 0, -(pad.axes[ax.moveY] ?? 0), this.controls.deadzone);
       const look = deadzone(pad.axes[ax.lookX] ?? 0, pad.axes[ax.lookY] ?? 0, this.controls.deadzone);
       const btn = (i: number) => pad.buttons[i]?.pressed ?? false;
-      const anyButton = (a: 'jump' | 'run' | 'dive' | 'interact' | 'menu') => this.bindings.buttonsFor(a).some(btn);
+      const anyButton = (a: ButtonAction) => this.bindings.buttonsFor(a).some(btn);
       if (Math.hypot(move.x, move.y) > 0 || Math.hypot(look.x, look.y) > 0 || pad.buttons.some((b) => b.pressed)) this.device = 'gamepad';
       if (Math.hypot(move.x, move.y) > Math.hypot(sx, sy)) {
         sx = move.x;
@@ -190,9 +196,9 @@ export class InputManager {
       run ||= anyButton('run');
       dive ||= anyButton('dive');
       jumpHeld ||= anyButton('jump');
-      for (const a of ['jump', 'interact', 'menu'] as const) {
+      for (const a of EDGE_ACTIONS) {
         const now = anyButton(a);
-        const key = pad.index * 100 + ['jump', 'interact', 'menu'].indexOf(a);
+        const key = pad.index * 100 + EDGE_ACTIONS.indexOf(a);
         if (now && !this.prevPad.get(key)) pressed.add(a);
         this.prevPad.set(key, now);
       }
@@ -207,7 +213,8 @@ export class InputManager {
     }
     if (t.jump && !this.prevTouch.jump) pressed.add('jump');
     if (t.interact && !this.prevTouch.interact) pressed.add('interact');
-    this.prevTouch = { jump: t.jump, interact: t.interact };
+    if (t.useTool && !this.prevTouch.useTool) pressed.add('useTool');
+    this.prevTouch = { jump: t.jump, interact: t.interact, useTool: t.useTool };
     jumpHeld ||= t.jump;
     dive ||= t.dive;
 
@@ -220,6 +227,9 @@ export class InputManager {
       jumpHeld,
       dive,
       interactPressed: pressed.has('interact'),
+      useToolPressed: pressed.has('useTool'),
+      nextToolPressed: pressed.has('nextTool'),
+      inventoryPressed: pressed.has('inventory'),
       menuPressed: pressed.has('menu'),
       lookYaw: -this.lookDX * k,
       lookPitch: this.lookDY * k * (this.look.invertY ? -1 : 1),
@@ -229,7 +239,7 @@ export class InputManager {
     this.lookDX = 0;
     this.lookDY = 0;
     this.zoom = 0;
-    if (!this.enabled) return { ...out, stickX: 0, stickY: 0, run: false, jumpPressed: false, jumpHeld: false, dive: false, interactPressed: false, lookYaw: 0, lookPitch: 0, zoom: 0 };
+    if (!this.enabled) return { ...out, stickX: 0, stickY: 0, run: false, jumpPressed: false, jumpHeld: false, dive: false, interactPressed: false, useToolPressed: false, nextToolPressed: false, inventoryPressed: false, lookYaw: 0, lookPitch: 0, zoom: 0 };
     return out;
   }
 

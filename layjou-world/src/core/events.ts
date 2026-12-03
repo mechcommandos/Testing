@@ -42,4 +42,7 @@ export interface GameEvents extends Record<string, unknown> {
   'zone:released': { zone: string };
   'time:period': { period: 'day' | 'night'; day: number };
   'weather:changed': { state: string };
+  'item:collected': { item: string; count: number; source: string };
+  'item:crafted': { recipe: string; item: string };
+  'npc:talk': { npc: string };
 }

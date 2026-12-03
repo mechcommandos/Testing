@@ -1,9 +1,12 @@
 import fr from '../i18n/ui.fr.json';
 import en from '../i18n/ui.en.json';
+import itemsFr from '../i18n/items.fr.json';
+import itemsEn from '../i18n/items.en.json';
 
 export type Lang = 'fr' | 'en';
 type Table = Record<string, string>;
-const tables: Record<Lang, Table> = { fr, en };
+// Item names are provisional (dev-authored) until the pipeline provides them.
+const tables: Record<Lang, Table> = { fr: { ...fr, ...itemsFr }, en: { ...en, ...itemsEn } };
 
 let current: Lang = 'fr';
 

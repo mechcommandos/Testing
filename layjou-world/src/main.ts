@@ -24,13 +24,17 @@ import { WeatherSystem } from './game/world/weather';
 import { scatter } from './game/world/scatter';
 import { Vegetation } from './game/world/vegetation';
 import { SkyWeather } from './game/world/sky';
+import { Bursts } from './game/world/effects';
+import { ZoneGameplay, type Outcome } from './game/interaction/gameplay';
+import { AudioSystem } from './core/audio';
+import { ItemsHud, InventoryPanel, CraftPanel } from './ui/itemsUi';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
 import { applyLook, cameraRelative, createOrbit, updateOrbit } from './game/camera/followCamera';
 import { InputManager } from './game/input/input';
 import { Hud } from './ui/hud';
 import { TouchControls } from './ui/touchControls';
-import { SettingsPanel } from './ui/settingsPanel';
+import { SettingsPanel, keyLabel } from './ui/settingsPanel';
 
 declare global {
   interface Window {
@@ -46,6 +50,14 @@ declare global {
       world?: () => { hour: number; day: number; daylight: number; weather: string; vegetation: number; vegetationDrawCalls: number; raining: boolean };
       setHour?: (hour: number) => void;
       setWeather?: (state: string) => void;
+      inventory?: () => { slots: Array<{ item: string; count: number } | null>; equipped: string | null };
+      give?: (item: string, count: number) => boolean;
+      equip?: (tool: string | null) => boolean;
+      focus?: () => { id: string; kind: string } | null;
+      targets?: () => Array<{ id: string; kind: string; x: number; z: number; enabled: boolean }>;
+      face?: (x: number, z: number) => void;
+      sounds?: () => string[];
+      trees?: () => Array<{ x: number; z: number }>;
       events: string[];
     };
   }
@@ -63,11 +75,15 @@ async function boot(): Promise<void> {
     document.documentElement.lang = s.lang;
     document.documentElement.style.setProperty('--lw-scale', String(s.textScale));
     setHaptics(s.haptics);
+    audio?.setVolumes(s.musicVolume, s.sfxVolume);
   };
+  let audio: AudioSystem | null = null;
   applySettings(settings);
 
   const base = document.baseURI;
   const manifest = await ManifestIndex.fetch(new URL('assets/manifest.json', base).href);
+  audio = new AudioSystem(manifest);
+  audio.setVolumes(settings.musicVolume, settings.sfxVolume);
   const issues = checkReferences(data, manifest.manifest);
   state.dataIssues = issues.length;
   for (const issue of issues) console.warn(`[data] ${issue.severity} ${issue.file}: ${issue.message}`);
@@ -144,6 +160,25 @@ async function boot(): Promise<void> {
   const white = Color3.White();
   const nightTint = Color3.Lerp(white, Color3.FromHexString(data.palette[data.engine.time.nightTint] ?? '#000000'), data.engine.time.nightStrength);
 
+  // ----- step 4: interactions, inventory, tools, crafting -----
+  const gameplay = new ZoneGameplay(data, zone, {
+    waterLevel,
+    heightAt: (x, z) => field.heightAt(x, z),
+    channelWeight: (ch, x, z) => splat.map.weight(ch, x, z),
+    vegetation: placements,
+  });
+  gameplay.addPickups(placed.props, circles);
+  gameplay.addStations(new Map(boxes.map((b) => [b.id, { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, radius: Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 }])));
+  for (const [npc, rig] of placed.npcs) gameplay.addNpc(npc, data.npcs.find((n) => n.id === npc)?.name ?? npc, rig.root.position.x, rig.root.position.z);
+  const bursts = new Bursts(scene);
+  const loadTex = (id: string) => (manifest.has(id) ? loader.texture(id).catch(() => null) : Promise.resolve(null));
+  bursts.add('pickup', await loadTex('texture.star'), data.palette.butter ?? '#ffe08a', 2);
+  bursts.add('dig', await loadTex('texture.spark'), data.palette.sand ?? '#e8c98f', 9);
+  bursts.add('shake', await loadTex('texture.leaf'), data.palette.mint ?? '#7fd6a4', 3);
+  if (zone.ambience) audio.loop(zone.ambience, 'sfx', 0.5);
+  if (manifest.has('audio.rain.ogg')) audio.loop('audio.rain.ogg', 'sfx', 0);
+  if (zone.music) audio.loop(zone.music, 'music', 1);
+
   const halfW = zone.terrainMeters.width / 2 + water.swimMargin;
   const halfD = zone.terrainMeters.depth / 2 + water.swimMargin;
   const env: PlayerEnv = {
@@ -152,6 +187,7 @@ async function boot(): Promise<void> {
     bounds: { minX: -halfW, maxX: halfW, minZ: -halfD, maxZ: halfD },
     circles,
     boxes,
+    canGlide: true,
   };
 
   // ----- player -----
@@ -191,9 +227,82 @@ async function boot(): Promise<void> {
     applySettings(s);
     applyInputSettings(s);
     hud.relabel();
+    itemsHud.relabel();
     void saveSettings(s);
   });
   hud.settingsButton.addEventListener('click', () => (panel.isOpen ? panel.close() : panel.open()));
+  const sfx = data.gameplay.sounds;
+  const itemsHud = new ItemsHud(uiHost, data.items, manifest);
+  const bag = new InventoryPanel(uiHost, data.ui, manifest, input, data.items, gameplay.inventory);
+  const crafting = new CraftPanel(uiHost, data.ui, manifest, input, data.items, gameplay.inventory);
+  const inv = gameplay.inventory;
+  const equip = (tool: string | null) => {
+    if (!inv.equip(tool)) return false;
+    audio!.play(sfx.equip);
+    itemsHud.setTools(inv.tools(), inv.state.equipped);
+    return true;
+  };
+  itemsHud.onEquip = equip;
+  bag.onEquip = equip;
+  const openBag = () => {
+    if (crafting.isOpen || panel.isOpen) return;
+    if (bag.isOpen) return bag.close();
+    audio!.play(sfx.menuOpen);
+    bag.open();
+  };
+  itemsHud.onBag = openBag;
+  bag.onClose = () => audio!.play(sfx.menuClose);
+  crafting.onClose = bag.onClose;
+  crafting.onCraft = (recipe) => {
+    const res = gameplay.craft(recipe);
+    if (res.ok) {
+      const station = Object.entries(data.gameplay.stations).find(([, st]) => st.recipes.includes(recipe.id));
+      audio!.play(station?.[1].sound ?? sfx.equip);
+      itemsHud.toast(t('craft.done', { item: t(`item.${recipe.result}`) }), recipe.result);
+      bus.emit('item:crafted', { recipe: recipe.id, item: recipe.result });
+    } else {
+      audio!.play(sfx.fail);
+      itemsHud.toast(t(res.reason === 'full' ? 'craft.full' : 'craft.missing'));
+    }
+  };
+  itemsHud.setTools(inv.tools(), inv.state.equipped);
+  const nowHours = () => clock.day * 24 + clock.hour;
+  const showOutcome = (o: Outcome | null) => {
+    if (!o) return;
+    switch (o.type) {
+      case 'got': {
+        const y = field.heightAt(o.at.x, o.at.z) + (o.effect === 'shake' ? 2.5 : 0.2);
+        bursts.emit(o.effect, o.at.x, y, o.at.z);
+        if (o.effect === 'pickup') audio!.play(data.gameplay.pickups.sound);
+        else audio!.play(data.gameplay.pickups.sound, 0.7);
+        itemsHud.toast(t('toast.got', { count: o.count, item: t(`item.${o.item}`) }), o.item);
+        impact('light');
+        bus.emit('item:collected', { item: o.item, count: o.count, source: o.effect });
+        break;
+      }
+      case 'full':
+        audio!.play(sfx.fail);
+        itemsHud.toast(t('inventory.full'));
+        break;
+      case 'nothing':
+      case 'again':
+        itemsHud.toast(t(o.type === 'again' ? 'tool.again' : 'tool.nothing'));
+        break;
+      case 'soon':
+        itemsHud.toast(t('tool.soon'), o.tool);
+        break;
+      case 'glider':
+        itemsHud.toast(t('tool.glider'), 'tool-leaf-glider');
+        break;
+      case 'station':
+        audio!.play(sfx.menuOpen);
+        crafting.open(o.recipes);
+        break;
+      case 'npc':
+        bus.emit('npc:talk', { npc: o.npc });
+        break;
+    }
+  };
   hud.setZone(`zoneName.${zone.id}`);
 
   await scene.whenReadyAsync();
@@ -223,6 +332,22 @@ async function boot(): Promise<void> {
   state.setWeather = (w) => weather.set(w);
   bus.on('time:period', (e) => state.events.push(`period:${e.period}`));
   bus.on('weather:changed', (e) => state.events.push(`weather:${e.state}`));
+  bus.on('item:collected', (e) => state.events.push(`collected:${e.item}`));
+  bus.on('item:crafted', (e) => state.events.push(`crafted:${e.item}`));
+  bus.on('npc:talk', (e) => state.events.push(`talk:${e.npc}`));
+  state.inventory = () => JSON.parse(JSON.stringify(inv.state)) as ReturnType<NonNullable<typeof state.inventory>>;
+  state.give = (item, count) => {
+    const ok = inv.add(item, count);
+    itemsHud.setTools(inv.tools(), inv.state.equipped);
+    return ok;
+  };
+  state.equip = equip;
+  state.focus = () => (gameplay.focus ? { id: gameplay.focus.id, kind: gameplay.focus.kind } : null);
+  state.targets = () => gameplay.allTargets().map(({ id, kind, x, z, enabled }) => ({ id, kind, x, z, enabled }));
+  state.face = (x, z) => (player.state.yaw = Math.atan2(x - player.state.pos.x, z - player.state.pos.z));
+  state.sounds = () => audio!.played.slice();
+  const shakeable = new Set(Object.values(data.gameplay.tools).flatMap((t) => t.targets ?? []));
+  state.trees = () => placements.filter((p) => shakeable.has(p.model)).map((p) => ({ x: p.x, z: p.z }));
   state.ready = true;
   bus.emit('zone:ready', { zone: zone.id });
 
@@ -234,7 +359,12 @@ async function boot(): Promise<void> {
     last = now;
 
     const frame = input.frame(dt);
-    if (frame.menuPressed) panel.isOpen ? panel.close() : panel.open();
+    if (frame.menuPressed) {
+      if (bag.isOpen) bag.close();
+      else if (crafting.isOpen) crafting.close();
+      else panel.isOpen ? panel.close() : panel.open();
+    }
+    if (frame.inventoryPressed) openBag();
     if (frame.device === 'touch') touch.visible = true;
     applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
 
@@ -244,6 +374,18 @@ async function boot(): Promise<void> {
       env,
       dt,
     );
+    // Interactions and tools (step 4).
+    env.canGlide = inv.has('tool-leaf-glider');
+    const ps = player.state;
+    const canAct = ps.mode === 'ground';
+    const focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);
+    const keyFor = (action: 'interact') => (frame.device === 'keyboard' ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
+    itemsHud.setPrompt(focus?.verb ?? null, focus?.label, keyFor('interact'));
+    if (frame.interactPressed && canAct) showOutcome(gameplay.interact(nowHours()));
+    if (frame.useToolPressed && canAct) showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
+    if (frame.nextToolPressed) equip(inv.cycleTool());
+    gameplay.tick(nowHours());
+
     for (const e of events) {
       if (e.type !== 'step') state.events.push(e.type);
       if (e.type === 'hardLand') impact('medium');
@@ -278,6 +420,7 @@ async function boot(): Promise<void> {
     vegetation.update(camera.position.x, camera.position.z);
     sky.update(dt, weather.mix, camera.position);
     hud.setClock(clock.label, `weather.${weather.state}`);
+    audio!.setLoopLevel('audio.rain.ogg', weather.mix.rain * 0.8);
     scene.render();
 
     hud.setMode(player.state.mode);

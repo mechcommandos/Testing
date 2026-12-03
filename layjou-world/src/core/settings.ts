@@ -12,18 +12,27 @@ export const SettingsV1 = z.object({
   showDebug: z.boolean(),
   keys: z.partialRecord(Action, z.array(z.string())),
 });
-export type Settings = z.infer<typeof SettingsV1>;
+/** V2 (step 4): music and sound-effect volumes. */
+export const SettingsV2 = SettingsV1.extend({
+  version: z.literal(2),
+  musicVolume: z.number().min(0).max(1),
+  sfxVolume: z.number().min(0).max(1),
+});
+export type Settings = z.infer<typeof SettingsV2>;
 
 export const SETTINGS_KEY = 'layjou.settings';
 
 export function defaultSettings(lang: 'fr' | 'en', haptics: boolean): Settings {
-  return { version: 1, lang, textScale: 1, invertY: false, lookSensitivity: 1, haptics, showDebug: false, keys: {} };
+  return { version: 2, lang, textScale: 1, invertY: false, lookSensitivity: 1, haptics, showDebug: false, keys: {}, musicVolume: 0.6, sfxVolume: 0.8 };
 }
 
 /** Upgrades any stored shape to the current version; invalid data falls back to defaults. */
 export function migrateSettings(raw: unknown, fallback: Settings): Settings {
   if (!raw || typeof raw !== 'object') return fallback;
-  const parsed = SettingsV1.safeParse({ ...fallback, ...(raw as object) });
+  let value = raw as Record<string, unknown>;
+  // v1 -> v2: add the volumes with their defaults.
+  if (value.version === 1) value = { ...value, version: 2, musicVolume: fallback.musicVolume, sfxVolume: fallback.sfxVolume };
+  const parsed = SettingsV2.safeParse({ ...fallback, ...value });
   return parsed.success ? parsed.data : fallback;
 }
 

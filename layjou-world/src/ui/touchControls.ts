@@ -34,11 +34,11 @@ export class TouchControls {
 
     const buttons = document.createElement('div');
     buttons.className = 'lw-buttons';
-    const button = (key: 'jump' | 'dive' | 'interact', big = false) => {
+    const button = (key: 'jump' | 'dive' | 'interact' | 'useTool', big = false) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `lw-btn lw-touch-btn${big ? ' big' : ''}`;
-      b.textContent = t(`button.${key}`);
+      b.textContent = t(key === 'useTool' ? 'button.tool' : `button.${key}`);
       b.dataset.action = key;
       b.setAttribute('style', nineSlice(ui.button, manifest));
       const set = (v: boolean) => (e: PointerEvent) => {
@@ -54,6 +54,7 @@ export class TouchControls {
       b.addEventListener('pointercancel', set(false));
       buttons.append(b);
     };
+    button('useTool');
     button('interact');
     button('dive');
     button('jump', true);

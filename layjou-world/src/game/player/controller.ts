@@ -39,6 +39,8 @@ export interface PlayerEnv {
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
   circles: readonly CircleCollider[];
   boxes: readonly BoxCollider[];
+  /** False when the player has no glider (step 4: the leaf glider is an item). */
+  canGlide?: boolean;
 }
 
 export interface PlayerInput {
@@ -344,7 +346,7 @@ export function stepPlayer(s: PlayerState, input: PlayerInput, env: PlayerEnv, p
             s.airTime = p.coyoteTime + 1;
             events.push({ type: 'jump' });
           }
-        } else if (s.mode === 'air' && s.canGlide && s.pos.y - env.terrainHeight(s.pos.x, s.pos.z) >= p.glide.minHeight) {
+        } else if (s.mode === 'air' && s.canGlide && env.canGlide !== false && s.pos.y - env.terrainHeight(s.pos.x, s.pos.z) >= p.glide.minHeight) {
           s.jumpBuffer = 0;
           s.mode = 'glide';
           events.push({ type: 'glideStart' });

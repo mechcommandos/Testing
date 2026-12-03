@@ -1,0 +1,100 @@
+import { expect, test, type Page } from '@playwright/test';
+import { boot } from './helpers';
+
+const L = (page: Page) => page.evaluate(() => window.__layjou!);
+const inv = (page: Page) => page.evaluate(() => window.__layjou!.inventory!());
+const count = async (page: Page, item: string) => (await inv(page)).slots.reduce((n, s) => n + (s?.item === item ? s.count : 0), 0);
+
+/** Puts the player next to (x, z), on the given side, facing it. */
+async function stand(page: Page, x: number, z: number, dx: number, dz: number) {
+  await page.evaluate(([x, z, dx, dz]) => {
+    const l = window.__layjou!;
+    l.teleport!(x + dx, z + dz);
+    l.face!(x, z);
+  }, [x, z, dx, dz] as const);
+  await page.waitForTimeout(150);
+}
+
+test.describe('step 4: interactions, inventory, tools, crafting', () => {
+  test('pick up a beach item with the interact key', async ({ page }) => {
+    const errors = await boot(page);
+    await page.locator('canvas').click();
+    const pickups = (await page.evaluate(() => window.__layjou!.targets!())).filter((t) => t.kind === 'pickup');
+    expect(pickups.length).toBeGreaterThan(0);
+    const before = (await inv(page)).slots.filter(Boolean).length;
+    let picked = false;
+    for (const p of pickups) {
+      for (const [dx, dz] of [[0, -0.9], [0.9, 0], [0, 0.9], [-0.9, 0]] as const) {
+        await stand(page, p.x, p.z, dx, dz);
+        const focus = await page.evaluate(() => window.__layjou!.focus!());
+        if (focus?.id !== p.id) continue;
+        await expect(page.locator('.lw-prompt')).toBeVisible();
+        await page.keyboard.press('KeyE');
+        await page.waitForFunction((id) => !window.__layjou!.targets!().find((t) => t.id === id)!.enabled, p.id);
+        picked = true;
+        break;
+      }
+      if (picked) break;
+    }
+    expect(picked).toBe(true);
+    expect((await inv(page)).slots.filter(Boolean).length).toBe(before + 1);
+    expect((await L(page)).events.some((e) => e.startsWith('collected:'))).toBe(true);
+    await expect(page.locator('.lw-toast').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('dig with the shovel and shake a palm with the hatchet', async ({ page }) => {
+    await boot(page);
+    await page.locator('canvas').click();
+    await page.evaluate(() => window.__layjou!.equip!('tool-shovel'));
+    await expect(page.locator('.lw-slot[data-tool="tool-shovel"]')).toHaveAttribute('aria-pressed', 'true');
+    const start = (await inv(page)).slots.filter(Boolean).length;
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => window.__layjou!.events.some((e) => e.startsWith('collected:')));
+    expect((await inv(page)).slots.filter(Boolean).length).toBeGreaterThan(start);
+    // Same spot again: already dug.
+    await page.waitForTimeout(700);
+    await page.keyboard.press('KeyF');
+    await expect(page.locator('.lw-toast').last()).toContainText(/déjà|already/i);
+
+    // Hatchet on a palm drops fruit.
+    await page.keyboard.press('KeyR'); // next tool
+    await page.evaluate(() => window.__layjou!.equip!('tool-axe'));
+    const tree = (await page.evaluate(() => window.__layjou!.trees!()))[0]!;
+    await stand(page, tree.x, tree.z, 0, -1.2);
+    const n = (await L(page)).events.filter((e) => e.startsWith('collected:')).length;
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction((n) => window.__layjou!.events.filter((e) => e.startsWith('collected:')).length > n, n);
+  });
+
+  test('craft a lantern at the workshop, then open the bag', async ({ page }) => {
+    await boot(page);
+    await page.locator('canvas').click();
+    await page.evaluate(() => {
+      window.__layjou!.give!('shell', 3);
+      window.__layjou!.give!('pebbles', 1);
+    });
+    const box = (await page.evaluate(() => window.__layjou!.boxes!())).find((b) => b.id === 'workshop')!;
+    const cx = (box.minX + box.maxX) / 2;
+    await stand(page, cx, (box.minZ + box.maxZ) / 2, 0, (box.maxZ - box.minZ) / 2 + 0.8);
+    expect((await page.evaluate(() => window.__layjou!.focus!()))?.kind).toBe('station');
+    await page.keyboard.press('KeyE');
+    const craftBtn = page.locator('.lw-craft [data-recipe="shell-lantern"]');
+    await expect(craftBtn).toBeEnabled();
+    const lanterns = await count(page, 'lantern');
+    await craftBtn.click();
+    await expect.poll(() => count(page, 'lantern')).toBe(lanterns + 1);
+    expect(await count(page, 'shell')).toBe(0);
+    await expect(page.locator('.lw-craft [data-recipe="shell-lantern"]')).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.lw-craft')).toBeHidden();
+
+    await page.keyboard.press('KeyI');
+    await expect(page.locator('.lw-inventory')).toBeVisible();
+    await expect(page.locator('.lw-inventory [data-item="lantern"]')).toBeVisible();
+    await page.locator('.lw-inventory [data-item="tool-net"]').click();
+    expect((await inv(page)).equipped).toBe('tool-net');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.lw-inventory')).toBeHidden();
+  });
+});

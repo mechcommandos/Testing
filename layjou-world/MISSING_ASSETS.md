@@ -32,16 +32,21 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 - [ ] Surfaces d'escalade (volumes ou tags dans les zones).
 - [ ] Météo par zone et par saison, durée d'une journée, heures d'aube et de crépuscule (provisoire : `engine.json > time` et `weather`).
 - [ ] Végétation par biome : modèles, canal, densité, échelle (provisoire : `engine.json > vegetation`, seule la plage est remplie).
-- [ ] Texture de pluie dédiée (provisoire : `texture.spark`) ; sons de pluie et de vent.
+- [ ] Texture de pluie dédiée (provisoire : `texture.spark`).
 - [ ] Hauteur réelle des troncs (provisoire : collision cylindrique de rayon `collision.minPropRadius × échelle`).
 - [ ] Liaisons entre biomes : portails ou bandes de transition, points d'apparition.
 - [ ] Niveaux de LOD, ou distances de visibilité par catégorie.
 
 ### Étape 4 : interactions, inventaire, craft
-- [ ] Objets : noms et descriptions fr/en, prix, taille de pile, rareté, catégorie d'inventaire.
-- [ ] Recettes : station (atelier `tool-workbench`, four `tool-oven`, casserole `tool-saucepan`), durée, distinction entre craft et cuisine.
-- [ ] Outils : action associée, durabilité éventuelle, objets récoltables par outil.
-- [ ] Points de récolte dans les zones (quoi, où, fréquence de réapparition).
+Tout est provisoire dans `src/data/gameplay.json` (validé par zod et par les références croisées) :
+- [ ] Objets : noms et descriptions fr/en (provisoire : `src/i18n/items.{fr,en}.json`, noms seulement), prix, taille de pile, rareté.
+- [ ] Inventaire : nombre de cases, taille des piles, objets de départ.
+- [ ] Recettes : station de chaque recette (provisoire : établi pour la lanterne, casserole pour les 10 plats ; le four n'a aucune recette), durée.
+- [ ] Emplacement des stations dans les zones (provisoire : toutes dans l'atelier de la plage).
+- [ ] Outils : action, portée, délai, cibles (provisoire : pelle = creuser le sable, hachette = secouer les palmiers ; filet, canne et arrosoir attendent l'étape 6).
+- [ ] Tables de butin : creuser (coquillages, galets, légumes) et secouer (fruits). Fruits et légumes n'ont aucune source dans les données de la pipeline.
+- [ ] Délais de réapparition (objets ramassés, trous, arbres).
+- [ ] Modèles 3D des stations (établi, casserole, four) à poser dans l'atelier ; animation de ramassage et d'outil (déjà listées à l'étape 2).
 
 ### Étape 5 : PNJ, dialogues, amitié, quêtes
 - [ ] Routines horaires par PNJ (lieux, heures).

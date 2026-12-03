@@ -94,5 +94,28 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     for (const id of ids) if (!pois.has(id)) err('engine.json', `climbable ${id} is not a point of interest of ${zoneId}`);
   }
   if (!assets.has(data.engine.player.model)) err('engine.json', `unknown player model ${data.engine.player.model}`);
+
+  // gameplay.json (step 4)
+  const g = data.gameplay;
+  const kind = new Map(data.items.map((i) => [i.id, i.kind]));
+  const recipes = new Set(data.recipes.map((r) => r.id));
+  for (const s of g.startInventory) if (!items.has(s.item)) err('gameplay.json', `start item ${s.item} does not exist`);
+  for (const [tool, t] of Object.entries(g.tools)) {
+    if (kind.get(tool) !== 'tool') err('gameplay.json', `${tool} is not a tool item`);
+    if (t.loot && !g.loot[t.loot]) err('gameplay.json', `${tool}: unknown loot table ${t.loot}`);
+  }
+  for (const [table, entries] of Object.entries(g.loot))
+    for (const e of entries) if (!items.has(e.item)) err('gameplay.json', `loot ${table}: unknown item ${e.item}`);
+  for (const [station, st] of Object.entries(g.stations)) {
+    if (kind.get(station) !== 'tool') err('gameplay.json', `station ${station} is not a tool item`);
+    for (const r of st.recipes) if (!recipes.has(r)) err('gameplay.json', `station ${station}: unknown recipe ${r}`);
+  }
+  for (const [zoneId, list] of Object.entries(g.stationPlacements)) {
+    const pois = new Set(data.zones[zoneId as keyof GameData['zones']].pointsOfInterest.map((p) => p.id));
+    for (const p of list) {
+      if (!g.stations[p.station]) err('gameplay.json', `${zoneId}: unknown station ${p.station}`);
+      if (!pois.has(p.poi)) err('gameplay.json', `${zoneId}: ${p.poi} is not a point of interest`);
+    }
+  }
   return issues;
 }

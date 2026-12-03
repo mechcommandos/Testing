@@ -1,0 +1,116 @@
+import type { ManifestIndex } from './manifest';
+
+/**
+ * Small Web Audio layer: one-shot effects, looping ambience and music, each with its own gain.
+ * Files come from the manifest (ogg where supported, aac otherwise). Decoding is lazy and cached;
+ * nothing plays before the first user gesture (autoplay rules), loops start then.
+ */
+export class AudioSystem {
+  private ctx: AudioContext | null = null;
+  private sfxGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
+  private readonly loops = new Map<string, { gain: GainNode; source: AudioBufferSourceNode | null; level: number; bus: 'sfx' | 'music' }>();
+  private volumes = { music: 0.6, sfx: 0.8 };
+  played: string[] = [];
+
+  constructor(private readonly manifest: ManifestIndex) {
+    const unlock = () => {
+      this.ensure();
+      void this.ctx?.resume();
+      for (const [id, loop] of this.loops) if (!loop.source) void this.startLoop(id);
+    };
+    for (const type of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(type, unlock, { passive: true });
+  }
+
+  private ensure(): AudioContext | null {
+    if (this.ctx) return this.ctx;
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    this.ctx = new Ctor();
+    this.sfxGain = this.ctx.createGain();
+    this.musicGain = this.ctx.createGain();
+    this.sfxGain.connect(this.ctx.destination);
+    this.musicGain.connect(this.ctx.destination);
+    this.setVolumes(this.volumes.music, this.volumes.sfx);
+    return this.ctx;
+  }
+
+  setVolumes(music: number, sfx: number): void {
+    this.volumes = { music, sfx };
+    if (this.musicGain) this.musicGain.gain.value = music;
+    if (this.sfxGain) this.sfxGain.gain.value = sfx;
+  }
+
+  private buffer(id: string): Promise<AudioBuffer | null> {
+    let p = this.buffers.get(id);
+    if (!p) {
+      const ctx = this.ctx!;
+      const probe = document.createElement('audio');
+      const asset = this.manifest.playableAudio(id, (mime) => probe.canPlayType(mime) !== '');
+      p = fetch(asset.url)
+        .then((r) => r.arrayBuffer())
+        .then((b) => ctx.decodeAudioData(b))
+        .catch(() => null);
+      this.buffers.set(id, p);
+    }
+    return p;
+  }
+
+  /** Fire-and-forget effect. */
+  play(id: string, volume = 1): void {
+    this.played.push(id);
+    if (this.played.length > 30) this.played.shift();
+    const ctx = this.ensure();
+    if (!ctx || ctx.state !== 'running' || !this.manifest.has(id)) return;
+    void this.buffer(id).then((buf) => {
+      if (!buf) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = volume;
+      src.connect(g).connect(this.sfxGain!);
+      src.start();
+    });
+  }
+
+  /** Declares a looping sound; `setLoopLevel` fades it in and out (0 = silent). */
+  loop(id: string, bus: 'sfx' | 'music', level = 1): void {
+    if (this.loops.has(id) || !this.manifest.has(id)) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const gain = ctx.createGain();
+    gain.gain.value = level;
+    gain.connect(bus === 'music' ? this.musicGain! : this.sfxGain!);
+    this.loops.set(id, { gain, source: null, level, bus });
+    if (ctx.state === 'running') void this.startLoop(id);
+  }
+
+  private async startLoop(id: string): Promise<void> {
+    const loop = this.loops.get(id);
+    if (!loop || loop.source || !this.ctx) return;
+    const buf = await this.buffer(id);
+    if (!buf || loop.source) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(loop.gain);
+    src.start();
+    loop.source = src;
+  }
+
+  setLoopLevel(id: string, level: number, seconds = 1.5): void {
+    const loop = this.loops.get(id);
+    if (!loop || !this.ctx || Math.abs(loop.level - level) < 0.01) return;
+    loop.level = level;
+    loop.gain.gain.setTargetAtTime(level, this.ctx.currentTime, seconds / 3);
+  }
+
+  stopLoop(id: string): void {
+    const loop = this.loops.get(id);
+    if (!loop) return;
+    loop.source?.stop();
+    loop.gain.disconnect();
+    this.loops.delete(id);
+  }
+}

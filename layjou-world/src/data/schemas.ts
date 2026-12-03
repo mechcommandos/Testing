@@ -376,9 +376,9 @@ export const EngineSettings = z.strictObject({
 export type EngineSettings = z.infer<typeof EngineSettings>;
 
 // ---------- controls (dev-authored defaults, remappable at runtime) ----------
-export const Action = z.enum(['moveForward', 'moveBack', 'moveLeft', 'moveRight', 'jump', 'run', 'dive', 'interact', 'menu']);
+export const Action = z.enum(['moveForward', 'moveBack', 'moveLeft', 'moveRight', 'jump', 'run', 'dive', 'interact', 'useTool', 'nextTool', 'inventory', 'menu']);
 export type Action = z.infer<typeof Action>;
-export const ButtonAction = z.enum(['jump', 'run', 'dive', 'interact', 'menu']);
+export const ButtonAction = z.enum(['jump', 'run', 'dive', 'interact', 'useTool', 'nextTool', 'inventory', 'menu']);
 export type ButtonAction = z.infer<typeof ButtonAction>;
 
 export const Controls = z.strictObject({
@@ -391,3 +391,47 @@ export const Controls = z.strictObject({
   hapticsDefault: z.boolean(),
 });
 export type Controls = z.infer<typeof Controls>;
+
+// ----- Gameplay (step 4, dev-authored and provisional until the pipeline provides it) -----
+export const LootEntry = z.strictObject({ item: Slug, weight: Positive, min: z.number().int().positive(), max: z.number().int().positive() })
+  .refine((l) => l.max >= l.min, 'max < min');
+export const ToolAction = z.enum(['dig', 'shake', 'net', 'cast', 'water', 'glide']);
+export type ToolAction = z.infer<typeof ToolAction>;
+export const ToolSettings = z.strictObject({
+  action: ToolAction,
+  /** Reach in meters in front of the player. */
+  range: Positive,
+  /** Seconds between two uses. */
+  cooldown: z.number().min(0),
+  loot: Slug.optional(),
+  /** Models the tool acts on (vegetation or props). */
+  targets: z.array(ModelId).optional(),
+  sound: AudioId.optional(),
+});
+export type ToolSettings = z.infer<typeof ToolSettings>;
+export const Gameplay = z.strictObject({
+  $comment: z.string().optional(),
+  inventory: z.strictObject({
+    slots: z.number().int().positive(),
+    stackSize: z.number().int().positive(),
+    unstackable: z.array(ItemKind),
+  }),
+  startInventory: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })),
+  interaction: z.strictObject({
+    radius: Positive,
+    /** Minimum cos(angle) between the player's facing and the target (0 = 90°). */
+    facingDot: z.number().min(-1).max(1),
+  }),
+  /** Zone props whose model is an item's model can be picked up; they come back after respawnHours (game time). */
+  pickups: z.strictObject({ respawnHours: Positive, sound: AudioId }),
+  dig: z.strictObject({ channels: z.array(z.string()).min(1), minWeight: z.number().min(0).max(1), cellSize: Positive, respawnHours: Positive }),
+  harvest: z.strictObject({ respawnHours: Positive }),
+  tools: z.record(Slug, ToolSettings),
+  loot: z.record(Slug, z.array(LootEntry).min(1)),
+  /** Crafting stations (tool items) and the recipes each one makes. */
+  stations: z.record(Slug, z.strictObject({ recipes: z.array(Slug).min(1), sound: AudioId })),
+  /** Where stations stand: point of interest id per biome. */
+  stationPlacements: z.record(BiomeId, z.array(z.strictObject({ station: Slug, poi: Slug }))),
+  sounds: z.strictObject({ equip: AudioId, menuOpen: AudioId, menuClose: AudioId, fail: AudioId }),
+});
+export type Gameplay = z.infer<typeof Gameplay>;

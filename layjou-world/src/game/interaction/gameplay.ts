@@ -1,0 +1,204 @@
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import type { GameData } from '../../data/index';
+import type { Recipe, ToolSettings, Zone } from '../../data/schemas';
+import type { CircleCollider } from '../player/controller';
+import type { Placement } from '../world/scatter';
+import { Inventory } from '../items/inventory';
+import { craft, type CraftCheck } from '../items/crafting';
+import { rollLoot } from '../items/loot';
+import { Respawns } from '../items/respawn';
+import { pickTarget, type Target } from './targets';
+import { rng } from '../world/weather';
+
+export type Outcome =
+  | { type: 'got'; item: string; count: number; at: { x: number; z: number }; effect: 'pickup' | 'dig' | 'shake' }
+  | { type: 'full' }
+  | { type: 'nothing' }
+  | { type: 'again' }
+  | { type: 'soon'; tool: string }
+  | { type: 'glider' }
+  | { type: 'station'; stations: string[]; recipes: Recipe[] }
+  | { type: 'npc'; npc: string };
+
+interface PickupState {
+  item: string;
+  node: TransformNode;
+  collider: CircleCollider | null;
+  radius: number;
+}
+
+/**
+ * Step 4 gameplay: pickups, stations, tools, inventory and crafting for one zone.
+ * Scene objects are only shown/hidden here; all rules come from gameplay.json.
+ */
+export class ZoneGameplay {
+  readonly inventory: Inventory;
+  readonly respawns: Respawns;
+  private readonly targets = new Map<string, Target>();
+  private readonly pickups = new Map<string, PickupState>();
+  private readonly random = rng(1234);
+  private readonly cooldowns = new Map<string, number>();
+  private readonly itemByModel: Map<string, string>;
+  focus: Target | null = null;
+
+  constructor(
+    private readonly data: GameData,
+    private readonly zone: Zone,
+    private readonly world: {
+      waterLevel: number;
+      heightAt(x: number, z: number): number;
+      channelWeight(ch: string, x: number, z: number): number;
+      vegetation: readonly Placement[];
+    },
+  ) {
+    this.inventory = new Inventory(data.gameplay.inventory, data.items);
+    for (const s of data.gameplay.startInventory) this.inventory.add(s.item, s.count);
+    this.respawns = new Respawns();
+    this.itemByModel = new Map(data.items.filter((i) => !i.kind || i.kind === 'food').map((i) => [i.model, i.id]));
+  }
+
+  /** Registers the zone's props that are items as pickups. */
+  addPickups(props: readonly TransformNode[], circles: CircleCollider[]): void {
+    props.forEach((node, i) => {
+      const model = this.zone.props[i]?.model;
+      const item = model ? this.itemByModel.get(model) : undefined;
+      if (!item) return;
+      const id = `pickup:${this.zone.id}:${i}`;
+      const collider = circles.find((c) => Math.hypot(c.x - node.position.x, c.z - node.position.z) < 0.01) ?? null;
+      this.pickups.set(id, { item, node, collider, radius: collider?.radius ?? 0 });
+      this.targets.set(id, { id, kind: 'pickup', x: node.position.x, z: node.position.z, radius: 0, verb: 'prompt.pickup', label: `item.${item}`, enabled: true });
+    });
+  }
+
+  addStations(pois: ReadonlyMap<string, { x: number; z: number; radius: number }>): void {
+    const byPoi = new Map<string, string[]>();
+    for (const p of this.data.gameplay.stationPlacements[this.zone.id] ?? []) byPoi.set(p.poi, [...(byPoi.get(p.poi) ?? []), p.station]);
+    for (const [poi, stations] of byPoi) {
+      const at = pois.get(poi);
+      if (!at) continue;
+      const id = `station:${poi}`;
+      this.targets.set(id, { id, kind: 'station', x: at.x, z: at.z, radius: at.radius, verb: 'prompt.station', label: `poi.${poi}`, enabled: true });
+      this.stationsAt.set(id, stations);
+    }
+  }
+  private readonly stationsAt = new Map<string, string[]>();
+
+  /** `name` is a proper noun from npcs.json, shown as-is in every language. */
+  addNpc(npc: string, name: string, x: number, z: number): void {
+    this.targets.set(`npc:${npc}`, { id: `npc:${npc}`, kind: 'npc', x, z, radius: 0.3, verb: 'prompt.npc', label: name, enabled: true });
+  }
+
+  /** Updates the focused target; call every frame. */
+  updateFocus(player: { x: number; z: number; yaw: number }): Target | null {
+    const it = this.data.gameplay.interaction;
+    this.focus = pickTarget(this.targets.values(), player, it.radius, it.facingDot);
+    return this.focus;
+  }
+
+  /** Brings back pickups whose delay has elapsed. */
+  tick(nowHours: number): void {
+    const g = this.data.gameplay;
+    const due = this.respawns.due(nowHours, (k) => (k.startsWith('pickup:') ? g.pickups.respawnHours : k.startsWith('dig:') ? g.dig.respawnHours : g.harvest.respawnHours));
+    for (const k of due) {
+      const p = this.pickups.get(k);
+      if (!p) continue;
+      p.node.setEnabled(true);
+      if (p.collider) p.collider.radius = p.radius;
+      this.targets.get(k)!.enabled = true;
+    }
+  }
+
+  interact(nowHours: number): Outcome | null {
+    const t = this.focus;
+    if (!t) return null;
+    if (t.kind === 'npc') return { type: 'npc', npc: t.id.slice(4) };
+    if (t.kind === 'station') {
+      const stations = this.stationsAt.get(t.id) ?? [];
+      const ids = new Set(stations.flatMap((s) => this.data.gameplay.stations[s]?.recipes ?? []));
+      return { type: 'station', stations, recipes: this.data.recipes.filter((r) => ids.has(r.id)) };
+    }
+    const p = this.pickups.get(t.id)!;
+    if (!this.inventory.add(p.item, 1)) return { type: 'full' };
+    p.node.setEnabled(false);
+    if (p.collider) p.collider.radius = 0;
+    t.enabled = false;
+    this.respawns.take(t.id, nowHours);
+    this.focus = null;
+    return { type: 'got', item: p.item, count: 1, at: { x: t.x, z: t.z }, effect: 'pickup' };
+  }
+
+  canUse(tool: string, nowSeconds: number): boolean {
+    return (this.cooldowns.get(tool) ?? -Infinity) <= nowSeconds;
+  }
+
+  /** Uses the equipped tool in front of the player. */
+  useTool(player: { x: number; z: number; yaw: number }, nowSeconds: number, nowHours: number): Outcome | null {
+    const tool = this.inventory.state.equipped;
+    if (!tool) return null;
+    const settings = this.data.gameplay.tools[tool];
+    if (!settings || !this.canUse(tool, nowSeconds)) return null;
+    this.cooldowns.set(tool, nowSeconds + settings.cooldown);
+    const fx = Math.sin(player.yaw);
+    const fz = Math.cos(player.yaw);
+    switch (settings.action) {
+      case 'dig':
+        return this.dig(settings, player.x + fx * settings.range, player.z + fz * settings.range, nowHours);
+      case 'shake':
+        return this.shake(settings, player, fx, fz, nowHours);
+      case 'glide':
+        return { type: 'glider' };
+      default:
+        return { type: 'soon', tool };
+    }
+  }
+
+  private give(table: string | undefined, at: { x: number; z: number }, effect: 'dig' | 'shake'): Outcome {
+    if (!table) return { type: 'nothing' };
+    const loot = rollLoot(this.data.gameplay.loot[table]!, this.random);
+    if (!this.inventory.add(loot.item, loot.count)) return { type: 'full' };
+    return { type: 'got', ...loot, at, effect };
+  }
+
+  private dig(s: ToolSettings, x: number, z: number, nowHours: number): Outcome {
+    const d = this.data.gameplay.dig;
+    const weight = Math.max(...d.channels.map((c) => this.world.channelWeight(c, x, z)));
+    if (weight < d.minWeight || this.world.heightAt(x, z) < this.world.waterLevel) return { type: 'nothing' };
+    const key = `dig:${this.zone.id}:${Math.floor(x / d.cellSize)},${Math.floor(z / d.cellSize)}`;
+    if (!this.respawns.available(key, nowHours, d.respawnHours)) return { type: 'again' };
+    const out = this.give(s.loot, { x, z }, 'dig');
+    if (out.type === 'got') this.respawns.take(key, nowHours);
+    return out;
+  }
+
+  private shake(s: ToolSettings, p: { x: number; z: number }, fx: number, fz: number, nowHours: number): Outcome {
+    const targets = new Set(s.targets ?? []);
+    let best: Placement | null = null;
+    let bestD = Infinity;
+    for (const v of this.world.vegetation) {
+      if (!targets.has(v.model)) continue;
+      const dx = v.x - p.x;
+      const dz = v.z - p.z;
+      const d = Math.hypot(dx, dz);
+      if (d > s.range || (d > 0.5 && (dx * fx + dz * fz) / d < 0)) continue;
+      if (d < bestD) {
+        bestD = d;
+        best = v;
+      }
+    }
+    if (!best) return { type: 'nothing' };
+    const key = `tree:${this.zone.id}:${best.x.toFixed(2)},${best.z.toFixed(2)}`;
+    if (!this.respawns.available(key, nowHours, this.data.gameplay.harvest.respawnHours)) return { type: 'again' };
+    const out = this.give(s.loot, { x: best.x, z: best.z }, 'shake');
+    if (out.type === 'got') this.respawns.take(key, nowHours);
+    return out;
+  }
+
+  craft(recipe: Recipe): CraftCheck {
+    return craft(recipe, this.inventory);
+  }
+
+  /** Debug/test helper: all targets. */
+  allTargets(): Target[] {
+    return [...this.targets.values()];
+  }
+}

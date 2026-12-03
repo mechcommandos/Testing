@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (étape 3)** : [`release/LayjouWorld-0.3.0-etape3-debug.apk`](release/LayjouWorld-0.3.0-etape3-debug.apk)
+- **APK de test (étape 4)** : [`release/LayjouWorld-0.4.0-etape4-debug.apk`](release/LayjouWorld-0.4.0-etape4-debug.apk)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
@@ -31,6 +31,39 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## Étape 4 : interactions, inventaire, outils, fabrication
+
+### Ce qui marche
+
+| Action | Clavier | Manette | Tactile |
+| --- | --- | --- | --- |
+| Interagir (ramasser, fabriquer, parler) | E ou Entrée | X | bouton « Action » |
+| Utiliser l'outil en main | F | Y | bouton « Outil » |
+| Outil suivant | R | LB | toucher un outil dans la barre |
+| Ouvrir le sac | I ou B | Select | bouton « Sac » |
+
+- **Ramassage** : les objets de la plage qui sont aussi des objets d'inventaire (coquillage, étoile de mer, seau, lanterne, caisse, galets) se ramassent ; ils réapparaissent après 24 h de jeu. L'invite affiche la touche du périphérique utilisé.
+- **Inventaire** (`src/game/items/inventory.ts`) : 24 cases, piles de 30, outils et vêtements non empilables, opérations tout-ou-rien. Le sac affiche les icônes de la pipeline et permet de prendre un outil en main.
+- **Outils** : la pelle creuse le sable (coquillages, galets, légumes), la hachette secoue les palmiers (fruits). Un même trou ou un même arbre ne redonne rien avant le délai. Le planeur feuille est maintenant un objet : sans lui, pas de vol plané. Filet, canne et arrosoir arrivent à l'étape 6.
+- **Fabrication** (`crafting.ts`) : à l'atelier de la plage, la lanterne (établi) et les 10 plats (casserole). Les ingrédients manquants sont en rose ; le bouton se grise si le sac est plein.
+- **Retours** : son (`audio.collect`, `audio.craft`, `audio.recipe-ready`…), petite gerbe de particules, notification avec icône, vibration légère.
+- **Audio** (`src/core/audio.ts`) : Web Audio, ogg ou aac selon le navigateur, vagues en fond, pluie qui suit la météo, musique de la zone. Volumes musique et effets dans les réglages (réglages v2, migration depuis la v1 testée).
+- Toutes les règles sont dans `src/data/gameplay.json` (provisoire, voir `MISSING_ASSETS.md`).
+
+### Critères d'acceptation
+
+- Ramasser un objet de la plage l'ajoute au sac, le fait disparaître et l'enlève des collisions.
+- Creuser au même endroit deux fois de suite renvoie « Déjà fait ici ».
+- Fabriquer une lanterne consomme 3 coquillages et 1 galet ; impossible s'il manque un ingrédient.
+- Aucun identifiant inventé : un objet inconnu lève une erreur, et `gameplay.json` est vérifié contre `items.json`, `recipes.json`, les zones et le manifeste.
+- Draw calls inchangés (≈ 32 de jour).
+
+### Comment tester
+
+1. `npm test` : 71 tests unitaires, dont 13 pour l'étape 4 (inventaire, fabrication, butin, réapparition, ciblage).
+2. `npm run build && npm run test:e2e` : 11 scénarios, dont `items.spec.ts` (ramasser, creuser, secouer, fabriquer, sac).
+3. Sur téléphone : marcher vers un coquillage, toucher « Action » ; choisir la pelle dans la barre puis « Outil » sur le sable ; entrer dans l'atelier pour fabriquer.
 
 ## Étape 3 : le monde de la Plage
 

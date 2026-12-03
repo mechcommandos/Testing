@@ -31,6 +31,16 @@
       "KeyE",
       "Enter"
     ],
+    "useTool": [
+      "KeyF"
+    ],
+    "nextTool": [
+      "KeyR"
+    ],
+    "inventory": [
+      "KeyI",
+      "KeyB"
+    ],
     "menu": [
       "Escape"
     ]
@@ -48,6 +58,15 @@
     "run": [
       10,
       5
+    ],
+    "useTool": [
+      3
+    ],
+    "nextTool": [
+      4
+    ],
+    "inventory": [
+      8
     ],
     "menu": [
       9

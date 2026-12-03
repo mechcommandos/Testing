@@ -19,6 +19,7 @@ import soundscapeJson from './soundscape.json';
 import interfaceJson from './interface.json';
 import engineJson from './engine.json';
 import controlsJson from './controls.json';
+import gameplayJson from './gameplay.json';
 import dialoguesFr from './dialogues/fr.json';
 import dialoguesEn from './dialogues/en.json';
 import beachJson from './zones/beach.json';
@@ -48,6 +49,7 @@ export function loadGameData() {
     ui: parseData('interface.json', S.Interface, interfaceJson),
     engine: parseData('engine.json', S.EngineSettings, engineJson),
     controls: parseData('controls.json', S.Controls, controlsJson),
+    gameplay: parseData('gameplay.json', S.Gameplay, gameplayJson),
     dialogues: {
       fr: parseData('dialogues/fr.json', S.Dialogues, dialoguesFr),
       en: parseData('dialogues/en.json', S.Dialogues, dialoguesEn),

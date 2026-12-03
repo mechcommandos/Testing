@@ -5,7 +5,7 @@ import type { Settings } from '../core/settings';
 import { getLang, t, type Lang } from '../core/i18n';
 import { nineSlice } from './hud';
 
-const ACTIONS: Action[] = ['moveForward', 'moveBack', 'moveLeft', 'moveRight', 'jump', 'run', 'dive', 'interact', 'menu'];
+const ACTIONS: Action[] = ['moveForward', 'moveBack', 'moveLeft', 'moveRight', 'jump', 'run', 'dive', 'interact', 'useTool', 'nextTool', 'inventory', 'menu'];
 
 /** Readable key name: the layout-aware letter when the browser exposes it, otherwise the code. */
 export function keyLabel(code: string, layout?: Map<string, string>): string {
@@ -111,7 +111,7 @@ export class SettingsPanel {
     });
     row('settings.language', lang);
 
-    const range = (key: 'textScale' | 'lookSensitivity', min: number, max: number, step: number, labelKey: string) => {
+    const range = (key: 'textScale' | 'lookSensitivity' | 'musicVolume' | 'sfxVolume', min: number, max: number, step: number, labelKey: string) => {
       const r = document.createElement('input');
       r.type = 'range';
       r.min = String(min);
@@ -123,6 +123,8 @@ export class SettingsPanel {
     };
     range('textScale', 0.8, 1.6, 0.1, 'settings.textScale');
     range('lookSensitivity', 0.3, 2.5, 0.1, 'settings.sensitivity');
+    range('musicVolume', 0, 1, 0.05, 'settings.music');
+    range('sfxVolume', 0, 1, 0.05, 'settings.sfx');
 
     const check = (key: 'invertY' | 'haptics' | 'showDebug', labelKey: string) => {
       const c = document.createElement('input');
