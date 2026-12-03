@@ -10,7 +10,39 @@
       "swim",
       "fish",
       "cook"
-    ]
+    ],
+    "animationMap": {
+      "idle": [
+        "idle"
+      ],
+      "walk": [
+        "walk"
+      ],
+      "run": [
+        "run"
+      ],
+      "jump": [
+        "jump"
+      ],
+      "fall": [
+        "fall",
+        "jump"
+      ],
+      "glide": [
+        "glide"
+      ],
+      "swim": [
+        "swim"
+      ],
+      "dive": [
+        "dive",
+        "swim"
+      ],
+      "climb": [
+        "climb",
+        "walk"
+      ]
+    }
   },
   "terrain": {
     "subdivisions": 128,
@@ -24,28 +56,92 @@
   },
   "water": {
     "beach": {
-      "levelRatio": 0.08
+      "levelRatio": 0.08,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
     },
     "forest": {
-      "levelRatio": 0.06
+      "levelRatio": 0.06,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
     },
     "mountain": {
-      "levelRatio": 0.05
+      "levelRatio": 0.05,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
     },
     "park": {
-      "levelRatio": 0.06
+      "levelRatio": 0.06,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
     }
   },
   "camera": {
-    "radius": 7,
+    "radius": 6.5,
     "beta": 1.15,
-    "minRadius": 3,
-    "maxRadius": 22
+    "minRadius": 2.5,
+    "maxRadius": 14,
+    "pitchMin": 0.15,
+    "pitchMax": 1.35,
+    "targetHeight": 1.0,
+    "groundClearance": 0.35,
+    "followSharpness": 10,
+    "zoomSharpness": 8
   },
   "render": {
     "maxDevicePixelRatio": 2,
     "drawCallBudget": 150,
     "toonRamp": "texture.toon-ramp",
     "clearColor": "sky"
+  },
+  "movement": {
+    "radius": 0.35,
+    "walkSpeed": 2.2,
+    "runSpeed": 5.0,
+    "acceleration": 18,
+    "airControl": 0.45,
+    "turnSpeed": 12,
+    "gravity": 22,
+    "jumpSpeed": 7.2,
+    "coyoteTime": 0.12,
+    "jumpBuffer": 0.12,
+    "stepHeight": 0.35,
+    "maxFallSpeed": 30,
+    "glide": {
+      "fallSpeed": 1.4,
+      "speed": 5.5,
+      "minHeight": 0.5
+    },
+    "swim": {
+      "speed": 2.4,
+      "depthToSwim": 0.75,
+      "floatDepth": 0.55,
+      "diveSpeed": 1.8,
+      "buoyancy": 1.4,
+      "jumpSpeed": 5.0
+    },
+    "climb": {
+      "speed": 1.6,
+      "mantleSpeed": 3.0,
+      "pushOffSpeed": 4.0,
+      "attachAngle": 0.6
+    },
+    "hardLandingSpeed": 11
+  },
+  "climbable": {
+    "beach": [
+      "workshop"
+    ],
+    "forest": [],
+    "mountain": [],
+    "park": []
+  },
+  "collision": {
+    "minPropRadius": 0.25,
+    "radiusScale": 0.8
   }
 }

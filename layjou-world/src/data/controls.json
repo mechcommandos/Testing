@@ -1,0 +1,70 @@
+{
+  "keyboard": {
+    "moveForward": [
+      "KeyW",
+      "ArrowUp"
+    ],
+    "moveBack": [
+      "KeyS",
+      "ArrowDown"
+    ],
+    "moveLeft": [
+      "KeyA",
+      "ArrowLeft"
+    ],
+    "moveRight": [
+      "KeyD",
+      "ArrowRight"
+    ],
+    "jump": [
+      "Space"
+    ],
+    "run": [
+      "ShiftLeft",
+      "ShiftRight"
+    ],
+    "dive": [
+      "KeyC",
+      "ControlLeft"
+    ],
+    "interact": [
+      "KeyE",
+      "Enter"
+    ],
+    "menu": [
+      "Escape"
+    ]
+  },
+  "gamepad": {
+    "jump": [
+      0
+    ],
+    "dive": [
+      1
+    ],
+    "interact": [
+      2
+    ],
+    "run": [
+      10,
+      5
+    ],
+    "menu": [
+      9
+    ]
+  },
+  "gamepadAxes": {
+    "moveX": 0,
+    "moveY": 1,
+    "lookX": 2,
+    "lookY": 3
+  },
+  "deadzone": 0.18,
+  "runThreshold": 0.85,
+  "lookSpeed": {
+    "mouse": 0.0035,
+    "touch": 0.006,
+    "gamepad": 2.6
+  },
+  "hapticsDefault": true
+}

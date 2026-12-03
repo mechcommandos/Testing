@@ -43,6 +43,8 @@ Classées par impact. Les contournements côté code sont déjà en place.
 | 19 | La palette est dans `tools/assets/palette.json`, hors de `src/data`. | Fichier d'outil utilisé à l'exécution. | Importée telle quelle et validée par zod. |
 | 20 | Les données ne référencent que la variante `.ogg` des sons. | iOS < 17 ne lit pas l'OGG. | Le chargeur choisit `.ogg` ou `.aac` selon la plateforme, uniquement parmi les IDs du manifeste. |
 | 21 | `design/characters.json` recopie `npcs.json`. | Risque de divergence. | Test de cohérence (identiques aujourd'hui). |
+| 22 | Mélo est placé en (2, −4), exactement sur le coin de l'atelier (emprise x 2 à 6, z −8 à −4). Relevé à l'étape 2 avec les collisions. | Le PNJ est à moitié dans le mur. | Aucun. **À corriger : décaler Mélo d'au moins 1 m.** |
+| 23 | Les terrains descendent à 0 m sur les bords et le niveau d'eau n'existe pas : l'eau de la Plage ferait au plus 16 cm, impossible d'y nager. | Nage et plongée inutilisables. | Fond marin en pente au-delà du bord du terrain (`engine.json > water`), provisoire. |
 
 ## 3. Ce qui manque
 

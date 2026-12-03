@@ -88,6 +88,10 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
   }
   for (const color of Object.values(data.engine.terrain.channelColors))
     if (!data.palette[color]) err('engine.json', `palette color ${color} does not exist`);
+  for (const [zoneId, ids] of Object.entries(data.engine.climbable)) {
+    const pois = new Set(data.zones[zoneId as keyof GameData['zones']].pointsOfInterest.map((p) => p.id));
+    for (const id of ids) if (!pois.has(id)) err('engine.json', `climbable ${id} is not a point of interest of ${zoneId}`);
+  }
   if (!assets.has(data.engine.player.model)) err('engine.json', `unknown player model ${data.engine.player.model}`);
   return issues;
 }

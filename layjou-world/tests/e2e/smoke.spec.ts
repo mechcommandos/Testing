@@ -1,26 +1,18 @@
 import { test, expect } from '@playwright/test';
+import { boot } from './helpers';
 
-test('beach test scene loads, renders and animates the rig', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  await page.goto('/');
-  await page.waitForFunction(() => window.__layjou?.ready || window.__layjou?.error, null, { timeout: 80_000 });
-  const state = await page.evaluate(() => ({
-    error: window.__layjou?.error,
-    missing: window.__layjou?.missing,
-    animations: window.__layjou?.animations,
-  }));
-  expect(state.error).toBeUndefined();
-  expect(state.missing).toEqual([]);
-  expect(state.animations).toContain('run');
-  expect(await page.evaluate(() => window.__layjou?.play?.('run'))).toBe(true);
-  await page.waitForTimeout(1500);
+test('beach loads with the player, HUD and data intact', async ({ page }) => {
+  const errors = await boot(page);
+  const state = await page.evaluate(() => ({ missing: window.__layjou?.missing, issues: window.__layjou?.dataIssues }));
+  // Only the documented animation fallbacks (MISSING_ASSETS.md) may be reported.
+  expect([...(state.missing ?? [])].sort()).toEqual(['model.chibi-base#climb', 'model.chibi-base#dive', 'model.chibi-base#fall']);
+  expect(state.issues).toBe(0);
+  await expect(page.locator('.lw-top')).toBeVisible();
+  await page.waitForTimeout(1000);
   const stats = await page.evaluate(() => window.__layjou?.stats?.());
   expect(stats?.drawCalls).toBeGreaterThan(0);
   expect(stats?.drawCalls).toBeLessThanOrEqual(150);
+  expect(stats?.colliders).toBeGreaterThan(5);
   await page.screenshot({ path: 'test-results/beach.png' });
   expect(errors).toEqual([]);
 });

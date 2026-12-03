@@ -22,6 +22,9 @@ export class CharacterRig {
     for (const mesh of top.getChildMeshes()) mesh.material = material;
     for (const group of entries.animationGroups) {
       group.stop();
+      // Short cross-fade between clips (rigid rigs blend node rotations cheaply).
+      group.enableBlending = true;
+      group.blendingSpeed = 0.12;
       rig.animations.set(group.name, group);
     }
     return rig;
@@ -34,7 +37,10 @@ export class CharacterRig {
   play(name: string, loop = true, speed = 1): boolean {
     const next = this.animations.get(name);
     if (!next) return false;
-    if (this.current === next && next.isPlaying) return true;
+    if (this.current === next && next.isPlaying) {
+      next.speedRatio = speed;
+      return true;
+    }
     this.current?.stop();
     next.start(loop, speed);
     this.current = next;

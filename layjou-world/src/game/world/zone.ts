@@ -11,6 +11,8 @@ import { CharacterRig } from '../player/rig';
 
 export interface PlacedZone {
   root: TransformNode;
+  props: TransformNode[];
+  pois: Map<string, TransformNode>;
   npcs: Map<string, CharacterRig>;
   placeholders: string[];
 }
@@ -59,7 +61,7 @@ export async function placeZone(
   materials: WorldMaterials,
 ): Promise<PlacedZone> {
   const root = new TransformNode(`zone-${zone.id}`, scene);
-  const placed: PlacedZone = { root, npcs: new Map(), placeholders: [] };
+  const placed: PlacedZone = { root, props: [], pois: new Map(), npcs: new Map(), placeholders: [] };
 
   const instantiate = async (modelId: string, name: string): Promise<TransformNode> => {
     try {
@@ -88,11 +90,13 @@ export async function placeZone(
       node.parent = root;
       node.position.set(p.position[0], ground(...p.position), p.position[2]);
       node.rotation.y = (i * 2.399963) % (Math.PI * 2); // golden-angle spread until the data provides a yaw
+      placed.props.push(node);
     }),
     ...zone.pointsOfInterest.map(async (p) => {
       const node = await instantiate(p.model, `poi-${p.id}`);
       node.parent = root;
       node.position.set(p.position[0], ground(...p.position), p.position[2]);
+      placed.pois.set(p.id, node);
     }),
     ...zone.npcs.map(async (n) => {
       try {

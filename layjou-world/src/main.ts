@@ -1,4 +1,4 @@
-import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
+import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Animations/animatable';
 import { loadGameData } from './data/index';
@@ -9,12 +9,22 @@ import { AssetLoader, configureDraco } from './core/loader';
 import { createEngine } from './core/engine';
 import { detectLang, setLang, t } from './core/i18n';
 import { initPlatform } from './core/platform';
+import { defaultSettings, loadSettings, saveSettings, type Settings } from './core/settings';
+import { impact, setHaptics } from './core/haptics';
 import { decodeHeightmap, createTerrain, createSplatTexture } from './game/world/terrain';
+import { withSeabed } from './game/world/heightfield';
 import { createEnvironment } from './game/world/environment';
 import { WorldMaterials } from './game/world/materials';
 import { placeZone, toonForModel, zoneRequirements } from './game/world/zone';
+import { boxFor, circleFor } from './game/world/colliders';
 import { CharacterRig } from './game/player/rig';
+import { PlayerAvatar } from './game/player/player';
+import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
+import { applyLook, cameraRelative, createOrbit, updateOrbit } from './game/camera/followCamera';
+import { InputManager } from './game/input/input';
 import { Hud } from './ui/hud';
+import { TouchControls } from './ui/touchControls';
+import { SettingsPanel } from './ui/settingsPanel';
 
 declare global {
   interface Window {
@@ -24,26 +34,37 @@ declare global {
       stats?: () => Record<string, number>;
       missing: string[];
       dataIssues: number;
-      play?: (name: string) => boolean;
-      animations?: string[];
+      player?: () => { mode: string; x: number; y: number; z: number; anim: string; yaw: number };
+      teleport?: (x: number, z: number) => void;
+      boxes?: () => Array<{ id: string; minX: number; maxX: number; minZ: number; maxZ: number; maxY: number; climbable: boolean }>;
+      events: string[];
     };
   }
 }
 
 async function boot(): Promise<void> {
-  const state: NonNullable<Window['__layjou']> = { ready: false, missing: [], dataIssues: 0 };
+  const state: NonNullable<Window['__layjou']> = { ready: false, missing: [], dataIssues: 0, events: [] };
   window.__layjou = state;
-  setLang(detectLang());
   void initPlatform();
 
   const data = loadGameData();
+  let settings: Settings = await loadSettings(defaultSettings(detectLang(), data.controls.hapticsDefault));
+  const applySettings = (s: Settings) => {
+    setLang(s.lang);
+    document.documentElement.lang = s.lang;
+    document.documentElement.style.setProperty('--lw-scale', String(s.textScale));
+    setHaptics(s.haptics);
+  };
+  applySettings(settings);
+
   const base = document.baseURI;
   const manifest = await ManifestIndex.fetch(new URL('assets/manifest.json', base).href);
   const issues = checkReferences(data, manifest.manifest);
   state.dataIssues = issues.length;
   for (const issue of issues) console.warn(`[data] ${issue.severity} ${issue.file}: ${issue.message}`);
 
-  const hud = new Hud(document.getElementById('ui') ?? document.body, data.ui, manifest);
+  const uiHost = document.getElementById('ui') ?? document.body;
+  const hud = new Hud(uiHost, data.ui, manifest);
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const clearHex = data.palette[data.engine.render.clearColor] ?? '#b4deef';
   const { engine, scene, stats } = createEngine(canvas, data.engine, clearHex);
@@ -59,70 +80,136 @@ async function boot(): Promise<void> {
     console.warn(`[assets] ${e.id}: ${e.error}`);
   });
 
+  // ----- zone -----
   const t0 = performance.now();
   await loader.preload(zone.id, zoneRequirements(zone, data.engine), { asBytes: new Set([zone.heightmap, zone.splat]) });
   const field = decodeHeightmap(await loader.bytes(zone.heightmap), zone);
-
   const ramp = await loader.texture(data.engine.render.toonRamp, { nearest: true });
   const atlas = await loader.texture(zone.atlas);
   const materials = new WorldMaterials(scene, ramp, data.palette);
   createTerrain(scene, zone, field, { splat: createSplatTexture(scene, await loader.bytes(zone.splat), zone.splat), ramp }, data.engine, data.palette);
-  const waterLevel = (data.engine.water[zone.id]?.levelRatio ?? 0) * zone.terrainMeters.height;
+  const water = data.engine.water[zone.id] ?? { levelRatio: 0, swimMargin: 0, seabedDepth: 0, seabedSlope: 1 };
+  const waterLevel = water.levelRatio * zone.terrainMeters.height;
+  const ground = withSeabed(field, water.seabedSlope, water.seabedDepth);
   createEnvironment(scene, zone, waterLevel, materials, atlas);
   const placed = await placeZone(scene, zone, field, loader, materials);
   state.missing.push(...placed.placeholders);
 
-  // Test rig: the player avatar standing next to the first NPC.
-  const playerModel = data.engine.player.model;
-  const player = CharacterRig.instantiate(await loader.model(playerModel), 'player', await toonForModel(loader, materials, playerModel));
-  const spawn = zone.npcs[0]?.position ?? [0, 0, 0];
-  const px = spawn[0] - 1.5;
-  const pz = spawn[2] + 1;
-  player.root.position.set(px, field.heightAt(px, pz), pz);
-  player.root.rotation.y = Math.PI;
+  // ----- colliders from the real geometry -----
+  const climbable = new Set(data.engine.climbable[zone.id] ?? []);
+  const boxes: BoxCollider[] = [...placed.pois].map(([id, node]) => boxFor(id, node, climbable.has(id)));
+  const circles: CircleCollider[] = [...placed.props, ...[...placed.npcs.values()].map((r) => r.root)]
+    .map((n) => circleFor(n, data.engine.collision.radiusScale, data.engine.collision.minPropRadius))
+    .filter((c): c is CircleCollider => c !== null);
+  const halfW = zone.terrainMeters.width / 2 + water.swimMargin;
+  const halfD = zone.terrainMeters.depth / 2 + water.swimMargin;
+  const env: PlayerEnv = {
+    terrainHeight: ground,
+    waterLevel,
+    bounds: { minX: -halfW, maxX: halfW, minZ: -halfD, maxZ: halfD },
+    circles,
+    boxes,
+  };
 
-  const camera = new ArcRotateCamera('camera', -Math.PI / 2, data.engine.camera.beta, data.engine.camera.radius, new Vector3(px, field.heightAt(px, pz) + 0.8, pz), scene);
-  camera.lowerRadiusLimit = data.engine.camera.minRadius;
-  camera.upperRadiusLimit = data.engine.camera.maxRadius;
-  camera.upperBetaLimit = Math.PI / 2 - 0.05;
+  // ----- player -----
+  const playerModel = data.engine.player.model;
+  const rig = CharacterRig.instantiate(await loader.model(playerModel), 'player', await toonForModel(loader, materials, playerModel));
+  const spawn = zone.npcs[0]?.position ?? [0, 0, 0];
+  const sx = spawn[0] - 1.5;
+  const sz = spawn[2] + 1.5;
+  const player = new PlayerAvatar(rig, data.engine, { x: sx, y: field.heightAt(sx, sz), z: sz }, Math.PI);
+  for (const key of player.missingClips) state.missing.push(`${playerModel}#${key}`);
+
+  // ----- camera -----
+  const cam = data.engine.camera;
+  const orbit = createOrbit(cam, Math.PI);
+  const camera = new TargetCamera('camera', new Vector3(0, 5, -5), scene);
   camera.minZ = 0.1;
   camera.maxZ = 400;
-  camera.wheelDeltaPercentage = 0.01;
-  camera.pinchDeltaPercentage = 0.004;
-  camera.attachControl(canvas, true);
+  camera.fov = 0.9;
+  scene.activeCamera = camera;
+  const target = { x: sx, y: 0, z: sz };
 
-  const names = data.engine.player.animations.filter((n) => player.animations.has(n));
-  for (const n of data.engine.player.animations) if (!player.animations.has(n)) state.missing.push(`${playerModel}#${n}`);
-  const markActive = hud.animationPicker(names, (n) => {
-    player.play(n);
-    markActive(player.playing);
-  });
-  player.play(names[0] ?? 'idle');
-  markActive(player.playing);
-  state.play = (n) => {
-    const ok = player.play(n);
-    markActive(player.playing);
-    return ok;
+  // ----- input & UI -----
+  const input = new InputManager(data.controls, canvas, settings.keys);
+  const applyInputSettings = (s: Settings) => {
+    input.look = { sensitivity: s.lookSensitivity, invertY: s.invertY };
+    hud.setDebugVisible(s.showDebug);
   };
-  state.animations = names;
+  applyInputSettings(settings);
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const touch = new TouchControls(uiHost, data.ui, manifest, input);
+  touch.visible = coarse;
+  const panel = new SettingsPanel(uiHost, data.ui, manifest, input, settings, (s) => {
+    settings = s;
+    applySettings(s);
+    applyInputSettings(s);
+    hud.relabel();
+    void saveSettings(s);
+  });
+  hud.settingsButton.addEventListener('click', () => (panel.isOpen ? panel.close() : panel.open()));
+  hud.setZone(`zoneName.${zone.id}`);
 
   await scene.whenReadyAsync();
   const loadMs = Math.round(performance.now() - t0);
   hud.hideLoading();
-  state.stats = () => ({ ...stats(), loadMs, cachedAssets: loader.size });
+  hud.showHint(coarse ? 'hint.touch' : 'hint.keyboard');
+
+  state.stats = () => ({ ...stats(), loadMs, cachedAssets: loader.size, colliders: circles.length + boxes.length });
+  state.player = () => ({ mode: player.state.mode, x: player.state.pos.x, y: player.state.pos.y, z: player.state.pos.z, anim: player.key, yaw: player.state.yaw });
+  state.teleport = (x, z) => {
+    player.state.pos = { x, y: Math.max(ground(x, z), Math.min(waterLevel, ground(x, z) + 50)), z };
+    player.state.vel = { x: 0, y: 0, z: 0 };
+    player.state.mode = 'ground';
+    player.state.climb = null;
+  };
+  state.boxes = () => boxes.map((b) => ({ ...b }));
   state.ready = true;
   bus.emit('zone:ready', { zone: zone.id });
 
   let lastHud = 0;
+  let last = performance.now();
   engine.runRenderLoop(() => {
     const now = performance.now();
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+
+    const frame = input.frame(dt);
+    if (frame.menuPressed) panel.isOpen ? panel.close() : panel.open();
+    if (frame.device === 'touch') touch.visible = true;
+    applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
+
+    const move = cameraRelative(orbit.yaw, frame.stickX, frame.stickY);
+    const events = player.update(
+      { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run: frame.run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive },
+      env,
+      dt,
+    );
+    for (const e of events) {
+      if (e.type !== 'step') state.events.push(e.type);
+      if (e.type === 'hardLand') impact('medium');
+      else if (e.type === 'jump' || e.type === 'climbStart' || e.type === 'land') impact('light');
+    }
+    if (state.events.length > 50) state.events.splice(0, state.events.length - 50);
+
+    // Camera follows a smoothed target at chest height.
+    const p = player.state.pos;
+    const k = 1 - Math.exp(-cam.followSharpness * dt);
+    target.x += (p.x - target.x) * k;
+    target.y += (p.y + cam.targetHeight - target.y) * k;
+    target.z += (p.z - target.z) * k;
+    const cp = updateOrbit(target, orbit, cam, env, dt);
+    camera.position.set(cp.x, cp.y, cp.z);
+    camera.setTarget(new Vector3(target.x, target.y, target.z));
+
     materials.update(now / 1000, 1);
     scene.render();
-    if (now - lastHud > 500) {
+
+    hud.setMode(player.state.mode);
+    if (settings.showDebug && now - lastHud > 500) {
       lastHud = now;
       const s = stats();
-      const budget = data.engine.render.drawCallBudget;
-      hud.debug.textContent = `${t('debug.fps')} ${s.fps} · ${t('debug.drawCalls')} ${s.drawCalls}/${budget} · ${t('debug.missing')} ${state.missing.length} · ${t('debug.dataIssues')} ${state.dataIssues} · ${loadMs} ms`;
+      hud.debug.textContent = `${t('debug.fps')} ${s.fps} · ${t('debug.drawCalls')} ${s.drawCalls}/${data.engine.render.drawCallBudget} · ${t('debug.missing')} ${state.missing.length} · ${t('debug.dataIssues')} ${state.dataIssues}`;
     }
   });
 }

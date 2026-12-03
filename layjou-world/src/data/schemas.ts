@@ -222,14 +222,81 @@ export type Zone = z.infer<typeof Zone>;
  * Engine settings authored by the dev team (not by the asset pipeline).
  * Every value here is provisional until the pipeline provides it; see MISSING_ASSETS.md.
  */
+const Positive = z.number().positive();
+
+export const MovementSettings = z.strictObject({
+  radius: Positive,
+  walkSpeed: Positive,
+  runSpeed: Positive,
+  acceleration: Positive,
+  airControl: z.number().min(0).max(1),
+  turnSpeed: Positive,
+  gravity: Positive,
+  jumpSpeed: Positive,
+  coyoteTime: z.number().min(0),
+  jumpBuffer: z.number().min(0),
+  stepHeight: z.number().min(0),
+  maxFallSpeed: Positive,
+  glide: z.strictObject({ fallSpeed: Positive, speed: Positive, minHeight: z.number().min(0) }),
+  swim: z.strictObject({
+    speed: Positive,
+    depthToSwim: Positive,
+    floatDepth: z.number().min(0),
+    diveSpeed: Positive,
+    buoyancy: Positive,
+    jumpSpeed: Positive,
+  }),
+  climb: z.strictObject({ speed: Positive, mantleSpeed: Positive, pushOffSpeed: Positive, attachAngle: z.number().min(0).max(1) }),
+  hardLandingSpeed: Positive,
+});
+export type MovementSettings = z.infer<typeof MovementSettings>;
+
+export const AnimationKey = z.enum(['idle', 'walk', 'run', 'jump', 'fall', 'glide', 'swim', 'dive', 'climb']);
+export type AnimationKey = z.infer<typeof AnimationKey>;
+
+export const CameraSettings = z.strictObject({
+  radius: Positive,
+  beta: z.number(),
+  minRadius: Positive,
+  maxRadius: Positive,
+  pitchMin: z.number(),
+  pitchMax: z.number(),
+  targetHeight: z.number(),
+  groundClearance: z.number().min(0),
+  followSharpness: Positive,
+  zoomSharpness: Positive,
+});
+export type CameraSettings = z.infer<typeof CameraSettings>;
+
+/**
+ * Engine settings authored by the dev team (not by the asset pipeline).
+ * Every value here is provisional until the pipeline provides it; see MISSING_ASSETS.md.
+ */
 export const EngineSettings = z.strictObject({
-  player: z.strictObject({ model: ModelId, animations: z.array(z.string()).min(1) }),
+  player: z.strictObject({
+    model: ModelId,
+    animations: z.array(z.string()).min(1),
+    /** Ordered candidates per state: the first clip present in the rig is used. */
+    animationMap: z.record(AnimationKey, z.array(z.string()).min(1)),
+  }),
   terrain: z.strictObject({
     subdivisions: z.number().int().min(16).max(512),
     channelColors: z.record(z.string(), z.string().regex(/^[a-z]+$/)),
   }),
-  water: z.record(BiomeId, z.strictObject({ levelRatio: z.number().min(0).max(1) })),
-  camera: z.strictObject({ radius: z.number().positive(), beta: z.number(), minRadius: z.number().positive(), maxRadius: z.number().positive() }),
+  /**
+   * levelRatio: water height as a fraction of terrain height. The pipeline terrains end at height 0,
+   * so a sea floor sloping down beyond the terrain edge (seabedSlope m/m, down to seabedDepth m)
+   * gives deep water for swimming, within swimMargin meters of the edge.
+   */
+  water: z.record(
+    BiomeId,
+    z.strictObject({ levelRatio: z.number().min(0).max(1), swimMargin: z.number().min(0), seabedDepth: z.number().min(0), seabedSlope: Positive }),
+  ),
+  movement: MovementSettings,
+  camera: CameraSettings,
+  /** Point-of-interest ids whose bounds can be climbed, per zone. */
+  climbable: z.record(BiomeId, z.array(Slug)),
+  collision: z.strictObject({ minPropRadius: z.number().min(0), radiusScale: Positive }),
   render: z.strictObject({
     maxDevicePixelRatio: z.number().positive(),
     drawCallBudget: z.number().int().positive(),
@@ -238,3 +305,20 @@ export const EngineSettings = z.strictObject({
   }),
 });
 export type EngineSettings = z.infer<typeof EngineSettings>;
+
+// ---------- controls (dev-authored defaults, remappable at runtime) ----------
+export const Action = z.enum(['moveForward', 'moveBack', 'moveLeft', 'moveRight', 'jump', 'run', 'dive', 'interact', 'menu']);
+export type Action = z.infer<typeof Action>;
+export const ButtonAction = z.enum(['jump', 'run', 'dive', 'interact', 'menu']);
+export type ButtonAction = z.infer<typeof ButtonAction>;
+
+export const Controls = z.strictObject({
+  keyboard: z.record(Action, z.array(z.string().min(1))),
+  gamepad: z.record(ButtonAction, z.array(z.number().int().min(0))),
+  gamepadAxes: z.strictObject({ moveX: z.number().int(), moveY: z.number().int(), lookX: z.number().int(), lookY: z.number().int() }),
+  deadzone: z.number().min(0).max(0.9),
+  runThreshold: z.number().min(0).max(1),
+  lookSpeed: z.strictObject({ mouse: Positive, touch: Positive, gamepad: Positive }),
+  hapticsDefault: z.boolean(),
+});
+export type Controls = z.infer<typeof Controls>;

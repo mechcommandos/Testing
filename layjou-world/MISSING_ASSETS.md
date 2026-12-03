@@ -18,9 +18,12 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 ## Par étape
 
 ### Étape 2 : joueur et contrôles
-- [ ] Animations du rig : `climb`, `dive`, `interact`/`pickup`, `land`, `fall`, plus une animation de coup par outil (filet, hache, pelle, arrosoir).
-- [ ] Sprites mobiles : boutons d'action (sauter, interagir, outil), icône de planeur.
-- [ ] Données de déplacement (vitesses, hauteur de saut, endurance du planeur et de la nage) : sinon valeurs provisoires dans `engine.json`.
+- [ ] Animations du rig manquantes, remplacées en attendant (le HUD de debug les compte) : `climb` (→ `walk`), `fall` (→ `jump`), `dive` (→ `swim`). Manquent aussi `interact`/`pickup`, `land`, et une animation de coup par outil (filet, hache, pelle, arrosoir).
+- [ ] Sprites mobiles : icônes pour les boutons d'action (sauter, plonger, interagir, outil) ; aujourd'hui les boutons sont du texte sur `ui.button`.
+- [ ] Valeurs de déplacement validées par le game design : vitesses, hauteur de saut, planeur, nage, escalade (provisoires dans `engine.json > movement`).
+- [ ] Liste des surfaces escaladables (provisoire : `engine.json > climbable`, seul l'atelier de la plage).
+- [ ] Mélo à déplacer : il est sur le coin de l'atelier.
+- [ ] Profondeur de l'eau : niveau d'eau et fond marin (provisoires : `engine.json > water`).
 
 ### Étape 3 : monde
 - [ ] Niveau d'eau par zone (provisoire : `engine.json > water`).

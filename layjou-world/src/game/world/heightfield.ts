@@ -93,3 +93,17 @@ export function gridNormals(field: HeightField, positions: Float32Array, eps = 0
   }
   return normals;
 }
+
+/**
+ * Gameplay ground height including a sea floor outside the terrain square: it starts at the
+ * edge height and slopes down to -depth. Inside the square this is exactly the height field.
+ */
+export function withSeabed(field: HeightField, slope: number, depth: number): (x: number, z: number) => number {
+  const hw = field.spec.width / 2;
+  const hd = field.spec.depth / 2;
+  return (x, z) => {
+    const h = field.heightAt(x, z);
+    const out = Math.hypot(Math.max(0, Math.abs(x) - hw), Math.max(0, Math.abs(z) - hd));
+    return out > 0 ? h - Math.min(depth, out * slope) : h;
+  };
+}
