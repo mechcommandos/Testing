@@ -1,4 +1,6 @@
 {
+  "loading.travel": "Cap sur {zone}…",
+  "loading.travelFailed": "Voyage interrompu. La sauvegarde a échoué.",
   "loading.title": "Layjou World",
   "loading.assets": "Chargement de {zone}… {done}/{total}",
   "loading.error": "Impossible de charger le jeu : {error}",

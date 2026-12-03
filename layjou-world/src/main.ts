@@ -757,11 +757,19 @@ async function boot(): Promise<void> {
     travelling = true;
     audio!.play(travelRules.sound);
     travelUi.close();
-    document.body.classList.add('lw-fading');
+    hud.showTravel(to);
     state.events.push(`travel:${to}`);
-    bus.emit('zone:released', { zone: zone.id });
-    await saveNow('travel', { ...snapshot(), zone: to, player: at });
+    const savedDestination = saveNow('travel', { ...snapshot(), zone: to, player: at });
     wiping = true;
+    if (!await savedDestination) {
+      wiping = false;
+      travelling = false;
+      hud.hideLoading();
+      hud.showHint('loading.travelFailed');
+      return;
+    }
+    bus.emit('zone:released', { zone: zone.id });
+    if (document.visibilityState === 'visible') await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     location.replace(location.pathname);
   };
   const ridePanel = new RidePanel(uiHost, data.ui, manifest, input, itemMap);

@@ -155,6 +155,13 @@ export class Hud {
     this.debug.hidden = !v;
   }
 
+  showTravel(zone: string): void {
+    this.bar.style.width = '0%';
+    this.label.textContent = t('loading.travel', { zone: t(`zone.${zone}`) });
+    this.overlay.classList.remove('hidden');
+    this.top.hidden = true;
+  }
+
   progress(zoneKey: string, done: number, total: number, ratio: number): void {
     this.bar.style.width = `${Math.round(ratio * 100)}%`;
     this.label.textContent = t('loading.assets', { zone: t(zoneKey), done, total });
