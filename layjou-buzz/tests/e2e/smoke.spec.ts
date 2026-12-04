@@ -758,9 +758,9 @@ test('step 11: settings panel with the options Buzz applies, saved on reload', a
   await page.locator('.lw-gear').click();
   const panel = page.locator('.lw-settings');
   await expect(panel).toBeVisible();
-  // Options Buzz does not have are hidden (no dead control for parents).
-  await expect(panel.locator('[data-value="protanopia"]')).toHaveCount(0);
-  await expect(panel.locator('[data-value="high"]')).toHaveCount(0);
+  // Quality and colour aid are wired since D25; the options Buzz still lacks stay hidden.
+  await expect(panel.locator('[data-value="protanopia"]')).toHaveCount(1);
+  await expect(panel.locator('[data-value="high"]')).toHaveCount(1);
   await expect(panel.locator('input[type=range]')).not.toHaveCount(0);
   // 30 fps cap and French.
   await panel.locator('[role=radiogroup] [data-value="30"]').click();
@@ -774,5 +774,79 @@ test('step 11: settings panel with the options Buzz applies, saved on reload', a
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr');
   await page.locator('.lw-gear').click();
   await expect(page.locator('.lw-settings [role=radiogroup] [data-value="30"]')).toHaveAttribute('aria-checked', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, take-off and landing, daily present', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  // Every planet is dressed: a body, rim rocks, neighbour planets and soft shadows, within the draw-call budget.
+  const d = (await page.evaluate(() => window.__buzz!.dressing!()))!;
+  expect(d.rim).toBeGreaterThan(8);
+  expect(d.bodies).toBe(4);
+  expect(d.shadows).toBeGreaterThan(10);
+  expect(await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('dressing:error')))).toEqual([]);
+  await page.waitForTimeout(1500);
+  expect((await page.evaluate(() => window.__buzz!.stats!())).drawCalls).toBeLessThan(150);
+  // The first day starts with the story: no present, but the day is recorded.
+  expect(await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('gift:')))).toEqual([]);
+  await page.waitForFunction(() => typeof (window.__buzz!.save!() as { lastGift?: string }).lastGift === 'string');
+
+  // Cristallis: no beam reaches its receiver until the mirrors are turned; solving bursts into confetti.
+  await page.evaluate(() => window.__buzz!.travel!('planet_cristallis'));
+  await page.waitForFunction(() => window.__buzz!.planet!() === 'planet_cristallis' && !!window.__buzz!.puzzle!(), null, { timeout: 30_000 });
+  expect(await page.evaluate(() => window.__buzz!.beams!())).toBe(0);
+  const press = async (model: string) => {
+    const t = (await page.evaluate(() => window.__buzz!.puzzle!()))!.targets.find((x) => x.id === `puzzle:${model}`)!;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      await page.evaluate(({ x, z, a }) => {
+        window.__buzz!.teleport!(x + Math.sin(a) * 1.25, z + Math.cos(a) * 1.25);
+        window.__buzz!.face!(x, z);
+      }, { x: t.x, z: t.z, a });
+      const ok = await page.waitForFunction((id) => window.__buzz!.target!() === id, t.id, { timeout: 600 }).then(() => true, () => false);
+      if (ok) break;
+    }
+    const before = await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction((n) => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length > n, before, { timeout: 10_000 });
+  };
+  const parties = await page.evaluate(() => window.__buzz!.party!());
+  await press('prop_space_cristallis_rotor');
+  await press('prop_space_cristallis_dial');
+  await press('prop_space_cristallis_dial');
+  expect((await page.evaluate(() => window.__buzz!.puzzle!()))!.solved).toBe(true);
+  await page.waitForFunction(() => window.__buzz!.beams!() === 2, null, { timeout: 15_000 });
+  expect(await page.evaluate(() => window.__buzz!.party!())).toBeGreaterThan(parties);
+  expect(await page.evaluate(() => window.__buzz!.events)).toContain('party:big');
+  await page.screenshot({ path: 'test-results/polish-beams.png' });
+
+  // A trip shows the take-off and the landing (the save is written before the landing).
+  await page.evaluate(() => window.__buzz!.grant!('event_space_first_seed'));
+  const trip = page.evaluate(() => window.__buzz!.trip!('planet_pastelia'));
+  await page.waitForFunction(() => window.__buzz!.events.includes('takeoff'), null, { timeout: 30_000 });
+  await trip;
+  expect(await page.evaluate(() => window.__buzz!.events)).toContain('landing');
+  expect(await page.evaluate(() => window.__buzz!.planet!())).toBe('planet_pastelia');
+  await page.screenshot({ path: 'test-results/polish-landed.png' });
+
+  // The next day, the first launch gives a present found on a visited planet.
+  await page.evaluate(() => {
+    const key = 'CapacitorStorage.layjou-buzz.save';
+    const save = JSON.parse(localStorage.getItem(key)!) as { lastGift: string };
+    save.lastGift = '2000-01-01';
+    localStorage.setItem(key, JSON.stringify(save));
+  });
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__buzz!.events.some((e) => e.startsWith('gift:')), null, { timeout: 10_000 });
+  expect(Object.values(await page.evaluate(() => window.__buzz!.bag!())).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+  await page.screenshot({ path: 'test-results/polish-gift.png' });
   expect(errors).toEqual([]);
 });

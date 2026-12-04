@@ -147,3 +147,28 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Décision de Hamza (4 décembre) : l'app s'appelle **Layjou Galaxy** sur l'écran d'accueil, dans les stores et dans le jeu. Le package reste `com.layjou.buzz` (iOS et Android), comme les ids prévus pour les produits (`com.layjou.buzz.*`, D8 et D22).
 - Changé : `capacitor.config.ts`, `strings.xml` Android, `Info.plist` iOS (`CFBundleDisplayName`), le titre et l'écran de chargement (`index.html`, `loading.title`), les fiches des stores, la note pour la revue Apple et la politique de confidentialité.
 - Inchangé : le code, les dossiers et les documents internes, qui parlent encore de « Buzz » comme nom de projet. Le nom affiché et le nom du package n'ont pas à être les mêmes.
+
+
+## D25. Mise à niveau après l'audit (image, ressenti, contenu, sortie)
+Demande de Hamza (4 décembre) : traiter les priorités 2 à 5 de l'audit sans attendre de validation. Tout est fait sans nouvel asset : formes procédurales, modèles de la zone clonés, sons de World.
+- **Corps de la planète** (`dressing.ts`). Options : (A) une sphère sous le terrain, qui laisse le carré flotter au-dessus ; (B) une jupe qui part du bord du terrain, plate puis courbe, et qui fond vers la couleur de l'horizon. **Choix : B.** Sa couleur est la moyenne des aspects du sol le long du bord de la carte de splat, pour qu'on ne voie pas la jointure.
+- **Bord et ciel** : 18 grands rochers et plantes de la planète (clones agrandis des modèles de la zone, hors de portée du joueur) et jusqu'à 4 planètes voisines dans le ciel, aux couleurs de leur sol. Ils sont retirés au palier de qualité bas.
+- **Ombres** : un disque doux sous chaque objet debout, sous les amis, les attractions et le joueur (une seule passe de rendu par instances). Options : (A) de vraies ombres portées, qui demandent de réécrire les shaders de la pipeline et coûtent cher sur petit téléphone ; (B) des ombres rondes. **Choix : B.**
+- **Shader toon** : bandes d'ombre plus marquées et liseré de lumière face à la caméra (`pipelineAdapt.ts`, uniform `eyePos`).
+- **Caméra de dialogue** : vue de côté des deux visages ; le joueur et l'ami se regardent. Les amis se tournent vers le joueur quand il approche et le saluent une fois par visite.
+- **Rayon des miroirs de Cristallis** : un rayon par miroir, qui rejoint son récepteur quand le miroir est aligné (M-16 levé, sans asset).
+- **Attractions** : 30 % plus grandes, elles surgissent à la réparation, puis respirent ; le carrousel tourne.
+- **Mini-jeux** : même logique, nouveau dessin (ciel du soir, collines, halos, panier, kart, bulles de savon). Ils restent en 2D (M-07).
+- **Récompenses** (`celebrate.ts`) : confettis en CSS, grand symbole, son de réussite et vibration, pour les énigmes, les quêtes, les cœurs d'amitié, les attractions, les mini-jeux, les nouvelles planètes et le cadeau du jour. Rien ne bouge si le système demande moins d'animations.
+- **Vaisseau** : décollage avant l'hyperespace et atterrissage à l'arrivée (1,5 s chacun), sautés en mouvement réduit.
+- **Boutons** : un tic sonore et une vibration légère sur chaque bouton.
+- **Cadeau du jour** : au premier lancement d'un jour, un objet ramassable d'une planète déjà visitée. Pas de série à tenir, pas de compte à rebours, rien à perdre en sautant un jour (règle « pas de timer payant » respectée).
+- **Boutique** : deuxième pack, « Collection Comète » (`pack_comet`, les six accessoires n° 4), sans id ni prix comme `pack_star` (D22). Trois accessoires de chaque sorte restent gratuits. Les ids des stores sont à créer par Hamza.
+- **Qualité et daltonisme** : les deux réglages de World sont branchés (résolution par palier, résolution adaptative sur téléphone en mode auto, filtre de couleurs).
+- **Sons AAC** (M-01 levé) : `scripts/make-aac.sh` crée un jumeau `.aac` de chaque `.ogg` de Buzz avec ffmpeg (61 fichiers, 3,1 Mo). Le jeu prend le `.aac` quand l'appareil ne lit pas l'Ogg. `release:check` refuse un `.ogg` sans jumeau. Les manifestes de la pipeline ne sont pas modifiés.
+- **Icône et écran de démarrage** (M-02 et M-03, provisoires) : `scripts/make-icons.py` les découpe dans la carte de titre du pack (la fusée, Layjou), sans le texte « Layjou Buzz ». L'icône par défaut de Capacitor est remplacée.
+- **Non fait, et pourquoi** :
+  - cuisine (M-11) : les seuls ingrédients de Buzz sont des objets de quête (rosée, perles, rondelles). En faire de la soupe casserait les quêtes et n'aurait pas de sens. Il faut des ingrédients de la pipeline ;
+  - habitats des amis (M-13) : aucune donnée ni meuble par planète ;
+  - mode photo : enregistrer ou partager une image demande deux plugins natifs, une permission et un contrôle parental sur le partage, impossibles à tester ici ;
+  - voix et tutoriel (priorité 1 de l'audit) : hors de cette demande.

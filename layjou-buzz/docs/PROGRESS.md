@@ -320,3 +320,27 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 **Non faisable ici (comptes, certificats, matériel)** : build Android signé (pas de SDK Android dans le conteneur), archive iOS (Mac et Xcode), TestFlight, test interne Play, soumission.
 
+
+## Mise à niveau après l'audit : priorités 2 à 5 (D25)
+
+**Fait**
+- Image : corps rond de la planète au-delà du terrain, grands rochers sur le bord, planètes voisines dans le ciel, ombres douces sous les objets, les amis et le joueur, liseré de lumière et bandes d'ombre plus marquées sur les modèles.
+- Caméra de dialogue de côté, sur les deux visages. Les amis se tournent vers le joueur et le saluent.
+- Rayon de lumière des miroirs de Cristallis.
+- Attractions de Playora plus grandes et animées. Mini-jeux redessinés (toujours en 2D).
+- Ressenti : confettis, son de réussite et vibration sur chaque réussite ; tic et vibration sur chaque bouton ; décollage et atterrissage du vaisseau.
+- Contenu : cadeau du jour ; deuxième pack de boutique, « Collection Comète » (sans id ni prix, M-17).
+- Sortie : sons AAC pour iOS < 18.4, icône et écran de démarrage provisoires de Galaxy, réglages de qualité et de daltonisme branchés.
+
+**Testé**
+- typecheck, lint, **262/262** tests unitaires (8 nouveaux), build, `npx cap sync`, `release:check` (qui vérifie maintenant les jumeaux AAC).
+- **14/14** e2e : le nouveau test « polish » couvre le décor, le rayon des miroirs, les confettis, le décollage et l'atterrissage, et le cadeau du jour. L'étape 11 vérifie que qualité et daltonisme sont offerts.
+
+**Métriques** (rendu logiciel)
+- Appels de rendu par planète : 42 à 62 (31 à 35 avant), pour un budget de 150.
+- Triangles : 19 000 à 32 000 (12 000 à 17 000 avant).
+- Logique : 0,2 à 0,5 ms par image.
+- Sons : +3,1 Mo d'AAC.
+- Le fps réel reste à mesurer sur téléphone ; le palier bas retire les rochers du bord et les planètes du ciel.
+
+**Non fait** : cuisine (M-11), habitats (M-13), mode photo, voix et tutoriel (priorité 1). Raisons dans D25.

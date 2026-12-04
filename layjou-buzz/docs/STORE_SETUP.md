@@ -7,6 +7,7 @@ Ces étapes se font une seule fois, dans les consoles. Aucune clé secrète n'en
 | Produit | iOS (App Store Connect) | Android (Play Console) | Entitlement RevenueCat |
 | --- | --- | --- | --- |
 | Collection Étoile (accessoires) | **à créer** (proposition D8 : `com.layjou.buzz.pack_star`, à confirmer) | **à créer** (même proposition) | `pack_star` |
+| Collection Comète (accessoires, D25) | **à créer** (proposition : `com.layjou.buzz.pack_comet`, à confirmer) | **à créer** (même proposition) | `pack_comet` |
 
 Les ids ne sont pas dans le dépôt tant que tu ne les as pas créés et confirmés (D22). Une fois créés, ils deviennent irréversibles.
 
@@ -38,7 +39,7 @@ Une fois les produits créés, recopier les ids dans `src/data/store.json` (`sto
 ## 4. RevenueCat
 
 1. Créer un projet, puis deux apps : App Store (bundle `com.layjou.buzz`) et Play Store (package `com.layjou.buzz`).
-2. Entitlement `pack_star` (un par pack) : y attacher les deux produits.
+2. Entitlements `pack_star` et `pack_comet` (un par pack) : y attacher les deux produits.
 3. Offering `default` (la valeur de `revenueCat.offering` dans `store.json`) avec un package qui contient le produit. Le jeu charge les produits par identifiant ; l'offering sert au tableau de bord.
 4. Clés : Project settings → API keys. Copier les deux clés **publiques** (`appl_…`, `goog_…`).
    - En local, dans `.env.local` (voir `.env.example`) : `VITE_REVENUECAT_IOS_KEY` et `VITE_REVENUECAT_ANDROID_KEY`.

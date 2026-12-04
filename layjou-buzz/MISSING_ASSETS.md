@@ -5,9 +5,9 @@ Chaque ligne indique l'ID attendu, l'usage, le placeholder prévu et son caract�
 
 | # | ID attendu | Usage | Placeholder | Bloquant ? |
 |---|---|---|---|---|
-| M-01 | Versions `.aac` de tous les `audio_space_*`, `audio_prairie_*` et `audio_<planète>_*` (pour les sons World, OGG et AAC existent déjà) | Lecture sur iOS < 18.4, qui ne décode pas l'Ogg (cf. ASSETS_AUDIT A-11) | Aucun son de remplacement possible. Sur iOS < 18.4, l'audio Buzz serait muet, mais les sons World (AAC) restent joués. | **Oui pour iOS < 18.4**, sauf si l'on décide d'exiger iOS 18.4 au minimum (décision D6) |
-| M-02 | Icônes d'app Buzz (`buzz-ios.png`, `buzz-android-fg.png`, `buzz-android-bg.png`, cf. `assets_ai/README.md`) | Icône iOS et Android adaptive | Icônes World recolorées (dégradé ciel et lavande, visière Layjou) | Non (jusqu'à l'Étape 11) |
-| M-03 | Splash Buzz | Écran de démarrage natif | `ui_space_title` recadré | Non |
+| M-01 | Versions `.aac` des sons Buzz | Lecture sur iOS < 18.4, qui ne décode pas l'Ogg | **Levé (D25)** : `scripts/make-aac.sh` crée un jumeau `.aac` de chaque `.ogg` ; à relancer quand la pipeline livre de nouveaux sons. À écouter sur un vrai iPhone ancien. | Non |
+| M-02 | Icônes d'app finales (`buzz-ios.png`, `buzz-android-fg.png`, `buzz-android-bg.png`, cf. `assets_ai/README.md`) | Icône iOS et Android adaptive | Icône provisoire découpée dans la carte de titre : la fusée sur ciel et prairie (`scripts/make-icons.py`, D25) | Non, mais une icône dessinée est conseillée avant la sortie |
+| M-03 | Splash final | Écran de démarrage natif | Provisoire : Layjou et la fusée, découpés dans la carte de titre (`scripts/make-icons.py`, D25) | Non |
 | M-04 | Captures de store (`buzz-store-portrait.png`, `buzz-store-landscape.png`) | Fiches App Store et Play | Générées par Playwright à l'Étape 11 | Non |
 | M-05 | Planches de concept `assets_ai/inbox/buzz-*.png` | Référence artistique seulement | — | Non |
 | M-06 | Effets de météo cosmique par planète (particules) | Feature 3 | Particules procédurales à partir de `texture_<planète>_glint` et `texture_space_dew_glow` | Non |
@@ -20,4 +20,6 @@ Chaque ligne indique l'ID attendu, l'usage, le placeholder prévu et son caract�
 | M-13 | Habitats des aliens (données de zone ou de cabine par ami, meubles propres à chaque planète) | Étape 7 « décoration des habitats » | Aucune donnée dans la pipeline (aucun `habitat`, une seule cabine : le vaisseau). Seule la cabine du vaisseau se décore. | Non. **Question pour Hamza** : faut-il des habitats décorables par planète (lot de la pipeline), ou la cabine du vaisseau suffit-elle ? |
 | M-14 | Ajustement des vêtements spatiaux (`wear_space_*`) sur les 6 tenues | Garde-robe | Placés sur le socket du rig par l'ajustement générique de World (pas de famille dédiée), teintables | Non, à valider à l'œil (capture `test-results/step7-look.png`) |
 | M-15 | Noms des 4 vêtements spatiaux | Garde-robe | Noms provisoires FR/EN (« Casque de pilote », « Combinaison spatiale », « Sac fusée », « Ailes d'étoile »), à relire | Non |
-| M-16 | Faisceau de lumière des miroirs de Cristallis | Énigme de Cristallis | Les miroirs tournent et un message confirme l'alignement, sans rayon visible | Non |
+| M-16 | Faisceau de lumière des miroirs de Cristallis | Énigme de Cristallis | **Levé (D25)** : rayon procédural du miroir à son récepteur | Non |
+| M-17 | Ids des stores et entitlement RevenueCat du pack « Collection Comète » (`pack_comet`) | Boutique | Comme M-08 : le pack s'affiche, sans prix tant que les ids manquent (D25) | **Oui pour vendre ce pack**, à fournir par Hamza |
+| M-18 | Carte de titre et logo au nom « Layjou Galaxy » (`ui/title.png`, `ui/logo.png` du pack prairie portent « Layjou Buzz ») | Écran titre, icône, splash | Le jeu n'affiche pas ces images ; l'icône et le splash en sont découpés sans le texte | Non |
