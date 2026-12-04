@@ -1,4 +1,5 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { gardenAt, rollGarden, type Garden } from './gardens';
 import type { GameData } from '../../data/index';
 import type { Recipe, ToolSettings, Zone } from '../../data/schemas';
 import type { CircleCollider } from '../player/controller';
@@ -54,6 +55,8 @@ export class ZoneGameplay {
       heightAt(x: number, z: number): number;
       channelWeight(ch: string, x: number, z: number): number;
       vegetation: readonly Placement[];
+      /** Vegetable plots of this island (dig there for the plot's crop). */
+      gardens?: readonly Garden[];
     },
   ) {
     this.inventory = new Inventory(data.gameplay.inventory, data.items);
@@ -164,6 +167,14 @@ export class ZoneGameplay {
     return (this.cooldowns.get(tool) ?? -Infinity) <= nowSeconds;
   }
 
+  /** The vegetable plot where the shovel would dig (in front of the player), if any. */
+  gardenAhead(player: { x: number; z: number; yaw: number }): Garden | null {
+    const range = Object.values(this.data.gameplay.tools).find((t) => t.action === 'dig')?.range ?? 1;
+    const x = player.x + Math.sin(player.yaw) * range;
+    const z = player.z + Math.cos(player.yaw) * range;
+    return (gardenAt(this.world.gardens ?? [], x, z) ?? gardenAt(this.world.gardens ?? [], player.x, player.z))?.garden ?? null;
+  }
+
   /** Uses the equipped tool in front of the player. */
   useTool(player: { x: number; z: number; yaw: number }, nowSeconds: number, nowHours: number): Outcome | null {
     const tool = this.inventory.state.equipped;
@@ -202,6 +213,16 @@ export class ZoneGameplay {
 
   private dig(s: ToolSettings, x: number, z: number, nowHours: number): Outcome {
     const d = this.data.gameplay.dig;
+    // In a vegetable plot: its crop (one dig per 2 m cell, which grows back like the rest).
+    const plot = gardenAt(this.world.gardens ?? [], x, z);
+    if (plot) {
+      const key = `dig:${this.zone.id}:garden${plot.index}:${Math.floor(x / d.cellSize)},${Math.floor(z / d.cellSize)}`;
+      if (!this.respawns.available(key, nowHours, d.respawnHours)) return { type: 'again' };
+      const loot = rollGarden(plot.garden, this.data.gameplay.gardens, this.random);
+      if (!this.inventory.add(loot.item, loot.count)) return { type: 'full' };
+      this.respawns.take(key, nowHours);
+      return { type: 'got', ...loot, at: { x, z }, effect: 'dig' };
+    }
     const weight = Math.max(...d.channels.map((c) => this.world.channelWeight(c, x, z)));
     if (weight < d.minWeight || this.world.heightAt(x, z) < this.world.waterLevel) return { type: 'nothing' };
     const key = `dig:${this.zone.id}:${Math.floor(x / d.cellSize)},${Math.floor(z / d.cellSize)}`;

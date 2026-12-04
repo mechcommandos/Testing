@@ -99,6 +99,7 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
 
   // gameplay.json (step 4)
   const g = data.gameplay;
+  for (const crop of Object.keys(g.gardens.crops)) if (!data.items.some((it) => it.id === crop)) err('gameplay.json', `garden crop ${crop} is not an item`);
   const kind = new Map(data.items.map((i) => [i.id, i.kind]));
   const recipes = new Set(data.recipes.map((r) => r.id));
   for (const s of g.startInventory) if (!items.has(s.item)) err('gameplay.json', `start item ${s.item} does not exist`);

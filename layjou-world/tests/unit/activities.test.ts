@@ -46,6 +46,14 @@ describe('FishingLine', () => {
     expect(late.active).toBe(false);
   });
 
+  it('never bites where no fish lives (the bite used to crash the pull and freeze the game)', () => {
+    const empty = new FishingLine(fishing, [], rng(5));
+    expect(empty.cast()).toBe(false);
+    expect(empty.active).toBe(false);
+    for (let i = 0; i < 100; i++) expect(empty.update(0.5)).toBeNull();
+    expect(empty.pull()).toBeNull();
+  });
+
   it('follows the rarity weights', () => {
     const line = new FishingLine(fishing, beachFish, rng(4));
     const n: Record<string, number> = {};

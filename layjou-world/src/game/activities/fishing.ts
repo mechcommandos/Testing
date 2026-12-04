@@ -23,11 +23,14 @@ export class FishingLine {
     return a + this.random() * (b - a);
   }
 
-  cast(): void {
+  /** Starts waiting for a fish; false (nothing happens) when no fish lives here. */
+  cast(): boolean {
+    if (this.pool.length === 0) return false;
     this.phase = 'waiting';
     this.catch = null;
     this.timer = this.range(this.s.waitSeconds);
     this.nibblesLeft = Math.round(this.range(this.s.nibbles));
+    return true;
   }
 
   /** Picks a fish by weight and a length within its range. */
