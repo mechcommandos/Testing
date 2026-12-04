@@ -136,4 +136,27 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Pas de pêche ni de filet : la faune s'observe (D16).
 - Noms provisoires de 8 objets (M-12).
 
-**Prochaines tâches (Étape 6)** : aliens, dialogues FR/EN, amitié à 5 niveaux (D4), quêtes en 3 gestes, événements qui ouvrent les planètes.
+
+## Étape 6 : aliens, dialogues, amitié, quêtes en 3 gestes (terminée)
+
+**Fait**
+- Parler aux aliens (`friends.ts`, boîte de dialogue de World) : réplique de la pipeline selon le palier d'amitié (5 niveaux World lus sur les 3 paliers de la bible, D4), qui tourne parmi les 4 répliques du palier.
+- Amitié de World : points de conversation (1 fois par jour), cadeaux (préféré, aimé, neutre, déjà offert aujourd'hui), quête terminée ; toast quand l'amitié grandit.
+- Quêtes en 3 gestes (`social.ts`) : la quête démarre à la première rencontre ; on apporte l'objet, puis on fait les 3 gestes de la bible avec l'ami (animation et voix). La récompense arrive après le 3ᵉ geste : un objet dans le sac, ou un vêtement débloqué dans la garde-robe (casque de Tournelle).
+- Événements : la quête de Bulbine répare le Nuage-Fusée et ouvre Cristallis. Les 5 étoiles-graines se plantent dans le pot de la serre (cabine) une fois leurs quêtes terminées, et chacune ouvre la planète suivante.
+- 24 gestes et 8 noms de quêtes en FR/EN, repris de la bible.
+- Sauvegarde : amitié, quêtes, compteurs de conversation, garde-robe (champs optionnels V1).
+
+**Testé**
+- typecheck, lint, **219/219** tests unitaires (+9 : paliers, 96 paires FR/EN avec les mêmes clés, rotation des répliques, quête complète, chaîne d'événements qui ouvre les 6 planètes, plantation, sauvegarde), build, `npx cap sync`.
+- e2e « étape 6 » : rencontre avec Bulbine, remise de la rosée, 3 gestes, réparation du vaisseau, cadeau, rechargement (amitié et quête conservées). Captures : `test-results/step6-*.png`. **7/7** e2e.
+
+**Métriques**
+- Pastelia : 52 draw calls (inchangé), logique par image 0,67 ms.
+- Bundle de jeu : 486 ko (126 ko gzip), soit +18 ko pour la boîte de dialogue et l'amitié de World.
+
+**Limites connues**
+- Les gestes sont des choix dans le dialogue, avec une animation. Les vrais mini-gestes (puzzle de lumière de Cristallis…) viendront avec les puzzles à l'Étape 9.
+- Le vêtement gagné est enregistré, mais la garde-robe Buzz n'est pas encore affichée (Étape 7).
+
+**Prochaines tâches (Étape 7)** : décoration de la cabine et garde-robe.

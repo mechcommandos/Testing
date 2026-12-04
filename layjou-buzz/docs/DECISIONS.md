@@ -80,3 +80,10 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Album : on **observe** les créatures (bouton Action), on ne les capture pas. Pas de canne à pêche ni de filet dans Buzz : les poissons et insectes d'Aquarion et de Cristallis s'observent comme la faune. C'est plus simple et plus doux, sans nouvelle mécanique.
 - Sac, atelier et notifications : les panneaux de World (`ItemsHud`, `InventoryPanel`, `CraftPanel`), alimentés par les objets et recettes Buzz mis au format World. Les manifestes de tous les packs sont indexés (sans rien charger) à l'ouverture du sac, de l'atelier ou de l'album, pour afficher les icônes des autres planètes.
 - Cuisine : pas encore jouable (M-11, question ouverte).
+
+## D17. Amitié, quêtes en 3 gestes et serre
+- Amitié : la `Friendship` de World telle quelle (5 niveaux, points de `gameplay.social`). Les répliques de la pipeline sont lues par palier (D4 : niveaux 0-1 rencontre, 2-3 compagnie, 4 complicité).
+- Cadeau préféré : Bulbine et Tournelle n'ont pas de `favoriteGifts` dans les données. Pour les 6 autres aliens, le cadeau préféré est l'objet de leur quête, et la bible dit que Bulbine « reçoit une coupelle de rosée ». À défaut de `favoriteGifts`, on prend donc l'objet de la quête. Ce n'est pas un ID inventé : il vient de `quests.json`.
+- Quête : apporter l'objet, puis faire les 3 gestes un par un dans le dialogue (choix + animation + voix). La récompense et les événements arrivent après le 3ᵉ geste. Les gestes s'enregistrent un par un : on peut s'interrompre et reprendre.
+- Événements : `repair`/`restore` dès que leurs quêtes sont terminées ; `plant` quand l'enfant plante l'étoile-graine dans le pot de la serre (`model.herb-pot-mint` de la cabine). La serre est le geste de la bible qui « fait apparaître un chemin sur la carte ».
+- Récompense vêtement (`wear_*`) : ajoutée à la liste `wardrobe` de la sauvegarde, distincte des accessoires de la boutique (Étape 10).
