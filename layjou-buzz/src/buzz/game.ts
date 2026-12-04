@@ -48,6 +48,8 @@ import { SpaceWardrobe } from './outfit';
 import { createVertexToon } from '../game/world/bridge';
 import { shipCabin } from './planetAssets';
 import { buildGround, type PlanetGround } from './planetGround';
+import { Park, RIDE_RADIUS, inaugurated, minigameOf } from './park';
+import { MinigamePanel, type MiniResult } from './minigames/panel';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
@@ -132,6 +134,16 @@ export class BuzzGame {
   readonly wardrobe: SpaceWardrobe;
   decor: ShipDecor | null = null;
   ground: PlanetGround | null = null;
+  park: Park | null = null;
+  readonly minigames: MinigamePanel;
+  /** Rides restored, best stars per mini-game, keepsakes won (D20). */
+  readonly playora: { rides: string[]; scores: Record<string, { best: number; plays: number }>; cosmetics: string[] };
+  /** Seconds left of the coaster's panoramic ride. */
+  private panorama = 0;
+
+  get panoramaActive(): boolean {
+    return this.panorama > 0;
+  }
   private readonly ramp: Texture;
   /** Pickup props of the current planet, by key (hidden while taken). */
   private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
@@ -178,6 +190,32 @@ export class BuzzGame {
       outfit: data.save.outfit,
     });
     this.wardrobe.unlocked = () => this.friends.wardrobe;
+    this.playora = { rides: [...(data.save.rides ?? [])], scores: structuredClone(data.save.minigames ?? {}), cosmetics: [...(data.save.cosmetics ?? [])] };
+    this.wardrobe.earned = () => this.playora.cosmetics;
+    if (data.save.outfit) this.wardrobe.setOutfit(data.save.outfit);
+    const pal = (k: string) => data.world.palette[k] ?? '#ffffff';
+    this.minigames = new MinigamePanel(uiHost, data.world.ui, index, input, {
+      candy: pal('candy'),
+      sky: pal('sky'),
+      butter: pal('butter'),
+      lagoon: pal('lagoon'),
+      lavender: pal('lavender'),
+      cream: pal('cream'),
+      ink: pal('ink'),
+      porcelain: pal('porcelain'),
+    });
+    const sounds = data.engine.park.sounds;
+    this.minigames.onEvent = (e) => {
+      if (e === 'good') this.sfx(sounds.good);
+      else if (e === 'beat') this.sfx(sounds.beat);
+      else if (e === 'done') this.sfx(sounds.done);
+      this.hooks.events.push(`minigame:${e}`);
+    };
+    this.minigames.won = (id) => {
+      const reward = this.buzz.minigames.find((m) => m.id === id)?.reward;
+      return !!reward && this.playora.cosmetics.includes(reward);
+    };
+    this.minigames.onResult = (r) => this.minigameDone(r);
     this.wardrobe.onChange = () => void this.persist({});
     this.wardrobe.onSkin = async (skin, model) => {
       const next = CharacterRig.instantiate(await this.loader.model(model), 'player', await materialFor(this.loader, this.materials, model));
@@ -318,9 +356,10 @@ export class BuzzGame {
     const clock = this.clock ? { day: this.clock.day, hour: Math.round(this.clock.hour * 100) / 100 } : this.save.clock;
     const bag = this.collection ? this.collection.snapshot() : {};
     const social = this.friends ? this.friends.snapshot() : {};
+    const park = this.playora ? { rides: [...this.playora.rides], minigames: structuredClone(this.playora.scores), cosmetics: [...this.playora.cosmetics] } : {};
     const look = this.wardrobe ? { skin: this.wardrobe.skin, outfit: this.wardrobe.accessories.current } : {};
     const layout = this.decor ? { layout: structuredClone(this.decor.layout.state) } : {};
-    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...social, ...look, ...layout, ...patch, savedAt: new Date().toISOString() };
+    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...social, ...look, ...layout, ...park, ...patch, savedAt: new Date().toISOString() };
     await this.saves.write(this.save);
   }
 
@@ -336,6 +375,7 @@ export class BuzzGame {
     const circles: CircleCollider[] = [];
     if (!this.planet) return circles;
     const c = this.world.engine.collision;
+    circles.push(...(this.park?.colliders() ?? []));
     for (const prop of this.planet.props) {
       const circle = circleFor(prop, c.radiusScale, c.minPropRadius);
       if (circle) circles.push(circle);
@@ -402,11 +442,17 @@ export class BuzzGame {
     this.hull = null;
     this.ground?.dispose();
     this.ground = null;
+    this.park?.dispose();
+    this.park = null;
     this.planet?.dispose();
     this.planet = await buildPlanetScene(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, {
       onPlaceholder: (id) => this.hooks.placeholders.push(id),
     });
     await this.setupGround(planetId);
+    const planet = this.planet;
+    this.park = await Park.build(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, this.playora.rides, (x, z) => planet.ground.heightAt(x, z), planet.root, (id) =>
+      this.hooks.placeholders.push(id),
+    );
     const physics = this.engineSettings.planets[planetId];
     if (!physics) throw new Error(`No physics for ${planetId} in buzz-engine.json`);
     this.physics = physics;
@@ -488,6 +534,60 @@ export class BuzzGame {
 
   private cabinCircles: CircleCollider[] = [];
 
+  /**
+   * A Playora ride (D20): showing a ticket repairs it (the ticket is kept), a restored ride opens
+   * its mini-game, the coaster gives a panoramic ride. All six restored: the park reopens.
+   */
+  async useRide(id: string): Promise<void> {
+    const ride = this.park?.rides.find((r) => r.id === id);
+    if (!ride || !this.park) return;
+    const hud = this.collection.hud;
+    if (!this.playora.rides.includes(id)) {
+      if (!this.collection.inventory.has(ride.repairItem, 1)) {
+        hud.toast(t('park.needToken', { item: t(`item.${ride.repairItem}`) }), ride.repairItem);
+        return;
+      }
+      this.playora.rides.push(id);
+      await this.park.restore(id);
+      this.sfx(this.engineSettings.park.sounds.restore);
+      hud.toast(t('park.restored', { ride: t(`ride.${id}`) }), ride.repairItem);
+      this.hooks.events.push(`ride:${id}`);
+      if (this.planet && inaugurated(this.buzz, this.planet.planet, this.playora.rides)) {
+        hud.toast(t('park.inaugurated'));
+        this.sfx(this.engineSettings.park.sounds.done);
+        this.hooks.events.push('park:inaugurated');
+      }
+      await this.persist({});
+      return;
+    }
+    const game = minigameOf(this.buzz, id);
+    if (game) {
+      await this.collection.indexPacks();
+      this.minigames.open(game);
+      this.hooks.events.push(`minigame:open:${game.id}`);
+    } else {
+      hud.toast(t('park.panorama'));
+      this.sfx(this.engineSettings.park.sounds.good);
+      this.panorama = this.reducedMotion ? 0 : this.engineSettings.park.panoramaSeconds;
+      this.hooks.events.push(`panorama:${id}`);
+    }
+  }
+
+  private minigameDone(r: MiniResult): void {
+    const game = this.buzz.minigames.find((m) => m.id === r.minigame);
+    if (!game) return;
+    const score = this.playora.scores[r.minigame] ?? { best: r.stars, plays: 0 };
+    this.playora.scores[r.minigame] = { best: Math.max(score.best, r.stars), plays: score.plays + 1 };
+    // The first completed game gives the keepsake shown at the start (whatever the level and stars).
+    if (!this.playora.cosmetics.includes(game.reward)) {
+      this.playora.cosmetics.push(game.reward);
+      this.collection.hud.toast(t('minigame.newReward', { item: t(`item.${game.reward}`) }));
+      this.hooks.events.push(`keepsake:${game.reward}`);
+    }
+    this.hooks.events.push(`minigame:result:${r.minigame}:${r.stars}`);
+    void this.persist({});
+  }
+
   /** World's splat terrain shader on the planet ground (D19); the jelly ground of Aquarion keeps its effect. */
   private async setupGround(planetId: string): Promise<void> {
     const zone = this.buzz.zones.get(planetId);
@@ -502,7 +602,7 @@ export class BuzzGame {
   }
 
   get modalOpen(): boolean {
-    return this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen;
+    return this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen;
   }
 
   /** The cabin decoration (D18), created with the cabin, with the saved furniture. */
@@ -551,6 +651,15 @@ export class BuzzGame {
         const name = this.buzz.creatures.find((x) => x.id === species)?.name ?? '';
         // The label is the species' proper name: t() returns it unchanged.
         out.push({ id: `creature:${species}`, kind: 'npc', x: c.position.x, z: c.position.z, radius: 0.35, verb: 'prompt.observe', label: name, enabled: c.isEnabled() });
+      }
+      for (const r of this.park?.rides ?? []) {
+        const restored = this.playora.rides.includes(r.id);
+        const game = minigameOf(this.buzz, r.id);
+        const [x, , z] = r.position;
+        const base = { id: `ride:${r.id}`, kind: 'station' as const, x, z, radius: RIDE_RADIUS + 0.3, enabled: true };
+        if (!restored) out.push({ ...base, verb: 'prompt.ride', label: `ride.${r.id}` });
+        else if (game) out.push({ ...base, verb: 'prompt.play', label: `minigame.${game.id}` });
+        else out.push({ ...base, verb: 'prompt.rideDone', label: `ride.${r.id}` });
       }
       for (const [id, rig] of this.planet?.aliens ?? []) {
         const name = this.buzz.aliens.find((a) => a.id === id)?.name ?? '';
@@ -702,6 +811,7 @@ export class BuzzGame {
     else if (target.id === 'console') void this.openStarMap();
     else if (target.id === 'workbench') void this.collection.openWorkshop();
     else if (target.id === 'decor') this.decor?.enter();
+    else if (target.id.startsWith('ride:')) void this.useRide(target.id.slice('ride:'.length));
     else if (target.id === 'pot') {
       const event = this.friends.plant(this.save.events);
       if (event) this.hooks.events.push(`plant:${event}`);
@@ -765,6 +875,15 @@ export class BuzzGame {
     const airborne = s.mode === 'air' || s.mode === 'glide';
     this.touch.setContext({ verb: this.focus, inWater: s.mode === 'swim' || s.mode === 'dive', airborne, canGlide: this.env.canGlide !== false && airborne, toolIcon: null });
     const target = { x: s.pos.x, y: s.pos.y + this.cameraSettings.targetHeight, z: s.pos.z };
+    if (this.panorama > 0) {
+      // The coaster's panoramic ride: one slow turn above the park.
+      const p = this.engineSettings.park;
+      this.panorama = Math.max(0, this.panorama - dt);
+      const a = (1 - this.panorama / p.panoramaSeconds) * Math.PI * 2;
+      this.camera.position.set(Math.sin(a) * p.panoramaRadius, p.panoramaHeight, Math.cos(a) * p.panoramaRadius);
+      this.camera.setTarget(new Vector3(0, 0.5, 0));
+      return;
+    }
     if (this.decor?.active && this.cabin) {
       // Decoration: a high view of the whole floor from the door side (D18).
       const f = this.cabin.floorY;

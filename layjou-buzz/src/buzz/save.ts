@@ -52,6 +52,10 @@ export const BuzzSaveV1 = z.strictObject({
     })
     .optional(),
   skin: z.string().optional(),
+  /** Step 8 (D20): restored Playora rides, best stars per mini-game, keepsakes won. */
+  rides: z.array(z.string()).optional(),
+  minigames: z.record(z.string(), z.strictObject({ best: z.number().int().min(1).max(3), plays: z.number().int().positive() })).optional(),
+  cosmetics: z.array(z.string()).optional(),
   outfit: z.strictObject({ head: Worn.nullable(), body: Worn.nullable(), feet: Worn.nullable() }).optional(),
 });
 export type BuzzSave = z.infer<typeof BuzzSaveV1>;

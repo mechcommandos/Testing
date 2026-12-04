@@ -76,5 +76,11 @@
         {"name": "dusk", "base": "cream", "shade": "rose", "accent": "sky", "ripple": 0, "speckle": 0.12}
       ]
     }
+  },
+  "park": {
+    "panoramaSeconds": 9,
+    "panoramaRadius": 10,
+    "panoramaHeight": 5,
+    "sounds": {"restore": "audio_playora_ticket", "good": "audio_playora_ride", "beat": "audio_playora_rhythm", "done": "audio_playora_festival"}
   }
 }

@@ -42,6 +42,8 @@ declare global {
       look?: () => { skin: string; outfit: unknown; worn: number; available: Record<string, boolean> };
       wear?: (skin: string) => Promise<void>;
       ground?: () => string | null;
+      park?: () => { rides: Array<{ id: string; x: number; z: number; restored: boolean }>; restored: string[]; scores: Record<string, { best: number; plays: number }>; cosmetics: string[]; panorama: boolean };
+      minigame?: () => { minigame: string; tier: number; progress: number; mistakes: number; done: boolean } | null;
       pickups?: () => { key: string; item: string; x: number; z: number; available: boolean }[];
       target?: () => string | null;
       face?: (x: number, z: number) => void;
@@ -118,10 +120,21 @@ async function boot(): Promise<void> {
     skin: game.wardrobe.skin,
     outfit: game.wardrobe.accessories.current,
     worn: game.scene.meshes.filter((m) => m.name.includes('-worn-')).length,
-    available: Object.fromEntries(game.buzz.clothes.map((c) => [c.id, game.wardrobe.available(c.id)])),
+    available: Object.fromEntries([...game.buzz.clothes, ...game.buzz.cosmetics].map((c) => [c.id, game.wardrobe.available(c.id)])),
   });
   hooks.wear = (skin) => game.wardrobe.wear(skin);
   hooks.ground = () => game.ground?.material.name ?? null;
+  hooks.park = () => ({
+    rides: (game.park?.rides ?? []).map((r) => ({ id: r.id, x: r.position[0], z: r.position[2], restored: game.playora.rides.includes(r.id) })),
+    restored: [...game.playora.rides],
+    scores: structuredClone(game.playora.scores),
+    cosmetics: [...game.playora.cosmetics],
+    panorama: game.panoramaActive,
+  });
+  hooks.minigame = () => {
+    const c = game.minigames.current;
+    return c ? { minigame: c.minigame, tier: c.tier, progress: c.game.progress, mistakes: c.game.mistakes, done: c.game.done } : null;
+  };
   hooks.alien = (id) => {
     const p = game.planet?.aliens.get(id)?.root.position;
     return p ? { x: p.x, z: p.z } : null;

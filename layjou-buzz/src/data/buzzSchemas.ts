@@ -472,6 +472,13 @@ export const BuzzEngine = z
   jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
   /** Planet props that give an item come back after this many in-game hours (D16). */
   pickups: z.strictObject({ respawnHours: z.number().positive() }),
+  /** Playora (D20): the coaster's panoramic ride and the mini-game sounds (audio ids). */
+  park: z.strictObject({
+    panoramaSeconds: z.number().positive(),
+    panoramaRadius: z.number().positive(),
+    panoramaHeight: z.number().positive(),
+    sounds: z.strictObject({ restore: z.string(), good: z.string(), beat: z.string(), done: z.string() }),
+  }),
   /** Planet ground (D19): World's splat terrain shader with 4 channel looks per planet (palette names). */
   ground: z.strictObject({
     /** Splat border sharpness (World: 2.6); higher gives crisp cartoon patches. */
