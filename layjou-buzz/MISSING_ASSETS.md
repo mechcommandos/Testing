@@ -1,0 +1,17 @@
+# Layjou Buzz · Assets et données manquants
+
+Chaque ligne indique l'ID attendu, l'usage, le placeholder prévu et son caractère bloquant ou non.
+`manifest.json` est relu au début de chaque étape : dès qu'un asset arrive, son placeholder est retiré.
+
+| # | ID attendu | Usage | Placeholder | Bloquant ? |
+|---|---|---|---|---|
+| M-01 | Versions `.aac` de tous les `audio_space_*`, `audio_prairie_*` et `audio_<planète>_*` (pour les sons World, OGG et AAC existent déjà) | Lecture sur iOS < 18.4, qui ne décode pas l'Ogg (cf. ASSETS_AUDIT A-11) | Aucun son de remplacement possible. Sur iOS < 18.4, l'audio Buzz serait muet, mais les sons World (AAC) restent joués. | **Oui pour iOS < 18.4**, sauf si l'on décide d'exiger iOS 18.4 au minimum (décision D6) |
+| M-02 | Icônes d'app Buzz (`buzz-ios.png`, `buzz-android-fg.png`, `buzz-android-bg.png`, cf. `assets_ai/README.md`) | Icône iOS et Android adaptive | Icônes World recolorées (dégradé ciel et lavande, visière Layjou) | Non (jusqu'à l'Étape 11) |
+| M-03 | Splash Buzz | Écran de démarrage natif | `ui_space_title` recadré | Non |
+| M-04 | Captures de store (`buzz-store-portrait.png`, `buzz-store-landscape.png`) | Fiches App Store et Play | Générées par Playwright à l'Étape 11 | Non |
+| M-05 | Planches de concept `assets_ai/inbox/buzz-*.png` | Référence artistique seulement | — | Non |
+| M-06 | Effets de météo cosmique par planète (particules) | Feature 3 | Particules procédurales à partir de `texture_<planète>_glint` et `texture_space_dew_glow` | Non |
+| M-07 | Assets propres aux mini-jeux (étoile qui tombe, kart, anneau à bulles, repère de rythme, point de constellation) | Feature 6 | Formes simples aux couleurs de la palette Playora (candy, sky, butter, lagoon, lavender, cream), plus les props `prop_space_playora_star_*`, `prism_*` et `stand_*` quand ils conviennent | Non |
+| M-08 | Produits du store (`store.json` Buzz) | Feature 9 | Mock et produits factices en développement uniquement | Oui à l'Étape 10 (décisions D7 et D8) |
+| M-09 | Clip d'animation « jetpack » ou « plongée » | Feature 4 | Clips existants : `glide` pour le jetpack et le planeur, `swim` pour la plongée | Non |
+| M-10 | Musique « hyperespace » longue | Transition de voyage | `audio_prairie_hyperspace` en boucle | Non |
