@@ -214,3 +214,80 @@ test('step 4: Pastelia day and night, wildlife by period, weather particles, mus
   await page.screenshot({ path: 'test-results/step4-pastelia-night.png' });
   expect(errors).toEqual([]);
 });
+
+test('step 5: pick up dew, respawn, craft a cushion at the workbench, observe a species, album and bag saved', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  const goTo = async (x: number, z: number, back = 0.9) => {
+    await page.evaluate(({ x, z, back }) => {
+      const b = window.__buzz!;
+      const len = Math.hypot(x, z) || 1;
+      b.teleport!(x - (x / len) * back, z - (z / len) * back);
+      b.face!(x, z);
+    }, { x, z, back });
+    await page.waitForTimeout(250);
+  };
+
+  const dew = (await page.evaluate(() => window.__buzz!.pickups!())).find((p) => p.item === 'item_space_dew')!;
+  expect(dew.available).toBe(true);
+  await goTo(dew.x, dew.z);
+  await page.waitForFunction((key) => window.__buzz!.target!() === `pickup:${key}`, dew.key);
+  await expect(page.locator('.lw-prompt')).toBeVisible();
+  await page.screenshot({ path: 'test-results/step5-prompt.png' });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.bag!().item_space_dew === 1);
+  expect((await page.evaluate(() => window.__buzz!.pickups!())).find((p) => p.item === 'item_space_dew')!.available).toBe(false);
+
+  // Seven in-game hours later the dew pool is full again (respawn: 6 h).
+  await page.evaluate(() => window.__buzz!.setHour!(window.__buzz!.clock!().hour + 7));
+  await page.waitForFunction(() => window.__buzz!.pickups!().find((p) => p.item === 'item_space_dew')!.available, null, { timeout: 5000 });
+  await goTo(dew.x, dew.z);
+  await page.waitForFunction((key) => window.__buzz!.target!() === `pickup:${key}`, dew.key);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.bag!().item_space_dew === 2);
+
+  // Observe a visible creature: its album page fills in.
+  const creature = (await page.evaluate(() => window.__buzz!.creatures!())).find((c) => c.visible)!;
+  await goTo(creature.x, creature.z, 1.2);
+  await page.waitForFunction((id) => window.__buzz!.target!() === `creature:${id}`, creature.species);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction((id) => window.__buzz!.albumState!()[id]?.count === 1, creature.species);
+
+  // Workbench in the cabin.
+  const hull = (await page.evaluate(() => window.__buzz!.hull!()))!;
+  await goTo(hull.x, hull.z, 2.6);
+  await page.waitForFunction(() => window.__buzz!.target!() === 'hull');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.place!() === 'ship');
+  await page.evaluate(() => {
+    // The rose craft table stands at (1.25, 1.15) in cabins.json.
+    window.__buzz!.teleport!(0.55, 0.35);
+    window.__buzz!.face!(1.25, 1.15);
+  });
+  await page.waitForFunction(() => window.__buzz!.target!() === 'workbench');
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('.lw-craft')).toBeVisible();
+  await page.locator('.lw-craft [data-recipe=recipe_space_cushion]').click();
+  await page.waitForFunction(() => window.__buzz!.bag!().item_space_cushion === 1);
+  expect((await page.evaluate(() => window.__buzz!.bag!())).item_space_dew ?? 0).toBe(0);
+  await page.screenshot({ path: 'test-results/step5-workshop.png' });
+  await page.keyboard.press('Escape');
+
+  await page.locator('.lw-album-btn').click();
+  await expect(page.locator('.lb-album')).toBeVisible();
+  expect(await page.locator('.lb-album .cell').count()).toBe(8);
+  expect(await page.locator('.lb-album .cell:not(.unknown)').count()).toBe(1);
+  await page.screenshot({ path: 'test-results/step5-album.png' });
+  await page.keyboard.press('Escape');
+
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz!.bag!())).toEqual({ item_space_cushion: 1 });
+  expect(await page.evaluate(() => window.__buzz!.place!())).toBe('ship');
+  expect(errors).toEqual([]);
+});

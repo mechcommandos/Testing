@@ -26,10 +26,16 @@ declare global {
       clock?: () => { hour: number; day: number; daylight: number; period: string | null; weather: string };
       setHour?: (hour: number) => void;
       setWeather?: (state: string) => void;
-      creatures?: () => { species: string; visible: boolean }[];
+      creatures?: () => { species: string; visible: boolean; x: number; z: number }[];
       aliens?: () => string[];
       music?: () => string[];
       particles?: () => number;
+      bag?: () => Record<string, number>;
+      albumState?: () => Record<string, { count: number }>;
+      pickups?: () => { key: string; item: string; x: number; z: number; available: boolean }[];
+      target?: () => string | null;
+      face?: (x: number, z: number) => void;
+      craft?: (result: string) => boolean;
     };
   }
 }
@@ -72,10 +78,26 @@ async function boot(): Promise<void> {
     game.clock.hour = hour;
   };
   hooks.setWeather = (state) => game.setWeather(state);
-  hooks.creatures = () => (game.planet?.creatures ?? []).map((n) => ({ species: String((n.metadata as { species: string }).species), visible: n.isEnabled() }));
+  hooks.creatures = () => (game.planet?.creatures ?? []).map((n) => ({ species: String((n.metadata as { species: string }).species), visible: n.isEnabled(), x: n.position.x, z: n.position.z }));
   hooks.aliens = () => [...(game.planet?.aliens.keys() ?? [])];
   hooks.music = () => game.soundscape.active;
   hooks.particles = () => game.weatherFxRate;
+  hooks.bag = () => {
+    const out: Record<string, number> = {};
+    for (const slot of game.collection.inventory.state.slots) if (slot) out[slot.item] = (out[slot.item] ?? 0) + slot.count;
+    return out;
+  };
+  hooks.albumState = () => game.collection.album.state;
+  hooks.pickups = () => game.pickupList();
+  hooks.target = () => game.targetId;
+  hooks.face = (x, z) => {
+    const s = game.player.state;
+    s.yaw = Math.atan2(x - s.pos.x, z - s.pos.z);
+  };
+  hooks.craft = (result) => {
+    const r = game.collection.recipes.find((x) => x.result === result);
+    return r ? game.collection.craft(r) : false;
+  };
   // Chromium only (performance.memory): JS heap in MB, for the trip measurements.
   hooks.memory = () => {
     const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;

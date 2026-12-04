@@ -10,8 +10,6 @@ import { placeModel } from './planetScene';
 /** Hull footprint radius (ship_restored is 5.1 × 3.7 m) and how close the player must be to board. */
 export const HULL_RADIUS = 1.9;
 export const BOARD_DISTANCE = 3.1;
-/** Distance to the cockpit console that opens the star map. */
-export const CONSOLE_DISTANCE = 1.25;
 
 export interface Spot {
   x: number;

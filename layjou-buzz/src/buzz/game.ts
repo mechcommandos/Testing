@@ -30,7 +30,7 @@ import { loadBuzzData, type BuzzData } from './data';
 import { PlanetStreamer } from './planetStreamer';
 import { buildPlanetScene, materialFor, type PlanetScene } from './planetScene';
 import { movementFor } from './movement';
-import { BOARD_DISTANCE, CONSOLE_DISTANCE, buildShipExterior, buildShipInterior, parkingSpot, type ShipExterior, type ShipInterior } from './ship';
+import { BOARD_DISTANCE, buildShipExterior, buildShipInterior, parkingSpot, type ShipExterior, type ShipInterior } from './ship';
 import { Hyperspace } from './hyperspace';
 import { StarMapPanel } from './starMapUi';
 import { canTravel, starMap } from './progress';
@@ -41,6 +41,11 @@ import { AudioSystem } from '../core/audio';
 import { periodOf, planetTime, planetWeather, type DayPeriod } from './ambience';
 import { PlanetWeatherFx } from './planetWeather';
 import { Soundscape } from './soundscape';
+import { Collection } from './collection';
+import { pickTarget, type Target } from '../game/interaction/targets';
+import { HULL_RADIUS } from './ship';
+import type { PickupSpot } from './items';
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 
 export interface GameHooks {
   placeholders: string[];
@@ -57,6 +62,9 @@ export type Place = 'planet' | 'ship';
 
 /** The story event that repairs the ship (quest_space_bulbine, events.json): the hull looks restored after it. */
 const SHIP_REPAIRED = 'event_space_first_seed';
+
+/** Interface sounds of the prairie pack (manifest ids; skipped when absent). */
+const SOUNDS = { door: 'audio_prairie_door', hyperspace: 'audio_prairie_hyperspace', scan: 'audio_prairie_scan' } as const;
 
 export interface TripReport {
   from: string;
@@ -112,6 +120,11 @@ export class BuzzGame {
   readonly audio: AudioSystem;
   readonly soundscape: Soundscape;
   private readonly nightTint: Color3;
+  readonly collection: Collection;
+  /** Pickup props of the current planet, by key (hidden while taken). */
+  private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
+  private target: Target | null = null;
+  private respawnTimer = 0;
 
   private constructor(
     readonly engine: Engine,
@@ -142,6 +155,11 @@ export class BuzzGame {
     this.soundscape.setShipMusic(index.has(shipMusic) ? shipMusic : null);
     this.hyperspace = new Hyperspace(scene, materials, uiHost, data.ramp);
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
+    this.collection = new Collection(uiHost, data.world, data.buzz, index, input, this.audio, data.save, data.engine.pickups.respawnHours);
+    this.collection.onChange = () => void this.persist({});
+    this.collection.indexPacks = async () => {
+      await Promise.allSettled(Object.keys(data.buzz.universe.manifests).map((p) => this.streamer.ensurePack(p)));
+    };
     this.map.onChoose = (planet) => {
       this.map.close();
       void this.travelTo(planet);
@@ -250,7 +268,8 @@ export class BuzzGame {
 
   private async persist(patch: Partial<BuzzSave>): Promise<void> {
     const clock = this.clock ? { day: this.clock.day, hour: Math.round(this.clock.hour * 100) / 100 } : this.save.clock;
-    this.save = { ...this.save, ...(clock ? { clock } : {}), ...patch, savedAt: new Date().toISOString() };
+    const bag = this.collection ? this.collection.snapshot() : {};
+    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...patch, savedAt: new Date().toISOString() };
     await this.saves.write(this.save);
   }
 
@@ -342,6 +361,7 @@ export class BuzzGame {
     this.cabin?.root.setEnabled(false);
     await this.parkShip();
     await this.setupAmbience(planetId);
+    this.setupPickups(planetId);
     this.planetEnv();
     const landing = this.landing(planetId);
     this.placePlayer(landing.x, landing.z);
@@ -370,6 +390,10 @@ export class BuzzGame {
     this.updateWildlife();
   }
 
+  private sfx(id: string): void {
+    if (this.index.has(id)) this.audio.play(id);
+  }
+
   /** Forces a weather mood (scripted scenes, tests). */
   setWeather(state: string): void {
     this.weather.set(state);
@@ -380,6 +404,54 @@ export class BuzzGame {
   /** Current particle emission (tests). */
   get weatherFxRate(): number {
     return this.weatherFx?.emitRate ?? 0;
+  }
+
+  /** Pickups of the current planet with their state (tests, debug). */
+  pickupList(): { key: string; item: string; x: number; z: number; available: boolean }[] {
+    return [...this.pickupNodes.values()].map(({ spot, node }) => ({ key: spot.key, item: spot.item, x: spot.x, z: spot.z, available: node.isEnabled() }));
+  }
+
+  get targetId(): string | null {
+    return this.target?.id ?? null;
+  }
+
+  /** In-game hours since the first day, for pickup respawns. */
+  private get nowHours(): number {
+    return (this.clock.day - 1) * 24 + this.clock.hour;
+  }
+
+  /** Links the planet's pickup props to their item and hides the ones still taken. */
+  private setupPickups(planetId: string): void {
+    this.pickupNodes.clear();
+    if (!this.planet) return;
+    for (const spot of this.collection.pickups(planetId)) {
+      const node = this.planet.props[spot.prop];
+      if (!node) continue;
+      this.pickupNodes.set(spot.key, { spot, node });
+      node.setEnabled(this.collection.available(spot, this.nowHours));
+    }
+  }
+
+  /** Interaction targets of the place: hull, pickups and visible wildlife outside; console and workbench aboard. */
+  private targets(): Target[] {
+    const out: Target[] = [];
+    if (this.place === 'planet') {
+      if (this.hull) out.push({ id: 'hull', kind: 'travel', x: this.hull.spot.x, z: this.hull.spot.z, radius: HULL_RADIUS, verb: 'prompt.board', label: 'zoneName.ship', enabled: true });
+      for (const { spot, node } of this.pickupNodes.values()) {
+        out.push({ id: `pickup:${spot.key}`, kind: 'pickup', x: spot.x, z: spot.z, radius: 0.35, verb: 'prompt.pickup', label: `item.${spot.item}`, enabled: node.isEnabled() });
+      }
+      for (const c of this.planet?.creatures ?? []) {
+        const species = (c.metadata as { species?: string } | null)?.species;
+        const name = this.buzz.creatures.find((x) => x.id === species)?.name ?? '';
+        // The label is the species' proper name: t() returns it unchanged.
+        out.push({ id: `creature:${species}`, kind: 'npc', x: c.position.x, z: c.position.z, radius: 0.35, verb: 'prompt.observe', label: name, enabled: c.isEnabled() });
+      }
+    } else if (this.cabin) {
+      out.push({ id: 'console', kind: 'station', x: this.cabin.console.x, z: this.cabin.console.z, radius: 0.5, verb: 'prompt.starmap', label: 'zoneName.ship', enabled: true });
+      const bench = this.cabin.parts.find((p) => String((p.metadata as { model?: string } | null)?.model).startsWith('model.craft-table'));
+      if (bench) out.push({ id: 'workbench', kind: 'station', x: bench.position.x, z: bench.position.z, radius: 0.5, verb: 'prompt.station', label: 'craft.title', enabled: true });
+    }
+    return out;
   }
 
   /** Shows the species of the current period only (creatures.json `time`). */
@@ -424,6 +496,7 @@ export class BuzzGame {
     this.placePlayer(cabin.spawn.x, cabin.spawn.z, cabin.spawn.yaw);
     this.hud.setZone('zoneName.ship');
     this.hooks.events.push('board');
+    this.sfx(SOUNDS.door);
     await this.persist({ aboard: true });
   }
 
@@ -448,6 +521,7 @@ export class BuzzGame {
     } else this.placePlayer(landing.x, landing.z);
     this.hud.setZone(`zoneName.${this.planet.planet}`);
     this.hooks.events.push('leave');
+    this.sfx(SOUNDS.door);
     await this.persist({ aboard: false });
   }
 
@@ -489,6 +563,7 @@ export class BuzzGame {
           this.cabin?.root.setEnabled(false);
           this.planet?.root.setEnabled(false);
           this.hooks.events.push(`warp:${planetId}`);
+          this.sfx(SOUNDS.hyperspace);
           this.hud.hideHint();
           return this.enterPlanet(planetId);
         },
@@ -503,24 +578,20 @@ export class BuzzGame {
     }
   }
 
-  /** What the interact button does here: board the parked ship, or open the star map at the console. */
-  private updateFocus(): string | null {
-    const s = this.player.state;
-    if (this.place === 'planet' && this.hull) {
-      const h = this.hull.spot;
-      return Math.hypot(s.pos.x - h.x, s.pos.z - h.z) < BOARD_DISTANCE ? 'prompt.board' : null;
-    }
-    if (this.place === 'ship' && this.cabin) {
-      const c = this.cabin.console;
-      return Math.hypot(s.pos.x - c.x, s.pos.z - c.z) < CONSOLE_DISTANCE ? 'prompt.starmap' : null;
-    }
-    return null;
-  }
-
   private interact(): void {
-    if (this.busy) return;
-    if (this.focus === 'prompt.board') void this.boardShip();
-    else if (this.focus === 'prompt.starmap') void this.openStarMap();
+    const target = this.target;
+    if (this.busy || !target) return;
+    if (target.id === 'hull') void this.boardShip();
+    else if (target.id === 'console') void this.openStarMap();
+    else if (target.id === 'workbench') void this.collection.openWorkshop();
+    else if (target.id.startsWith('pickup:')) {
+      const entry = this.pickupNodes.get(target.id.slice('pickup:'.length));
+      if (entry && this.collection.pickUp(entry.spot, this.nowHours)) entry.node.setEnabled(false);
+    } else if (target.id.startsWith('creature:')) {
+      this.collection.observe(target.id.slice('creature:'.length), this.clock.day);
+      this.sfx(SOUNDS.scan);
+      this.hooks.events.push(`observe:${target.id.slice('creature:'.length)}`);
+    }
   }
 
   /** Time, weather, wildlife, particles, music and the HUD clock. */
@@ -536,6 +607,11 @@ export class BuzzGame {
     this.weatherFx?.update(dt, { x: s.pos.x, y: s.pos.y, z: s.pos.z }, this.place === 'planet' && !this.hyperspace.active);
     this.soundscape.update(dt, this.clock.daylight);
     this.hud.setClock(this.clock.label, this.place === 'ship' ? 'zoneName.ship' : `weather.${this.weather.state}`);
+    this.respawnTimer += dt;
+    if (this.respawnTimer >= 1) {
+      this.respawnTimer = 0;
+      for (const key of this.collection.due(this.nowHours)) this.pickupNodes.get(key)?.node.setEnabled(true);
+    }
   }
 
   private tick(dt: number): void {
@@ -553,15 +629,12 @@ export class BuzzGame {
     );
     for (const e of events) for (const l of this.listeners) l(e);
     const s = this.player.state;
-    const focus = this.updateFocus();
-    if (focus !== this.focus) {
-      this.focus = focus;
-      if (!this.touch.visible) {
-        if (focus) this.hud.showHint(focus === 'prompt.board' ? 'hint.buzz.board' : 'hint.buzz.starmap', 4000);
-        else this.hud.hideHint();
-      }
-    }
-    if (frame.interactPressed && this.focus) this.interact();
+    const reach = this.world.gameplay.interaction;
+    this.target = pickTarget(this.targets(), { x: s.pos.x, z: s.pos.z, yaw: s.yaw }, reach.radius, reach.facingDot);
+    this.focus = this.target?.verb ?? null;
+    this.collection.hud.setPrompt(this.focus, this.target?.label ?? '', this.touch.visible ? '' : 'E');
+    if (frame.interactPressed && this.target) this.interact();
+    if (frame.inventoryPressed) void this.collection.openBag();
     this.hud.setMode(s.mode);
     const airborne = s.mode === 'air' || s.mode === 'glide';
     this.touch.setContext({ verb: this.focus, inWater: s.mode === 'swim' || s.mode === 'dive', airborne, canGlide: this.env.canGlide !== false && airborne, toolIcon: null });
