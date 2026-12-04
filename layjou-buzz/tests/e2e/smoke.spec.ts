@@ -212,6 +212,8 @@ test('step 4: Pastelia day and night, wildlife by period, weather particles, mus
   expect(dayStats.drawCalls).toBeLessThanOrEqual(150);
   expect(nightStats.drawCalls).toBeLessThanOrEqual(150);
   await page.screenshot({ path: 'test-results/step4-pastelia-night.png' });
+  // D19: the splat ground shader is on the terrain.
+  expect(await page.evaluate(() => window.__buzz!.ground!())).toBe('ground-planet_pastelia');
   expect(errors).toEqual([]);
 });
 
