@@ -260,3 +260,41 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 **Prochaines tâches (Étape 10)** : boutique d'accessoires, droits d'achat, contrôle parental, restauration des achats.
 
+## Étape 10 : boutique d'accessoires (terminée, sauf les ids du store)
+
+**Fait**
+- La boutique de World (`core/store`, `ui/storeUi.ts`) est branchée dans Buzz.
+  - Sur téléphone, elle passe par RevenueCat, avec les clés publiques de `.env.local`. Sans clé, la boutique est indisponible.
+  - Sur le web et en e2e, une boutique de test est utilisée, marquée « Boutique de test : aucun paiement réel ».
+  - Au démarrage, le cache des droits décide hors ligne (au plus 4 s d'attente du store). Les droits sont revérifiés au retour au premier plan.
+- Le bouton cadeau du HUD ouvre la boutique. Toucher un accessoire verrouillé dans la garde-robe l'ouvre aussi.
+- La garde-robe propose maintenant les 30 accessoires de World (casquettes, nœuds, sacs, tabliers, écharpes et chaussons) à côté des tenues spatiales.
+  - Ils sont gratuits, sauf les 6 de la « Collection Étoile » (variante 5), le seul pack vendu.
+  - Les souvenirs de Playora, la tenue spatiale et le casque gagné en quête ne sont jamais vendus. Un test le vérifie.
+- Le contrôle parental (une multiplication écrite en lettres) passe avant tout achat, toute restauration et le lien de confidentialité.
+- « Restaurer mes achats » est en place.
+- Après un achat, une restauration ou un remboursement, la tenue portée est revérifiée.
+- Aucun prix dans le jeu : `targetPrice` est retiré du `store.json` de Buzz, et le prix affiché vient uniquement du store.
+- Les ids de World (`com.layjou.world.pack_star`) sont retirés, et aucun id n'est inventé (D22). Les textes du pack suivent la langue du jeu.
+
+**Testé**
+- typecheck, lint, **254/254** tests unitaires (+4 : un produit sans id vendu par la boutique de test mais pas par un vrai store, une boutique sans prix ni id emprunté, des souvenirs jamais vendus), build, `npx cap sync`.
+- e2e « étape 10 » :
+  - un accessoire verrouillé ouvre la boutique ;
+  - le contrôle parental est raté puis annulé, sans achat ;
+  - l'achat réussit et l'accessoire devient portable ;
+  - la restauration passe derrière le contrôle parental ;
+  - le rechargement garde l'achat ;
+  - un achat annulé ne débloque rien.
+- **12/12** e2e. Captures : `test-results/step10-*.png`.
+
+**Métriques**
+- Bundle : 609 ko (163 ko gzip), soit +20 ko. La boutique ne coûte rien au rendu (panneau DOM).
+
+**Reste à faire par Hamza (bloquant pour la sortie)**
+- Créer le produit dans App Store Connect et la Play Console, puis l'entitlement `pack_star` dans RevenueCat. Ensuite, me donner les ids, ou les mettre dans `src/data/store.json` (`storeProductIds`).
+- Le prix se règle dans les stores.
+- Mettre les clés publiques RevenueCat (`appl_…`, `goog_…`) dans `.env.local`, jamais dans le dépôt.
+
+**Prochaines tâches (Étape 11)** : optimisation, builds signés, TestFlight et test interne Play, conformité, soumission.
+

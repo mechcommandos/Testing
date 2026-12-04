@@ -31,7 +31,7 @@ Outils : `layjou-buzz/schemas/validate.ts` (zod) et un script de contrôle crois
 | A-09 | 5 mini-jeux | `minigame_stars`, `karts`, `bubbles`, `rhythm`, `puzzle` : conformes. Les montagnes russes (`attraction_coaster`) n'ont pas de mini-jeu, comme le prévoit la bible (promenade). Tous ont `paidRandomness: false` (imposé par le schéma). | — |
 | A-10 | Gravité, météo, jour/nuit par planète | **Aucun paramètre** dans les données. | Ce sont des réglages moteur et non des IDs. Ils seront fixés dans `layjou-buzz/src/data/engine.json`, propre au jeu, et consignés dans DECISIONS.md. |
 | A-11 | Audio iOS | Les packs Buzz ne livrent **que de l'OGG Vorbis**, alors que World livre OGG + AAC. Selon les notes Safari 18.4 d'Apple, « Added support for Ogg Opus and Ogg Vorbis on … iOS 18.4 ». Les notes 17.4 mentionnent le codec Vorbis sans parler du conteneur Ogg. | Risque R-03 : aucun son Buzz sous iOS < 18.4. Voir MISSING_ASSETS M-01. |
-| A-12 | store.json Buzz | Absent : pas de produits, pas d'identifiant de bundle. | Données à créer à l'Étape 10, après décision (prix, IDs produits). |
+| A-12 | store.json Buzz | Copie du pack de World, avec les ids `com.layjou.world.*`. | Étape 10 : les ids de World et le prix sont retirés, et les ids de Buzz restent à créer (D22, M-08). |
 | A-13 | Pipeline | `layjou-world/tools/assets/` ne contient que les générateurs World (plage, monde). Les générateurs Buzz ne sont pas dans le lot. La commande `npm run assets:build` citée par la bible n'est donc pas reproductible dans le repo. | Non bloquant. `tools/assets/` n'est pas modifié. |
 | A-14 | universe.json | Les copies `src/data/buzz/universe.json` et `public/assets/buzz/universe.json` sont identiques (JSON équivalent). | — |
 
