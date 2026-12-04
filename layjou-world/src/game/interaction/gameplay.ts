@@ -24,7 +24,8 @@ export type Outcome =
   | { type: 'net' }
   | { type: 'home' }
   | { type: 'travel' }
-  | { type: 'ride'; ride: string };
+  | { type: 'ride'; ride: string }
+  | { type: 'watered'; at: { x: number; z: number }; regrown: number; tool: string };
 
 interface PickupState {
   item: string;
@@ -206,6 +207,8 @@ export class ZoneGameplay {
       }
       case 'net':
         return { type: 'net' };
+      case 'water':
+        return this.water(tool, player.x + fx * settings.range, player.z + fz * settings.range, player);
       default:
         return { type: 'soon', tool };
     }
@@ -237,6 +240,20 @@ export class ZoneGameplay {
     const out = this.give(s.loot, { x, z }, 'dig');
     if (out.type === 'got') this.respawns.take(key, nowHours);
     return out;
+  }
+
+  /** Watering a vegetable plot makes everything dug there grow back at once. */
+  private water(tool: string, x: number, z: number, player: { x: number; z: number }): Outcome {
+    const plot = gardenAt(this.world.gardens ?? [], x, z) ?? gardenAt(this.world.gardens ?? [], player.x, player.z);
+    if (!plot) return { type: 'nothing' };
+    const prefix = `dig:${this.zone.id}:garden${plot.index}:`;
+    let regrown = 0;
+    for (const key of Object.keys(this.respawns.taken)) {
+      if (!key.startsWith(prefix)) continue;
+      delete this.respawns.taken[key];
+      regrown++;
+    }
+    return { type: 'watered', at: { x: plot.garden.x, z: plot.garden.z }, regrown, tool };
   }
 
   private shake(s: ToolSettings, p: { x: number; z: number }, fx: number, fz: number, nowHours: number): Outcome {

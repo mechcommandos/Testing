@@ -23,8 +23,10 @@ const css = `
 .lw-dialogue .gifts img{width:100%;height:100%;object-fit:contain}
 .lw-dialogue .gifts span{position:absolute;right:3px;bottom:0;font:800 12px system-ui;color:#123c61}
 .lw-quests{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:max(8px,env(safe-area-inset-left));z-index:9;display:flex;flex-direction:column;gap:4px;pointer-events:none}
-.lw-quests div{padding:2px 10px;border-radius:10px;background:#fff8ebd9;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif}
+.lw-quests div{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;border-radius:10px;background:#fff8ebd9;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif}
 .lw-quests div.ready{background:#d9f7e6}
+.lw-quests img{width:calc(26px*var(--lw-scale));height:calc(26px*var(--lw-scale));object-fit:contain}
+.lw-quests b{padding:0 6px;border-radius:8px;background:#123c6114;font-weight:800}
 `;
 
 let styled = false;
@@ -200,7 +202,8 @@ export class QuestTracker {
     host.append(this.root);
   }
 
-  set(rows: Array<{ quest: string; item: string; have: number; need: number }>): void {
+  /** One row per quest: a picture (the item or the friend to see), the name, and how far it is. */
+  set(rows: Array<{ quest: string; icon: string | null; text: string; have: number; need: number }>): void {
     const sig = JSON.stringify(rows) + document.documentElement.lang;
     if (sig === this.sig) return;
     this.sig = sig;
@@ -209,7 +212,15 @@ export class QuestTracker {
         const d = document.createElement('div');
         if (r.have >= r.need) d.className = 'ready';
         d.dataset.quest = r.quest;
-        d.textContent = t('quest.tracker', { quest: t(`quest.${r.quest}`), item: t(`item.${r.item}`), have: Math.min(r.have, r.need), need: r.need });
+        if (r.icon) {
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = r.icon;
+          d.append(img);
+        }
+        const count = document.createElement('b');
+        count.textContent = `${Math.min(r.have, r.need)}/${r.need}`;
+        d.append(r.text, count);
         return d;
       }),
     );

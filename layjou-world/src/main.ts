@@ -63,6 +63,9 @@ import { FishingLine } from './game/activities/fishing';
 import { CookingGame } from './game/activities/cooking';
 import { Album } from './game/activities/album';
 import { bugsFor, dayPart, netTarget } from './game/activities/bugs';
+import { pickChatter } from './game/social/chatter';
+import { speciesHere } from './game/world/habitats';
+import { pickPrize, ridePose } from './game/world/rides';
 import { BugSwarm } from './game/world/bugsSwarm';
 import { CookingOverlay, AlbumPanel, BiteIndicator } from './ui/activitiesUi';
 import { Accessories, ACCESSORY_SLOTS, NO_ACCESSORIES, type Outfit } from './game/player/accessories';
@@ -128,6 +131,8 @@ declare global {
       trees?: () => Array<{ x: number; z: number }>;
       quests?: () => { active: string[]; done: string[]; seen: string[] };
       friendship?: (npc: string) => { points: number; level: number };
+      species?: () => { fish: string[]; bugs: string[] };
+      riding?: () => string | null;
       npcs?: () => Array<{ id: string; x: number; z: number }>;
       life?: () => { season: string; visitor: string | null; visitorShown: boolean; snowing: boolean; walkable: (x: number, z: number) => boolean; talking: string | null; npcs: Array<{ id: string; x: number; z: number; moving: boolean; home: { x: number; z: number } }> };
       setDay?: (day: number) => void;
@@ -968,17 +973,66 @@ async function boot(): Promise<void> {
     if (document.visibilityState === 'visible') await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     reloadIntoGame();
   };
+  // 0.18: a repaired ride takes the player for a turn; the booth gives one small prize a day.
+  const prizeRandom = rng(Math.floor(performance.now()) + 77);
+  let riding: { id: string; t: number; facing: number; spin0: number; back: { x: number; y: number; z: number; yaw: number } } | null = null;
+  const startRide = (id: string) => {
+    const def = data.story.rides[id];
+    const node = rideNodes.get(id)!;
+    if (!def || riding) {
+      itemsHud.toast(t('ride.thanks', { ride: t(`ride.${id}`) }), undefined);
+      bursts.emit('heart', node.position.x, node.position.y + 1.5, node.position.z, 10);
+      return;
+    }
+    if (def.motion === 'prize') {
+      const key = `prize:${id}`;
+      const hours = clock.day * 24 + clock.hour;
+      const today = gameplay.respawns.taken[key] !== undefined && Math.floor(gameplay.respawns.taken[key]! / 24) === clock.day;
+      const prize = pickPrize(def.prizes ?? [], prizeRandom());
+      if (today || !def.prizes?.length) return itemsHud.toast(t('ride.prizeLater'));
+      if (!inv.add(prize, 1)) return itemsHud.toast(t('inventory.full'));
+      gameplay.respawns.take(key, hours);
+      audio!.play(social.giftSound);
+      player.act('cheer');
+      bursts.emit('pickup', node.position.x, node.position.y + 1.4, node.position.z, 18);
+      itemsHud.toast(t('ride.prize', { item: t(`item.${prize}`) }), prize);
+      bus.emit('item:collected', { item: prize, count: 1, source: 'ride' });
+      state.events.push(`ride:prize:${prize}`);
+      return;
+    }
+    const ps = player.state;
+    riding = { id, t: 0, facing: Math.atan2(ps.pos.x - node.position.x, ps.pos.z - node.position.z), spin0: node.rotation.y, back: { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, yaw: ps.yaw } };
+    audio!.play(rideDefs.get(id)!.restored.sound);
+    itemsHud.toast(t('ride.go'));
+    state.events.push(`ride:start:${id}`);
+  };
+  /** Moves the rider along the ride; a jump gets off early. */
+  const stepRide = (dt: number, off: boolean) => {
+    const r = riding;
+    if (!r) return;
+    const def = data.story.rides[r.id]!;
+    const node = rideNodes.get(r.id)!;
+    r.t += dt / Math.max(0.1, def.seconds);
+    if (off || r.t >= 1) {
+      node.rotation.y = r.spin0;
+      player.hold({ x: r.back.x, y: r.back.y, z: r.back.z }, r.back.yaw);
+      riding = null;
+      player.act('cheer');
+      bursts.emit('heart', node.position.x, node.position.y + 1.5, node.position.z, 10);
+      itemsHud.toast(t('ride.end'));
+      state.events.push(`ride:end:${r.id}`);
+      return;
+    }
+    const pose = ridePose(def, r.t, r.facing);
+    if (def.motion === 'spin') node.rotation.y = r.spin0 + pose.spin;
+    player.hold({ x: node.position.x + pose.x, y: field.heightAt(node.position.x, node.position.z) + pose.y, z: node.position.z + pose.z }, pose.yaw);
+  };
   const ridePanel = new RidePanel(uiHost, data.ui, manifest, input, itemMap);
   ridePanel.onClose = () => audio!.play(sfx.menuClose);
   let rideOpen: string | null = null;
   const openRide = (id: string) => {
     const def = rideDefs.get(id)!;
-    const node = rideNodes.get(id)!;
-    if (puzzleState.solved.includes(`park:${id}`)) {
-      itemsHud.toast(t('ride.thanks', { ride: t(`ride.${id}`) }), undefined);
-      bursts.emit('heart', node.position.x, node.position.y + 1.5, node.position.z, 10);
-      return;
-    }
+    if (puzzleState.solved.includes(`park:${id}`)) return startRide(id);
     rideOpen = id;
     audio!.play(sfx.menuOpen);
     ridePanel.open(id, def.ruin.icon, parkRules.rides[id]!.needs, inv);
@@ -1016,8 +1070,15 @@ async function boot(): Promise<void> {
   const fishRandom = rng(data.engine.weather.seed + 101);
   let fishingSpeed = 1;
   // Island fish first; islands without their own species fish the archipelago's sea (all species).
-  const zoneFish = data.fish.filter((f) => f.biome === zone.id);
-  const line = new FishingLine(data.gameplay.fishing, zoneFish.length ? zoneFish : data.fish, fishRandom);
+  // 0.18: which species live here depends on the island and the season (story.json > habitats).
+  const fishPool: typeof data.fish = [];
+  let bugPool: typeof data.bugs = [];
+  const refreshSpecies = (now: Season) => {
+    const fishHere = speciesHere(data.fish, data.story.habitats.fish, zone.id, now);
+    fishPool.splice(0, fishPool.length, ...(fishHere.length ? fishHere : data.fish));
+    bugPool = speciesHere(data.bugs, data.story.habitats.bugs, zone.id, now).map((b) => ({ ...b, biome: zone.id }));
+  };
+  const line = new FishingLine(data.gameplay.fishing, fishPool, fishRandom);
   const bobber = CreateSphere('bobber', { diameter: 0.18, segments: 8 }, scene);
   bobber.material = Object.assign(new StandardMaterial('bobber', scene), { diffuseColor: Color3.FromHexString(data.palette.candy ?? '#f268ac'), specularColor: Color3.Black() });
   bobber.isPickable = false;
@@ -1247,13 +1308,39 @@ async function boot(): Promise<void> {
     npcAct(npcId, 'cheer');
     itemsHud.toast(`${npcById.get(npcId)?.name ?? npcId} · ${t('friend.level', { level: friendship.level(npcId) + 1 })}`);
   };
+  const chatCount = new Map<string, number>();
+  const nameOf = (id: string) => npcById.get(id)?.name ?? id;
+  const ridesRepaired = () => puzzleState.solved.filter((k) => k.startsWith('park:')).length;
+  const questCtx = () => ({ inventory: inv, ridesRepaired: ridesRepaired() });
   const talkTo = (npcId: string, opening?: string) => {
     const npc = npcById.get(npcId);
     if (!npc) return;
     faceEachOther(npcId);
     if (!dialogue.isOpen) audio!.play(npc.sound);
     levelToast(npcId, friendship.talk(npcId, clock.day));
-    dialogue.show(npc, friendship.level(npcId), conversation(npc, { friendship, quests, inventory: inv, opening }));
+    let first = opening;
+    let chatter: string | null = null;
+    if (!first) {
+      // A message carried for a friend, then the next step of this NPC's chain, then small talk.
+      const delivered = quests.deliverMessages(npcId);
+      const next = delivered.length ? null : quests.offer(npcId);
+      if (delivered.length) {
+        audio!.play(social.questSound, 0.6);
+        npcAct(npcId, 'cheer');
+        first = t('talk.meetDelivered', { name: nameOf(delivered[0]!.giver) });
+        state.events.push(`quest:met:${delivered[0]!.id}`);
+      } else if (next && quests.start(next.id)) {
+        audio!.play(social.questSound, 0.6);
+        itemsHud.toast(t('quest.new', { quest: t(`quest.${next.id}`) }), next.item);
+        bus.emit('quest:started', { quest: next.id });
+        first = t(`questIntro.${next.id}`);
+      } else {
+        const n = chatCount.get(npcId) ?? 0;
+        chatCount.set(npcId, n + 1);
+        chatter = pickChatter(data.story.chatter[npcId] ?? [], { part: dayPart(clock.hour, data.engine.time), season: currentSeason(), weather: weather.state, level: friendship.level(npcId) }, n);
+      }
+    }
+    dialogue.show(npc, friendship.level(npcId), conversation(npc, { friendship, quests, inventory: inv, opening: first, chatter, ridesRepaired: ridesRepaired(), nameOf }));
   };
   dialogue.onChoice = (id, questId) => {
     const npcId = dialogue.current;
@@ -1265,7 +1352,7 @@ async function boot(): Promise<void> {
     }
     if (id === 'give' && questId) {
       const q = quests.get(questId);
-      if (!quests.complete(questId, inv)) {
+      if (!quests.complete(questId, questCtx())) {
         audio!.play(sfx.fail);
         itemsHud.toast(t('inventory.full'));
         return;
@@ -1484,6 +1571,7 @@ async function boot(): Promise<void> {
     if (next === season) return;
     const first = season === null;
     season = next;
+    refreshSpecies(next);
     const look = seasonRules.looks[next];
     const tint = Color3.FromHexString(look.grass);
     for (const tm of [terrain.material, ...impostorTerrains]) tintTerrain(tm, ['grass'], tint, look.amount);
@@ -1535,7 +1623,15 @@ async function boot(): Promise<void> {
   const updateTracker = () =>
     tracker.set(quests.state.active.map((id) => {
       const q = quests.get(id);
-      return { quest: id, item: q.item, have: inv.count(q.item), need: q.quantity };
+      const { have, need } = quests.progress(id, questCtx());
+      const name = t(`quest.${id}`);
+      if (q.kind === 'meet') {
+        const who = have >= need ? q.giver : (q.target ?? q.giver);
+        const icon = npcById.get(who)?.icon;
+        return { quest: id, icon: icon && manifest.has(icon) ? manifest.get(icon).url : null, text: t(have >= need ? 'quest.trackerBack' : 'quest.trackerMeet', { quest: name, name: nameOf(who) }), have, need };
+      }
+      const icon = q.item ? itemMap.get(q.item)?.icon : undefined;
+      return { quest: id, icon: icon && manifest.has(icon) ? manifest.get(icon).url : null, text: name, have, need };
     }));
 
   const nowHours = () => clock.day * 24 + clock.hour;
@@ -1591,6 +1687,14 @@ async function boot(): Promise<void> {
         break;
       case 'ride':
         openRide(o.ride);
+        break;
+      case 'watered':
+        audio!.play(data.gameplay.tools[o.tool]?.sound ?? sfx.equip);
+        player.act('swing');
+        bursts.emit('pickup', o.at.x, field.heightAt(o.at.x, o.at.z) + 0.4, o.at.z, 14);
+        impact('light');
+        itemsHud.toast(t(o.regrown ? 'tool.watered' : 'tool.wateredFresh'), o.tool);
+        state.events.push(`watered:${o.regrown}`);
         break;
       case 'net':
         audio!.play(data.gameplay.tools['tool-net']?.sound ?? sfx.equip);
@@ -1737,6 +1841,8 @@ async function boot(): Promise<void> {
   state.sounds = () => audio!.played.slice();
   state.quests = () => JSON.parse(JSON.stringify(quests.state)) as { active: string[]; done: string[]; seen: string[] };
   state.friendship = (npc) => ({ points: friendship.points(npc), level: friendship.level(npc) });
+  state.species = () => ({ fish: fishPool.map((f) => f.id), bugs: bugPool.map((b) => b.id) });
+  state.riding = () => riding?.id ?? null;
   state.fishing = () => ({ phase: line.phase });
   state.fishingSpeed = (f) => (fishingSpeed = Math.max(1, f));
   state.ground = (x, z) => ground(x, z);
@@ -1975,7 +2081,10 @@ async function boot(): Promise<void> {
     lookIdle = frame.lookYaw !== 0 || frame.lookPitch !== 0 ? 0 : lookIdle + dt;
     if (settings.autoCamera && (frame.device === 'touch' || goal) && lookIdle > 1.2 && Math.hypot(player.state.vel.x, player.state.vel.z) > 0.8 && player.state.mode !== 'climb')
       orbit.yaw = recenterYaw(orbit.yaw, player.state.yaw, dt);
-    const events = player.update(
+    // On a ride the player is carried; the jump that gets off must not also jump.
+    const carried = !!riding;
+    if (carried) stepRide(dt, frame.jumpPressed);
+    const events = carried ? [] : player.update(
       { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive },
       env,
       dt,
@@ -1994,7 +2103,7 @@ async function boot(): Promise<void> {
     }
     held.setMode(player.state.mode);
     const ps = player.state;
-    const canAct = ps.mode === 'ground';
+    const canAct = ps.mode === 'ground' && !riding;
     let focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);
     if (tapUse && canAct) {
       // Arrived at the tapped thing: it is the one used, whatever else is around.
@@ -2045,7 +2154,7 @@ async function boot(): Promise<void> {
     if (frame.nextToolPressed) equip(inv.cycleTool());
     gameplay.tick(nowHours());
     checkTriggers();
-    swarm.update(dt, now / 1000, bugsFor(data.bugs, zone.id, dayPart(clock.hour, data.engine.time)), ps.pos);
+    swarm.update(dt, now / 1000, bugsFor(bugPool, zone.id, dayPart(clock.hour, data.engine.time)), ps.pos);
     updateTracker();
 
     for (const e of events) {

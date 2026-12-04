@@ -688,6 +688,51 @@ export const Gameplay = z.strictObject({
 });
 export type Gameplay = z.infer<typeof Gameplay>;
 
+// ----- story.json: hand-kept story content (0.18) -----
+const SeasonName = z.enum(['spring', 'summer', 'autumn', 'winter']);
+export const StoryQuest = z
+  .strictObject({
+    id: Slug,
+    giver: Slug,
+    /** The quest of the same giver that must be done first. */
+    after: Slug,
+    kind: z.enum(['deliver', 'meet', 'repair']),
+    item: Slug.optional(),
+    quantity: z.number().int().positive().optional(),
+    target: Slug.optional(),
+    reward: Slug,
+  })
+  .refine((q) => (q.kind === 'deliver' ? !!q.item && !!q.quantity : q.kind === 'meet' ? !!q.target : !!q.quantity), 'quest fields do not match its kind');
+export const ChatterLine = z.strictObject({
+  key: z.string().min(1),
+  part: z.enum(['dawn', 'day', 'dusk', 'night']).optional(),
+  season: SeasonName.optional(),
+  weather: z.string().optional(),
+  minLevel: z.number().int().min(0).max(4).optional(),
+});
+export const Habitat = z.strictObject({ zone: BiomeId, seasons: z.array(SeasonName).min(1).optional() });
+export const RideDef = z.strictObject({
+  motion: z.enum(['wheel', 'spin', 'lift', 'prize']),
+  seconds: z.number().min(0),
+  radius: z.number().min(0),
+  height: z.number().min(0),
+  turns: z.number().min(0),
+  prizes: z.array(z.strictObject({ item: Slug, weight: Positive })).min(1).optional(),
+});
+export const Story = z.strictObject({
+  $comment: z.string().optional(),
+  quests: z.array(StoryQuest),
+  /** Small talk per NPC: the texts are in src/i18n (key), the conditions here. */
+  chatter: z.record(Slug, z.array(ChatterLine).min(1)),
+  /** Where fish and butterflies live (island and seasons); a missing species keeps its pipeline biome. */
+  habitats: z.strictObject({ fish: z.record(Slug, z.array(Habitat).min(1)), bugs: z.record(Slug, z.array(Habitat).min(1)) }),
+  /** Extra recipes (the model, icon and sound are the result item's). */
+  recipes: z.array(z.strictObject({ id: Slug, inputs: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })).min(1), result: Slug })),
+  /** What a repaired park ride does when the player uses it. */
+  rides: z.record(Slug, RideDef),
+});
+export type Story = z.infer<typeof Story>;
+
 // ----- store.json: in-app purchases (step 9) -----
 /** Store product or entitlement id (snake or kebab case, as App Store Connect / Play Console accept). */
 export const ProductId = z.string().regex(/^[a-z0-9]+([_-][a-z0-9]+)*$/, 'expected snake_case or kebab-case id');

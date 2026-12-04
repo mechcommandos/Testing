@@ -1,0 +1,674 @@
+{
+  "$comment": "Hand-kept story content (the asset pipeline never writes this file): quest chains that follow the pipeline quests, NPC small talk (texts in src/i18n, conditions here), where fish and butterflies live by island and season, oven recipes, and what each repaired ride does.",
+  "quests": [
+    {
+      "id": "melo-pebbles",
+      "giver": "melo",
+      "after": "first-tide",
+      "kind": "deliver",
+      "item": "pebbles",
+      "quantity": 2,
+      "reward": "crate"
+    },
+    {
+      "id": "melo-fish",
+      "giver": "melo",
+      "after": "melo-pebbles",
+      "kind": "deliver",
+      "item": "ribbon-fin",
+      "quantity": 1,
+      "reward": "bucket"
+    },
+    {
+      "id": "melo-message",
+      "giver": "melo",
+      "after": "melo-fish",
+      "kind": "meet",
+      "target": "nuvin",
+      "reward": "starfish"
+    },
+    {
+      "id": "melo-lantern",
+      "giver": "melo",
+      "after": "melo-message",
+      "kind": "deliver",
+      "item": "lantern",
+      "quantity": 1,
+      "reward": "honey-cake"
+    },
+    {
+      "id": "sivelle-butterfly",
+      "giver": "sivelle",
+      "after": "gift-sivelle",
+      "kind": "deliver",
+      "item": "petal-wing",
+      "quantity": 1,
+      "reward": "berry-scone"
+    },
+    {
+      "id": "sivelle-apples",
+      "giver": "sivelle",
+      "after": "sivelle-butterfly",
+      "kind": "deliver",
+      "item": "apple",
+      "quantity": 2,
+      "reward": "oat-cookie"
+    },
+    {
+      "id": "sivelle-message",
+      "giver": "sivelle",
+      "after": "sivelle-apples",
+      "kind": "meet",
+      "target": "orlune",
+      "reward": "pear"
+    },
+    {
+      "id": "sivelle-stew",
+      "giver": "sivelle",
+      "after": "sivelle-message",
+      "kind": "deliver",
+      "item": "herb-stew",
+      "quantity": 1,
+      "reward": "apple-tart"
+    },
+    {
+      "id": "nuvin-radish",
+      "giver": "nuvin",
+      "after": "gift-nuvin",
+      "kind": "deliver",
+      "item": "radish",
+      "quantity": 2,
+      "reward": "rice-cake"
+    },
+    {
+      "id": "nuvin-message",
+      "giver": "nuvin",
+      "after": "nuvin-radish",
+      "kind": "meet",
+      "target": "melo",
+      "reward": "lemon"
+    },
+    {
+      "id": "nuvin-soup",
+      "giver": "nuvin",
+      "after": "nuvin-message",
+      "kind": "deliver",
+      "item": "pumpkin-soup",
+      "quantity": 1,
+      "reward": "sweet-bun"
+    },
+    {
+      "id": "nuvin-fish",
+      "giver": "nuvin",
+      "after": "nuvin-soup",
+      "kind": "deliver",
+      "item": "blue-loach",
+      "quantity": 1,
+      "reward": "ginger-biscuit"
+    },
+    {
+      "id": "orlune-butterfly",
+      "giver": "orlune",
+      "after": "gift-orlune",
+      "kind": "deliver",
+      "item": "lemon-wing",
+      "quantity": 1,
+      "reward": "milk-roll"
+    },
+    {
+      "id": "orlune-stars",
+      "giver": "orlune",
+      "after": "orlune-butterfly",
+      "kind": "deliver",
+      "item": "starfish",
+      "quantity": 3,
+      "reward": "sesame-loaf"
+    },
+    {
+      "id": "orlune-message",
+      "giver": "orlune",
+      "after": "orlune-stars",
+      "kind": "meet",
+      "target": "pibou",
+      "reward": "cherry"
+    },
+    {
+      "id": "orlune-cream",
+      "giver": "orlune",
+      "after": "orlune-message",
+      "kind": "deliver",
+      "item": "lavender-cream",
+      "quantity": 1,
+      "reward": "rye-bun"
+    },
+    {
+      "id": "pibou-crates",
+      "giver": "pibou",
+      "after": "gift-pibou",
+      "kind": "deliver",
+      "item": "crate",
+      "quantity": 2,
+      "reward": "bucket"
+    },
+    {
+      "id": "pibou-rides",
+      "giver": "pibou",
+      "after": "pibou-crates",
+      "kind": "repair",
+      "quantity": 3,
+      "reward": "honey-cake"
+    },
+    {
+      "id": "pibou-message",
+      "giver": "pibou",
+      "after": "pibou-rides",
+      "kind": "meet",
+      "target": "sivelle",
+      "reward": "peach"
+    },
+    {
+      "id": "pibou-jam",
+      "giver": "pibou",
+      "after": "pibou-message",
+      "kind": "deliver",
+      "item": "berry-jam",
+      "quantity": 1,
+      "reward": "apple-tart"
+    }
+  ],
+  "chatter": {
+    "melo": [
+      {
+        "key": "chat.melo.1"
+      },
+      {
+        "key": "chat.melo.2"
+      },
+      {
+        "key": "chat.melo.3"
+      },
+      {
+        "key": "chat.melo.4",
+        "part": "night"
+      },
+      {
+        "key": "chat.melo.5",
+        "weather": "rain"
+      },
+      {
+        "key": "chat.melo.6",
+        "minLevel": 2
+      },
+      {
+        "key": "chat.melo.7",
+        "part": "dawn"
+      },
+      {
+        "key": "chat.melo.8",
+        "season": "summer"
+      }
+    ],
+    "sivelle": [
+      {
+        "key": "chat.sivelle.1"
+      },
+      {
+        "key": "chat.sivelle.2"
+      },
+      {
+        "key": "chat.sivelle.3"
+      },
+      {
+        "key": "chat.sivelle.4",
+        "part": "night"
+      },
+      {
+        "key": "chat.sivelle.5",
+        "weather": "rain"
+      },
+      {
+        "key": "chat.sivelle.6",
+        "minLevel": 2
+      },
+      {
+        "key": "chat.sivelle.7",
+        "part": "dawn"
+      },
+      {
+        "key": "chat.sivelle.8",
+        "season": "spring"
+      }
+    ],
+    "nuvin": [
+      {
+        "key": "chat.nuvin.1"
+      },
+      {
+        "key": "chat.nuvin.2"
+      },
+      {
+        "key": "chat.nuvin.3"
+      },
+      {
+        "key": "chat.nuvin.4",
+        "part": "night"
+      },
+      {
+        "key": "chat.nuvin.5",
+        "weather": "rain"
+      },
+      {
+        "key": "chat.nuvin.6",
+        "minLevel": 2
+      },
+      {
+        "key": "chat.nuvin.7",
+        "part": "dawn"
+      },
+      {
+        "key": "chat.nuvin.8",
+        "season": "winter"
+      }
+    ],
+    "orlune": [
+      {
+        "key": "chat.orlune.1"
+      },
+      {
+        "key": "chat.orlune.2"
+      },
+      {
+        "key": "chat.orlune.3"
+      },
+      {
+        "key": "chat.orlune.4",
+        "part": "night"
+      },
+      {
+        "key": "chat.orlune.5",
+        "weather": "rain"
+      },
+      {
+        "key": "chat.orlune.6",
+        "minLevel": 2
+      },
+      {
+        "key": "chat.orlune.7",
+        "part": "dawn"
+      },
+      {
+        "key": "chat.orlune.8",
+        "season": "autumn"
+      }
+    ],
+    "pibou": [
+      {
+        "key": "chat.pibou.1"
+      },
+      {
+        "key": "chat.pibou.2"
+      },
+      {
+        "key": "chat.pibou.3"
+      },
+      {
+        "key": "chat.pibou.4",
+        "part": "night"
+      },
+      {
+        "key": "chat.pibou.5",
+        "weather": "rain"
+      },
+      {
+        "key": "chat.pibou.6",
+        "minLevel": 2
+      },
+      {
+        "key": "chat.pibou.7",
+        "part": "dawn"
+      },
+      {
+        "key": "chat.pibou.8",
+        "season": "summer"
+      }
+    ]
+  },
+  "habitats": {
+    "fish": {
+      "ribbon-fin": [
+        {
+          "zone": "beach"
+        },
+        {
+          "zone": "park"
+        }
+      ],
+      "pearl-darter": [
+        {
+          "zone": "beach"
+        },
+        {
+          "zone": "forest"
+        }
+      ],
+      "honey-goby": [
+        {
+          "zone": "forest",
+          "seasons": [
+            "spring",
+            "summer"
+          ]
+        },
+        {
+          "zone": "park",
+          "seasons": [
+            "spring",
+            "summer"
+          ]
+        },
+        {
+          "zone": "mountain",
+          "seasons": [
+            "summer",
+            "autumn"
+          ]
+        }
+      ],
+      "blue-loach": [
+        {
+          "zone": "mountain"
+        },
+        {
+          "zone": "forest",
+          "seasons": [
+            "autumn",
+            "winter"
+          ]
+        }
+      ],
+      "coral-skipper": [
+        {
+          "zone": "beach",
+          "seasons": [
+            "summer",
+            "autumn"
+          ]
+        },
+        {
+          "zone": "park",
+          "seasons": [
+            "autumn",
+            "winter"
+          ]
+        }
+      ],
+      "moon-minnow": [
+        {
+          "zone": "mountain",
+          "seasons": [
+            "winter",
+            "spring"
+          ]
+        },
+        {
+          "zone": "beach",
+          "seasons": [
+            "winter"
+          ]
+        }
+      ]
+    },
+    "bugs": {
+      "petal-wing": [
+        {
+          "zone": "forest"
+        },
+        {
+          "zone": "park",
+          "seasons": [
+            "spring",
+            "summer"
+          ]
+        }
+      ],
+      "dusk-wing": [
+        {
+          "zone": "forest"
+        },
+        {
+          "zone": "mountain",
+          "seasons": [
+            "summer",
+            "autumn"
+          ]
+        },
+        {
+          "zone": "beach",
+          "seasons": [
+            "summer"
+          ]
+        }
+      ],
+      "lemon-wing": [
+        {
+          "zone": "forest"
+        },
+        {
+          "zone": "beach",
+          "seasons": [
+            "spring",
+            "summer"
+          ]
+        }
+      ],
+      "dew-wing": [
+        {
+          "zone": "forest",
+          "seasons": [
+            "spring",
+            "autumn"
+          ]
+        },
+        {
+          "zone": "mountain"
+        },
+        {
+          "zone": "park",
+          "seasons": [
+            "autumn",
+            "winter"
+          ]
+        }
+      ]
+    }
+  },
+  "recipes": [
+    {
+      "id": "bake-milk-roll",
+      "inputs": [
+        {
+          "item": "apple",
+          "count": 1
+        },
+        {
+          "item": "pear",
+          "count": 1
+        }
+      ],
+      "result": "milk-roll"
+    },
+    {
+      "id": "bake-sesame-loaf",
+      "inputs": [
+        {
+          "item": "plum",
+          "count": 1
+        },
+        {
+          "item": "lemon",
+          "count": 1
+        }
+      ],
+      "result": "sesame-loaf"
+    },
+    {
+      "id": "bake-rye-bun",
+      "inputs": [
+        {
+          "item": "fig",
+          "count": 1
+        },
+        {
+          "item": "cherry",
+          "count": 1
+        }
+      ],
+      "result": "rye-bun"
+    },
+    {
+      "id": "bake-ginger-biscuit",
+      "inputs": [
+        {
+          "item": "lemon",
+          "count": 1
+        },
+        {
+          "item": "peach",
+          "count": 1
+        }
+      ],
+      "result": "ginger-biscuit"
+    },
+    {
+      "id": "bake-honey-cake",
+      "inputs": [
+        {
+          "item": "melon",
+          "count": 1
+        },
+        {
+          "item": "apricot",
+          "count": 1
+        }
+      ],
+      "result": "honey-cake"
+    },
+    {
+      "id": "bake-oat-cookie",
+      "inputs": [
+        {
+          "item": "apple",
+          "count": 1
+        },
+        {
+          "item": "cherry",
+          "count": 1
+        }
+      ],
+      "result": "oat-cookie"
+    },
+    {
+      "id": "bake-berry-scone",
+      "inputs": [
+        {
+          "item": "cherry",
+          "count": 2
+        }
+      ],
+      "result": "berry-scone"
+    },
+    {
+      "id": "bake-apple-tart",
+      "inputs": [
+        {
+          "item": "apple",
+          "count": 2
+        }
+      ],
+      "result": "apple-tart"
+    },
+    {
+      "id": "bake-sweet-bun",
+      "inputs": [
+        {
+          "item": "peach",
+          "count": 1
+        },
+        {
+          "item": "apricot",
+          "count": 1
+        }
+      ],
+      "result": "sweet-bun"
+    },
+    {
+      "id": "bake-rice-cake",
+      "inputs": [
+        {
+          "item": "persimmon",
+          "count": 1
+        },
+        {
+          "item": "pear",
+          "count": 1
+        }
+      ],
+      "result": "rice-cake"
+    }
+  ],
+  "rides": {
+    "wheel": {
+      "motion": "wheel",
+      "seconds": 10,
+      "radius": 2.2,
+      "height": 1.0,
+      "turns": 2
+    },
+    "carousel": {
+      "motion": "spin",
+      "seconds": 9,
+      "radius": 1.2,
+      "height": 0.5,
+      "turns": 3
+    },
+    "spinner": {
+      "motion": "spin",
+      "seconds": 6,
+      "radius": 0.8,
+      "height": 0.3,
+      "turns": 5
+    },
+    "balloon": {
+      "motion": "lift",
+      "seconds": 10,
+      "radius": 0,
+      "height": 7,
+      "turns": 0.5
+    },
+    "booth": {
+      "motion": "prize",
+      "seconds": 0,
+      "radius": 0,
+      "height": 0,
+      "turns": 0,
+      "prizes": [
+        {
+          "item": "sweet-bun",
+          "weight": 3
+        },
+        {
+          "item": "oat-cookie",
+          "weight": 3
+        },
+        {
+          "item": "honey-cake",
+          "weight": 2
+        },
+        {
+          "item": "starfish",
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

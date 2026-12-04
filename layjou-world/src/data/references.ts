@@ -54,8 +54,22 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
   }
   for (const q of data.quests) {
     if (!npcs.has(q.giver)) err('quests.json', `${q.id}: unknown giver ${q.giver}`);
-    if (!items.has(q.item)) err('quests.json', `${q.id}: unknown item ${q.item}`);
+    if (q.item && !items.has(q.item)) err('quests.json', `${q.id}: unknown item ${q.item}`);
     if (!items.has(q.reward)) err('quests.json', `${q.id}: unknown reward ${q.reward}`);
+    if (q.target && !npcs.has(q.target)) err('story.json', `${q.id}: unknown target ${q.target}`);
+    if (q.after && !quests.has(q.after)) err('story.json', `${q.id}: unknown previous quest ${q.after}`);
+    if (q.after && data.quests.find((p) => p.id === q.after)?.giver !== q.giver) err('story.json', `${q.id}: the previous quest ${q.after} has another giver`);
+  }
+  // Story content: chatter speakers, habitats and rides refer to real ids.
+  for (const npc of Object.keys(data.story.chatter)) if (!npcs.has(npc)) err('story.json', `chatter: unknown npc ${npc}`);
+  const fishIds = new Set(data.fish.map((f) => f.id));
+  const bugIds = new Set(data.bugs.map((b) => b.id));
+  for (const id of Object.keys(data.story.habitats.fish)) if (!fishIds.has(id)) err('story.json', `habitats: unknown fish ${id}`);
+  for (const id of Object.keys(data.story.habitats.bugs)) if (!bugIds.has(id)) err('story.json', `habitats: unknown butterfly ${id}`);
+  const rideIds = new Set(data.parkRestoration.map((r) => r.id));
+  for (const [id, def] of Object.entries(data.story.rides)) {
+    if (!rideIds.has(id)) err('story.json', `rides: unknown ride ${id}`);
+    for (const p of def.prizes ?? []) if (!items.has(p.item)) err('story.json', `rides.${id}: unknown prize ${p.item}`);
   }
   for (const n of data.npcs) {
     for (const g of n.favoriteGifts) if (!items.has(g)) err('npcs.json', `${n.id}: unknown gift ${g}`);
@@ -164,7 +178,6 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
   }
   for (const ride of rides) if (!g.park.rides[ride]) err('gameplay.json', `park ride ${ride} has no repair cost`);
   if (!items.has(g.park.reward.item)) err('gameplay.json', `park reward ${g.park.reward.item} does not exist`);
-  const fishIds = new Set(data.fish.map((f) => f.id));
   for (const f of Object.keys(g.fishing.weights)) if (!fishIds.has(f)) err('gameplay.json', `fishing weight for unknown fish ${f}`);
   for (const f of data.fish) if (kind.get(f.id) !== 'fish') err('fish.json', `${f.id} has no fish item`);
   for (const b of data.bugs) if (kind.get(b.id) !== 'butterfly') err('bugs.json', `${b.id} has no butterfly item`);

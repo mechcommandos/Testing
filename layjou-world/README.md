@@ -36,6 +36,19 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.18.0 : contenu
+
+Deuxième version de la feuille de route. Tout le contenu d'histoire vit dans un nouveau fichier tenu à la main, [`src/data/story.json`](src/data/story.json), que le pipeline d'assets n'écrit jamais.
+
+- **25 quêtes en chaînes** (5 du pipeline + 20 nouvelles, 4 par personnage). Quand une quête est finie, le personnage propose la suivante. Trois sortes : apporter un objet, porter un message à un autre personnage (sur une autre île), réparer des manèges.
+- **Suivi des quêtes en images** : chaque ligne montre l'objet demandé ou le visage de l'ami à voir, et un compteur « 1/3 ». Un enfant qui ne lit pas peut suivre.
+- **Petites phrases** : 8 répliques par personnage (40 en tout), choisies selon l'heure, la saison, la météo et le niveau d'amitié. Un personnage ne répète jamais deux fois de suite la même phrase.
+- **Faune par île et par saison** : les 6 poissons et les 4 papillons existants sont répartis sur les quatre îles et changent avec les saisons (par exemple le vairon lune ne vient à la plage qu'en hiver). Aucun nouveau modèle.
+- **Four** : l'atelier de la plage a maintenant un four. Les 10 pâtisseries qui n'avaient pas de recette en ont une.
+- **Arrosoir** : arroser un potager fait repousser tout de suite ce qui y a été déterré.
+- **Manèges** : une fois réparés, on monte dessus. Grande roue, carrousel, tourniquet et montgolfière emmènent le joueur ; le stand offre une petite surprise par jour. Sauter fait descendre.
+- Limite connue : les manèges sont de petits décors, le tour reste symbolique (le personnage tourne autour ou au-dessus). De vraies nacelles demandent de nouveaux modèles.
+
 ## 0.17.0 : réponse aux gestes et confort
 
 Première des trois versions de la feuille de route de [`docs/GAME_AUDIT.md`](docs/GAME_AUDIT.md) (0.17, 0.18, 0.19).

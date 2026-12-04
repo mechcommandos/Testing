@@ -28,15 +28,28 @@ import forestJson from './zones/forest.json';
 import mountainJson from './zones/mountain.json';
 import parkZoneJson from './zones/park.json';
 import storeJson from './store.json';
+import storyJson from './story.json';
+import type { QuestDef } from '../game/social/quests';
 import charactersJson from '../../design/characters.json';
 import paletteJson from '../../tools/assets/palette.json';
 
 export const Palette = z.record(z.string(), z.string().regex(/^#[0-9a-f]{6}$/i));
 
 export function loadGameData() {
+  const items = parseData('items.json', S.Items, itemsJson);
+  const story = parseData('story.json', S.Story, storyJson);
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  // Story recipes borrow the look and sound of the dish they make.
+  const storyRecipes: S.Recipe[] = story.recipes.map((r) => {
+    const dish = itemById.get(r.result);
+    return { ...r, model: dish?.model ?? items[0]!.model, icon: dish?.icon ?? items[0]!.icon, sound: 'audio.recipe-ready.ogg' };
+  });
+  const pipelineQuests = parseData('quests.json', S.Quests, questsJson);
+  const quests: QuestDef[] = [...pipelineQuests.map((q) => ({ id: q.id, giver: q.giver, kind: 'deliver' as const, item: q.item, quantity: q.quantity, reward: q.reward })), ...story.quests];
   return {
-    items: parseData('items.json', S.Items, itemsJson),
-    recipes: parseData('recipes.json', S.Recipes, recipesJson),
+    items,
+    story,
+    recipes: [...parseData('recipes.json', S.Recipes, recipesJson), ...storyRecipes],
     fish: parseData('fish.json', S.FishList, fishJson),
     bugs: parseData('bugs.json', S.Bugs, bugsJson),
     clothes: parseData('clothes.json', S.Clothes, clothesJson),
@@ -44,7 +57,7 @@ export function loadGameData() {
     cabins: parseData('cabins.json', S.Cabins, cabinsJson),
     skins: parseData('player-skins.json', S.PlayerSkins, playerSkinsJson),
     npcs: parseData('npcs.json', S.Npcs, npcsJson),
-    quests: parseData('quests.json', S.Quests, questsJson),
+    quests,
     events: parseData('events.json', S.GameEvents, eventsJson),
     parkRestoration: parseData('park-restoration.json', S.ParkRestoration, parkJson),
     music: parseData('music.json', S.Music, musicJson),

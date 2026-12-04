@@ -281,7 +281,8 @@
         "cook-lavender-cream"
       ],
       "sound": "audio.recipe-ready.ogg"
-    }
+    },
+    "tool-oven": { "recipes": ["bake-milk-roll", "bake-sesame-loaf", "bake-rye-bun", "bake-ginger-biscuit", "bake-honey-cake", "bake-oat-cookie", "bake-berry-scone", "bake-apple-tart", "bake-sweet-bun", "bake-rice-cake"], "sound": "audio.sizzle.ogg" }
   },
   "stationPlacements": {
     "beach": [
@@ -292,7 +293,7 @@
       {
         "station": "tool-saucepan",
         "poi": "workshop"
-      }
+      }, { "station": "tool-oven", "poi": "workshop" }
     ],
     "forest": [],
     "mountain": [],
