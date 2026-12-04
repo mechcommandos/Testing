@@ -1,7 +1,7 @@
 {
   "loading.travel": "Cap sur {zone}…",
   "loading.travelFailed": "Voyage interrompu. La sauvegarde a échoué.",
-  "loading.title": "Layjou World",
+  "loading.title": "Layjou Buzz",
   "loading.assets": "Chargement de {zone}… {done}/{total}",
   "loading.error": "Impossible de charger le jeu : {error}",
   "zone.beach": "la Plage",
@@ -254,5 +254,21 @@
   "saves.confirmDelete": "Touche encore pour effacer",
   "saves.full": "6 parties au maximum : efface-en une pour en commencer une autre.",
   "saves.empty": "Aucune partie pour l'instant.",
-  "saves.pick": "Choisis une partie"
+  "saves.pick": "Choisis une partie",
+  "zoneName.planet_pastelia": "Pastelia",
+  "zone.planet_pastelia": "Pastelia",
+  "zoneName.planet_cristallis": "Cristallis",
+  "zone.planet_cristallis": "Cristallis",
+  "zoneName.planet_aquarion": "Aquarion",
+  "zone.planet_aquarion": "Aquarion",
+  "zoneName.planet_nebuleuse": "Nébuleuse Sucrée",
+  "zone.planet_nebuleuse": "Nébuleuse Sucrée",
+  "zoneName.planet_ferraille": "Ferraille-Ville",
+  "zone.planet_ferraille": "Ferraille-Ville",
+  "zoneName.planet_playora": "Playora",
+  "zone.planet_playora": "Playora",
+  "zoneName.ship": "Nuage-Fusée",
+  "zone.ship": "Nuage-Fusée",
+  "hint.buzz.keyboard": "ZQSD/WASD : bouger · Maj : courir · Espace : sauter, encore pour ouvrir les ailes, maintenir pour le jetpack · clic : caméra",
+  "hint.buzz.touch": "Joystick à gauche · glisser à droite pour la caméra · saute, puis touche encore pour planer"
 }
