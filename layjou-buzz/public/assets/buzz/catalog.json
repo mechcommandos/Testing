@@ -1,0 +1,1498 @@
+{
+  "wardrobe": [
+    {
+      "id": "skin-berry",
+      "name": "Fraise des bois",
+      "model": "model.skin-berry",
+      "icon": "icon.skin-berry"
+    },
+    {
+      "id": "skin-royal",
+      "name": "Couronne solaire",
+      "model": "model.skin-royal",
+      "icon": "icon.skin-royal"
+    },
+    {
+      "id": "skin-snow",
+      "name": "Bonnet givré",
+      "model": "model.skin-snow",
+      "icon": "icon.skin-snow"
+    },
+    {
+      "id": "skin-pixel",
+      "name": "Pixel minuit",
+      "model": "model.skin-pixel",
+      "icon": "icon.skin-pixel"
+    },
+    {
+      "id": "skin-dj",
+      "name": "DJ Corail",
+      "model": "model.skin-dj",
+      "icon": "icon.skin-dj"
+    },
+    {
+      "id": "skin-courier",
+      "name": "Courrier du lagon",
+      "model": "model.skin-courier",
+      "icon": "icon.skin-courier"
+    }
+  ],
+  "pilot": {
+    "id": "pilot_space_layjou",
+    "defaultSkin": "skin-berry"
+  },
+  "planets": [
+    {
+      "id": "planet_pastelia",
+      "name": "Pastelia",
+      "palette": [
+        "mint",
+        "sage",
+        "lavender",
+        "cream",
+        "butter",
+        "rose"
+      ],
+      "zone": "zone_pastelia"
+    }
+  ],
+  "aliens": [
+    {
+      "id": "npc_bulbine",
+      "name": "Bulbine",
+      "model": "alien_bulbine",
+      "sound": "audio_space_bulbine",
+      "icon": "icon.mushroom-1",
+      "colors": [
+        "mint",
+        "butter"
+      ],
+      "dialogue": "line_bulbine_0",
+      "quest": "quest_space_bulbine"
+    },
+    {
+      "id": "npc_tournelle",
+      "name": "Tournelle",
+      "model": "alien_tournelle",
+      "sound": "audio_space_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "colors": [
+        "butter",
+        "lagoon"
+      ],
+      "dialogue": "line_tournelle_0",
+      "quest": "quest_space_tournelle"
+    }
+  ],
+  "items": [
+    {
+      "id": "item_space_dew",
+      "model": "prop_space_dewpool",
+      "icon": "icon.bucket",
+      "sound": "audio_space_collect"
+    },
+    {
+      "id": "item_space_seed",
+      "model": "prop_space_bud",
+      "icon": "icon.starfish",
+      "sound": "audio_space_collect"
+    },
+    {
+      "id": "item_space_cushion",
+      "model": "prop_space_rosette",
+      "icon": "icon.stool",
+      "sound": "audio_space_collect"
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest_space_bulbine",
+      "giver": "npc_bulbine",
+      "item": "item_space_dew",
+      "quantity": 1,
+      "reward": "item_space_seed",
+      "steps": [
+        "find_cup",
+        "align_channels",
+        "water_cap"
+      ],
+      "model": "prop_space_lamella",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_dew"
+    },
+    {
+      "id": "quest_space_tournelle",
+      "giver": "npc_tournelle",
+      "item": "item_space_cushion",
+      "quantity": 1,
+      "reward": "wear_space_helmet",
+      "steps": [
+        "sew_seat",
+        "attach_seat",
+        "start_wheel"
+      ],
+      "model": "ride_wheel_restored",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_ignition"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe_space_cushion",
+      "inputs": [
+        {
+          "item": "item_space_dew",
+          "count": 2
+        }
+      ],
+      "result": "item_space_cushion",
+      "model": "prop_space_rosette",
+      "icon": "icon.stool",
+      "sound": "audio_space_collect"
+    }
+  ],
+  "cabins": [
+    {
+      "id": "cabin_space_cloud",
+      "gridMeters": 2,
+      "widthMeters": 4,
+      "depthMeters": 4,
+      "dormant": "ship_dormant",
+      "restored": "ship_restored",
+      "parts": [
+        {
+          "model": "ship_interior",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "model": "model.kitchen-island-mint",
+          "position": [
+            -1.25,
+            0.16,
+            1.15
+          ],
+          "yaw": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "model": "model.craft-table-rose",
+          "position": [
+            1.25,
+            0.16,
+            1.15
+          ],
+          "yaw": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "model": "model.herb-pot-mint",
+          "position": [
+            1.45,
+            0.16,
+            -1
+          ],
+          "yaw": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "model": "model.daybed-butter",
+          "position": [
+            -1.2,
+            0.16,
+            -0.8
+          ],
+          "yaw": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "model": "ship_console",
+          "position": [
+            0,
+            0.16,
+            1.55
+          ],
+          "yaw": 0,
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "clothes": [
+    {
+      "id": "outfit_space_pilot",
+      "model": "wear_space_helmet",
+      "socket": "head",
+      "offset": [
+        0,
+        -0.04,
+        0
+      ],
+      "dyeAttribute": "COLOR_0",
+      "skins": [
+        "skin-berry",
+        "skin-royal",
+        "skin-snow",
+        "skin-pixel",
+        "skin-dj",
+        "skin-courier"
+      ]
+    }
+  ],
+  "rides": [
+    {
+      "id": "ride_preview_playora",
+      "ruin": "ride_wheel_dormant",
+      "restored": "ride_wheel_restored"
+    }
+  ],
+  "events": [
+    {
+      "id": "event_space_first_seed",
+      "quest": "quest_space_bulbine",
+      "action": "repair",
+      "target": "cabin_space_cloud"
+    },
+    {
+      "id": "event_space_first_ride",
+      "quest": "quest_space_tournelle",
+      "action": "restore",
+      "target": "ride_preview_playora"
+    }
+  ],
+  "music": [
+    {
+      "id": "score_space_prairie",
+      "sound": "audio_space_prairie",
+      "loopSamples": [
+        0,
+        737280
+      ],
+      "meter": "6/8"
+    }
+  ],
+  "zones/pastelia": {
+    "id": "zone_pastelia",
+    "planet": "planet_pastelia",
+    "terrain": "terrain_pastelia",
+    "atlas": "texture_space_pastelia_atlas",
+    "heightmap": "texture_space_pastelia_height",
+    "splat": "texture_space_pastelia_splat",
+    "splatChannels": [
+      "meadow",
+      "chalk",
+      "moss",
+      "rock"
+    ],
+    "sky": "texture_space_pastelia_sky",
+    "particle": "texture_space_dew_glow",
+    "music": "audio_space_prairie",
+    "props": [
+      {
+        "model": "prop_space_crater",
+        "position": [
+          -8.75,
+          0.457,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_terrace",
+        "position": [
+          -6.25,
+          0.685,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_spring",
+        "position": [
+          -3.75,
+          0.749,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_ridge",
+        "position": [
+          -1.25,
+          0.533,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_dewpool",
+        "position": [
+          1.25,
+          0.297,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_hill",
+        "position": [
+          3.75,
+          0.311,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_basin",
+        "position": [
+          6.25,
+          0.494,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_stepping",
+        "position": [
+          8.75,
+          0.554,
+          -7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_nest",
+        "position": [
+          -8.75,
+          0.608,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_islet",
+        "position": [
+          -6.25,
+          0.668,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_pebble",
+        "position": [
+          -3.75,
+          0.513,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_stack",
+        "position": [
+          -1.25,
+          0.382,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_arch",
+        "position": [
+          1.25,
+          0.498,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_shelf",
+        "position": [
+          3.75,
+          0.724,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_split",
+        "position": [
+          6.25,
+          0.754,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_moonstone",
+        "position": [
+          8.75,
+          0.552,
+          -5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_cairn",
+        "position": [
+          -8.75,
+          0.395,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_boulder",
+        "position": [
+          -6.25,
+          0.177,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_vein",
+        "position": [
+          -3.75,
+          0.059,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_ripple",
+        "position": [
+          -1.25,
+          0.25,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_prism",
+        "position": [
+          1.25,
+          0.573,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_fan",
+        "position": [
+          3.75,
+          0.682,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_spire",
+        "position": [
+          6.25,
+          0.522,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_twin",
+        "position": [
+          8.75,
+          0.364,
+          -2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_crown",
+        "position": [
+          -8.75,
+          0.267,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_wand",
+        "position": [
+          -6.25,
+          0.062,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_bud",
+        "position": [
+          -3.75,
+          0.205,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_cluster",
+        "position": [
+          -1.25,
+          0.528,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_lamella",
+        "position": [
+          1.25,
+          0.689,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_bell",
+        "position": [
+          3.75,
+          0.62,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_clover",
+        "position": [
+          6.25,
+          0.56,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_frond",
+        "position": [
+          8.75,
+          0.642,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_spore",
+        "position": [
+          -8.75,
+          0.257,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_fanleaf",
+        "position": [
+          -6.25,
+          0.32,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_lantern",
+        "position": [
+          -3.75,
+          0.545,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_rosette",
+        "position": [
+          -1.25,
+          0.633,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_cap",
+        "position": [
+          1.25,
+          0.56,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_reed",
+        "position": [
+          3.75,
+          0.567,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_fern",
+        "position": [
+          6.25,
+          0.749,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_sprout",
+        "position": [
+          8.75,
+          0.872,
+          2.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_bloom",
+        "position": [
+          -8.75,
+          0.306,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_bouquet",
+        "position": [
+          -6.25,
+          0.482,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_gate",
+        "position": [
+          -3.75,
+          0.47,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_column",
+        "position": [
+          -1.25,
+          0.296,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_cistern",
+        "position": [
+          1.25,
+          0.247,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_marker",
+        "position": [
+          3.75,
+          0.431,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_channel",
+        "position": [
+          6.25,
+          0.603,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_stair",
+        "position": [
+          8.75,
+          0.518,
+          5.2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_bench",
+        "position": [
+          -8.75,
+          0.691,
+          7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "prop_space_dial",
+        "position": [
+          -6.25,
+          0.688,
+          7.800000000000001
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "visitors": [
+      "npc_bulbine",
+      "npc_tournelle"
+    ],
+    "ship": "cabin_space_cloud",
+    "preview": "ride_preview_playora",
+    "skyEffect": "planet_sky",
+    "materialOverrides": [
+      {
+        "model": "prop_space_lamella",
+        "effect": "spore"
+      },
+      {
+        "model": "prop_space_lantern",
+        "effect": "spore"
+      }
+    ],
+    "landing": [
+      0,
+      0.45,
+      0
+    ],
+    "characters": [
+      {
+        "speaker": "npc_bulbine",
+        "position": [
+          -2,
+          0.35,
+          1.8
+        ]
+      },
+      {
+        "speaker": "npc_tournelle",
+        "position": [
+          2,
+          0.5,
+          -2
+        ]
+      }
+    ]
+  },
+  "dialogues/fr": [
+    {
+      "id": "line_bulbine_0",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "Tu vois cette coupelle ?",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_1",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "La rosée dort sous le chapeau.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_2",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "Écoute, une goutte !",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_3",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "On suit la rigole ?",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_4",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "Tourne la coupelle avec moi.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_5",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "Le trèfle a bu sa goutte.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_6",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "Ta graine brille déjà.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_7",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "Je garde ton arrosoir ici.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_8",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "Mon jardin reconnaît tes pas.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_9",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "Une pousse pour ta fenêtre !",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_10",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "Regarde nos deux ombres.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_11",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "On écoute la prairie ensemble ?",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_tournelle_0",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "Mon siège a perdu son coussin.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_1",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "Tu vois les deux boucles ?",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_2",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "Ma petite roue fait une pause.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_3",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "Viens voir la maquette.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_4",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "Tiens le ruban par ce bout.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_5",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "La nacelle tient bien !",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_6",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "Ta main peut lancer la roue.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_7",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "Choisis la couleur du siège.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_8",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "Je te réserve le premier tour.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_9",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "Notre fanion touche les nuages.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_10",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "Tu entends les deux notes ?",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_11",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "La prochaine nacelle est pour Bulbine.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    }
+  ],
+  "dialogues/en": [
+    {
+      "id": "line_bulbine_0",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "Can you see this little cup?",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_1",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "The dew sleeps under the cap.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_2",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "Listen, a drop!",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_3",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 0,
+      "text": "Shall we follow the groove?",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_4",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "Turn the cup with me.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_5",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "The clover drank its drop.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_6",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "Your seed is glowing already.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_7",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 1,
+      "text": "I’ll keep your watering can here.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_8",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "My garden knows your footsteps.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_9",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "A shoot for your window!",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_10",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "Look at our two shadows.",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_bulbine_11",
+      "speaker": "npc_bulbine",
+      "friendshipLevel": 2,
+      "text": "Shall we listen to the meadow together?",
+      "model": "alien_bulbine",
+      "icon": "icon.mushroom-1",
+      "sound": "audio_space_bulbine"
+    },
+    {
+      "id": "line_tournelle_0",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "My seat has lost its cushion.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_1",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "Can you see the two loops?",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_2",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "My little wheel is resting.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_3",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 0,
+      "text": "Come and see the model.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_4",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "Hold this end of the ribbon.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_5",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "The cabin is snug!",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_6",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "You can start the wheel with your hand.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_7",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 1,
+      "text": "Pick a colour for the seat.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_8",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "I’m saving the first ride for you.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_9",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "Our flag brushes the clouds.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_10",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "Can you hear the two notes?",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    },
+    {
+      "id": "line_tournelle_11",
+      "speaker": "npc_tournelle",
+      "friendshipLevel": 2,
+      "text": "The next cabin is for Bulbine.",
+      "model": "alien_tournelle",
+      "icon": "icon.park-wheel-restored",
+      "sound": "audio_space_tournelle"
+    }
+  ]
+}

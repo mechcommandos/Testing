@@ -1,0 +1,42 @@
+[
+  {
+    "id": "meet-melo",
+    "quest": "first-tide",
+    "dialogue": "melo-welcome",
+    "model": "model.melo",
+    "icon": "icon.melo",
+    "sound": "audio.melo-blip.ogg"
+  },
+  {
+    "id": "meet-sivelle",
+    "quest": "gift-sivelle",
+    "dialogue": "sivelle-welcome",
+    "model": "model.sivelle",
+    "icon": "icon.sivelle",
+    "sound": "audio.sivelle-blip.ogg"
+  },
+  {
+    "id": "meet-nuvin",
+    "quest": "gift-nuvin",
+    "dialogue": "nuvin-welcome",
+    "model": "model.nuvin",
+    "icon": "icon.nuvin",
+    "sound": "audio.nuvin-blip.ogg"
+  },
+  {
+    "id": "meet-orlune",
+    "quest": "gift-orlune",
+    "dialogue": "orlune-welcome",
+    "model": "model.orlune",
+    "icon": "icon.orlune",
+    "sound": "audio.orlune-blip.ogg"
+  },
+  {
+    "id": "meet-pibou",
+    "quest": "gift-pibou",
+    "dialogue": "pibou-welcome",
+    "model": "model.pibou",
+    "icon": "icon.pibou",
+    "sound": "audio.pibou-blip.ogg"
+  }
+]

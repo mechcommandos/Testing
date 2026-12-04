@@ -1,0 +1,138 @@
+{
+  "downloadBytes": 1481597,
+  "models": 11,
+  "props": 0,
+  "maxPropTriangles": 432,
+  "maxAlienTriangles": 0,
+  "icons": 20,
+  "errors": [],
+  "results": [
+    {
+      "id": "creature_lamellune",
+      "triangles": 432,
+      "limit": 800
+    },
+    {
+      "id": "creature_lampimite",
+      "triangles": 368,
+      "limit": 800
+    },
+    {
+      "id": "creature_lunecaille",
+      "triangles": 432,
+      "limit": 800
+    },
+    {
+      "id": "creature_moussouffle",
+      "triangles": 384,
+      "limit": 800
+    },
+    {
+      "id": "creature_nacrelle",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "creature_patinelle",
+      "triangles": 272,
+      "limit": 800
+    },
+    {
+      "id": "creature_rondinou",
+      "triangles": 384,
+      "limit": 800
+    },
+    {
+      "id": "creature_treflabot",
+      "triangles": 336,
+      "limit": 800
+    },
+    {
+      "id": "wear_space_pack",
+      "triangles": 140,
+      "limit": 800
+    },
+    {
+      "id": "wear_space_suit",
+      "triangles": 260,
+      "limit": 800
+    },
+    {
+      "id": "wear_space_wings",
+      "triangles": 288,
+      "limit": 800
+    }
+  ],
+  "audio": [
+    {
+      "name": "night",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -15.992,
+      "boundaryStep": 0.00411
+    },
+    {
+      "name": "ambience",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -16.003,
+      "boundaryStep": 0.00921
+    },
+    {
+      "name": "ship",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -16.006,
+      "boundaryStep": 0.0017
+    },
+    {
+      "name": "menu",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -16,
+      "boundaryStep": 0.00267
+    },
+    {
+      "name": "scan",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.996,
+      "boundaryStep": 0.00088
+    },
+    {
+      "name": "hyperspace",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.014,
+      "boundaryStep": 0.00035
+    },
+    {
+      "name": "float",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.972,
+      "boundaryStep": 0.00017
+    },
+    {
+      "name": "plant",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.995,
+      "boundaryStep": 0.00019
+    },
+    {
+      "name": "equip",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.003,
+      "boundaryStep": 0.00023
+    },
+    {
+      "name": "door",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.964,
+      "boundaryStep": 0.00019
+    }
+  ]
+}

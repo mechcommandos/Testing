@@ -1,0 +1,65 @@
+[
+  {
+    "name": "night",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.026,
+    "boundaryStep": 0.00184
+  },
+  {
+    "name": "ambience",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.004,
+    "boundaryStep": 0.01784
+  },
+  {
+    "name": "day",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.003,
+    "boundaryStep": 0.00077
+  },
+  {
+    "name": "voice",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.02,
+    "boundaryStep": 0.00014
+  },
+  {
+    "name": "sort",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.992,
+    "boundaryStep": 0.00019
+  },
+  {
+    "name": "mesh",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.011,
+    "boundaryStep": 0.00043
+  },
+  {
+    "name": "windup",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.997,
+    "boundaryStep": 0.00074
+  },
+  {
+    "name": "craft",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.999,
+    "boundaryStep": 0.00025
+  },
+  {
+    "name": "sprinkle",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.0,
+    "boundaryStep": 0.00035
+  }
+]

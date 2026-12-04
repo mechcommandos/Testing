@@ -1,0 +1,1562 @@
+[
+  {
+    "id": "daybed",
+    "model": "model.daybed-mint",
+    "icon": "icon.daybed-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.daybed-mint",
+        "icon": "icon.daybed-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.daybed-rose",
+        "icon": "icon.daybed-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.daybed-butter",
+        "icon": "icon.daybed-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "cot",
+    "model": "model.cot-mint",
+    "icon": "icon.cot-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.cot-mint",
+        "icon": "icon.cot-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.cot-rose",
+        "icon": "icon.cot-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.cot-butter",
+        "icon": "icon.cot-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "canopy-bed",
+    "model": "model.canopy-bed-mint",
+    "icon": "icon.canopy-bed-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.canopy-bed-mint",
+        "icon": "icon.canopy-bed-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.canopy-bed-rose",
+        "icon": "icon.canopy-bed-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.canopy-bed-butter",
+        "icon": "icon.canopy-bed-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "guest-bed",
+    "model": "model.guest-bed-mint",
+    "icon": "icon.guest-bed-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.guest-bed-mint",
+        "icon": "icon.guest-bed-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.guest-bed-rose",
+        "icon": "icon.guest-bed-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.guest-bed-butter",
+        "icon": "icon.guest-bed-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "bunk-base",
+    "model": "model.bunk-base-mint",
+    "icon": "icon.bunk-base-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.bunk-base-mint",
+        "icon": "icon.bunk-base-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.bunk-base-rose",
+        "icon": "icon.bunk-base-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.bunk-base-butter",
+        "icon": "icon.bunk-base-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "tea-table",
+    "model": "model.tea-table-mint",
+    "icon": "icon.tea-table-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.tea-table-mint",
+        "icon": "icon.tea-table-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.tea-table-rose",
+        "icon": "icon.tea-table-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.tea-table-butter",
+        "icon": "icon.tea-table-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "dining-table",
+    "model": "model.dining-table-mint",
+    "icon": "icon.dining-table-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.dining-table-mint",
+        "icon": "icon.dining-table-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.dining-table-rose",
+        "icon": "icon.dining-table-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.dining-table-butter",
+        "icon": "icon.dining-table-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "writing-table",
+    "model": "model.writing-table-mint",
+    "icon": "icon.writing-table-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.writing-table-mint",
+        "icon": "icon.writing-table-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.writing-table-rose",
+        "icon": "icon.writing-table-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.writing-table-butter",
+        "icon": "icon.writing-table-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "picnic-table",
+    "model": "model.picnic-table-mint",
+    "icon": "icon.picnic-table-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.picnic-table-mint",
+        "icon": "icon.picnic-table-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.picnic-table-rose",
+        "icon": "icon.picnic-table-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.picnic-table-butter",
+        "icon": "icon.picnic-table-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "craft-table",
+    "model": "model.craft-table-mint",
+    "icon": "icon.craft-table-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.craft-table-mint",
+        "icon": "icon.craft-table-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.craft-table-rose",
+        "icon": "icon.craft-table-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.craft-table-butter",
+        "icon": "icon.craft-table-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "dining-chair",
+    "model": "model.dining-chair-mint",
+    "icon": "icon.dining-chair-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.dining-chair-mint",
+        "icon": "icon.dining-chair-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.dining-chair-rose",
+        "icon": "icon.dining-chair-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.dining-chair-butter",
+        "icon": "icon.dining-chair-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "reading-chair",
+    "model": "model.reading-chair-mint",
+    "icon": "icon.reading-chair-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.reading-chair-mint",
+        "icon": "icon.reading-chair-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.reading-chair-rose",
+        "icon": "icon.reading-chair-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.reading-chair-butter",
+        "icon": "icon.reading-chair-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "garden-chair",
+    "model": "model.garden-chair-mint",
+    "icon": "icon.garden-chair-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.garden-chair-mint",
+        "icon": "icon.garden-chair-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.garden-chair-rose",
+        "icon": "icon.garden-chair-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.garden-chair-butter",
+        "icon": "icon.garden-chair-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "desk-chair",
+    "model": "model.desk-chair-mint",
+    "icon": "icon.desk-chair-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.desk-chair-mint",
+        "icon": "icon.desk-chair-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.desk-chair-rose",
+        "icon": "icon.desk-chair-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.desk-chair-butter",
+        "icon": "icon.desk-chair-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "cafe-chair",
+    "model": "model.cafe-chair-mint",
+    "icon": "icon.cafe-chair-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.cafe-chair-mint",
+        "icon": "icon.cafe-chair-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.cafe-chair-rose",
+        "icon": "icon.cafe-chair-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.cafe-chair-butter",
+        "icon": "icon.cafe-chair-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "loveseat",
+    "model": "model.loveseat-mint",
+    "icon": "icon.loveseat-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.loveseat-mint",
+        "icon": "icon.loveseat-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.loveseat-rose",
+        "icon": "icon.loveseat-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.loveseat-butter",
+        "icon": "icon.loveseat-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "chaise",
+    "model": "model.chaise-mint",
+    "icon": "icon.chaise-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.chaise-mint",
+        "icon": "icon.chaise-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.chaise-rose",
+        "icon": "icon.chaise-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.chaise-butter",
+        "icon": "icon.chaise-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "settee",
+    "model": "model.settee-mint",
+    "icon": "icon.settee-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.settee-mint",
+        "icon": "icon.settee-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.settee-rose",
+        "icon": "icon.settee-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.settee-butter",
+        "icon": "icon.settee-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "window-seat",
+    "model": "model.window-seat-mint",
+    "icon": "icon.window-seat-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.window-seat-mint",
+        "icon": "icon.window-seat-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.window-seat-rose",
+        "icon": "icon.window-seat-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.window-seat-butter",
+        "icon": "icon.window-seat-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "lounge-seat",
+    "model": "model.lounge-seat-mint",
+    "icon": "icon.lounge-seat-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.lounge-seat-mint",
+        "icon": "icon.lounge-seat-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.lounge-seat-rose",
+        "icon": "icon.lounge-seat-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.lounge-seat-butter",
+        "icon": "icon.lounge-seat-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "sink-unit",
+    "model": "model.sink-unit-mint",
+    "icon": "icon.sink-unit-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.sink-unit-mint",
+        "icon": "icon.sink-unit-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.sink-unit-rose",
+        "icon": "icon.sink-unit-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.sink-unit-butter",
+        "icon": "icon.sink-unit-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "pantry",
+    "model": "model.pantry-mint",
+    "icon": "icon.pantry-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.pantry-mint",
+        "icon": "icon.pantry-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.pantry-rose",
+        "icon": "icon.pantry-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.pantry-butter",
+        "icon": "icon.pantry-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "kitchen-island",
+    "model": "model.kitchen-island-mint",
+    "icon": "icon.kitchen-island-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.kitchen-island-mint",
+        "icon": "icon.kitchen-island-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.kitchen-island-rose",
+        "icon": "icon.kitchen-island-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.kitchen-island-butter",
+        "icon": "icon.kitchen-island-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "dresser",
+    "model": "model.dresser-mint",
+    "icon": "icon.dresser-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.dresser-mint",
+        "icon": "icon.dresser-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.dresser-rose",
+        "icon": "icon.dresser-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.dresser-butter",
+        "icon": "icon.dresser-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "sideboard",
+    "model": "model.sideboard-mint",
+    "icon": "icon.sideboard-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.sideboard-mint",
+        "icon": "icon.sideboard-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.sideboard-rose",
+        "icon": "icon.sideboard-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.sideboard-butter",
+        "icon": "icon.sideboard-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "bookshelf",
+    "model": "model.bookshelf-mint",
+    "icon": "icon.bookshelf-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.bookshelf-mint",
+        "icon": "icon.bookshelf-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.bookshelf-rose",
+        "icon": "icon.bookshelf-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.bookshelf-butter",
+        "icon": "icon.bookshelf-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "dish-rack",
+    "model": "model.dish-rack-mint",
+    "icon": "icon.dish-rack-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.dish-rack-mint",
+        "icon": "icon.dish-rack-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.dish-rack-rose",
+        "icon": "icon.dish-rack-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.dish-rack-butter",
+        "icon": "icon.dish-rack-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "shoe-rack",
+    "model": "model.shoe-rack-mint",
+    "icon": "icon.shoe-rack-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.shoe-rack-mint",
+        "icon": "icon.shoe-rack-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.shoe-rack-rose",
+        "icon": "icon.shoe-rack-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.shoe-rack-butter",
+        "icon": "icon.shoe-rack-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "display-shelf",
+    "model": "model.display-shelf-mint",
+    "icon": "icon.display-shelf-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.display-shelf-mint",
+        "icon": "icon.display-shelf-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.display-shelf-rose",
+        "icon": "icon.display-shelf-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.display-shelf-butter",
+        "icon": "icon.display-shelf-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "wall-hutch",
+    "model": "model.wall-hutch-mint",
+    "icon": "icon.wall-hutch-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.wall-hutch-mint",
+        "icon": "icon.wall-hutch-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.wall-hutch-rose",
+        "icon": "icon.wall-hutch-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.wall-hutch-butter",
+        "icon": "icon.wall-hutch-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "floor-lamp",
+    "model": "model.floor-lamp-mint",
+    "icon": "icon.floor-lamp-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.floor-lamp-mint",
+        "icon": "icon.floor-lamp-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.floor-lamp-rose",
+        "icon": "icon.floor-lamp-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.floor-lamp-butter",
+        "icon": "icon.floor-lamp-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "desk-lamp",
+    "model": "model.desk-lamp-mint",
+    "icon": "icon.desk-lamp-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.desk-lamp-mint",
+        "icon": "icon.desk-lamp-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.desk-lamp-rose",
+        "icon": "icon.desk-lamp-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.desk-lamp-butter",
+        "icon": "icon.desk-lamp-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "reading-light",
+    "model": "model.reading-light-mint",
+    "icon": "icon.reading-light-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.reading-light-mint",
+        "icon": "icon.reading-light-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.reading-light-rose",
+        "icon": "icon.reading-light-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.reading-light-butter",
+        "icon": "icon.reading-light-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "bedside-light",
+    "model": "model.bedside-light-mint",
+    "icon": "icon.bedside-light-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.bedside-light-mint",
+        "icon": "icon.bedside-light-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.bedside-light-rose",
+        "icon": "icon.bedside-light-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.bedside-light-butter",
+        "icon": "icon.bedside-light-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "garden-light",
+    "model": "model.garden-light-mint",
+    "icon": "icon.garden-light-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.garden-light-mint",
+        "icon": "icon.garden-light-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.garden-light-rose",
+        "icon": "icon.garden-light-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.garden-light-butter",
+        "icon": "icon.garden-light-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "fern-pot",
+    "model": "model.fern-pot-mint",
+    "icon": "icon.fern-pot-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.fern-pot-mint",
+        "icon": "icon.fern-pot-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.fern-pot-rose",
+        "icon": "icon.fern-pot-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.fern-pot-butter",
+        "icon": "icon.fern-pot-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "aloe-pot",
+    "model": "model.aloe-pot-mint",
+    "icon": "icon.aloe-pot-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.aloe-pot-mint",
+        "icon": "icon.aloe-pot-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.aloe-pot-rose",
+        "icon": "icon.aloe-pot-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.aloe-pot-butter",
+        "icon": "icon.aloe-pot-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "herb-pot",
+    "model": "model.herb-pot-mint",
+    "icon": "icon.herb-pot-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.herb-pot-mint",
+        "icon": "icon.herb-pot-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.herb-pot-rose",
+        "icon": "icon.herb-pot-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.herb-pot-butter",
+        "icon": "icon.herb-pot-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "palm-pot",
+    "model": "model.palm-pot-mint",
+    "icon": "icon.palm-pot-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.palm-pot-mint",
+        "icon": "icon.palm-pot-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.palm-pot-rose",
+        "icon": "icon.palm-pot-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.palm-pot-butter",
+        "icon": "icon.palm-pot-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "berry-pot",
+    "model": "model.berry-pot-mint",
+    "icon": "icon.berry-pot-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.berry-pot-mint",
+        "icon": "icon.berry-pot-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.berry-pot-rose",
+        "icon": "icon.berry-pot-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.berry-pot-butter",
+        "icon": "icon.berry-pot-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "woven-mat",
+    "model": "model.woven-mat-mint",
+    "icon": "icon.woven-mat-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.woven-mat-mint",
+        "icon": "icon.woven-mat-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.woven-mat-rose",
+        "icon": "icon.woven-mat-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.woven-mat-butter",
+        "icon": "icon.woven-mat-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "hall-runner",
+    "model": "model.hall-runner-mint",
+    "icon": "icon.hall-runner-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.hall-runner-mint",
+        "icon": "icon.hall-runner-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.hall-runner-rose",
+        "icon": "icon.hall-runner-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.hall-runner-butter",
+        "icon": "icon.hall-runner-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "picnic-rug",
+    "model": "model.picnic-rug-mint",
+    "icon": "icon.picnic-rug-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.picnic-rug-mint",
+        "icon": "icon.picnic-rug-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.picnic-rug-rose",
+        "icon": "icon.picnic-rug-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.picnic-rug-butter",
+        "icon": "icon.picnic-rug-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "bath-mat",
+    "model": "model.bath-mat-mint",
+    "icon": "icon.bath-mat-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.bath-mat-mint",
+        "icon": "icon.bath-mat-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.bath-mat-rose",
+        "icon": "icon.bath-mat-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.bath-mat-butter",
+        "icon": "icon.bath-mat-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "play-mat",
+    "model": "model.play-mat-mint",
+    "icon": "icon.play-mat-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.play-mat-mint",
+        "icon": "icon.play-mat-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.play-mat-rose",
+        "icon": "icon.play-mat-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.play-mat-butter",
+        "icon": "icon.play-mat-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "wooden-bird",
+    "model": "model.wooden-bird-mint",
+    "icon": "icon.wooden-bird-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.wooden-bird-mint",
+        "icon": "icon.wooden-bird-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.wooden-bird-rose",
+        "icon": "icon.wooden-bird-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.wooden-bird-butter",
+        "icon": "icon.wooden-bird-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "pull-duck",
+    "model": "model.pull-duck-mint",
+    "icon": "icon.pull-duck-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.pull-duck-mint",
+        "icon": "icon.pull-duck-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.pull-duck-rose",
+        "icon": "icon.pull-duck-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.pull-duck-butter",
+        "icon": "icon.pull-duck-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "toy-train",
+    "model": "model.toy-train-mint",
+    "icon": "icon.toy-train-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.toy-train-mint",
+        "icon": "icon.toy-train-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.toy-train-rose",
+        "icon": "icon.toy-train-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.toy-train-butter",
+        "icon": "icon.toy-train-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "rocking-foal",
+    "model": "model.rocking-foal-mint",
+    "icon": "icon.rocking-foal-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.rocking-foal-mint",
+        "icon": "icon.rocking-foal-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.rocking-foal-rose",
+        "icon": "icon.rocking-foal-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.rocking-foal-butter",
+        "icon": "icon.rocking-foal-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "toy-whale",
+    "model": "model.toy-whale-mint",
+    "icon": "icon.toy-whale-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.toy-whale-mint",
+        "icon": "icon.toy-whale-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.toy-whale-rose",
+        "icon": "icon.toy-whale-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.toy-whale-butter",
+        "icon": "icon.toy-whale-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "pitcher",
+    "model": "model.pitcher-mint",
+    "icon": "icon.pitcher-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.pitcher-mint",
+        "icon": "icon.pitcher-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.pitcher-rose",
+        "icon": "icon.pitcher-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.pitcher-butter",
+        "icon": "icon.pitcher-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "tea-jar",
+    "model": "model.tea-jar-mint",
+    "icon": "icon.tea-jar-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.tea-jar-mint",
+        "icon": "icon.tea-jar-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.tea-jar-rose",
+        "icon": "icon.tea-jar-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.tea-jar-butter",
+        "icon": "icon.tea-jar-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "cookie-jar",
+    "model": "model.cookie-jar-mint",
+    "icon": "icon.cookie-jar-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.cookie-jar-mint",
+        "icon": "icon.cookie-jar-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.cookie-jar-rose",
+        "icon": "icon.cookie-jar-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.cookie-jar-butter",
+        "icon": "icon.cookie-jar-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "vase",
+    "model": "model.vase-mint",
+    "icon": "icon.vase-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.vase-mint",
+        "icon": "icon.vase-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.vase-rose",
+        "icon": "icon.vase-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.vase-butter",
+        "icon": "icon.vase-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "mixing-bowl",
+    "model": "model.mixing-bowl-mint",
+    "icon": "icon.mixing-bowl-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.mixing-bowl-mint",
+        "icon": "icon.mixing-bowl-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.mixing-bowl-rose",
+        "icon": "icon.mixing-bowl-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.mixing-bowl-butter",
+        "icon": "icon.mixing-bowl-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "alarm-clock",
+    "model": "model.alarm-clock-mint",
+    "icon": "icon.alarm-clock-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.alarm-clock-mint",
+        "icon": "icon.alarm-clock-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.alarm-clock-rose",
+        "icon": "icon.alarm-clock-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.alarm-clock-butter",
+        "icon": "icon.alarm-clock-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "mantel-clock",
+    "model": "model.mantel-clock-mint",
+    "icon": "icon.mantel-clock-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.mantel-clock-mint",
+        "icon": "icon.mantel-clock-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.mantel-clock-rose",
+        "icon": "icon.mantel-clock-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.mantel-clock-butter",
+        "icon": "icon.mantel-clock-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "tide-clock",
+    "model": "model.tide-clock-mint",
+    "icon": "icon.tide-clock-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.tide-clock-mint",
+        "icon": "icon.tide-clock-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.tide-clock-rose",
+        "icon": "icon.tide-clock-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.tide-clock-butter",
+        "icon": "icon.tide-clock-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "kitchen-clock",
+    "model": "model.kitchen-clock-mint",
+    "icon": "icon.kitchen-clock-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.kitchen-clock-mint",
+        "icon": "icon.kitchen-clock-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.kitchen-clock-rose",
+        "icon": "icon.kitchen-clock-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.kitchen-clock-butter",
+        "icon": "icon.kitchen-clock-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  },
+  {
+    "id": "desk-clock",
+    "model": "model.desk-clock-mint",
+    "icon": "icon.desk-clock-mint",
+    "sound": "audio.collect.ogg",
+    "variants": [
+      {
+        "color": "mint",
+        "model": "model.desk-clock-mint",
+        "icon": "icon.desk-clock-mint",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "rose",
+        "model": "model.desk-clock-rose",
+        "icon": "icon.desk-clock-rose",
+        "sound": "audio.collect.ogg"
+      },
+      {
+        "color": "butter",
+        "model": "model.desk-clock-butter",
+        "icon": "icon.desk-clock-butter",
+        "sound": "audio.collect.ogg"
+      }
+    ]
+  }
+]

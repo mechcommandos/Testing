@@ -1,0 +1,360 @@
+{
+  "downloadBytes": 912172,
+  "models": 58,
+  "props": 50,
+  "maxPropTriangles": 442,
+  "alienTriangles": 5815,
+  "icons": 20,
+  "atlasSize": 512,
+  "errors": [],
+  "results": [
+    {
+      "id": "alien_miralou",
+      "triangles": 5815,
+      "limit": 6000
+    },
+    {
+      "id": "creature_eclatelle",
+      "triangles": 336,
+      "limit": 800
+    },
+    {
+      "id": "creature_facettille",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "creature_geodoux",
+      "triangles": 474,
+      "limit": 800
+    },
+    {
+      "id": "creature_miroitin",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "creature_prismuse",
+      "triangles": 442,
+      "limit": 800
+    },
+    {
+      "id": "creature_trotteclat",
+      "triangles": 410,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_agate",
+      "triangles": 116,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_arch",
+      "triangles": 158,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_basin",
+      "triangles": 296,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_bloom",
+      "triangles": 356,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_boulder",
+      "triangles": 116,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_bowl",
+      "triangles": 168,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_bridge",
+      "triangles": 442,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_bud",
+      "triangles": 292,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_cairn",
+      "triangles": 116,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_clover",
+      "triangles": 260,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_cluster",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_crown",
+      "triangles": 160,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_curl",
+      "triangles": 356,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_dial",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_fan",
+      "triangles": 160,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_fern",
+      "triangles": 244,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_frond",
+      "triangles": 260,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_geode",
+      "triangles": 158,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_gorge",
+      "triangles": 138,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_grotto",
+      "triangles": 442,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_herbarium",
+      "triangles": 296,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_island",
+      "triangles": 234,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_lantern",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_leaf",
+      "triangles": 120,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_ledge",
+      "triangles": 294,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_lily",
+      "triangles": 212,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_moon",
+      "triangles": 168,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_moss",
+      "triangles": 212,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_pebble",
+      "triangles": 200,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_petal",
+      "triangles": 340,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_plinth",
+      "triangles": 208,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_plume",
+      "triangles": 244,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_pool",
+      "triangles": 168,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_prism",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_reed",
+      "triangles": 388,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_ripple",
+      "triangles": 252,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_rotor",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_shelf",
+      "triangles": 158,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_spire",
+      "triangles": 120,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_split",
+      "triangles": 242,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_spring",
+      "triangles": 170,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_stack",
+      "triangles": 200,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_strata",
+      "triangles": 242,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_tassel",
+      "triangles": 308,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_terrace",
+      "triangles": 252,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_tuft",
+      "triangles": 260,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_twin",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_vein",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_well",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_cristallis_willow",
+      "triangles": 308,
+      "limit": 800
+    },
+    {
+      "id": "terrain_cristallis",
+      "triangles": 800,
+      "limit": 2000
+    }
+  ],
+  "audio": [
+    {
+      "name": "align",
+      "frames": 45952,
+      "loop": false,
+      "decodedLUFS": -16,
+      "boundaryStep": 0.0004
+    },
+    {
+      "name": "cave",
+      "frames": 768000,
+      "loop": true,
+      "decodedLUFS": -15.997,
+      "boundaryStep": 0.00263
+    },
+    {
+      "name": "day",
+      "frames": 768000,
+      "loop": true,
+      "decodedLUFS": -15.996,
+      "boundaryStep": 0
+    },
+    {
+      "name": "leaf",
+      "frames": 45952,
+      "loop": false,
+      "decodedLUFS": -16.022,
+      "boundaryStep": 0.00061
+    },
+    {
+      "name": "night",
+      "frames": 768000,
+      "loop": true,
+      "decodedLUFS": -15.995,
+      "boundaryStep": 0.00214
+    },
+    {
+      "name": "seed",
+      "frames": 45952,
+      "loop": false,
+      "decodedLUFS": -15.992,
+      "boundaryStep": 0.00003
+    },
+    {
+      "name": "turn",
+      "frames": 45952,
+      "loop": false,
+      "decodedLUFS": -16.015,
+      "boundaryStep": 0.00065
+    },
+    {
+      "name": "voice",
+      "frames": 45952,
+      "loop": false,
+      "decodedLUFS": -15.988,
+      "boundaryStep": 0.00026
+    }
+  ]
+}

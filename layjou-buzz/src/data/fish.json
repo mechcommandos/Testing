@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ribbon-fin",
+    "biome": "beach",
+    "minLengthCm": 8,
+    "maxLengthCm": 15,
+    "model": "model.ribbon-fin",
+    "icon": "icon.ribbon-fin",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "pearl-darter",
+    "biome": "beach",
+    "minLengthCm": 10,
+    "maxLengthCm": 18,
+    "model": "model.pearl-darter",
+    "icon": "icon.pearl-darter",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "honey-goby",
+    "biome": "beach",
+    "minLengthCm": 12,
+    "maxLengthCm": 21,
+    "model": "model.honey-goby",
+    "icon": "icon.honey-goby",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "blue-loach",
+    "biome": "beach",
+    "minLengthCm": 14,
+    "maxLengthCm": 24,
+    "model": "model.blue-loach",
+    "icon": "icon.blue-loach",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "coral-skipper",
+    "biome": "beach",
+    "minLengthCm": 16,
+    "maxLengthCm": 27,
+    "model": "model.coral-skipper",
+    "icon": "icon.coral-skipper",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "moon-minnow",
+    "biome": "beach",
+    "minLengthCm": 18,
+    "maxLengthCm": 30,
+    "model": "model.moon-minnow",
+    "icon": "icon.moon-minnow",
+    "sound": "audio.catch.ogg"
+  }
+]

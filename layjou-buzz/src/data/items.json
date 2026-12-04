@@ -1,0 +1,661 @@
+[
+  {
+    "id": "shell",
+    "model": "model.shell",
+    "icon": "icon.shell",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "starfish",
+    "model": "model.starfish",
+    "icon": "icon.starfish",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bucket",
+    "model": "model.bucket",
+    "icon": "icon.bucket",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "lantern",
+    "model": "model.lantern",
+    "icon": "icon.lantern",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "crate",
+    "model": "model.crate",
+    "icon": "icon.crate",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "pebbles",
+    "model": "model.pebbles",
+    "icon": "icon.pebbles",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apricot",
+    "kind": "food",
+    "model": "model.apricot",
+    "icon": "icon.apricot",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apple",
+    "kind": "food",
+    "model": "model.apple",
+    "icon": "icon.apple",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "pear",
+    "kind": "food",
+    "model": "model.pear",
+    "icon": "icon.pear",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "plum",
+    "kind": "food",
+    "model": "model.plum",
+    "icon": "icon.plum",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "melon",
+    "kind": "food",
+    "model": "model.melon",
+    "icon": "icon.melon",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "peach",
+    "kind": "food",
+    "model": "model.peach",
+    "icon": "icon.peach",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "persimmon",
+    "kind": "food",
+    "model": "model.persimmon",
+    "icon": "icon.persimmon",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "lemon",
+    "kind": "food",
+    "model": "model.lemon",
+    "icon": "icon.lemon",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "cherry",
+    "kind": "food",
+    "model": "model.cherry",
+    "icon": "icon.cherry",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "fig",
+    "kind": "food",
+    "model": "model.fig",
+    "icon": "icon.fig",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "turnip",
+    "kind": "food",
+    "model": "model.turnip",
+    "icon": "icon.turnip",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "carrot",
+    "kind": "food",
+    "model": "model.carrot",
+    "icon": "icon.carrot",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "radish",
+    "kind": "food",
+    "model": "model.radish",
+    "icon": "icon.radish",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "beet",
+    "kind": "food",
+    "model": "model.beet",
+    "icon": "icon.beet",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "yam",
+    "kind": "food",
+    "model": "model.yam",
+    "icon": "icon.yam",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "squash",
+    "kind": "food",
+    "model": "model.squash",
+    "icon": "icon.squash",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "pepper",
+    "kind": "food",
+    "model": "model.pepper",
+    "icon": "icon.pepper",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "leek",
+    "kind": "food",
+    "model": "model.leek",
+    "icon": "icon.leek",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "onion",
+    "kind": "food",
+    "model": "model.onion",
+    "icon": "icon.onion",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "garlic",
+    "kind": "food",
+    "model": "model.garlic",
+    "icon": "icon.garlic",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "milk-roll",
+    "kind": "food",
+    "model": "model.milk-roll",
+    "icon": "icon.milk-roll",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "sesame-loaf",
+    "kind": "food",
+    "model": "model.sesame-loaf",
+    "icon": "icon.sesame-loaf",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "rye-bun",
+    "kind": "food",
+    "model": "model.rye-bun",
+    "icon": "icon.rye-bun",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "ginger-biscuit",
+    "kind": "food",
+    "model": "model.ginger-biscuit",
+    "icon": "icon.ginger-biscuit",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "honey-cake",
+    "kind": "food",
+    "model": "model.honey-cake",
+    "icon": "icon.honey-cake",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "oat-cookie",
+    "kind": "food",
+    "model": "model.oat-cookie",
+    "icon": "icon.oat-cookie",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "berry-scone",
+    "kind": "food",
+    "model": "model.berry-scone",
+    "icon": "icon.berry-scone",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apple-tart",
+    "kind": "food",
+    "model": "model.apple-tart",
+    "icon": "icon.apple-tart",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "sweet-bun",
+    "kind": "food",
+    "model": "model.sweet-bun",
+    "icon": "icon.sweet-bun",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "rice-cake",
+    "kind": "food",
+    "model": "model.rice-cake",
+    "icon": "icon.rice-cake",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tomato-soup",
+    "kind": "food",
+    "model": "model.tomato-soup",
+    "icon": "icon.tomato-soup",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "herb-stew",
+    "kind": "food",
+    "model": "model.herb-stew",
+    "icon": "icon.herb-stew",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "peach-compote",
+    "kind": "food",
+    "model": "model.peach-compote",
+    "icon": "icon.peach-compote",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "corn-puree",
+    "kind": "food",
+    "model": "model.corn-puree",
+    "icon": "icon.corn-puree",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "berry-jam",
+    "kind": "food",
+    "model": "model.berry-jam",
+    "icon": "icon.berry-jam",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "pumpkin-soup",
+    "kind": "food",
+    "model": "model.pumpkin-soup",
+    "icon": "icon.pumpkin-soup",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "mint-salad",
+    "kind": "food",
+    "model": "model.mint-salad",
+    "icon": "icon.mint-salad",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "fruit-bowl",
+    "kind": "food",
+    "model": "model.fruit-bowl",
+    "icon": "icon.fruit-bowl",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "noodle-bowl",
+    "kind": "food",
+    "model": "model.noodle-bowl",
+    "icon": "icon.noodle-bowl",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "lavender-cream",
+    "kind": "food",
+    "model": "model.lavender-cream",
+    "icon": "icon.lavender-cream",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "ribbon-fin",
+    "kind": "fish",
+    "model": "model.ribbon-fin",
+    "icon": "icon.ribbon-fin",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "pearl-darter",
+    "kind": "fish",
+    "model": "model.pearl-darter",
+    "icon": "icon.pearl-darter",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "honey-goby",
+    "kind": "fish",
+    "model": "model.honey-goby",
+    "icon": "icon.honey-goby",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "blue-loach",
+    "kind": "fish",
+    "model": "model.blue-loach",
+    "icon": "icon.blue-loach",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "coral-skipper",
+    "kind": "fish",
+    "model": "model.coral-skipper",
+    "icon": "icon.coral-skipper",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "moon-minnow",
+    "kind": "fish",
+    "model": "model.moon-minnow",
+    "icon": "icon.moon-minnow",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "dusk-wing",
+    "kind": "butterfly",
+    "model": "model.dusk-wing",
+    "icon": "icon.dusk-wing",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "lemon-wing",
+    "kind": "butterfly",
+    "model": "model.lemon-wing",
+    "icon": "icon.lemon-wing",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "petal-wing",
+    "kind": "butterfly",
+    "model": "model.petal-wing",
+    "icon": "icon.petal-wing",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "dew-wing",
+    "kind": "butterfly",
+    "model": "model.dew-wing",
+    "icon": "icon.dew-wing",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-rod",
+    "kind": "tool",
+    "model": "model.tool-rod",
+    "icon": "icon.tool-rod",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-net",
+    "kind": "tool",
+    "model": "model.tool-net",
+    "icon": "icon.tool-net",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-shovel",
+    "kind": "tool",
+    "model": "model.tool-shovel",
+    "icon": "icon.tool-shovel",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-watering-can",
+    "kind": "tool",
+    "model": "model.tool-watering-can",
+    "icon": "icon.tool-watering-can",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-axe",
+    "kind": "tool",
+    "model": "model.tool-axe",
+    "icon": "icon.tool-axe",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-leaf-glider",
+    "kind": "tool",
+    "model": "model.tool-leaf-glider",
+    "icon": "icon.tool-leaf-glider",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-workbench",
+    "kind": "tool",
+    "model": "model.tool-workbench",
+    "icon": "icon.tool-workbench",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-oven",
+    "kind": "tool",
+    "model": "model.tool-oven",
+    "icon": "icon.tool-oven",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "tool-saucepan",
+    "kind": "tool",
+    "model": "model.tool-saucepan",
+    "icon": "icon.tool-saucepan",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "cap-1",
+    "kind": "clothes",
+    "model": "model.cap-1",
+    "icon": "icon.cap-1",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "cap-2",
+    "kind": "clothes",
+    "model": "model.cap-2",
+    "icon": "icon.cap-2",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "cap-3",
+    "kind": "clothes",
+    "model": "model.cap-3",
+    "icon": "icon.cap-3",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "cap-4",
+    "kind": "clothes",
+    "model": "model.cap-4",
+    "icon": "icon.cap-4",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "cap-5",
+    "kind": "clothes",
+    "model": "model.cap-5",
+    "icon": "icon.cap-5",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bow-1",
+    "kind": "clothes",
+    "model": "model.bow-1",
+    "icon": "icon.bow-1",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bow-2",
+    "kind": "clothes",
+    "model": "model.bow-2",
+    "icon": "icon.bow-2",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bow-3",
+    "kind": "clothes",
+    "model": "model.bow-3",
+    "icon": "icon.bow-3",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bow-4",
+    "kind": "clothes",
+    "model": "model.bow-4",
+    "icon": "icon.bow-4",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bow-5",
+    "kind": "clothes",
+    "model": "model.bow-5",
+    "icon": "icon.bow-5",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bag-1",
+    "kind": "clothes",
+    "model": "model.bag-1",
+    "icon": "icon.bag-1",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bag-2",
+    "kind": "clothes",
+    "model": "model.bag-2",
+    "icon": "icon.bag-2",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bag-3",
+    "kind": "clothes",
+    "model": "model.bag-3",
+    "icon": "icon.bag-3",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bag-4",
+    "kind": "clothes",
+    "model": "model.bag-4",
+    "icon": "icon.bag-4",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "bag-5",
+    "kind": "clothes",
+    "model": "model.bag-5",
+    "icon": "icon.bag-5",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apron-1",
+    "kind": "clothes",
+    "model": "model.apron-1",
+    "icon": "icon.apron-1",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apron-2",
+    "kind": "clothes",
+    "model": "model.apron-2",
+    "icon": "icon.apron-2",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apron-3",
+    "kind": "clothes",
+    "model": "model.apron-3",
+    "icon": "icon.apron-3",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apron-4",
+    "kind": "clothes",
+    "model": "model.apron-4",
+    "icon": "icon.apron-4",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "apron-5",
+    "kind": "clothes",
+    "model": "model.apron-5",
+    "icon": "icon.apron-5",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "scarf-1",
+    "kind": "clothes",
+    "model": "model.scarf-1",
+    "icon": "icon.scarf-1",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "scarf-2",
+    "kind": "clothes",
+    "model": "model.scarf-2",
+    "icon": "icon.scarf-2",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "scarf-3",
+    "kind": "clothes",
+    "model": "model.scarf-3",
+    "icon": "icon.scarf-3",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "scarf-4",
+    "kind": "clothes",
+    "model": "model.scarf-4",
+    "icon": "icon.scarf-4",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "scarf-5",
+    "kind": "clothes",
+    "model": "model.scarf-5",
+    "icon": "icon.scarf-5",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "slipper-1",
+    "kind": "clothes",
+    "model": "model.slipper-1",
+    "icon": "icon.slipper-1",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "slipper-2",
+    "kind": "clothes",
+    "model": "model.slipper-2",
+    "icon": "icon.slipper-2",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "slipper-3",
+    "kind": "clothes",
+    "model": "model.slipper-3",
+    "icon": "icon.slipper-3",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "slipper-4",
+    "kind": "clothes",
+    "model": "model.slipper-4",
+    "icon": "icon.slipper-4",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "slipper-5",
+    "kind": "clothes",
+    "model": "model.slipper-5",
+    "icon": "icon.slipper-5",
+    "sound": "audio.collect.ogg"
+  }
+]

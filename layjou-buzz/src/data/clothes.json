@@ -1,0 +1,392 @@
+[
+  {
+    "id": "cap-1",
+    "socket": "head",
+    "offset": [
+      0,
+      0.56,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.cap-1",
+    "icon": "icon.cap-1",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "cap-2",
+    "socket": "head",
+    "offset": [
+      0,
+      0.56,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.cap-2",
+    "icon": "icon.cap-2",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "cap-3",
+    "socket": "head",
+    "offset": [
+      0,
+      0.56,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.cap-3",
+    "icon": "icon.cap-3",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "cap-4",
+    "socket": "head",
+    "offset": [
+      0,
+      0.56,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.cap-4",
+    "icon": "icon.cap-4",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "cap-5",
+    "socket": "head",
+    "offset": [
+      0,
+      0.56,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.cap-5",
+    "icon": "icon.cap-5",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bow-1",
+    "socket": "head",
+    "offset": [
+      0.25,
+      0.48,
+      0.15
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bow-1",
+    "icon": "icon.bow-1",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bow-2",
+    "socket": "head",
+    "offset": [
+      0.25,
+      0.48,
+      0.15
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bow-2",
+    "icon": "icon.bow-2",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bow-3",
+    "socket": "head",
+    "offset": [
+      0.25,
+      0.48,
+      0.15
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bow-3",
+    "icon": "icon.bow-3",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bow-4",
+    "socket": "head",
+    "offset": [
+      0.25,
+      0.48,
+      0.15
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bow-4",
+    "icon": "icon.bow-4",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bow-5",
+    "socket": "head",
+    "offset": [
+      0.25,
+      0.48,
+      0.15
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bow-5",
+    "icon": "icon.bow-5",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bag-1",
+    "socket": "body",
+    "offset": [
+      0.26,
+      0.19,
+      0.1
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bag-1",
+    "icon": "icon.bag-1",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bag-2",
+    "socket": "body",
+    "offset": [
+      0.26,
+      0.19,
+      0.1
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bag-2",
+    "icon": "icon.bag-2",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bag-3",
+    "socket": "body",
+    "offset": [
+      0.26,
+      0.19,
+      0.1
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bag-3",
+    "icon": "icon.bag-3",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bag-4",
+    "socket": "body",
+    "offset": [
+      0.26,
+      0.19,
+      0.1
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bag-4",
+    "icon": "icon.bag-4",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "bag-5",
+    "socket": "body",
+    "offset": [
+      0.26,
+      0.19,
+      0.1
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.bag-5",
+    "icon": "icon.bag-5",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "apron-1",
+    "socket": "body",
+    "offset": [
+      0,
+      0.12,
+      0.23
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.apron-1",
+    "icon": "icon.apron-1",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "apron-2",
+    "socket": "body",
+    "offset": [
+      0,
+      0.12,
+      0.23
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.apron-2",
+    "icon": "icon.apron-2",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "apron-3",
+    "socket": "body",
+    "offset": [
+      0,
+      0.12,
+      0.23
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.apron-3",
+    "icon": "icon.apron-3",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "apron-4",
+    "socket": "body",
+    "offset": [
+      0,
+      0.12,
+      0.23
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.apron-4",
+    "icon": "icon.apron-4",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "apron-5",
+    "socket": "body",
+    "offset": [
+      0,
+      0.12,
+      0.23
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.apron-5",
+    "icon": "icon.apron-5",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "scarf-1",
+    "socket": "body",
+    "offset": [
+      0,
+      0.48,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.scarf-1",
+    "icon": "icon.scarf-1",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "scarf-2",
+    "socket": "body",
+    "offset": [
+      0,
+      0.48,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.scarf-2",
+    "icon": "icon.scarf-2",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "scarf-3",
+    "socket": "body",
+    "offset": [
+      0,
+      0.48,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.scarf-3",
+    "icon": "icon.scarf-3",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "scarf-4",
+    "socket": "body",
+    "offset": [
+      0,
+      0.48,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.scarf-4",
+    "icon": "icon.scarf-4",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "scarf-5",
+    "socket": "body",
+    "offset": [
+      0,
+      0.48,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.scarf-5",
+    "icon": "icon.scarf-5",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "slipper-1",
+    "socket": "leg-left",
+    "offset": [
+      0,
+      -0.3,
+      0.04
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.slipper-1",
+    "icon": "icon.slipper-1",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "slipper-2",
+    "socket": "leg-left",
+    "offset": [
+      0,
+      -0.3,
+      0.04
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.slipper-2",
+    "icon": "icon.slipper-2",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "slipper-3",
+    "socket": "leg-left",
+    "offset": [
+      0,
+      -0.3,
+      0.04
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.slipper-3",
+    "icon": "icon.slipper-3",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "slipper-4",
+    "socket": "leg-left",
+    "offset": [
+      0,
+      -0.3,
+      0.04
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.slipper-4",
+    "icon": "icon.slipper-4",
+    "sound": "audio.equip.ogg"
+  },
+  {
+    "id": "slipper-5",
+    "socket": "leg-left",
+    "offset": [
+      0,
+      -0.3,
+      0.04
+    ],
+    "dyeAttribute": "COLOR_0",
+    "model": "model.slipper-5",
+    "icon": "icon.slipper-5",
+    "sound": "audio.equip.ogg"
+  }
+]

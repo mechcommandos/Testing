@@ -1,0 +1,951 @@
+{
+  "planets": [
+    {
+      "id": "planet_cristallis",
+      "name": "Cristallis",
+      "palette": [
+        "lavender",
+        "plum",
+        "foam",
+        "aqua",
+        "sky",
+        "ink"
+      ],
+      "zone": "zone_cristallis",
+      "requiresEvent": "event_space_first_seed"
+    }
+  ],
+  "aliens": [
+    {
+      "id": "npc_miralou",
+      "name": "Miralou",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice",
+      "dialogue": "line_miralou_0",
+      "favoriteGifts": [
+        "item_cristallis_prism"
+      ],
+      "quest": "quest_cristallis_herbarium"
+    }
+  ],
+  "creatures": [
+    {
+      "id": "species_trotteclat",
+      "name": "Trottéclat",
+      "kind": "fauna",
+      "planet": "planet_cristallis",
+      "rarity": "common",
+      "time": "morning",
+      "model": "creature_trotteclat",
+      "icon": "icon_cristallis_creature_trotteclat"
+    },
+    {
+      "id": "species_prismuse",
+      "name": "Prismuse",
+      "kind": "fauna",
+      "planet": "planet_cristallis",
+      "rarity": "uncommon",
+      "time": "evening",
+      "model": "creature_prismuse",
+      "icon": "icon_cristallis_creature_prismuse"
+    },
+    {
+      "id": "species_geodoux",
+      "name": "Géodoux",
+      "kind": "fauna",
+      "planet": "planet_cristallis",
+      "rarity": "rare",
+      "time": "night",
+      "model": "creature_geodoux",
+      "icon": "icon_cristallis_creature_geodoux"
+    },
+    {
+      "id": "species_miroitin",
+      "name": "Miroitin",
+      "kind": "fish",
+      "planet": "planet_cristallis",
+      "rarity": "uncommon",
+      "time": "morning",
+      "model": "creature_miroitin",
+      "icon": "icon_cristallis_creature_miroitin"
+    },
+    {
+      "id": "species_facettille",
+      "name": "Facettille",
+      "kind": "insect",
+      "planet": "planet_cristallis",
+      "rarity": "common",
+      "time": "afternoon",
+      "model": "creature_facettille",
+      "icon": "icon_cristallis_creature_facettille"
+    },
+    {
+      "id": "species_eclatelle",
+      "name": "Éclatelle",
+      "kind": "insect",
+      "planet": "planet_cristallis",
+      "rarity": "rare",
+      "time": "night",
+      "model": "creature_eclatelle",
+      "icon": "icon_cristallis_creature_eclatelle"
+    }
+  ],
+  "items": [
+    {
+      "id": "item_cristallis_prism",
+      "model": "prop_space_cristallis_prism",
+      "icon": "icon_cristallis_prop_space_cristallis_prism",
+      "sound": "audio_cristallis_align"
+    },
+    {
+      "id": "item_cristallis_seed",
+      "model": "prop_space_cristallis_bud",
+      "icon": "icon_cristallis_prop_space_cristallis_bud",
+      "sound": "audio_cristallis_seed"
+    },
+    {
+      "id": "item_cristallis_shard",
+      "model": "prop_space_cristallis_vein",
+      "icon": "icon_cristallis_prop_space_cristallis_vein",
+      "sound": "audio_cristallis_turn"
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest_cristallis_herbarium",
+      "giver": "npc_miralou",
+      "item": "item_cristallis_prism",
+      "quantity": 1,
+      "reward": "item_cristallis_seed",
+      "steps": [
+        {
+          "action": "clear",
+          "model": "prop_space_cristallis_well"
+        },
+        {
+          "action": "align",
+          "puzzle": "puzzle_cristallis_light"
+        },
+        {
+          "action": "illuminate",
+          "model": "prop_space_cristallis_herbarium"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe_cristallis_prism",
+      "inputs": [
+        {
+          "item": "item_space_dew",
+          "count": 1
+        },
+        {
+          "item": "item_cristallis_shard",
+          "count": 2
+        }
+      ],
+      "result": "item_cristallis_prism"
+    }
+  ],
+  "events": [
+    {
+      "id": "event_cristallis_seed",
+      "quest": "quest_cristallis_herbarium",
+      "action": "plant",
+      "item": "item_cristallis_seed"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "puzzle_cristallis_light",
+      "input": "tap_to_rotate",
+      "turnDegrees": 90,
+      "repeatable": true,
+      "mirrors": [
+        {
+          "model": "prop_space_cristallis_rotor",
+          "position": [
+            -2,
+            0.285,
+            1
+          ],
+          "yaw": 0,
+          "shape": "moon",
+          "initial": 0,
+          "target": 1,
+          "receiver": "prop_space_cristallis_moon"
+        },
+        {
+          "model": "prop_space_cristallis_dial",
+          "position": [
+            2,
+            0.398,
+            1
+          ],
+          "yaw": 0,
+          "shape": "leaf",
+          "initial": 1,
+          "target": 3,
+          "receiver": "prop_space_cristallis_leaf"
+        }
+      ],
+      "onTurn": "audio_cristallis_turn",
+      "onMatch": "audio_cristallis_align",
+      "reward": "item_cristallis_seed"
+    }
+  ],
+  "zones/cristallis": {
+    "id": "zone_cristallis",
+    "planet": "planet_cristallis",
+    "terrain": "terrain_cristallis",
+    "props": [
+      {
+        "model": "prop_space_cristallis_bowl",
+        "position": [
+          5.8,
+          0.201,
+          0
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_spring",
+        "position": [
+          -4.88,
+          0.3,
+          4.47
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_terrace",
+        "position": [
+          0.65,
+          0.452,
+          -7.41
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_ledge",
+        "position": [
+          5.03,
+          0.371,
+          6.56
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_gorge",
+        "position": [
+          -8.94,
+          0.176,
+          -1.58
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_bridge",
+        "position": [
+          4,
+          0.352,
+          -4
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_ripple",
+        "position": [
+          -1.51,
+          0.038,
+          5.6
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_island",
+        "position": [
+          -3.05,
+          0.482,
+          -5.87
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_pool",
+        "position": [
+          6.99,
+          0.273,
+          2.55
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_grotto",
+        "position": [
+          0,
+          0.438,
+          -8
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_agate",
+        "position": [
+          3.85,
+          0.549,
+          -8.22
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_geode",
+        "position": [
+          2.96,
+          0.116,
+          9.45
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_pebble",
+        "position": [
+          -5.02,
+          0.423,
+          -2.91
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_split",
+        "position": [
+          6.47,
+          0.25,
+          -1.42
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_boulder",
+        "position": [
+          -4.28,
+          0.328,
+          6.09
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_shelf",
+        "position": [
+          -1.06,
+          0.384,
+          -8.19
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_stack",
+        "position": [
+          6.94,
+          0.488,
+          5.85
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_strata",
+        "position": [
+          -9.89,
+          0.43,
+          0.41
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_cairn",
+        "position": [
+          4.11,
+          0.36,
+          -4.09
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_arch",
+        "position": [
+          -0.31,
+          0.018,
+          6.61
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_prism",
+        "position": [
+          -4.77,
+          0.508,
+          -5.71
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_fan",
+        "position": [
+          8.19,
+          0.251,
+          1.1
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_vein",
+        "position": [
+          -7.45,
+          0.525,
+          5.19
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_cluster",
+        "position": [
+          2.17,
+          0.556,
+          -9.66
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_spire",
+        "position": [
+          2.88,
+          0.245,
+          5.03
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_twin",
+        "position": [
+          -6.31,
+          0.24,
+          -2.01
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_crown",
+        "position": [
+          6.75,
+          0.359,
+          -3.12
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_lantern",
+        "position": [
+          -3.19,
+          0.313,
+          7.62
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_fern",
+        "position": [
+          -3.07,
+          0.314,
+          -8.54
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_frond",
+        "position": [
+          8.76,
+          0.379,
+          4.6
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_willow",
+        "position": [
+          -5.61,
+          0.213,
+          1.48
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_reed",
+        "position": [
+          3.58,
+          0.458,
+          -5.57
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_moss",
+        "position": [
+          1.26,
+          0.022,
+          7.33
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_clover",
+        "position": [
+          -6.53,
+          0.397,
+          -5.06
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_petal",
+        "position": [
+          9.05,
+          0.355,
+          -0.75
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_curl",
+        "position": [
+          -6.72,
+          0.431,
+          7.27
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_lily",
+        "position": [
+          0.03,
+          0.4,
+          -5.8
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_bud",
+        "position": [
+          4.45,
+          0.381,
+          4.9
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_tassel",
+        "position": [
+          -7.41,
+          0.196,
+          -0.69
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_bloom",
+        "position": [
+          6.58,
+          0.428,
+          -4.99
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_plume",
+        "position": [
+          -1.62,
+          0.293,
+          8.93
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_tuft",
+        "position": [
+          -5.27,
+          0.353,
+          -8.38
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_well",
+        "position": [
+          0,
+          0.4,
+          -6
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_moon",
+        "position": [
+          -3,
+          0.1,
+          3
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_leaf",
+        "position": [
+          3,
+          0.36,
+          3
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_basin",
+        "position": [
+          3.12,
+          0.112,
+          7.65
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_rotor",
+        "position": [
+          -2,
+          0.285,
+          1
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_plinth",
+        "position": [
+          9.46,
+          0.349,
+          -2.92
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_dial",
+        "position": [
+          2,
+          0.398,
+          1
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_cristallis_herbarium",
+        "position": [
+          0,
+          0.024,
+          5
+        ],
+        "yaw": 0
+      }
+    ],
+    "atlas": "texture_cristallis_atlas",
+    "heightmap": "texture_cristallis_height",
+    "splat": "texture_cristallis_splat",
+    "splatChannels": [
+      "chalk",
+      "stone",
+      "moss",
+      "crystal"
+    ],
+    "sky": "texture_cristallis_sky",
+    "skyEffect": "planet_sky",
+    "particle": "texture_cristallis_glint",
+    "music": "audio_cristallis_day",
+    "nightMusic": "audio_cristallis_night",
+    "ambience": "audio_cristallis_cave",
+    "materialOverrides": [
+      {
+        "model": "prop_space_cristallis_prism",
+        "effect": "crystal"
+      },
+      {
+        "model": "prop_space_cristallis_fan",
+        "effect": "crystal"
+      },
+      {
+        "model": "prop_space_cristallis_vein",
+        "effect": "crystal"
+      },
+      {
+        "model": "prop_space_cristallis_cluster",
+        "effect": "crystal"
+      },
+      {
+        "model": "prop_space_cristallis_spire",
+        "effect": "crystal"
+      },
+      {
+        "model": "prop_space_cristallis_twin",
+        "effect": "crystal"
+      },
+      {
+        "model": "prop_space_cristallis_crown",
+        "effect": "crystal"
+      },
+      {
+        "model": "prop_space_cristallis_lantern",
+        "effect": "crystal"
+      }
+    ],
+    "visitors": [
+      "npc_miralou"
+    ],
+    "wildlife": [
+      "species_trotteclat",
+      "species_prismuse",
+      "species_geodoux",
+      "species_miroitin",
+      "species_facettille",
+      "species_eclatelle"
+    ],
+    "puzzle": "puzzle_cristallis_light",
+    "map": "texture_cristallis_map",
+    "characters": [
+      {
+        "speaker": "npc_miralou",
+        "model": "alien_miralou",
+        "position": [
+          1.4,
+          0.177,
+          4.2
+        ],
+        "yaw": 0
+      }
+    ]
+  },
+  "dialogues/fr": [
+    {
+      "id": "line_miralou_0",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "Tu vois ma petite feuille ?",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_1",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "La lumière entre ici.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_2",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "Regarde le dessin sur la pierre.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_3",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "On essaie ensemble ?",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_4",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "Le reflet a bougé !",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_5",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "Encore un petit tour.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_6",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "La lune retrouve sa place.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_7",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "Cette feuille ressemble à la tienne.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_8",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "Mon herbier est tout éclairé.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_9",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "Une graine pour ta serre.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_10",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "Ta visite fait chanter le verre.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_11",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "Reviens écouter avec moi.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    }
+  ],
+  "dialogues/en": [
+    {
+      "id": "line_miralou_0",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "Can you see my little leaf?",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_1",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "The light comes in here.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_2",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "Look at the shape on the stone.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_3",
+      "friendshipLevel": 0,
+      "speaker": "npc_miralou",
+      "text": "Shall we try together?",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_4",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "The reflection moved!",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_5",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "One more little turn.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_6",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "The moon is back in place.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_7",
+      "friendshipLevel": 1,
+      "speaker": "npc_miralou",
+      "text": "This leaf looks like yours.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_8",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "My leaf book is full of light.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_9",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "A seed for your greenhouse.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_10",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "Your visit makes the glass sing.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    },
+    {
+      "id": "line_miralou_11",
+      "friendshipLevel": 2,
+      "speaker": "npc_miralou",
+      "text": "Come back and listen with me.",
+      "model": "alien_miralou",
+      "icon": "icon_cristallis_alien_miralou",
+      "sound": "audio_cristallis_voice"
+    }
+  ]
+}

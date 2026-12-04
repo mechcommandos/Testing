@@ -1,0 +1,945 @@
+{
+  "version": 1,
+  "base": "/assets/",
+  "initialZone": "planet_pastelia",
+  "zones": {
+    "planet_pastelia": [
+      "catalog_space_pastelia"
+    ]
+  },
+  "assets": [
+    {
+      "id": "audio_space_bulbine",
+      "path": "buzz/audio/bulbine.ogg",
+      "type": "audio",
+      "planet": "planet_pastelia",
+      "sha256": "819ec11b12d8f1635eb768863b0944d30e598157a457fae79b12ca21f2e31cfd",
+      "bytes": 5407,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_space_collect",
+      "path": "buzz/audio/collect.ogg",
+      "type": "audio",
+      "planet": "planet_pastelia",
+      "sha256": "d838e549c3f3a3bd00112222a16ca5718e7572aeafac782bf2fa5d9cbb80e9b6",
+      "bytes": 5926,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_space_dew",
+      "path": "buzz/audio/dew.ogg",
+      "type": "audio",
+      "planet": "planet_pastelia",
+      "sha256": "c78d58978db8e06e5d32cd892420fbac1c9f3594fbabb85ac33e57b293f157ec",
+      "bytes": 5496,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_space_ignition",
+      "path": "buzz/audio/ignition.ogg",
+      "type": "audio",
+      "planet": "planet_pastelia",
+      "sha256": "c82ba568d41ac79032622233e82ae0937fc2ebde6690bdc4e895d036fe516e84",
+      "bytes": 5925,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_space_prairie",
+      "path": "buzz/audio/prairie.ogg",
+      "type": "audio",
+      "planet": "planet_pastelia",
+      "sha256": "1ec4b1d9ac3fd8cac72067db319817bd7cb1cbdb9f8ecb426e1f0a85f80f5a34",
+      "bytes": 44829,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_space_tournelle",
+      "path": "buzz/audio/tournelle.ogg",
+      "type": "audio",
+      "planet": "planet_pastelia",
+      "sha256": "6b79da1e600e12bb1f820a5e54f559fdd6516a0c719f5440c86b9d304bbaaad0",
+      "bytes": 5722,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "alien_bulbine",
+      "path": "buzz/models/alien_bulbine.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "2e6d58487549aeec76d909a45985f357f14a22dfeb94d7a436afbca098469e95",
+      "bytes": 55388,
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "alien_tournelle",
+      "path": "buzz/models/alien_tournelle.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "568f3e3ae61fce45ff078d48a2a2c6e00e54d7894ebc13328ed777b0eae124f2",
+      "bytes": 56468,
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_arch",
+      "path": "buzz/models/prop_space_arch.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "32e8a5b04dee6d20966fa981e98039a8b6e2440789b2de1457783e8e3f1eb906",
+      "bytes": 3244,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_basin",
+      "path": "buzz/models/prop_space_basin.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "d9e54355110d6ad7a30a0e4bbbf4bc62b209a03ab708ed72e9e63a1907a0415f",
+      "bytes": 7392,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_bell",
+      "path": "buzz/models/prop_space_bell.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "0aadf00d3c3703272e497c5b3720d420769f766756a9edeb39dc70da2c316395",
+      "bytes": 3652,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_bench",
+      "path": "buzz/models/prop_space_bench.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "836903ce994ef7b61f6e501ddab520efa62a1bb72336a9eaf2bfdeb8b7adc4bc",
+      "bytes": 3660,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_bloom",
+      "path": "buzz/models/prop_space_bloom.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "a25aa820eaa1f736f680552dbdd46437fffdc8434af2bae6eb6b704216f5ef9d",
+      "bytes": 2972,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_boulder",
+      "path": "buzz/models/prop_space_boulder.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "4b239f57f6e9e534613956467b00be7434313a33973ecdeccee48e07c0ba555e",
+      "bytes": 2880,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_bouquet",
+      "path": "buzz/models/prop_space_bouquet.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "d2a8bba0d40fbc3ad98b8eb7c5f26e2bb0a440afcd5c3fd20ffa0e280fbdee3a",
+      "bytes": 3616,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_bud",
+      "path": "buzz/models/prop_space_bud.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "96ff935ddac49a538e795d49b2c9924b69ba5c48d54582acabe1b118a9290418",
+      "bytes": 4248,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cairn",
+      "path": "buzz/models/prop_space_cairn.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "d03fbcaa3dceec6121053dd431f71d48406b1d953a9328deae5c849a7debbd4c",
+      "bytes": 2608,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cap",
+      "path": "buzz/models/prop_space_cap.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "f9f388ce6317799073c717fcd6ba8e6c055a71c710b8fb067b9ff64d3325a2ca",
+      "bytes": 3312,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_channel",
+      "path": "buzz/models/prop_space_channel.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "8ee9dda29dc945b42ac90295a27c91446d8d6b0ca32490797231edb323e5cdd2",
+      "bytes": 4716,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cistern",
+      "path": "buzz/models/prop_space_cistern.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "b051ffb9dcfdf778a284058b9198d48d7b2ac551a495b2ca93b46484bcd37ff2",
+      "bytes": 4900,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_clover",
+      "path": "buzz/models/prop_space_clover.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "2762315e8020fe010cf8325aa4e56e18ea8a9c338b8648e31b741fc4792ce324",
+      "bytes": 3884,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cluster",
+      "path": "buzz/models/prop_space_cluster.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "93b2d702ca5caac188d412b970d1e0136fcc052ec332faec023ca5c2928cc3a2",
+      "bytes": 5380,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_column",
+      "path": "buzz/models/prop_space_column.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "333b1d0135e0e7b2278135b68536899eccf8e6acadcc6c0ac7057a2bc9c3492b",
+      "bytes": 2284,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_crater",
+      "path": "buzz/models/prop_space_crater.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "c5a627cdb39730e6d3d6daf3342b97c119f8c78f410be9b22b14840bcf1d452d",
+      "bytes": 5688,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_crown",
+      "path": "buzz/models/prop_space_crown.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "1f127b92d8eeea86f89a6448ceda3ca21943d73250899c5c336d6b104c353875",
+      "bytes": 3472,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_dewpool",
+      "path": "buzz/models/prop_space_dewpool.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "4e2f15bb00fd2d864c52b013147f859da2100df9c173eeb4c0988da3992a7e8b",
+      "bytes": 2984,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_dial",
+      "path": "buzz/models/prop_space_dial.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "2e10fccb10adf6aac812fa4459b90d8de19fe4154a33bda31d80f9b4ee8c3d00",
+      "bytes": 4668,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_fan",
+      "path": "buzz/models/prop_space_fan.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "cd167d25e5a348a4fab6952af5787c382c0b1422474f2ddb243718d5b3a231ff",
+      "bytes": 4148,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_fanleaf",
+      "path": "buzz/models/prop_space_fanleaf.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "bdeb5d91b0e16307d7a3240a685a0773907158543d33fb9589cb183f9c023de5",
+      "bytes": 3568,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_fern",
+      "path": "buzz/models/prop_space_fern.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "5e2352f62b8af58206676d4be2ed7b94bdb1e5287dbe90370485ba75fd6c7ccd",
+      "bytes": 3820,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_frond",
+      "path": "buzz/models/prop_space_frond.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "014573d3d6398bc1bf66e88adcbf6e7bfd08c745ab941dc47fde8a4176c07b04",
+      "bytes": 3340,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_gate",
+      "path": "buzz/models/prop_space_gate.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "29b1f9005413b0623b2534e3e1b11606f8b630a5ed88c256189e6cfabacd6915",
+      "bytes": 2756,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_hill",
+      "path": "buzz/models/prop_space_hill.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "34397050e2b88487358999bc2d8482f7516df00b3bd7b7a134619f2d3b7db887",
+      "bytes": 2516,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_islet",
+      "path": "buzz/models/prop_space_islet.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "ab64c6f4867497e78589a94476cd00b0e9b2a64515afdae984cf38fa213214dd",
+      "bytes": 7492,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_lamella",
+      "path": "buzz/models/prop_space_lamella.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "f74b90b3964e23afba8f092f4ed19491969febdd7df1f19861b9d4f59b7ceb8a",
+      "bytes": 2996,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_lantern",
+      "path": "buzz/models/prop_space_lantern.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "6b1974efc4b0f3c60d259052053625e4c431f1ea59cf1b6752615542a0ffb744",
+      "bytes": 3308,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_marker",
+      "path": "buzz/models/prop_space_marker.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "1c6ee55ed84a86cdaf164ff4437915424e7af86d25ef4eedf1a515e753e3c2bb",
+      "bytes": 2820,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_moonstone",
+      "path": "buzz/models/prop_space_moonstone.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "289ceecb96bacaaef66bef925f291fdb31155b228cc9fa4d2dc1af209abc1e5b",
+      "bytes": 2384,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nest",
+      "path": "buzz/models/prop_space_nest.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "2eaf14991be124f8e58d5cc6c9c2597f3a1b096cea79d4be282650b8939129f3",
+      "bytes": 2324,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_pebble",
+      "path": "buzz/models/prop_space_pebble.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "5e3d4731bca2f4eb823f0bc5e7082faebac5ef6dd32a5643594245b0df62c299",
+      "bytes": 2088,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_prism",
+      "path": "buzz/models/prop_space_prism.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "3a0ae127958a90bc3dadb7adfe2e0f25f68e6e10ea81508651c5e93c833dd525",
+      "bytes": 3204,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_reed",
+      "path": "buzz/models/prop_space_reed.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "e0755246677db0eb906b37b7e7a66356dd65d02915fe56e536939cd42e00c5ca",
+      "bytes": 3112,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ridge",
+      "path": "buzz/models/prop_space_ridge.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "2389af3892fea19e1ded18d392701a515580f75614e744f3b40642d98ca13483",
+      "bytes": 7340,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ripple",
+      "path": "buzz/models/prop_space_ripple.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "46ec306bedd2cbf2ad59f158a350624cc237d3c38cdcd8dba6bfc83192447bd6",
+      "bytes": 2376,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_rosette",
+      "path": "buzz/models/prop_space_rosette.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "4dc64b20f9b3c27c97ba80b94e7040a80fd907274c3b7467c4f05f0327c9b778",
+      "bytes": 4180,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_shelf",
+      "path": "buzz/models/prop_space_shelf.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "09ad9bc398ac8da2dc37ef404d3d0a2e6d18398982a8bfc55ba2a698eb487e40",
+      "bytes": 2876,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_spire",
+      "path": "buzz/models/prop_space_spire.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "c83a8dd926318c0a0d7bb628ee90ce3dc316db4962086c25912a9779c1d3cd7c",
+      "bytes": 5152,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_split",
+      "path": "buzz/models/prop_space_split.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "0a821c2e6cc1d293f45d774f01ba09ff6a346e54eeb094184b3ba1a729c6550e",
+      "bytes": 2096,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_spore",
+      "path": "buzz/models/prop_space_spore.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "58064ddc25cf115486765093526b6564e0959b23ee301219dc1667983749a1cc",
+      "bytes": 3380,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_spring",
+      "path": "buzz/models/prop_space_spring.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "13153829648dea6a231d5d9aa3f2285b1cc209b58de06f14b9ef1d1e2b40d3d8",
+      "bytes": 2548,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_sprout",
+      "path": "buzz/models/prop_space_sprout.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "161408d8d490329efe4cf576d5d3af889eebb090d5d0972f1a1afaa7272aa620",
+      "bytes": 4056,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_stack",
+      "path": "buzz/models/prop_space_stack.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "bd23b12abf60a353b4ed88e450598feeb060e78a2d63c5d28b6591c830f32136",
+      "bytes": 2368,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_stair",
+      "path": "buzz/models/prop_space_stair.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "14e15d314031a9e4245dae835760937b6534f2de70af1651e67de4e854b5c611",
+      "bytes": 3196,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_stepping",
+      "path": "buzz/models/prop_space_stepping.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "884c51946dadb6a43c70b70068d241ef4b7f5d6af2b831f9adaedd421730ea05",
+      "bytes": 3332,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_terrace",
+      "path": "buzz/models/prop_space_terrace.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "9d8ab127e1888d959b42f3d5533e3d56e205514c7b9670d93db59e74d55b2324",
+      "bytes": 3312,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_twin",
+      "path": "buzz/models/prop_space_twin.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "e5132146710620d84d9d05d88b4387b1617e6786e3a128dee11de76cfdb7fade",
+      "bytes": 4744,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_vein",
+      "path": "buzz/models/prop_space_vein.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "8b96dd47ff6905de79c38c6b9ba2da932b08569619064a4fef4bd136df7a5dd6",
+      "bytes": 2104,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_wand",
+      "path": "buzz/models/prop_space_wand.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "0c47f54bbf46fb3f3c98371b60028165d13847abe6c59d314c08079fd78e912a",
+      "bytes": 4340,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "ride_wheel_dormant",
+      "path": "buzz/models/ride_wheel_dormant.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "10da3d85aabe1fec511fe61d1528476403be0071a34c399659b8f66fea85908e",
+      "bytes": 8204,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "ride_wheel_restored",
+      "path": "buzz/models/ride_wheel_restored.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "d5b16c1316306dd6dcb4827d00ae26e5721420e61d04c6f7a87c75caa1cb63f1",
+      "bytes": 9228,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "ship_console",
+      "path": "buzz/models/ship_console.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "4ba67745dae870baaa9381683a2744eb6eba2d0f2302e870403fceb860bdd8fd",
+      "bytes": 3724,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "ship_dormant",
+      "path": "buzz/models/ship_dormant.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "6909cdf75591683aa72060a6128d29ac64d6e304a20a4796a6b705f6e9707b9c",
+      "bytes": 10104,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "ship_interior",
+      "path": "buzz/models/ship_interior.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "f40a286eaeee8f43209d01f29c6da73f9ac2faf17a432170338720c01afbbb4c",
+      "bytes": 4212,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "ship_restored",
+      "path": "buzz/models/ship_restored.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "02bb7aa66ce68b2a29370d2a9b6421b113276744d775ee12354d21d401d489a4",
+      "bytes": 10080,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "terrain_pastelia",
+      "path": "buzz/models/terrain_pastelia.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "d9cea1f60e14464070e101a0c7ca1625bc4916ff95440c36061dee488f5743be",
+      "bytes": 10936,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "wear_space_helmet",
+      "path": "buzz/models/wear_space_helmet.glb",
+      "type": "model",
+      "planet": "planet_pastelia",
+      "sha256": "b5ff97532843643201a5b6549b600d22285cb3c12e8e80a75e95930c7e3c0908",
+      "bytes": 8180,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "texture_space_dew_glow",
+      "path": "buzz/textures/dew-glow.png",
+      "type": "texture",
+      "planet": "planet_pastelia",
+      "sha256": "fbd521c166e260a2d50a46ce5be5c0892e76dfc9c997de0d045408aa1737c12e",
+      "bytes": 1649,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_space_pastelia_atlas",
+      "path": "buzz/textures/pastelia-atlas.png",
+      "type": "texture",
+      "planet": "planet_pastelia",
+      "sha256": "d55befda1c8f1281651ea7d343923d40819b5e1e4093ff6cf4dc77ed93ca7160",
+      "bytes": 77893,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_space_pastelia_height",
+      "path": "buzz/textures/pastelia-height.png",
+      "type": "texture",
+      "planet": "planet_pastelia",
+      "sha256": "ef76d5a3a1e81f9a5fd2186962af62c95361490a95340755fdea919e6727ee8a",
+      "bytes": 126138,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_space_pastelia_sky",
+      "path": "buzz/textures/pastelia-sky.png",
+      "type": "texture",
+      "planet": "planet_pastelia",
+      "sha256": "cfea6e63bcf084820c60d121d98f6cf64e9356c298e9f1702f1874eb43fc5a6e",
+      "bytes": 37699,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_space_pastelia_splat",
+      "path": "buzz/textures/pastelia-splat.png",
+      "type": "texture",
+      "planet": "planet_pastelia",
+      "sha256": "6767ffba180495a89a40da0e893974f56f2b80dba99eb9e12d02e43bd0f01f98",
+      "bytes": 83769,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "catalog_space_pastelia",
+      "type": "data",
+      "planet": "planet_pastelia",
+      "path": "buzz/catalog.json",
+      "sha256": "471dbf9d375b761dc65dc902553502f81c36f058a6eed502387064e568b36c58",
+      "bytes": 30905,
+      "triangleBudget": 0,
+      "dependencies": [
+        "alien_bulbine",
+        "alien_tournelle",
+        "audio_space_bulbine",
+        "audio_space_collect",
+        "audio_space_dew",
+        "audio_space_ignition",
+        "audio_space_prairie",
+        "audio_space_tournelle",
+        "icon.bucket",
+        "icon.mushroom-1",
+        "icon.park-wheel-restored",
+        "icon.skin-berry",
+        "icon.skin-courier",
+        "icon.skin-dj",
+        "icon.skin-pixel",
+        "icon.skin-royal",
+        "icon.skin-snow",
+        "icon.starfish",
+        "icon.stool",
+        "model.craft-table-rose",
+        "model.daybed-butter",
+        "model.herb-pot-mint",
+        "model.kitchen-island-mint",
+        "model.skin-berry",
+        "model.skin-courier",
+        "model.skin-dj",
+        "model.skin-pixel",
+        "model.skin-royal",
+        "model.skin-snow",
+        "prop_space_arch",
+        "prop_space_basin",
+        "prop_space_bell",
+        "prop_space_bench",
+        "prop_space_bloom",
+        "prop_space_boulder",
+        "prop_space_bouquet",
+        "prop_space_bud",
+        "prop_space_cairn",
+        "prop_space_cap",
+        "prop_space_channel",
+        "prop_space_cistern",
+        "prop_space_clover",
+        "prop_space_cluster",
+        "prop_space_column",
+        "prop_space_crater",
+        "prop_space_crown",
+        "prop_space_dewpool",
+        "prop_space_dial",
+        "prop_space_fan",
+        "prop_space_fanleaf",
+        "prop_space_fern",
+        "prop_space_frond",
+        "prop_space_gate",
+        "prop_space_hill",
+        "prop_space_islet",
+        "prop_space_lamella",
+        "prop_space_lantern",
+        "prop_space_marker",
+        "prop_space_moonstone",
+        "prop_space_nest",
+        "prop_space_pebble",
+        "prop_space_prism",
+        "prop_space_reed",
+        "prop_space_ridge",
+        "prop_space_ripple",
+        "prop_space_rosette",
+        "prop_space_shelf",
+        "prop_space_spire",
+        "prop_space_split",
+        "prop_space_spore",
+        "prop_space_spring",
+        "prop_space_sprout",
+        "prop_space_stack",
+        "prop_space_stair",
+        "prop_space_stepping",
+        "prop_space_terrace",
+        "prop_space_twin",
+        "prop_space_vein",
+        "prop_space_wand",
+        "ride_wheel_dormant",
+        "ride_wheel_restored",
+        "ship_console",
+        "ship_dormant",
+        "ship_interior",
+        "ship_restored",
+        "terrain_pastelia",
+        "texture_space_dew_glow",
+        "texture_space_pastelia_atlas",
+        "texture_space_pastelia_height",
+        "texture_space_pastelia_sky",
+        "texture_space_pastelia_splat",
+        "wear_space_helmet"
+      ]
+    }
+  ]
+}

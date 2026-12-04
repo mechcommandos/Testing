@@ -1,0 +1,989 @@
+{
+  "creatures": [
+    {
+      "id": "species_bobinard",
+      "name": "Bobinard",
+      "kind": "fauna",
+      "time": "morning",
+      "rarity": "common",
+      "planet": "planet_ferraille",
+      "model": "creature_bobinard",
+      "icon": "icon_ferraille_creature_bobinard"
+    },
+    {
+      "id": "species_roulimain",
+      "name": "Roulimain",
+      "kind": "fauna",
+      "time": "afternoon",
+      "rarity": "uncommon",
+      "planet": "planet_ferraille",
+      "model": "creature_roulimain",
+      "icon": "icon_ferraille_creature_roulimain"
+    },
+    {
+      "id": "species_clapotole",
+      "name": "Clapotôle",
+      "kind": "fauna",
+      "time": "night",
+      "rarity": "rare",
+      "planet": "planet_ferraille",
+      "model": "creature_clapotole",
+      "icon": "icon_ferraille_creature_clapotole"
+    },
+    {
+      "id": "species_rivelibelle",
+      "name": "Rivelibelle",
+      "kind": "insect",
+      "time": "morning",
+      "rarity": "common",
+      "planet": "planet_ferraille",
+      "model": "creature_rivelibelle",
+      "icon": "icon_ferraille_creature_rivelibelle"
+    },
+    {
+      "id": "species_rouageon",
+      "name": "Rouageon",
+      "kind": "fish",
+      "time": "evening",
+      "rarity": "uncommon",
+      "planet": "planet_ferraille",
+      "model": "creature_rouageon",
+      "icon": "icon_ferraille_creature_rouageon"
+    },
+    {
+      "id": "species_vispapille",
+      "name": "Vispapille",
+      "kind": "insect",
+      "time": "afternoon",
+      "rarity": "rare",
+      "planet": "planet_ferraille",
+      "model": "creature_vispapille",
+      "icon": "icon_ferraille_creature_vispapille"
+    }
+  ],
+  "music": [
+    {
+      "id": "score_ferraille_night",
+      "sound": "audio_ferraille_night",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    },
+    {
+      "id": "score_ferraille_ambience",
+      "sound": "audio_ferraille_ambience",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    },
+    {
+      "id": "score_ferraille_day",
+      "sound": "audio_ferraille_day",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    }
+  ],
+  "planets": [
+    {
+      "id": "planet_ferraille",
+      "name": "Ferraille-Ville",
+      "palette": [
+        "drift",
+        "stone",
+        "mint",
+        "coral",
+        "butter",
+        "ink"
+      ],
+      "zone": "zone_ferraille",
+      "requiresEvent": "event_nebuleuse_seed"
+    }
+  ],
+  "zones/ferraille": {
+    "id": "zone_ferraille",
+    "planet": "planet_ferraille",
+    "terrain": "terrain_ferraille",
+    "visitors": [
+      "npc_rivelo"
+    ],
+    "characters": [
+      {
+        "speaker": "npc_rivelo",
+        "model": "alien_rivelo",
+        "position": [
+          2,
+          0.319,
+          2
+        ],
+        "yaw": 0
+      }
+    ],
+    "props": [
+      {
+        "model": "prop_space_ferraille_terrace_1",
+        "position": [
+          5.1,
+          0.157,
+          0
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_ferraille_terrace_2",
+        "position": [
+          -4.36,
+          0.095,
+          3.99
+        ],
+        "yaw": 2.4
+      },
+      {
+        "model": "prop_space_ferraille_terrace_3",
+        "position": [
+          0.59,
+          0.347,
+          -6.69
+        ],
+        "yaw": 4.8
+      },
+      {
+        "model": "prop_space_ferraille_terrace_4",
+        "position": [
+          4.58,
+          0.369,
+          5.98
+        ],
+        "yaw": 0.917
+      },
+      {
+        "model": "prop_space_ferraille_terrace_5",
+        "position": [
+          -8.21,
+          0.144,
+          -1.45
+        ],
+        "yaw": 3.317
+      },
+      {
+        "model": "prop_space_ferraille_spool_1",
+        "position": [
+          7.72,
+          0.238,
+          -4.91
+        ],
+        "yaw": 5.717
+      },
+      {
+        "model": "prop_space_ferraille_spool_2",
+        "position": [
+          -2.59,
+          0.283,
+          9.62
+        ],
+        "yaw": 1.833
+      },
+      {
+        "model": "prop_space_ferraille_spool_3",
+        "position": [
+          -2.35,
+          0.416,
+          -4.53
+        ],
+        "yaw": 4.233
+      },
+      {
+        "model": "prop_space_ferraille_spool_4",
+        "position": [
+          5.55,
+          0.22,
+          2.03
+        ],
+        "yaw": 0.35
+      },
+      {
+        "model": "prop_space_ferraille_spool_5",
+        "position": [
+          -6.21,
+          0.183,
+          2.56
+        ],
+        "yaw": 2.75
+      },
+      {
+        "model": "prop_space_ferraille_slag_1",
+        "position": [
+          3.19,
+          0.408,
+          -6.82
+        ],
+        "yaw": 5.15
+      },
+      {
+        "model": "prop_space_ferraille_slag_2",
+        "position": [
+          2.5,
+          0.106,
+          7.96
+        ],
+        "yaw": 1.267
+      },
+      {
+        "model": "prop_space_ferraille_slag_3",
+        "position": [
+          -7.92,
+          0.268,
+          -4.59
+        ],
+        "yaw": 3.667
+      },
+      {
+        "model": "prop_space_ferraille_slag_4",
+        "position": [
+          9.73,
+          0.288,
+          -2.14
+        ],
+        "yaw": 6.067
+      },
+      {
+        "model": "prop_space_ferraille_slag_5",
+        "position": [
+          -2.93,
+          0.027,
+          4.17
+        ],
+        "yaw": 2.184
+      },
+      {
+        "model": "prop_space_ferraille_rivet_1",
+        "position": [
+          -0.76,
+          0.314,
+          -5.86
+        ],
+        "yaw": 4.583
+      },
+      {
+        "model": "prop_space_ferraille_rivet_2",
+        "position": [
+          5.14,
+          0.364,
+          4.33
+        ],
+        "yaw": 0.7
+      },
+      {
+        "model": "prop_space_ferraille_rivet_3",
+        "position": [
+          -7.52,
+          0.175,
+          0.31
+        ],
+        "yaw": 3.1
+      },
+      {
+        "model": "prop_space_ferraille_rivet_4",
+        "position": [
+          5.91,
+          0.318,
+          -5.88
+        ],
+        "yaw": 5.5
+      },
+      {
+        "model": "prop_space_ferraille_rivet_5",
+        "position": [
+          -0.42,
+          0.152,
+          9.14
+        ],
+        "yaw": 1.617
+      },
+      {
+        "model": "prop_space_ferraille_quartz_1",
+        "position": [
+          -6.38,
+          0.361,
+          -7.65
+        ],
+        "yaw": 4.017
+      },
+      {
+        "model": "prop_space_ferraille_quartz_2",
+        "position": [
+          5.05,
+          0.172,
+          0.68
+        ],
+        "yaw": 0.134
+      },
+      {
+        "model": "prop_space_ferraille_quartz_3",
+        "position": [
+          -4.85,
+          0.112,
+          3.38
+        ],
+        "yaw": 2.534
+      },
+      {
+        "model": "prop_space_ferraille_quartz_4",
+        "position": [
+          1.47,
+          0.366,
+          -6.56
+        ],
+        "yaw": 4.934
+      },
+      {
+        "model": "prop_space_ferraille_quartz_5",
+        "position": [
+          3.74,
+          0.282,
+          6.53
+        ],
+        "yaw": 1.05
+      },
+      {
+        "model": "prop_space_ferraille_coil_1",
+        "position": [
+          -7.95,
+          0.166,
+          -2.53
+        ],
+        "yaw": 3.45
+      },
+      {
+        "model": "prop_space_ferraille_coil_2",
+        "position": [
+          8.31,
+          0.253,
+          -3.84
+        ],
+        "yaw": 5.85
+      },
+      {
+        "model": "prop_space_ferraille_coil_3",
+        "position": [
+          -3.84,
+          0.288,
+          9.19
+        ],
+        "yaw": 1.967
+      },
+      {
+        "model": "prop_space_ferraille_coil_4",
+        "position": [
+          -1.73,
+          0.374,
+          -4.8
+        ],
+        "yaw": 4.367
+      },
+      {
+        "model": "prop_space_ferraille_coil_5",
+        "position": [
+          5.23,
+          0.273,
+          2.75
+        ],
+        "yaw": 0.484
+      },
+      {
+        "model": "prop_space_ferraille_washer_1",
+        "position": [
+          -6.5,
+          0.172,
+          1.71
+        ],
+        "yaw": 2.884
+      },
+      {
+        "model": "prop_space_ferraille_washer_2",
+        "position": [
+          4.07,
+          0.386,
+          -6.33
+        ],
+        "yaw": 5.284
+      },
+      {
+        "model": "prop_space_ferraille_washer_3",
+        "position": [
+          1.41,
+          0.057,
+          8.22
+        ],
+        "yaw": 1.4
+      },
+      {
+        "model": "prop_space_ferraille_washer_4",
+        "position": [
+          -7.23,
+          0.371,
+          -5.6
+        ],
+        "yaw": 3.8
+      },
+      {
+        "model": "prop_space_ferraille_washer_5",
+        "position": [
+          9.93,
+          0.338,
+          -0.82
+        ],
+        "yaw": 6.2
+      },
+      {
+        "model": "prop_space_ferraille_sprout_1",
+        "position": [
+          -3.46,
+          0.046,
+          3.74
+        ],
+        "yaw": 2.317
+      },
+      {
+        "model": "prop_space_ferraille_sprout_2",
+        "position": [
+          0.03,
+          0.311,
+          -5.91
+        ],
+        "yaw": 4.717
+      },
+      {
+        "model": "prop_space_ferraille_sprout_3",
+        "position": [
+          4.52,
+          0.372,
+          4.98
+        ],
+        "yaw": 0.834
+      },
+      {
+        "model": "prop_space_ferraille_sprout_4",
+        "position": [
+          -7.5,
+          0.156,
+          -0.69
+        ],
+        "yaw": 3.234
+      },
+      {
+        "model": "prop_space_ferraille_sprout_5",
+        "position": [
+          6.64,
+          0.295,
+          -5.04
+        ],
+        "yaw": 5.634
+      },
+      {
+        "model": "prop_space_ferraille_crank_1",
+        "position": [
+          -1.64,
+          0.205,
+          9
+        ],
+        "yaw": 1.751
+      },
+      {
+        "model": "prop_space_ferraille_crank_2",
+        "position": [
+          -5.31,
+          0.287,
+          -8.43
+        ],
+        "yaw": 4.151
+      },
+      {
+        "model": "prop_space_ferraille_crank_3",
+        "position": [
+          4.92,
+          0.203,
+          1.35
+        ],
+        "yaw": 0.267
+      },
+      {
+        "model": "prop_space_ferraille_crank_4",
+        "position": [
+          -5.26,
+          0.123,
+          2.7
+        ],
+        "yaw": 2.667
+      },
+      {
+        "model": "prop_space_ferraille_crank_5",
+        "position": [
+          2.34,
+          0.374,
+          -6.3
+        ],
+        "yaw": 5.067
+      },
+      {
+        "model": "prop_space_ferraille_trough_1",
+        "position": [
+          2.84,
+          0.174,
+          6.97
+        ],
+        "yaw": 1.184
+      },
+      {
+        "model": "prop_space_ferraille_trough_2",
+        "position": [
+          -7.54,
+          0.247,
+          -3.57
+        ],
+        "yaw": 3.584
+      },
+      {
+        "model": "prop_space_ferraille_trough_3",
+        "position": [
+          8.74,
+          0.284,
+          -2.7
+        ],
+        "yaw": 5.984
+      },
+      {
+        "model": "prop_space_ferraille_trough_4",
+        "position": [
+          -5.03,
+          0.291,
+          8.59
+        ],
+        "yaw": 2.101
+      },
+      {
+        "model": "prop_space_ferraille_trough_5",
+        "position": [
+          -1.07,
+          0.337,
+          -4.99
+        ],
+        "yaw": 4.501
+      }
+    ],
+    "wildlife": [
+      "species_bobinard",
+      "species_roulimain",
+      "species_clapotole",
+      "species_rivelibelle",
+      "species_rouageon",
+      "species_vispapille"
+    ],
+    "puzzle": "puzzle_ferraille_engrenages",
+    "atlas": "texture_ferraille_atlas",
+    "heightmap": "texture_ferraille_height",
+    "splat": "texture_ferraille_splat",
+    "sky": "texture_ferraille_sky",
+    "skyEffect": "planet_sky",
+    "map": "texture_ferraille_map",
+    "particle": "texture_ferraille_glint",
+    "ambience": "audio_ferraille_ambience",
+    "music": "audio_ferraille_day",
+    "nightMusic": "audio_ferraille_night",
+    "surfaceEffect": "toon",
+    "propsByFamily": {
+      "terrace": [
+        "prop_space_ferraille_terrace_1",
+        "prop_space_ferraille_terrace_2",
+        "prop_space_ferraille_terrace_3",
+        "prop_space_ferraille_terrace_4",
+        "prop_space_ferraille_terrace_5"
+      ],
+      "spool": [
+        "prop_space_ferraille_spool_1",
+        "prop_space_ferraille_spool_2",
+        "prop_space_ferraille_spool_3",
+        "prop_space_ferraille_spool_4",
+        "prop_space_ferraille_spool_5"
+      ],
+      "slag": [
+        "prop_space_ferraille_slag_1",
+        "prop_space_ferraille_slag_2",
+        "prop_space_ferraille_slag_3",
+        "prop_space_ferraille_slag_4",
+        "prop_space_ferraille_slag_5"
+      ],
+      "rivet": [
+        "prop_space_ferraille_rivet_1",
+        "prop_space_ferraille_rivet_2",
+        "prop_space_ferraille_rivet_3",
+        "prop_space_ferraille_rivet_4",
+        "prop_space_ferraille_rivet_5"
+      ],
+      "quartz": [
+        "prop_space_ferraille_quartz_1",
+        "prop_space_ferraille_quartz_2",
+        "prop_space_ferraille_quartz_3",
+        "prop_space_ferraille_quartz_4",
+        "prop_space_ferraille_quartz_5"
+      ],
+      "coil": [
+        "prop_space_ferraille_coil_1",
+        "prop_space_ferraille_coil_2",
+        "prop_space_ferraille_coil_3",
+        "prop_space_ferraille_coil_4",
+        "prop_space_ferraille_coil_5"
+      ],
+      "washer": [
+        "prop_space_ferraille_washer_1",
+        "prop_space_ferraille_washer_2",
+        "prop_space_ferraille_washer_3",
+        "prop_space_ferraille_washer_4",
+        "prop_space_ferraille_washer_5"
+      ],
+      "sprout": [
+        "prop_space_ferraille_sprout_1",
+        "prop_space_ferraille_sprout_2",
+        "prop_space_ferraille_sprout_3",
+        "prop_space_ferraille_sprout_4",
+        "prop_space_ferraille_sprout_5"
+      ],
+      "crank": [
+        "prop_space_ferraille_crank_1",
+        "prop_space_ferraille_crank_2",
+        "prop_space_ferraille_crank_3",
+        "prop_space_ferraille_crank_4",
+        "prop_space_ferraille_crank_5"
+      ],
+      "trough": [
+        "prop_space_ferraille_trough_1",
+        "prop_space_ferraille_trough_2",
+        "prop_space_ferraille_trough_3",
+        "prop_space_ferraille_trough_4",
+        "prop_space_ferraille_trough_5"
+      ]
+    }
+  },
+  "aliens": [
+    {
+      "id": "npc_rivelo",
+      "name": "Rivelo",
+      "species": "bobinelle",
+      "personality": "Inventif",
+      "likes": [
+        "Réparer à deux"
+      ],
+      "favoriteGifts": [
+        "item_ferraille_washer"
+      ],
+      "planet": "planet_ferraille",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice",
+      "dialogue": "line_rivelo_0",
+      "quest": "quest_rivelo"
+    }
+  ],
+  "items": [
+    {
+      "id": "item_ferraille_washer",
+      "model": "prop_space_ferraille_quartz_1",
+      "icon": "icon_ferraille_prop_space_ferraille_quartz_1",
+      "sound": "audio_ferraille_mesh"
+    },
+    {
+      "id": "item_ferraille_piece",
+      "model": "prop_space_ferraille_terrace_1",
+      "icon": "icon_ferraille_prop_space_ferraille_terrace_1",
+      "sound": "audio_ferraille_windup"
+    },
+    {
+      "id": "item_ferraille_seed",
+      "model": "prop_space_bud",
+      "icon": "icon.palm",
+      "sound": "audio_ferraille_sprinkle"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe_ferraille_washer",
+      "inputs": [
+        {
+          "item": "item_ferraille_piece",
+          "count": 3
+        }
+      ],
+      "result": "item_ferraille_washer"
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest_rivelo",
+      "giver": "npc_rivelo",
+      "item": "item_ferraille_washer",
+      "quantity": 1,
+      "steps": [
+        "sort_wheels",
+        "assemble_hub",
+        "water_flowers"
+      ],
+      "reward": "item_ferraille_seed",
+      "puzzle": "puzzle_ferraille_engrenages"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "puzzle_ferraille_engrenages",
+      "control": "tap_matching_outline",
+      "goal": "assemble_sprinkler",
+      "items": [
+        "prop_space_ferraille_washer_1",
+        "prop_space_ferraille_washer_3",
+        "prop_space_ferraille_washer_5"
+      ],
+      "target": "prop_space_ferraille_crank_1",
+      "result": "prop_space_ferraille_trough_1",
+      "slots": [
+        "round",
+        "oval",
+        "hexagonal"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "event_ferraille_seed",
+      "quests": [
+        "quest_rivelo"
+      ],
+      "item": "item_ferraille_seed",
+      "action": "plant"
+    }
+  ],
+  "rides": [],
+  "minigames": [],
+  "cosmetics": [],
+  "dialogues/fr": [
+    {
+      "id": "line_rivelo_0",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "Cette roue tient dans ta main.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_1",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "Écoute le petit cliquet.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_2",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "Mon arrosoir se repose.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_3",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "Les fleurs attendent une goutte.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_4",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "Cherche le même contour.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_5",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "Essaie le moyeu rond.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_6",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "Je tiens la manivelle.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_7",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "Les dents se rejoignent !",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_8",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "Tourne avec moi.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_9",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "La première fleur est pour toi.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_10",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "Un jardin pousse dans nos bobines.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_11",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "Ta graine a sa rondelle.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    }
+  ],
+  "dialogues/en": [
+    {
+      "id": "line_rivelo_0",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "This wheel fits in your hand.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_1",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "Listen to the little click.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_2",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "My watering can is resting.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_3",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 0,
+      "text": "The flowers are waiting for a drop.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_4",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "Look for the same outline.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_5",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "Try the round hub.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_6",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "I will hold the crank.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_7",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 1,
+      "text": "The teeth fit together!",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_8",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "Turn it with me.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_9",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "The first flower is for you.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_10",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "A garden grows in our spools.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    },
+    {
+      "id": "line_rivelo_11",
+      "speaker": "npc_rivelo",
+      "friendshipLevel": 2,
+      "text": "Your seed has its washer.",
+      "model": "alien_rivelo",
+      "icon": "icon_ferraille_alien_rivelo",
+      "sound": "audio_ferraille_voice"
+    }
+  ]
+}

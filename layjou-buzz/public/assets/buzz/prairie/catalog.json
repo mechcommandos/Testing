@@ -1,0 +1,205 @@
+{
+  "creatures": [
+    {
+      "id": "species_rondinou",
+      "name": "Rondinou",
+      "kind": "fauna",
+      "time": "morning",
+      "rarity": "common",
+      "planet": "planet_pastelia",
+      "model": "creature_rondinou",
+      "icon": "icon_prairie_creature_rondinou"
+    },
+    {
+      "id": "species_lamellune",
+      "name": "Lamellune",
+      "kind": "fauna",
+      "time": "evening",
+      "rarity": "uncommon",
+      "planet": "planet_pastelia",
+      "model": "creature_lamellune",
+      "icon": "icon_prairie_creature_lamellune"
+    },
+    {
+      "id": "species_treflabot",
+      "name": "Trèflabot",
+      "kind": "fauna",
+      "time": "afternoon",
+      "rarity": "common",
+      "planet": "planet_pastelia",
+      "model": "creature_treflabot",
+      "icon": "icon_prairie_creature_treflabot"
+    },
+    {
+      "id": "species_moussouffle",
+      "name": "Moussouffle",
+      "kind": "fauna",
+      "time": "night",
+      "rarity": "rare",
+      "planet": "planet_pastelia",
+      "model": "creature_moussouffle",
+      "icon": "icon_prairie_creature_moussouffle"
+    },
+    {
+      "id": "species_nacrelle",
+      "name": "Nacrelle",
+      "kind": "fish",
+      "time": "morning",
+      "rarity": "common",
+      "planet": "planet_pastelia",
+      "model": "creature_nacrelle",
+      "icon": "icon_prairie_creature_nacrelle"
+    },
+    {
+      "id": "species_lampimite",
+      "name": "Lampimite",
+      "kind": "insect",
+      "time": "evening",
+      "rarity": "uncommon",
+      "planet": "planet_pastelia",
+      "model": "creature_lampimite",
+      "icon": "icon_prairie_creature_lampimite"
+    },
+    {
+      "id": "species_patinelle",
+      "name": "Patinelle",
+      "kind": "insect",
+      "time": "afternoon",
+      "rarity": "common",
+      "planet": "planet_pastelia",
+      "model": "creature_patinelle",
+      "icon": "icon_prairie_creature_patinelle"
+    },
+    {
+      "id": "species_lunecaille",
+      "name": "Lunécaille",
+      "kind": "fish",
+      "time": "night",
+      "rarity": "rare",
+      "planet": "planet_pastelia",
+      "model": "creature_lunecaille",
+      "icon": "icon_prairie_creature_lunecaille"
+    }
+  ],
+  "music": [
+    {
+      "id": "score_prairie_night",
+      "sound": "audio_prairie_night",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    },
+    {
+      "id": "score_prairie_ambience",
+      "sound": "audio_prairie_ambience",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    },
+    {
+      "id": "score_prairie_ship",
+      "sound": "audio_prairie_ship",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    },
+    {
+      "id": "score_prairie_menu",
+      "sound": "audio_prairie_menu",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    }
+  ],
+  "clothes": [
+    {
+      "id": "outfit_space_suit",
+      "model": "wear_space_suit",
+      "socket": "body",
+      "offset": [
+        0,
+        -0.02,
+        0
+      ],
+      "dyeAttribute": "COLOR_0"
+    },
+    {
+      "id": "outfit_space_pack",
+      "model": "wear_space_pack",
+      "socket": "body",
+      "offset": [
+        0,
+        0.04,
+        -0.2
+      ],
+      "dyeAttribute": "COLOR_0"
+    },
+    {
+      "id": "outfit_space_wings",
+      "model": "wear_space_wings",
+      "socket": "body",
+      "offset": [
+        0,
+        0.17,
+        -0.2
+      ],
+      "dyeAttribute": "COLOR_0"
+    }
+  ],
+  "interface": {
+    "id": "interface_space_hub",
+    "logo": "ui_space_logo",
+    "title": "ui_space_title",
+    "frames": {
+      "panel": {
+        "texture": "ui.panel",
+        "slices": [
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "button": {
+        "texture": "ui.button",
+        "slices": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "joystick": "ui.joystick",
+      "thumb": "ui.thumb",
+      "bar": "ui.bar",
+      "fill": "ui.fill",
+      "cursor": "ui.cursor",
+      "inventory": "ui.inventory"
+    },
+    "menuMusic": "audio_prairie_menu",
+    "shipMusic": "audio_prairie_ship"
+  },
+  "extensions": [
+    {
+      "id": "extension_pastelia",
+      "zone": "zone_pastelia",
+      "map": "texture_prairie_map",
+      "nightMusic": "audio_prairie_night",
+      "ambience": "audio_prairie_ambience",
+      "wildlife": [
+        "species_rondinou",
+        "species_lamellune",
+        "species_treflabot",
+        "species_moussouffle",
+        "species_nacrelle",
+        "species_lampimite",
+        "species_patinelle",
+        "species_lunecaille"
+      ]
+    }
+  ]
+}

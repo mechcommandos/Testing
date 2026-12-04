@@ -1,0 +1,72 @@
+[
+  {
+    "name": "night",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -15.992,
+    "boundaryStep": 0.00411
+  },
+  {
+    "name": "ambience",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.003,
+    "boundaryStep": 0.00921
+  },
+  {
+    "name": "ship",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.006,
+    "boundaryStep": 0.0017
+  },
+  {
+    "name": "menu",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.0,
+    "boundaryStep": 0.00267
+  },
+  {
+    "name": "scan",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.996,
+    "boundaryStep": 0.00088
+  },
+  {
+    "name": "hyperspace",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.014,
+    "boundaryStep": 0.00035
+  },
+  {
+    "name": "float",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.972,
+    "boundaryStep": 0.00017
+  },
+  {
+    "name": "plant",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.995,
+    "boundaryStep": 0.00019
+  },
+  {
+    "name": "equip",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.003,
+    "boundaryStep": 0.00023
+  },
+  {
+    "name": "door",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.964,
+    "boundaryStep": 0.00019
+  }
+]

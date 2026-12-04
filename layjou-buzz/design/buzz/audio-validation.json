@@ -1,0 +1,38 @@
+[
+  {
+    "file": "bulbine.ogg",
+    "frames": 36832,
+    "decodedLUFS": -15.982,
+    "boundaryStep": 0.0
+  },
+  {
+    "file": "collect.ogg",
+    "frames": 41872,
+    "decodedLUFS": -16.007,
+    "boundaryStep": 0.0
+  },
+  {
+    "file": "dew.ogg",
+    "frames": 36832,
+    "decodedLUFS": -15.97,
+    "boundaryStep": 0.0
+  },
+  {
+    "file": "ignition.ogg",
+    "frames": 46912,
+    "decodedLUFS": -16.014,
+    "boundaryStep": 0.0
+  },
+  {
+    "file": "prairie.ogg",
+    "frames": 737280,
+    "decodedLUFS": -15.995,
+    "boundaryStep": 0.001082
+  },
+  {
+    "file": "tournelle.ogg",
+    "frames": 41872,
+    "decodedLUFS": -16.027,
+    "boundaryStep": 0.0
+  }
+]

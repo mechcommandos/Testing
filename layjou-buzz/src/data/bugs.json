@@ -1,0 +1,34 @@
+[
+  {
+    "id": "dusk-wing",
+    "biome": "forest",
+    "time": "day",
+    "model": "model.dusk-wing",
+    "icon": "icon.dusk-wing",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "lemon-wing",
+    "biome": "forest",
+    "time": "dusk",
+    "model": "model.lemon-wing",
+    "icon": "icon.lemon-wing",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "petal-wing",
+    "biome": "forest",
+    "time": "day",
+    "model": "model.petal-wing",
+    "icon": "icon.petal-wing",
+    "sound": "audio.catch.ogg"
+  },
+  {
+    "id": "dew-wing",
+    "biome": "forest",
+    "time": "dusk",
+    "model": "model.dew-wing",
+    "icon": "icon.dew-wing",
+    "sound": "audio.catch.ogg"
+  }
+]

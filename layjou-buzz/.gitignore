@@ -1,0 +1,24 @@
+.cache/
+__pycache__/
+node_modules/
+.tools/
+*.blend1
+dist/
+test-results/
+playwright-report/
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+
+# Release signing secrets (step 9)
+android/keystore.properties
+*.jks
+*.keystore
+ios/App/App/public/
+ios/DerivedData/
+
+# Local environment (RevenueCat keys, test store)
+.env.local
+.env.*.local

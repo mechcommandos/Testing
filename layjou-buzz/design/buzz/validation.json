@@ -1,0 +1,551 @@
+{
+  "planet": "planet_pastelia",
+  "initialBytes": 1508601,
+  "models": 60,
+  "props": 50,
+  "atlas": 512,
+  "sharedAssets": 23,
+  "audio": [
+    {
+      "file": "bulbine.ogg",
+      "frames": 36832,
+      "decodedLUFS": -15.982,
+      "boundaryStep": 0
+    },
+    {
+      "file": "collect.ogg",
+      "frames": 41872,
+      "decodedLUFS": -16.007,
+      "boundaryStep": 0
+    },
+    {
+      "file": "dew.ogg",
+      "frames": 36832,
+      "decodedLUFS": -15.97,
+      "boundaryStep": 0
+    },
+    {
+      "file": "ignition.ogg",
+      "frames": 46912,
+      "decodedLUFS": -16.014,
+      "boundaryStep": 0
+    },
+    {
+      "file": "prairie.ogg",
+      "frames": 737280,
+      "decodedLUFS": -15.995,
+      "boundaryStep": 0.001082
+    },
+    {
+      "file": "tournelle.ogg",
+      "frames": 41872,
+      "decodedLUFS": -16.027,
+      "boundaryStep": 0
+    }
+  ],
+  "errors": [],
+  "results": [
+    {
+      "id": "alien_bulbine",
+      "triangles": 5863,
+      "limit": 6000,
+      "bytes": 55388,
+      "heightMeters": 1.797,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "glide",
+        "swim",
+        "fish",
+        "cook",
+        "dance",
+        "happy"
+      ]
+    },
+    {
+      "id": "alien_tournelle",
+      "triangles": 5911,
+      "limit": 6000,
+      "bytes": 56468,
+      "heightMeters": 1.797,
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "glide",
+        "swim",
+        "fish",
+        "cook",
+        "dance",
+        "happy"
+      ]
+    },
+    {
+      "id": "prop_space_arch",
+      "triangles": 236,
+      "limit": 800,
+      "bytes": 3244,
+      "heightMeters": 0.515,
+      "clips": []
+    },
+    {
+      "id": "prop_space_basin",
+      "triangles": 624,
+      "limit": 800,
+      "bytes": 7392,
+      "heightMeters": 0.26,
+      "clips": []
+    },
+    {
+      "id": "prop_space_bell",
+      "triangles": 316,
+      "limit": 800,
+      "bytes": 3652,
+      "heightMeters": 0.528,
+      "clips": []
+    },
+    {
+      "id": "prop_space_bench",
+      "triangles": 176,
+      "limit": 800,
+      "bytes": 3660,
+      "heightMeters": 0.56,
+      "clips": []
+    },
+    {
+      "id": "prop_space_bloom",
+      "triangles": 220,
+      "limit": 800,
+      "bytes": 2972,
+      "heightMeters": 0.946,
+      "clips": []
+    },
+    {
+      "id": "prop_space_boulder",
+      "triangles": 240,
+      "limit": 800,
+      "bytes": 2880,
+      "heightMeters": 1.13,
+      "clips": []
+    },
+    {
+      "id": "prop_space_bouquet",
+      "triangles": 316,
+      "limit": 800,
+      "bytes": 3616,
+      "heightMeters": 0.984,
+      "clips": []
+    },
+    {
+      "id": "prop_space_bud",
+      "triangles": 160,
+      "limit": 800,
+      "bytes": 4248,
+      "heightMeters": 0.803,
+      "clips": []
+    },
+    {
+      "id": "prop_space_cairn",
+      "triangles": 192,
+      "limit": 800,
+      "bytes": 2608,
+      "heightMeters": 0.44,
+      "clips": []
+    },
+    {
+      "id": "prop_space_cap",
+      "triangles": 268,
+      "limit": 800,
+      "bytes": 3312,
+      "heightMeters": 0.794,
+      "clips": []
+    },
+    {
+      "id": "prop_space_channel",
+      "triangles": 332,
+      "limit": 800,
+      "bytes": 4716,
+      "heightMeters": 0.27,
+      "clips": []
+    },
+    {
+      "id": "prop_space_cistern",
+      "triangles": 380,
+      "limit": 800,
+      "bytes": 4900,
+      "heightMeters": 0.27,
+      "clips": []
+    },
+    {
+      "id": "prop_space_clover",
+      "triangles": 364,
+      "limit": 800,
+      "bytes": 3884,
+      "heightMeters": 0.566,
+      "clips": []
+    },
+    {
+      "id": "prop_space_cluster",
+      "triangles": 240,
+      "limit": 800,
+      "bytes": 5380,
+      "heightMeters": 0.819,
+      "clips": []
+    },
+    {
+      "id": "prop_space_column",
+      "triangles": 56,
+      "limit": 800,
+      "bytes": 2284,
+      "heightMeters": 0.64,
+      "clips": []
+    },
+    {
+      "id": "prop_space_crater",
+      "triangles": 432,
+      "limit": 800,
+      "bytes": 5688,
+      "heightMeters": 0.26,
+      "clips": []
+    },
+    {
+      "id": "prop_space_crown",
+      "triangles": 120,
+      "limit": 800,
+      "bytes": 3472,
+      "heightMeters": 0.812,
+      "clips": []
+    },
+    {
+      "id": "prop_space_dewpool",
+      "triangles": 136,
+      "limit": 800,
+      "bytes": 2984,
+      "heightMeters": 0.36,
+      "clips": []
+    },
+    {
+      "id": "prop_space_dial",
+      "triangles": 332,
+      "limit": 800,
+      "bytes": 4668,
+      "heightMeters": 0.27,
+      "clips": []
+    },
+    {
+      "id": "prop_space_fan",
+      "triangles": 160,
+      "limit": 800,
+      "bytes": 4148,
+      "heightMeters": 0.79,
+      "clips": []
+    },
+    {
+      "id": "prop_space_fanleaf",
+      "triangles": 316,
+      "limit": 800,
+      "bytes": 3568,
+      "heightMeters": 0.68,
+      "clips": []
+    },
+    {
+      "id": "prop_space_fern",
+      "triangles": 364,
+      "limit": 800,
+      "bytes": 3820,
+      "heightMeters": 0.87,
+      "clips": []
+    },
+    {
+      "id": "prop_space_frond",
+      "triangles": 364,
+      "limit": 800,
+      "bytes": 3340,
+      "heightMeters": 0.604,
+      "clips": []
+    },
+    {
+      "id": "prop_space_gate",
+      "triangles": 100,
+      "limit": 800,
+      "bytes": 2756,
+      "heightMeters": 0.615,
+      "clips": []
+    },
+    {
+      "id": "prop_space_hill",
+      "triangles": 192,
+      "limit": 800,
+      "bytes": 2516,
+      "heightMeters": 0.306,
+      "clips": []
+    },
+    {
+      "id": "prop_space_islet",
+      "triangles": 624,
+      "limit": 800,
+      "bytes": 7492,
+      "heightMeters": 0.26,
+      "clips": []
+    },
+    {
+      "id": "prop_space_lamella",
+      "triangles": 220,
+      "limit": 800,
+      "bytes": 2996,
+      "heightMeters": 0.49,
+      "clips": []
+    },
+    {
+      "id": "prop_space_lantern",
+      "triangles": 316,
+      "limit": 800,
+      "bytes": 3308,
+      "heightMeters": 0.718,
+      "clips": []
+    },
+    {
+      "id": "prop_space_marker",
+      "triangles": 100,
+      "limit": 800,
+      "bytes": 2820,
+      "heightMeters": 0.885,
+      "clips": []
+    },
+    {
+      "id": "prop_space_moonstone",
+      "triangles": 144,
+      "limit": 800,
+      "bytes": 2384,
+      "heightMeters": 0.76,
+      "clips": []
+    },
+    {
+      "id": "prop_space_nest",
+      "triangles": 144,
+      "limit": 800,
+      "bytes": 2324,
+      "heightMeters": 0.278,
+      "clips": []
+    },
+    {
+      "id": "prop_space_pebble",
+      "triangles": 96,
+      "limit": 800,
+      "bytes": 2088,
+      "heightMeters": 0.29,
+      "clips": []
+    },
+    {
+      "id": "prop_space_prism",
+      "triangles": 96,
+      "limit": 800,
+      "bytes": 3204,
+      "heightMeters": 0.608,
+      "clips": []
+    },
+    {
+      "id": "prop_space_reed",
+      "triangles": 268,
+      "limit": 800,
+      "bytes": 3112,
+      "heightMeters": 0.832,
+      "clips": []
+    },
+    {
+      "id": "prop_space_ridge",
+      "triangles": 624,
+      "limit": 800,
+      "bytes": 7340,
+      "heightMeters": 0.26,
+      "clips": []
+    },
+    {
+      "id": "prop_space_ripple",
+      "triangles": 144,
+      "limit": 800,
+      "bytes": 2376,
+      "heightMeters": 0.71,
+      "clips": []
+    },
+    {
+      "id": "prop_space_rosette",
+      "triangles": 412,
+      "limit": 800,
+      "bytes": 4180,
+      "heightMeters": 0.756,
+      "clips": []
+    },
+    {
+      "id": "prop_space_shelf",
+      "triangles": 240,
+      "limit": 800,
+      "bytes": 2876,
+      "heightMeters": 1.18,
+      "clips": []
+    },
+    {
+      "id": "prop_space_spire",
+      "triangles": 240,
+      "limit": 800,
+      "bytes": 5152,
+      "heightMeters": 0.8,
+      "clips": []
+    },
+    {
+      "id": "prop_space_split",
+      "triangles": 96,
+      "limit": 800,
+      "bytes": 2096,
+      "heightMeters": 0.44,
+      "clips": []
+    },
+    {
+      "id": "prop_space_spore",
+      "triangles": 268,
+      "limit": 800,
+      "bytes": 3380,
+      "heightMeters": 0.642,
+      "clips": []
+    },
+    {
+      "id": "prop_space_spring",
+      "triangles": 192,
+      "limit": 800,
+      "bytes": 2548,
+      "heightMeters": 0.306,
+      "clips": []
+    },
+    {
+      "id": "prop_space_sprout",
+      "triangles": 412,
+      "limit": 800,
+      "bytes": 4056,
+      "heightMeters": 0.908,
+      "clips": []
+    },
+    {
+      "id": "prop_space_stack",
+      "triangles": 144,
+      "limit": 800,
+      "bytes": 2368,
+      "heightMeters": 0.81,
+      "clips": []
+    },
+    {
+      "id": "prop_space_stair",
+      "triangles": 132,
+      "limit": 800,
+      "bytes": 3196,
+      "heightMeters": 0.42,
+      "clips": []
+    },
+    {
+      "id": "prop_space_stepping",
+      "triangles": 180,
+      "limit": 800,
+      "bytes": 3332,
+      "heightMeters": 0.43,
+      "clips": []
+    },
+    {
+      "id": "prop_space_terrace",
+      "triangles": 180,
+      "limit": 800,
+      "bytes": 3312,
+      "heightMeters": 0.43,
+      "clips": []
+    },
+    {
+      "id": "prop_space_twin",
+      "triangles": 192,
+      "limit": 800,
+      "bytes": 4744,
+      "heightMeters": 0.796,
+      "clips": []
+    },
+    {
+      "id": "prop_space_vein",
+      "triangles": 96,
+      "limit": 800,
+      "bytes": 2104,
+      "heightMeters": 0.44,
+      "clips": []
+    },
+    {
+      "id": "prop_space_wand",
+      "triangles": 192,
+      "limit": 800,
+      "bytes": 4340,
+      "heightMeters": 0.717,
+      "clips": []
+    },
+    {
+      "id": "ride_wheel_dormant",
+      "triangles": 544,
+      "limit": 2000,
+      "bytes": 8204,
+      "heightMeters": 2.11,
+      "clips": []
+    },
+    {
+      "id": "ride_wheel_restored",
+      "triangles": 676,
+      "limit": 2000,
+      "bytes": 9228,
+      "heightMeters": 2.11,
+      "clips": []
+    },
+    {
+      "id": "ship_console",
+      "triangles": 376,
+      "limit": 2000,
+      "bytes": 3724,
+      "heightMeters": 0.774,
+      "clips": []
+    },
+    {
+      "id": "ship_dormant",
+      "triangles": 1128,
+      "limit": 2000,
+      "bytes": 10104,
+      "heightMeters": 2.78,
+      "clips": []
+    },
+    {
+      "id": "ship_interior",
+      "triangles": 368,
+      "limit": 2000,
+      "bytes": 4212,
+      "heightMeters": 1.56,
+      "clips": []
+    },
+    {
+      "id": "ship_restored",
+      "triangles": 1128,
+      "limit": 2000,
+      "bytes": 10080,
+      "heightMeters": 2.78,
+      "clips": []
+    },
+    {
+      "id": "terrain_pastelia",
+      "triangles": 800,
+      "limit": 2000,
+      "bytes": 10936,
+      "heightMeters": 0.873,
+      "clips": []
+    },
+    {
+      "id": "wear_space_helmet",
+      "triangles": 624,
+      "limit": 800,
+      "bytes": 8180,
+      "heightMeters": 0.902,
+      "clips": []
+    }
+  ]
+}

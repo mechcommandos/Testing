@@ -1,0 +1,1614 @@
+{
+  "player": {
+    "model": "model.chibi-base",
+    "defaultSkin": "skin-berry",
+    "animations": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "glide",
+      "swim",
+      "fish",
+      "cook"
+    ],
+    "animationMap": {
+      "idle": [
+        "idle"
+      ],
+      "walk": [
+        "walk"
+      ],
+      "run": [
+        "run"
+      ],
+      "jump": [
+        "jump"
+      ],
+      "fall": [
+        "fall",
+        "jump"
+      ],
+      "glide": [
+        "glide"
+      ],
+      "swim": [
+        "swim"
+      ],
+      "dive": [
+        "dive",
+        "swim"
+      ],
+      "climb": [
+        "climb",
+        "walk"
+      ]
+    },
+    "heldTools": {
+      "hand": "arm-right",
+      "grip": 0.22,
+      "hiddenIn": [
+        "swim",
+        "dive",
+        "climb"
+      ],
+      "tools": {
+        "tool-rod": {
+          "length": 0.95,
+          "pitch": 40,
+          "yaw": 0,
+          "roll": 0
+        },
+        "tool-net": {
+          "length": 0.9,
+          "pitch": 18,
+          "yaw": 0,
+          "roll": 0
+        },
+        "tool-shovel": {
+          "length": 0.75,
+          "pitch": 12,
+          "yaw": 0,
+          "roll": 0
+        },
+        "tool-axe": {
+          "length": 0.6,
+          "pitch": 12,
+          "yaw": 90,
+          "roll": 0
+        },
+        "tool-watering-can": {
+          "length": 0.45,
+          "pitch": 0,
+          "yaw": 90,
+          "roll": 0
+        },
+        "tool-leaf-glider": {
+          "length": 0.75,
+          "pitch": 8,
+          "yaw": 0,
+          "roll": 0
+        }
+      }
+    }
+  },
+  "terrain": {
+    "subdivisions": 128,
+    "blendSharpness": 2.6,
+    "patternScale": 1.0,
+    "shoreline": {
+      "wet": "dune",
+      "foam": "foam",
+      "wetHeight": 0.35,
+      "foamWidth": 0.08
+    },
+    "channels": {
+      "shore": {
+        "base": "sand",
+        "shade": "dune",
+        "accent": "foam",
+        "ripple": 0.35,
+        "speckle": 0.05
+      },
+      "sand": {
+        "base": "cream",
+        "shade": "sand",
+        "accent": "drift",
+        "ripple": 0.55,
+        "speckle": 0.08
+      },
+      "soil": {
+        "base": "wood",
+        "shade": "bark",
+        "accent": "sand",
+        "ripple": 0.0,
+        "speckle": 0.12
+      },
+      "grass": {
+        "base": "mint",
+        "shade": "sage",
+        "accent": "butter",
+        "ripple": 0.0,
+        "speckle": 0.1
+      },
+      "stone": {
+        "base": "cream",
+        "shade": "sand",
+        "accent": "stone",
+        "ripple": 0.0,
+        "speckle": 0.35
+      }
+    },
+    "zoneChannels": {
+      "forest": {
+        "shore": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "sand",
+          "ripple": 0.0,
+          "speckle": 0.08
+        },
+        "soil": {
+          "base": "wood",
+          "shade": "bark",
+          "accent": "drift",
+          "ripple": 0.0,
+          "speckle": 0.14
+        },
+        "grass": {
+          "base": "sage",
+          "shade": "pine",
+          "accent": "mint",
+          "ripple": 0.0,
+          "speckle": 0.12
+        },
+        "stone": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "butter",
+          "ripple": 0.0,
+          "speckle": 0.18
+        }
+      },
+      "mountain": {
+        "shore": {
+          "base": "sand",
+          "shade": "dune",
+          "accent": "foam",
+          "ripple": 0.3,
+          "speckle": 0.05
+        },
+        "soil": {
+          "base": "drift",
+          "shade": "bark",
+          "accent": "stone",
+          "ripple": 0.0,
+          "speckle": 0.15
+        },
+        "grass": {
+          "base": "sage",
+          "shade": "pine",
+          "accent": "butter",
+          "ripple": 0.0,
+          "speckle": 0.1
+        },
+        "stone": {
+          "base": "mint",
+          "shade": "stone",
+          "accent": "porcelain",
+          "ripple": 0.0,
+          "speckle": 0.3
+        }
+      },
+      "park": {
+        "shore": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "butter",
+          "ripple": 0.0,
+          "speckle": 0.08
+        },
+        "soil": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "cream",
+          "ripple": 0.0,
+          "speckle": 0.1
+        },
+        "grass": {
+          "base": "sage",
+          "shade": "pine",
+          "accent": "rose",
+          "ripple": 0.0,
+          "speckle": 0.14
+        },
+        "stone": {
+          "base": "mint",
+          "shade": "sage",
+          "accent": "cream",
+          "ripple": 0.0,
+          "speckle": 0.12
+        }
+      }
+    },
+    "realism": {
+      "cliff": "drift",
+      "cliffShade": "bark",
+      "warm": "butter",
+      "cool": "pine",
+      "macro": 0.22,
+      "snow": "porcelain",
+      "deep": "lagoon",
+      "caustics": 0.35,
+      "haze": "sky",
+      "hazeDensity": 0.006,
+      "underwaterHaze": "ocean",
+      "zones": {
+        "beach": {
+          "cliff": "dune",
+          "cliffShade": "wood",
+          "cool": "aqua",
+          "macro": 0.15
+        },
+        "forest": {
+          "cliff": "stone",
+          "cliffShade": "plum",
+          "macro": 0.3
+        },
+        "mountain": {
+          "cliff": "stone",
+          "cliffShade": "plum",
+          "snowLine": 0.7,
+          "macro": 0.25
+        },
+        "park": {
+          "warm": "rose",
+          "macro": 0.18
+        }
+      }
+    }
+  },
+  "water": {
+    "beach": {
+      "levelRatio": 0.08,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
+    },
+    "forest": {
+      "levelRatio": 0.06,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
+    },
+    "mountain": {
+      "levelRatio": 0.05,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
+    },
+    "park": {
+      "levelRatio": 0.06,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
+    }
+  },
+  "camera": {
+    "radius": 6.5,
+    "beta": 1.15,
+    "minRadius": 2.5,
+    "maxRadius": 14,
+    "pitchMin": 0.15,
+    "pitchMax": 1.35,
+    "targetHeight": 1.0,
+    "groundClearance": 0.35,
+    "followSharpness": 10,
+    "zoomSharpness": 8
+  },
+  "render": {
+    "maxDevicePixelRatio": 2,
+    "quality": {
+      "presets": {
+        "low": {
+          "pixelRatio": 1,
+          "vegetationDistance": 32,
+          "horizonVegetation": false,
+          "fishSchools": 3
+        },
+        "medium": {
+          "pixelRatio": 1.5,
+          "vegetationDistance": 45,
+          "horizonVegetation": true,
+          "fishSchools": 4
+        },
+        "high": {
+          "pixelRatio": 2,
+          "vegetationDistance": 55,
+          "horizonVegetation": true,
+          "fishSchools": 5
+        }
+      },
+      "adaptive": {
+        "targetFps": 30,
+        "lowerAfter": 3,
+        "raiseAfter": 12,
+        "headroom": 18,
+        "step": 0.25,
+        "minRatio": 0.6
+      }
+    },
+    "drawCallBudget": 150,
+    "toonRamp": "texture.toon-ramp",
+    "clearColor": "sky"
+  },
+  "movement": {
+    "radius": 0.35,
+    "walkSpeed": 2.2,
+    "runSpeed": 5.0,
+    "acceleration": 18,
+    "airControl": 0.45,
+    "turnSpeed": 12,
+    "gravity": 22,
+    "jumpSpeed": 7.2,
+    "coyoteTime": 0.12,
+    "jumpBuffer": 0.12,
+    "stepHeight": 0.35,
+    "maxFallSpeed": 30,
+    "glide": {
+      "fallSpeed": 1.4,
+      "speed": 5.5,
+      "minHeight": 0.5
+    },
+    "swim": {
+      "speed": 2.4,
+      "depthToSwim": 0.75,
+      "floatDepth": 0.55,
+      "diveSpeed": 1.8,
+      "buoyancy": 1.4,
+      "jumpSpeed": 5.0
+    },
+    "climb": {
+      "speed": 1.6,
+      "mantleSpeed": 3.0,
+      "pushOffSpeed": 4.0,
+      "attachAngle": 0.6
+    },
+    "hardLandingSpeed": 11
+  },
+  "climbable": {
+    "beach": [
+      "workshop"
+    ],
+    "forest": [],
+    "mountain": [],
+    "park": []
+  },
+  "collision": {
+    "minPropRadius": 0.25,
+    "radiusScale": 0.8
+  },
+  "time": {
+    "dayLengthMinutes": 24,
+    "startHour": 10,
+    "dawnHour": 6,
+    "duskHour": 19,
+    "transitionHours": 1.5,
+    "nightTint": "ink",
+    "nightStrength": 0.55,
+    "sunElevationMax": 1.2
+  },
+  "sky": {
+    "dayZenith": "#3f9ee6",
+    "dayHorizon": "#cdeefa",
+    "sunsetHorizon": "#ffc6a0",
+    "sunsetGlow": "#ff9a7a",
+    "nightZenith": "#0d1a45",
+    "nightHorizon": "#2c3f7a",
+    "overcast": "#9fb3c4",
+    "sun": "#fff6d6",
+    "moon": "#fff3cf",
+    "sunSize": 0.045,
+    "moonSize": 0.075,
+    "crescentOffset": [
+      0.42,
+      0.18
+    ],
+    "cloudBase": 0.12,
+    "cloudScale": 1.6,
+    "cloudSpeed": 0.012,
+    "starDensity": 0.035,
+    "seaRadius": 300,
+    "seaFade": [
+      110,
+      285
+    ],
+    "skyRadius": 360
+  },
+  "weather": {
+    "seed": 7,
+    "minMinutes": 3,
+    "maxMinutes": 7,
+    "states": {
+      "clear": {
+        "weight": 5,
+        "clouds": 0.15,
+        "rain": 0,
+        "wind": 1.0,
+        "light": 1.0
+      },
+      "cloudy": {
+        "weight": 3,
+        "clouds": 0.6,
+        "rain": 0,
+        "wind": 1.6,
+        "light": 0.88
+      },
+      "rain": {
+        "weight": 2,
+        "clouds": 0.9,
+        "rain": 1,
+        "wind": 2.2,
+        "light": 0.72
+      }
+    },
+    "rainParticles": 900,
+    "rainTexture": "texture.spark",
+    "rainArea": 30
+  },
+  "world": {
+    "spacing": 80,
+    "cells": {
+      "beach": [
+        0,
+        0
+      ],
+      "park": [
+        1,
+        0
+      ],
+      "forest": [
+        0,
+        1
+      ],
+      "mountain": [
+        1,
+        1
+      ]
+    },
+    "links": [
+      [
+        "beach",
+        "forest"
+      ],
+      [
+        "beach",
+        "park"
+      ],
+      [
+        "forest",
+        "mountain"
+      ],
+      [
+        "park",
+        "mountain"
+      ]
+    ],
+    "bridge": {
+      "width": 2.2,
+      "deckAbove": 0.75,
+      "ramp": 3,
+      "lateralRange": 18,
+      "step": 1,
+      "margin": 0.3,
+      "inset": 1.5,
+      "colors": {
+        "planks": [
+          "wood",
+          "drift",
+          "dune"
+        ],
+        "posts": "bark",
+        "rope": "cream",
+        "flags": [
+          "candy",
+          "butter",
+          "lagoon",
+          "mint",
+          "lavender"
+        ]
+      },
+      "lantern": "model.lantern"
+    },
+    "impostor": {
+      "subdivisions": 64,
+      "vegetationDistance": 220
+    }
+  },
+  "vegetation": {
+    "chunkSize": 16,
+    "maxDistance": 55,
+    "zones": {
+      "beach": [
+        {
+          "models": [
+            "model.dune-grass"
+          ],
+          "channel": "grass",
+          "minWeight": 0.35,
+          "density": 0.7,
+          "scale": [
+            0.8,
+            1.4
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 9,
+            "threshold": 0.3,
+            "seed": 3
+          }
+        },
+        {
+          "models": [
+            "model.sea-1",
+            "model.sea-2",
+            "model.sea-3",
+            "model.sea-4",
+            "model.sea-5",
+            "model.sea-6",
+            "model.sea-7",
+            "model.sea-8"
+          ],
+          "channel": "shore",
+          "minWeight": 0.45,
+          "density": 0.12,
+          "scale": [
+            0.9,
+            1.5
+          ],
+          "aboveWater": 0.0,
+          "wind": true
+        },
+        {
+          "models": [
+            "model.palm"
+          ],
+          "channel": "grass",
+          "minWeight": 0.5,
+          "density": 0.05,
+          "scale": [
+            0.85,
+            1.25
+          ],
+          "aboveWater": 0.4,
+          "wind": false,
+          "clearance": 1.5,
+          "cluster": {
+            "size": 16,
+            "threshold": 0.35,
+            "seed": 5
+          },
+          "maxSlope": 0.8
+        },
+        {
+          "models": [
+            "model.flower-2",
+            "model.flower-5"
+          ],
+          "channel": "grass",
+          "minWeight": 0.4,
+          "density": 0.08,
+          "scale": [
+            0.6,
+            0.9
+          ],
+          "aboveWater": 0.4,
+          "wind": true,
+          "cluster": {
+            "size": 7,
+            "threshold": 0.62,
+            "seed": 11
+          }
+        },
+        {
+          "models": [
+            "model.rock-1",
+            "model.rock-2"
+          ],
+          "channel": "stone",
+          "minWeight": 0.35,
+          "density": 0.03,
+          "scale": [
+            0.35,
+            0.7
+          ],
+          "aboveWater": 0.0,
+          "wind": false,
+          "cluster": {
+            "size": 8,
+            "threshold": 0.5,
+            "seed": 13
+          },
+          "clearance": 0.4
+        },
+        {
+          "models": [
+            "model.palm"
+          ],
+          "channel": "sand",
+          "minWeight": 0.3,
+          "density": 0.11,
+          "scale": [
+            0.55,
+            1.6
+          ],
+          "aboveWater": 0.3,
+          "wind": false,
+          "clearance": 1.6,
+          "maxSlope": 0.8,
+          "cluster": {
+            "size": 10,
+            "threshold": 0.05,
+            "seed": 71
+          }
+        },
+        {
+          "models": [
+            "model.shell",
+            "model.starfish"
+          ],
+          "channel": "sand",
+          "minWeight": 0.25,
+          "density": 0.3,
+          "scale": [
+            0.8,
+            1.4
+          ],
+          "aboveWater": 0.05,
+          "wind": false,
+          "clearance": 0.25
+        },
+        {
+          "models": [
+            "model.shell",
+            "model.starfish",
+            "model.pebbles"
+          ],
+          "channel": "shore",
+          "minWeight": 0.35,
+          "density": 0.35,
+          "scale": [
+            0.7,
+            1.3
+          ],
+          "aboveWater": -0.05,
+          "wind": false,
+          "clearance": 0.2,
+          "maxAboveWater": 0.6
+        },
+        {
+          "models": [
+            "proc.coral-branch"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.12,
+          "scale": [
+            0.7,
+            1.3
+          ],
+          "aboveWater": 0,
+          "wind": false,
+          "depth": [
+            0.9,
+            4.5
+          ],
+          "cluster": {
+            "size": 10,
+            "threshold": 0.4,
+            "seed": 73
+          }
+        },
+        {
+          "models": [
+            "proc.coral-brain"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.08,
+          "scale": [
+            0.6,
+            1.4
+          ],
+          "aboveWater": 0,
+          "wind": false,
+          "depth": [
+            0.8,
+            4.5
+          ],
+          "cluster": {
+            "size": 10,
+            "threshold": 0.4,
+            "seed": 73
+          }
+        },
+        {
+          "models": [
+            "proc.coral-fan"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.07,
+          "scale": [
+            0.6,
+            1.1
+          ],
+          "aboveWater": 0,
+          "wind": false,
+          "depth": [
+            1.2,
+            5.0
+          ],
+          "cluster": {
+            "size": 10,
+            "threshold": 0.45,
+            "seed": 73
+          }
+        },
+        {
+          "models": [
+            "proc.seagrass"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.35,
+          "scale": [
+            0.8,
+            1.4
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "depth": [
+            0.4,
+            3.0
+          ],
+          "cluster": {
+            "size": 7,
+            "threshold": 0.35,
+            "seed": 79
+          }
+        },
+        {
+          "models": [
+            "proc.kelp"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.04,
+          "scale": [
+            0.7,
+            1.2
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "depth": [
+            2.5,
+            8.0
+          ]
+        }
+      ],
+      "forest": [
+        {
+          "models": [
+            "model.tree-1",
+            "model.tree-2",
+            "model.tree-3",
+            "model.tree-4",
+            "model.tree-5"
+          ],
+          "channel": "grass",
+          "minWeight": 0.2,
+          "density": 0.26,
+          "scale": [
+            0.8,
+            1.45
+          ],
+          "aboveWater": 0.4,
+          "wind": false,
+          "clearance": 1.8,
+          "maxSlope": 0.85,
+          "cluster": {
+            "size": 15,
+            "threshold": 0.22,
+            "seed": 7
+          }
+        },
+        {
+          "models": [
+            "model.tree-1",
+            "model.tree-2",
+            "model.tree-3",
+            "model.tree-4",
+            "model.tree-5"
+          ],
+          "channel": "stone",
+          "minWeight": 0.2,
+          "density": 0.18,
+          "scale": [
+            0.8,
+            1.45
+          ],
+          "aboveWater": 0.4,
+          "wind": false,
+          "clearance": 1.8,
+          "maxSlope": 0.85,
+          "cluster": {
+            "size": 15,
+            "threshold": 0.22,
+            "seed": 7
+          }
+        },
+        {
+          "models": [
+            "model.bush-1",
+            "model.bush-2"
+          ],
+          "channel": "grass",
+          "minWeight": 0.2,
+          "density": 0.12,
+          "scale": [
+            0.75,
+            1.25
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 15,
+            "threshold": 0.28,
+            "seed": 7
+          }
+        },
+        {
+          "models": [
+            "model.bush-1",
+            "model.bush-2"
+          ],
+          "channel": "stone",
+          "minWeight": 0.2,
+          "density": 0.08,
+          "scale": [
+            0.75,
+            1.25
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 15,
+            "threshold": 0.28,
+            "seed": 7
+          }
+        },
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "grass",
+          "minWeight": 0.2,
+          "density": 0.45,
+          "scale": [
+            0.65,
+            1.15
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 10,
+            "threshold": 0.55,
+            "seed": 7,
+            "invert": true
+          }
+        },
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "stone",
+          "minWeight": 0.2,
+          "density": 0.3,
+          "scale": [
+            0.65,
+            1.15
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 10,
+            "threshold": 0.55,
+            "seed": 7,
+            "invert": true
+          }
+        },
+        {
+          "models": [
+            "model.mushroom-1",
+            "model.mushroom-2",
+            "model.mushroom-3"
+          ],
+          "channel": "stone",
+          "minWeight": 0.25,
+          "density": 0.08,
+          "scale": [
+            0.45,
+            0.8
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 15,
+            "threshold": 0.42,
+            "seed": 7
+          }
+        },
+        {
+          "models": [
+            "model.mushroom-1",
+            "model.mushroom-2",
+            "model.mushroom-3"
+          ],
+          "channel": "soil",
+          "minWeight": 0.3,
+          "density": 0.04,
+          "scale": [
+            0.45,
+            0.8
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 15,
+            "threshold": 0.4,
+            "seed": 7
+          }
+        },
+        {
+          "models": [
+            "model.rock-1",
+            "model.rock-2",
+            "model.rock-3",
+            "model.rock-4",
+            "model.rock-5"
+          ],
+          "channel": "soil",
+          "minWeight": 0.3,
+          "density": 0.02,
+          "scale": [
+            0.4,
+            0.9
+          ],
+          "aboveWater": 0.2,
+          "wind": false,
+          "cluster": {
+            "size": 9,
+            "threshold": 0.5,
+            "seed": 17
+          },
+          "clearance": 0.5
+        },
+        {
+          "models": [
+            "model.lily-1"
+          ],
+          "channel": "shore",
+          "minWeight": 0.1,
+          "density": 0.2,
+          "scale": [
+            0.8,
+            1.3
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "floatDepth": 0.9,
+          "cluster": {
+            "size": 6,
+            "threshold": 0.45,
+            "seed": 19
+          }
+        },
+        {
+          "models": [
+            "proc.kelp"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.1,
+          "scale": [
+            0.8,
+            1.4
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "depth": [
+            1.5,
+            8.0
+          ],
+          "cluster": {
+            "size": 9,
+            "threshold": 0.35,
+            "seed": 83
+          }
+        },
+        {
+          "models": [
+            "proc.seagrass"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.3,
+          "scale": [
+            0.8,
+            1.3
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "depth": [
+            0.4,
+            3.0
+          ],
+          "cluster": {
+            "size": 7,
+            "threshold": 0.4,
+            "seed": 89
+          }
+        }
+      ],
+      "mountain": [
+        {
+          "models": [
+            "model.rock-1",
+            "model.rock-2",
+            "model.rock-3",
+            "model.rock-4",
+            "model.rock-5"
+          ],
+          "channel": "stone",
+          "minWeight": 0.3,
+          "density": 0.06,
+          "scale": [
+            0.6,
+            1.6
+          ],
+          "aboveWater": 0.3,
+          "wind": false,
+          "clearance": 0.7,
+          "cluster": {
+            "size": 12,
+            "threshold": 0.45,
+            "seed": 23
+          }
+        },
+        {
+          "models": [
+            "model.rock-4",
+            "model.rock-5"
+          ],
+          "channel": "stone",
+          "minWeight": 0.3,
+          "density": 0.006,
+          "scale": [
+            1.8,
+            2.8
+          ],
+          "aboveWater": 0.3,
+          "wind": false,
+          "clearance": 1.5
+        },
+        {
+          "models": [
+            "model.tree-3",
+            "model.tree-5"
+          ],
+          "channel": "grass",
+          "minWeight": 0.3,
+          "density": 0.035,
+          "scale": [
+            0.75,
+            1.2
+          ],
+          "aboveWater": 0.3,
+          "wind": false,
+          "clearance": 1.4,
+          "maxSlope": 0.7,
+          "cluster": {
+            "size": 18,
+            "threshold": 0.45,
+            "seed": 29
+          }
+        },
+        {
+          "models": [
+            "proc.alpine-grass"
+          ],
+          "channel": "grass",
+          "minWeight": 0.3,
+          "density": 0.5599999999999999,
+          "scale": [
+            1.3,
+            2.1
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 8,
+            "threshold": 0.3,
+            "seed": 31
+          }
+        },
+        {
+          "models": [
+            "proc.alpine-grass"
+          ],
+          "channel": "stone",
+          "minWeight": 0.3,
+          "density": 0.192,
+          "scale": [
+            1.3,
+            2.1
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 8,
+            "threshold": 0.45,
+            "seed": 31
+          }
+        },
+        {
+          "models": [
+            "model.flower-3",
+            "model.flower-6",
+            "model.flower-7"
+          ],
+          "channel": "grass",
+          "minWeight": 0.3,
+          "density": 0.12,
+          "scale": [
+            0.6,
+            0.9
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 9,
+            "threshold": 0.55,
+            "seed": 37,
+            "invert": true
+          }
+        },
+        {
+          "models": [
+            "model.tree-3",
+            "model.tree-5"
+          ],
+          "channel": "stone",
+          "minWeight": 0.3,
+          "density": 0.03,
+          "scale": [
+            0.75,
+            1.2
+          ],
+          "aboveWater": 0.3,
+          "wind": false,
+          "clearance": 1.4,
+          "maxSlope": 0.7,
+          "cluster": {
+            "size": 18,
+            "threshold": 0.5,
+            "seed": 29
+          }
+        },
+        {
+          "models": [
+            "model.flower-3",
+            "model.flower-6",
+            "model.flower-7"
+          ],
+          "channel": "stone",
+          "minWeight": 0.3,
+          "density": 0.1,
+          "scale": [
+            0.6,
+            0.9
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 9,
+            "threshold": 0.58,
+            "seed": 37,
+            "invert": true
+          }
+        },
+        {
+          "models": [
+            "proc.alpine-flowers"
+          ],
+          "channel": "grass",
+          "minWeight": 0.3,
+          "density": 0.324,
+          "scale": [
+            1.3,
+            1.9
+          ],
+          "aboveWater": 0.6,
+          "wind": true,
+          "cluster": {
+            "size": 8,
+            "threshold": 0.4,
+            "seed": 97
+          }
+        },
+        {
+          "models": [
+            "proc.alpine-flowers"
+          ],
+          "channel": "stone",
+          "minWeight": 0.3,
+          "density": 0.108,
+          "scale": [
+            1.3,
+            1.9
+          ],
+          "aboveWater": 0.6,
+          "wind": true,
+          "cluster": {
+            "size": 8,
+            "threshold": 0.45000000000000007,
+            "seed": 97
+          },
+          "maxSlope": 0.9
+        },
+        {
+          "models": [
+            "proc.kelp"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.08,
+          "scale": [
+            0.8,
+            1.3
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "depth": [
+            1.5,
+            8.0
+          ]
+        },
+        {
+          "models": [
+            "proc.seagrass"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.2,
+          "scale": [
+            0.8,
+            1.2
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "depth": [
+            0.4,
+            2.5
+          ]
+        }
+      ],
+      "park": [
+        {
+          "models": [
+            "model.tree-1",
+            "model.tree-2"
+          ],
+          "channel": "grass",
+          "minWeight": 0.4,
+          "density": 0.012,
+          "scale": [
+            0.9,
+            1.3
+          ],
+          "aboveWater": 0.4,
+          "wind": false,
+          "clearance": 3.5,
+          "maxSlope": 0.6
+        },
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "grass",
+          "minWeight": 0.3,
+          "density": 0.5,
+          "scale": [
+            0.7,
+            1.1
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 6,
+            "threshold": 0.62,
+            "seed": 41
+          }
+        },
+        {
+          "models": [
+            "model.bush-1",
+            "model.bush-2"
+          ],
+          "channel": "grass",
+          "minWeight": 0.35,
+          "density": 0.12,
+          "scale": [
+            0.7,
+            1.0
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 5,
+            "threshold": 0.64,
+            "seed": 43
+          }
+        },
+        {
+          "models": [
+            "model.dune-grass"
+          ],
+          "channel": "soil",
+          "minWeight": 0.3,
+          "density": 0.15,
+          "scale": [
+            0.6,
+            0.9
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 7,
+            "threshold": 0.4,
+            "seed": 47
+          }
+        },
+        {
+          "models": [
+            "model.lily-1"
+          ],
+          "channel": "shore",
+          "minWeight": 0.1,
+          "density": 0.15,
+          "scale": [
+            0.8,
+            1.2
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "floatDepth": 0.8,
+          "cluster": {
+            "size": 6,
+            "threshold": 0.5,
+            "seed": 53
+          }
+        },
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "soil",
+          "minWeight": 0.3,
+          "density": 0.45,
+          "scale": [
+            0.7,
+            1.1
+          ],
+          "aboveWater": 0.25,
+          "wind": true,
+          "cluster": {
+            "size": 6,
+            "threshold": 0.62,
+            "seed": 41
+          }
+        },
+        {
+          "models": [
+            "model.bush-1",
+            "model.bush-2"
+          ],
+          "channel": "soil",
+          "minWeight": 0.35,
+          "density": 0.1,
+          "scale": [
+            0.7,
+            1.0
+          ],
+          "aboveWater": 0.3,
+          "wind": true,
+          "cluster": {
+            "size": 5,
+            "threshold": 0.66,
+            "seed": 43
+          }
+        },
+        {
+          "models": [
+            "model.tree-1",
+            "model.tree-2"
+          ],
+          "channel": "soil",
+          "minWeight": 0.4,
+          "density": 0.01,
+          "scale": [
+            0.9,
+            1.3
+          ],
+          "aboveWater": 0.4,
+          "wind": false,
+          "clearance": 3.5,
+          "maxSlope": 0.6
+        },
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "shore",
+          "minWeight": 0.4,
+          "density": 0.35,
+          "scale": [
+            0.7,
+            1.1
+          ],
+          "aboveWater": 0.5,
+          "wind": true,
+          "cluster": {
+            "size": 7,
+            "threshold": 0.64,
+            "seed": 59
+          }
+        },
+        {
+          "models": [
+            "model.bush-1",
+            "model.bush-2"
+          ],
+          "channel": "shore",
+          "minWeight": 0.4,
+          "density": 0.06,
+          "scale": [
+            0.7,
+            1.0
+          ],
+          "aboveWater": 0.5,
+          "wind": true,
+          "cluster": {
+            "size": 5,
+            "threshold": 0.68,
+            "seed": 61
+          }
+        },
+        {
+          "models": [
+            "model.flower-1",
+            "model.flower-2",
+            "model.flower-3",
+            "model.flower-4",
+            "model.flower-5",
+            "model.flower-6",
+            "model.flower-7",
+            "model.flower-8"
+          ],
+          "channel": "stone",
+          "minWeight": 0.3,
+          "density": 0.3,
+          "scale": [
+            0.7,
+            1.1
+          ],
+          "aboveWater": 0.5,
+          "wind": true,
+          "cluster": {
+            "size": 7,
+            "threshold": 0.64,
+            "seed": 67
+          }
+        },
+        {
+          "models": [
+            "proc.seagrass"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.3,
+          "scale": [
+            0.8,
+            1.3
+          ],
+          "aboveWater": 0,
+          "wind": true,
+          "depth": [
+            0.4,
+            3.0
+          ],
+          "cluster": {
+            "size": 7,
+            "threshold": 0.4,
+            "seed": 101
+          }
+        },
+        {
+          "models": [
+            "proc.coral-brain",
+            "proc.coral-fan"
+          ],
+          "channel": "any",
+          "minWeight": 0,
+          "density": 0.05,
+          "scale": [
+            0.6,
+            1.1
+          ],
+          "aboveWater": 0,
+          "wind": false,
+          "depth": [
+            1.0,
+            5.0
+          ],
+          "cluster": {
+            "size": 10,
+            "threshold": 0.45,
+            "seed": 103
+          }
+        }
+      ]
+    },
+    "flora": {
+      "seaSway": 0.22,
+      "landSway": 0.06
+    }
+  }
+}

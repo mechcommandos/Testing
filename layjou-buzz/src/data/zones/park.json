@@ -1,0 +1,160 @@
+{
+  "id": "park",
+  "terrainMeters": {
+    "width": 64,
+    "depth": 64,
+    "height": 4
+  },
+  "placementHeight": "offset-from-terrain",
+  "atlas": "texture.park-atlas",
+  "heightmap": "texture.park-height",
+  "splat": "texture.park-splat",
+  "splatChannels": [
+    "shore",
+    "soil",
+    "grass",
+    "stone"
+  ],
+  "music": "audio.painted-wheel.ogg",
+  "nightMusic": "audio.quiet-midway.ogg",
+  "ambience": "audio.crickets.ogg",
+  "props": [
+    {
+      "model": "model.jade-turtle",
+      "icon": "icon.jade-turtle",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.pond-turtle",
+      "icon": "icon.pond-turtle",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.dune-turtle",
+      "icon": "icon.dune-turtle",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4.4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.park-wheel-ruin",
+      "icon": "icon.park-wheel-ruin",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -1.6000000000000014,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.park-carousel-ruin",
+      "icon": "icon.park-carousel-ruin",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1.1999999999999993,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.park-balloon-ruin",
+      "icon": "icon.park-balloon-ruin",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.park-booth-ruin",
+      "icon": "icon.park-booth-ruin",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6.799999999999997,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.park-sign-ruin",
+      "icon": "icon.park-sign-ruin",
+      "sound": "audio.collect.ogg",
+      "position": [
+        9.599999999999998,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.park-fence-ruin",
+      "icon": "icon.park-fence-ruin",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.park-spinner-ruin",
+      "icon": "icon.park-spinner-ruin",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        13
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "npc": "pibou",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "model": "model.pibou",
+      "icon": "icon.pibou",
+      "sound": "audio.pibou-blip.ogg"
+    }
+  ],
+  "pointsOfInterest": [
+    {
+      "id": "park-wheel-ruin",
+      "position": [
+        -1.6000000000000014,
+        0,
+        10
+      ],
+      "model": "model.park-wheel-ruin",
+      "icon": "icon.park-wheel-ruin",
+      "sound": "audio.collect.ogg"
+    }
+  ],
+  "triggers": [
+    {
+      "event": "meet-pibou",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "radius": 2
+    }
+  ]
+}

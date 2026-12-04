@@ -1,0 +1,376 @@
+{
+  "downloadBytes": 875912,
+  "models": 60,
+  "props": 50,
+  "maxPropTriangles": 576,
+  "maxAlienTriangles": 5863,
+  "icons": 20,
+  "errors": [],
+  "results": [
+    {
+      "id": "alien_ondelie",
+      "triangles": 5863,
+      "limit": 6000
+    },
+    {
+      "id": "creature_flanflot",
+      "triangles": 384,
+      "limit": 800
+    },
+    {
+      "id": "creature_flottille",
+      "triangles": 272,
+      "limit": 800
+    },
+    {
+      "id": "creature_gelinacre",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "creature_medusson",
+      "triangles": 432,
+      "limit": 800
+    },
+    {
+      "id": "creature_nappeline",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "creature_perlevoile",
+      "triangles": 432,
+      "limit": 800
+    },
+    {
+      "id": "creature_perlimousse",
+      "triangles": 576,
+      "limit": 800
+    },
+    {
+      "id": "creature_rubanguille",
+      "triangles": 384,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_bell_1",
+      "triangles": 136,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_bell_2",
+      "triangles": 136,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_bell_3",
+      "triangles": 136,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_bell_4",
+      "triangles": 136,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_bell_5",
+      "triangles": 136,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_coral_1",
+      "triangles": 244,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_coral_2",
+      "triangles": 316,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_coral_3",
+      "triangles": 388,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_coral_4",
+      "triangles": 460,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_coral_5",
+      "triangles": 532,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_garden_1",
+      "triangles": 196,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_garden_2",
+      "triangles": 272,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_garden_3",
+      "triangles": 348,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_garden_4",
+      "triangles": 424,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_garden_5",
+      "triangles": 500,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_kelp_1",
+      "triangles": 172,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_kelp_2",
+      "triangles": 220,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_kelp_3",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_kelp_4",
+      "triangles": 316,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_kelp_5",
+      "triangles": 364,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_lily_1",
+      "triangles": 220,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_lily_2",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_lily_3",
+      "triangles": 316,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_lily_4",
+      "triangles": 364,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_lily_5",
+      "triangles": 412,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pearl_1",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pearl_2",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pearl_3",
+      "triangles": 336,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pearl_4",
+      "triangles": 384,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pearl_5",
+      "triangles": 432,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pebble_1",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pebble_2",
+      "triangles": 144,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pebble_3",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pebble_4",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pebble_5",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pillar_1",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pillar_2",
+      "triangles": 144,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pillar_3",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pillar_4",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_pillar_5",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_reef_1",
+      "triangles": 172,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_reef_2",
+      "triangles": 220,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_reef_3",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_reef_4",
+      "triangles": 316,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_reef_5",
+      "triangles": 364,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_shoal_1",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_shoal_2",
+      "triangles": 144,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_shoal_3",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_shoal_4",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_aquarion_shoal_5",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "terrain_aquarion",
+      "triangles": 800,
+      "limit": 2000
+    }
+  ],
+  "audio": [
+    {
+      "name": "night",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -16,
+      "boundaryStep": 0.00001
+    },
+    {
+      "name": "ambience",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -16.002,
+      "boundaryStep": 0.00389
+    },
+    {
+      "name": "day",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -15.991,
+      "boundaryStep": 0.00417
+    },
+    {
+      "name": "voice",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.042,
+      "boundaryStep": 0.00013
+    },
+    {
+      "name": "dive",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.003,
+      "boundaryStep": 0.00047
+    },
+    {
+      "name": "surface",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.982,
+      "boundaryStep": 0.00006
+    },
+    {
+      "name": "bubble",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.013,
+      "boundaryStep": 0
+    },
+    {
+      "name": "guide",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.96,
+      "boundaryStep": 0.00001
+    },
+    {
+      "name": "garden",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.999,
+      "boundaryStep": 0.00004
+    }
+  ]
+}

@@ -1,0 +1,2039 @@
+[
+  {
+    "id": "tea-nook",
+    "gridMeters": 2,
+    "widthMeters": 2,
+    "depthMeters": 2,
+    "model": "model.shell-cabin",
+    "icon": "icon.shell-cabin",
+    "sound": "audio.door.ogg",
+    "parts": [
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          1.95,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.47,
+          0.1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-door",
+        "position": [
+          0,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-stairs",
+        "position": [
+          0,
+          0,
+          -1.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          0.20833333333333334,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          1,
+          1.05,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "garden-room",
+    "gridMeters": 2,
+    "widthMeters": 4,
+    "depthMeters": 2,
+    "model": "model.shell-cabin",
+    "icon": "icon.shell-cabin",
+    "sound": "audio.door.ogg",
+    "parts": [
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          2,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          3,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          1.95,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.47,
+          0.1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-door",
+        "position": [
+          0,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-stairs",
+        "position": [
+          0,
+          0,
+          -1.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          0.20833333333333334,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          3,
+          1.05,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloud-lodge",
+    "gridMeters": 2,
+    "widthMeters": 4,
+    "depthMeters": 4,
+    "model": "model.shell-cabin",
+    "icon": "icon.shell-cabin",
+    "sound": "audio.door.ogg",
+    "parts": [
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          3
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          2,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          3,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          2,
+          2.1,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          3
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          3,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          1.95,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.47,
+          0.1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-door",
+        "position": [
+          0,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-stairs",
+        "position": [
+          0,
+          0,
+          -1.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          0.20833333333333334,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          3,
+          1.05,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-chimney",
+        "position": [
+          0.46,
+          2.12,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dock-house",
+    "gridMeters": 2,
+    "widthMeters": 2,
+    "depthMeters": 4,
+    "model": "model.shell-cabin",
+    "icon": "icon.shell-cabin",
+    "sound": "audio.door.ogg",
+    "parts": [
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          3
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          1,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          1.95,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.47,
+          0.1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-door",
+        "position": [
+          0,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-stairs",
+        "position": [
+          0,
+          0,
+          -1.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          0.20833333333333334,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          1,
+          1.05,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-chimney",
+        "position": [
+          0.46,
+          2.12,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "longhouse",
+    "gridMeters": 2,
+    "widthMeters": 6,
+    "depthMeters": 2,
+    "model": "model.shell-cabin",
+    "icon": "icon.shell-cabin",
+    "sound": "audio.door.ogg",
+    "parts": [
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          2,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          4,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          4,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          4,
+          0.15,
+          1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          4,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          5,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          1.95,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.47,
+          0.1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-door",
+        "position": [
+          0,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-stairs",
+        "position": [
+          0,
+          0,
+          -1.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          0.20833333333333334,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          5,
+          1.05,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-chimney",
+        "position": [
+          0.46,
+          2.12,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fair-hall",
+    "gridMeters": 2,
+    "widthMeters": 6,
+    "depthMeters": 4,
+    "model": "model.shell-cabin",
+    "icon": "icon.shell-cabin",
+    "sound": "audio.door.ogg",
+    "parts": [
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          0,
+          2.1,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          3
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          2,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          2,
+          2.1,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          3
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          4,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          4,
+          2.1,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          4,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          5,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          4,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-roof",
+        "position": [
+          4,
+          2.1,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          4,
+          0.15,
+          3
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          5,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          1.95,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.47,
+          0.1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-door",
+        "position": [
+          0,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-stairs",
+        "position": [
+          0,
+          0,
+          -1.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          0.20833333333333334,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          5,
+          1.05,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layjou-home",
+    "gridMeters": 2,
+    "widthMeters": 6,
+    "depthMeters": 6,
+    "model": "model.shell-cabin",
+    "icon": "icon.shell-cabin",
+    "sound": "audio.door.ogg",
+    "parts": [
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          0,
+          0,
+          4
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          2,
+          0,
+          4
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          4,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          4,
+          0,
+          2
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-floor",
+        "position": [
+          4,
+          0,
+          4
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          5
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          0.15,
+          5
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          4,
+          0.15,
+          5
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          5,
+          0.15,
+          0
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          5,
+          0.15,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          -1,
+          0.15,
+          4
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          5,
+          0.15,
+          4
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          0,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          4,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          1.265,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2.735,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.265,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-wall",
+        "position": [
+          2,
+          1.95,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          0.47,
+          0.1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-door",
+        "position": [
+          2,
+          0.15,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-stairs",
+        "position": [
+          2,
+          0,
+          -1.6
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          0.20833333333333334,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          5,
+          1.05,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          -1,
+          1.05,
+          2
+        ],
+        "yaw": 1.5707963267948966,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-window",
+        "position": [
+          2,
+          1.05,
+          5
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.cabin-chimney",
+        "position": [
+          3.4,
+          2.95,
+          3.4
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  }
+]

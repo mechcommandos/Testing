@@ -1,0 +1,65 @@
+[
+  {
+    "name": "night",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -15.992,
+    "boundaryStep": 0.00063
+  },
+  {
+    "name": "ambience",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.001,
+    "boundaryStep": 0.01382
+  },
+  {
+    "name": "day",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -15.995,
+    "boundaryStep": 0.00038
+  },
+  {
+    "name": "voice",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.011,
+    "boundaryStep": 0.0001
+  },
+  {
+    "name": "lift",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.011,
+    "boundaryStep": 0.00021
+  },
+  {
+    "name": "glide",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.004,
+    "boundaryStep": 0.00169
+  },
+  {
+    "name": "land",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.985,
+    "boundaryStep": 0.00124
+  },
+  {
+    "name": "ribbon",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.012,
+    "boundaryStep": 0.00013
+  },
+  {
+    "name": "chime",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.957,
+    "boundaryStep": 0.00015
+  }
+]

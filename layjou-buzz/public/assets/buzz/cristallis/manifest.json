@@ -1,0 +1,1150 @@
+{
+  "version": 1,
+  "base": "/assets/",
+  "zones": {
+    "planet_cristallis": [
+      "catalog_cristallis"
+    ]
+  },
+  "assets": [
+    {
+      "id": "alien_miralou",
+      "type": "model",
+      "path": "buzz/cristallis/models/alien_miralou.glb",
+      "planet": "planet_cristallis",
+      "bytes": 56308,
+      "sha256": "1d3e154631516e7da79bd27637269097e6e01f8bd1ba2f68ac2cfd1a46dc522a",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "creature_eclatelle",
+      "type": "model",
+      "path": "buzz/cristallis/models/creature_eclatelle.glb",
+      "planet": "planet_cristallis",
+      "bytes": 5020,
+      "sha256": "ad8d3f0367a42457f406a1cfccc966d65775c26ae117f9c2e16a233d34f2ebf0",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "creature_facettille",
+      "type": "model",
+      "path": "buzz/cristallis/models/creature_facettille.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4572,
+      "sha256": "5b8778f5867487d93e6f32f2dc8624cf612c336a8f3e543a9e24dae40ff4add9",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "creature_geodoux",
+      "type": "model",
+      "path": "buzz/cristallis/models/creature_geodoux.glb",
+      "planet": "planet_cristallis",
+      "bytes": 6700,
+      "sha256": "55e50ff8c140b9ba885d8971097adc3084cb26a13d24cad2be7f0b30342887b3",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "creature_miroitin",
+      "type": "model",
+      "path": "buzz/cristallis/models/creature_miroitin.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4572,
+      "sha256": "fd6a3efb071bda052ce1bb7c5734d804409010a3faa8a45d28bf3ee9c6337fc2",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "creature_prismuse",
+      "type": "model",
+      "path": "buzz/cristallis/models/creature_prismuse.glb",
+      "planet": "planet_cristallis",
+      "bytes": 6324,
+      "sha256": "e1ab3a18070e1e16746f92a9f5de012e76713d0c115e22f077c62d25678fde27",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "creature_trotteclat",
+      "type": "model",
+      "path": "buzz/cristallis/models/creature_trotteclat.glb",
+      "planet": "planet_cristallis",
+      "bytes": 5804,
+      "sha256": "5a0da469e140237121356c32998adb02a7cb4ef3332be86481c3ec17e9cc2360",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_agate",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_agate.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2584,
+      "sha256": "b5a7b0a96c5cf6e5b56add9f60c92f6f4d5d66557b6eda37979c374443fb38ae",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_arch",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_arch.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2848,
+      "sha256": "79f7d6ad8c44de96f3b75eaad48306303713c3997a12ee8ec53a9e974f110cfb",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_basin",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_basin.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4976,
+      "sha256": "e8f57f55495ae740299497c72e8d56bc05a199121f8bc930ca6d32aa8fcd40a9",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_bloom",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_bloom.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3724,
+      "sha256": "7d1eb6230b100074e5fb2858baa451253bc367303f83255f8599fce2f7c793a0",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_boulder",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_boulder.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2584,
+      "sha256": "12c0dede498f32a16dad1875902913c88495275b748f0b6b8102b5d08a8cdadf",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_bowl",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_bowl.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2572,
+      "sha256": "8e874b3a4e16554374cbddaad10fd894b7c4c15e1ecdadc84031f34b9d925a16",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_bridge",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_bridge.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4688,
+      "sha256": "eeff0c957584c0a62a5503104618a9c4a27b08a059d5b84f706941f0e99b3039",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_bud",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_bud.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3736,
+      "sha256": "ab687f824d3a25bff008e10051852fa0e56e60fb88a5a3af88455e0b4f4412f1",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_cairn",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_cairn.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2588,
+      "sha256": "06a182771fad9267df65cda0066bcc914fc7bc1ac0d4d60efbb10a8dd868a4a7",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_clover",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_clover.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3288,
+      "sha256": "9dbd50bec0dc22b653af2a8abb9108674d994c84e391666b2baa7be820f7a2c5",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_cluster",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_cluster.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4736,
+      "sha256": "2a2af0de4792477f038d8b6b17c486a959e80461e8ac0519d257d05397ba580e",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_crown",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_crown.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4232,
+      "sha256": "87cbb1187a3ffbd0ec826fc75e46e2264fb851926d093b162dbd40f75e81ef2a",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_curl",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_curl.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3752,
+      "sha256": "8a7873a01f4fb35340b74519f9a7eaeda0619502dfcbb1a31fa5e41b5688f7c5",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_dial",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_dial.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4908,
+      "sha256": "a9cfdf56a31d29958a3e5121efc4c7d5660fd708da153ebfbec779dd5485343c",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_fan",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_fan.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4064,
+      "sha256": "a0ce9d2191103fe219cea319a9fc744859d4b654b81000c76a4584eac96123c6",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_fern",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_fern.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3508,
+      "sha256": "0d056463730ffa078475831798599caf2a0710d7bcd22d2a11b5591ca4456220",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_frond",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_frond.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3300,
+      "sha256": "5080a84aa55b4c0ff809cf476673153ef62120dbc8692b935f77631b2f7f3ce9",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_geode",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_geode.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2848,
+      "sha256": "a2c2234174971416c3f268261fb934f283b4498e0d9e8ab487431bd49f7e7773",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_gorge",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_gorge.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3328,
+      "sha256": "28aaec01762ffa9b8b9ff8236ac8d17d5c88569e7cc20e7e3da581807f492b54",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_grotto",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_grotto.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4624,
+      "sha256": "db1153adb6411044dce1bfe29108e0f504d021cc9c97becc19e1363a9f4375f7",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_herbarium",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_herbarium.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4988,
+      "sha256": "2496bb446870340a39b03e405b5be8a703a0b29630b7bfa00c7d5faf3cf243ef",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_island",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_island.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4820,
+      "sha256": "320398002fd4a67b63afd90aa93ac2bcf836a44598717a53face828335464b7b",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_lantern",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_lantern.glb",
+      "planet": "planet_cristallis",
+      "bytes": 5348,
+      "sha256": "87cb7010ab77096680c88977233a370b617fd6cbed3a477e6a737ac80d4d0c17",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_leaf",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_leaf.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2972,
+      "sha256": "d4b3a2f65df4205d3b47c262ba099ec8b57d757c98d14580627e933903f9c563",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_ledge",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_ledge.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3192,
+      "sha256": "d6002377a73c8a590cedc0b6308477bd82dac6f6c1e9ba389c436ece19b38705",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_lily",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_lily.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2988,
+      "sha256": "b2f764cc716c719799075755d4ddbc7b83824022c420ed14cbeb6afe5d3e1b69",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_moon",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_moon.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4168,
+      "sha256": "8e4453e3a2390e213942b5498119070a3a47e0ce4736121f0cc5d1ad8d011c7e",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_moss",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_moss.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2984,
+      "sha256": "20bf84fc38de7c0b8ad10d9c6b081b2ab26b6b19dd920dff11806f07f7ff7e17",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_pebble",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_pebble.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3052,
+      "sha256": "49c8b1509949e0fcd323b74919c589eaec625a69a3ddd0a389aac77143ac5292",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_petal",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_petal.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3972,
+      "sha256": "ae527749c6ee3250e028b5c927ce64822e191e1bdd0c080b6ea8c9d024da55cc",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_plinth",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_plinth.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4244,
+      "sha256": "e6d08487f7cba74a3a0515693f81ce587ba7b8523f15e5798e35aeee17857886",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_plume",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_plume.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3464,
+      "sha256": "19c5dcac5bc3ea98eea61603a3563fac7c600a43811935c1105ede0a5434b9fc",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_pool",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_pool.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2548,
+      "sha256": "9deaec8477c58b566287ff965a585d39d7118d439939ddb18d2e63f362816e34",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_prism",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_prism.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3160,
+      "sha256": "50879d758ce8dbdb10c40ad17124ad006b416788c72a3e8ea3cf9c9baa0d93cb",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_reed",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_reed.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4316,
+      "sha256": "65f05ccbbc7ab1f5ac58950f992db32d6b360cff6fd582272208291c0d1d886c",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_ripple",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_ripple.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2980,
+      "sha256": "dbcb439dc11f1a69bd188b71febaee5b0dc934f3ed508cdba99adbb5a4f9e1e4",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_rotor",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_rotor.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4916,
+      "sha256": "bc2b91f4d7c1b2f8c7a6a423669815626adb8d0a64d816b052f38fd64e02b42b",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_shelf",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_shelf.glb",
+      "planet": "planet_cristallis",
+      "bytes": 2852,
+      "sha256": "c8d7ffb28133679e03d351378e4bee6c4a96e0d792bdbf539fc5a5b20b0362d4",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_spire",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_spire.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3476,
+      "sha256": "8a565a671123181c76c873e5cf77ec622afa45c6ed0966cf6469afa84c62a2ba",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_split",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_split.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3300,
+      "sha256": "49e0baae74de35e2e29eef892bb3b71374ad520ee5cf337c0645b473b6a95d07",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_spring",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_spring.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3856,
+      "sha256": "9ec0c2369b29cdf3aef4896102368067b64cb1da1f66c1df765fb93e710d4ff8",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_stack",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_stack.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3060,
+      "sha256": "9acfd84beae192e1ffc5ad58b09ffb0de7223b70d5b033050ed1d6d23fd518f5",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_strata",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_strata.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3328,
+      "sha256": "ee96eca8272d2ca077d519b7dff58afd1ac5715645dd6bca68befdfbeae0fcd5",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_tassel",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_tassel.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3460,
+      "sha256": "8f3621052ceb7755d8bd73f03bacafafc1ac3c35d8a12084a4f956709f66bbf2",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_terrace",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_terrace.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3000,
+      "sha256": "12dec0c38ecc80e9c1e5ccc9c596f2dd6b06668d27c79a8dc84a7586126fcbc3",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_tuft",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_tuft.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3256,
+      "sha256": "dd61747dbb190c63ff699e33eaa7c908ae5ad9f30bbe2017192abff9cd6c69a8",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_twin",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_twin.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4484,
+      "sha256": "f0de50a60983f4fc5a1db3398ffa8778924ad4b3900bb549c5bea5ec031d2b93",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_vein",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_vein.glb",
+      "planet": "planet_cristallis",
+      "bytes": 5176,
+      "sha256": "a9deb5126c6a4facd9f922b8c5833fe0eba1f5e2de28c05f87d8aefb2efd3baa",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_well",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_well.glb",
+      "planet": "planet_cristallis",
+      "bytes": 4896,
+      "sha256": "3f7c7ebd028e267cc7ba7f9128912465d6ca4b13bf76dfceb9ffd3aa8b911f9d",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_cristallis_willow",
+      "type": "model",
+      "path": "buzz/cristallis/models/prop_space_cristallis_willow.glb",
+      "planet": "planet_cristallis",
+      "bytes": 3500,
+      "sha256": "047b5fef4159684e15c62830522a4421e91247292bd8672bc4e21060de91ce10",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "terrain_cristallis",
+      "type": "model",
+      "path": "buzz/cristallis/models/terrain_cristallis.glb",
+      "planet": "planet_cristallis",
+      "bytes": 10728,
+      "sha256": "256636d220b5ad0ea7633f40ffcc69dd58a48f00dff6b84452dbc9f4b95559f2",
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_cristallis_atlas"
+      ]
+    },
+    {
+      "id": "audio_cristallis_align",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/align.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 5906,
+      "sha256": "8ac103e2a5388fd381096967a7625b6fd889e37bbb0f8eaa3c6e121af4cdc1f9",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_cristallis_cave",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/cave.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 31290,
+      "sha256": "fad484d65ea958ae9452f144428a4de1b7a8c0689fdf820e45c18856bb8a682e",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_cristallis_day",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/day.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 69242,
+      "sha256": "ec4769e6864eb27e1fcda486e87ac25b3a908ce0bc23eb6dff79f27114948640",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_cristallis_leaf",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/leaf.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 6976,
+      "sha256": "16b0421a44cc0f47b0e6d78766139316c20e5d1ed952dec0367655254e8dd6c7",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_cristallis_night",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/night.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 50449,
+      "sha256": "8ae22e2af3676ccb5ea02648982804b4f62bbd80e8d6e08fa2b21e43255e73d2",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_cristallis_seed",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/seed.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 6625,
+      "sha256": "fc1c92f0b71d711d20eb7873301f52164a991df1ef1822a65b84a6a4a29f2070",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_cristallis_turn",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/turn.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 5692,
+      "sha256": "c36aa78c114ffdfe9f375c3fc36baa91e4bb8736de97a96f8e373b9cca3c8ce0",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_cristallis_voice",
+      "type": "audio",
+      "path": "buzz/cristallis/audio/voice.ogg",
+      "planet": "planet_cristallis",
+      "bytes": 5937,
+      "sha256": "7bc776faa763b3f369d3b45d38ae5e610db46942e43c8ae0dd3ba0beb61bfb05",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_cristallis_atlas",
+      "type": "texture",
+      "path": "buzz/cristallis/textures/cristallis-atlas.png",
+      "planet": "planet_cristallis",
+      "bytes": 88250,
+      "sha256": "ae480bcaff88501225fd695be179156b2e1490f454ce84d2bdeabd2dff669acf",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_cristallis_glint",
+      "type": "texture",
+      "path": "buzz/cristallis/textures/glint.png",
+      "planet": "planet_cristallis",
+      "bytes": 351,
+      "sha256": "1a2c719a0ff7efca9e9e27f7a1d25fc00fd723205dcf10572f3c54553390fa4d",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_cristallis_height",
+      "type": "texture",
+      "path": "buzz/cristallis/textures/height.png",
+      "planet": "planet_cristallis",
+      "bytes": 126926,
+      "sha256": "23370335511ad10cc7914eed81ec0c9fd0c599dbdbedc5f87938fa52f1cca872",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_cristallis_map",
+      "type": "texture",
+      "path": "buzz/cristallis/textures/map.png",
+      "planet": "planet_cristallis",
+      "bytes": 2993,
+      "sha256": "6a3425bf9529f70326dba7c03b4786d3f3339bb1f19fa95c5af94706766665e7",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_cristallis_sky",
+      "type": "texture",
+      "path": "buzz/cristallis/textures/sky.png",
+      "planet": "planet_cristallis",
+      "bytes": 27910,
+      "sha256": "9e5db8504fe690e596b4b6706c091939b37bf210aaec8f263465ad6e35588cd7",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_cristallis_splat",
+      "type": "texture",
+      "path": "buzz/cristallis/textures/splat.png",
+      "planet": "planet_cristallis",
+      "bytes": 83940,
+      "sha256": "5862bb6df794e4fc8acc354aca68e76a671083ebd70e4fec017cab3b249d9c09",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_alien_miralou",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/alien_miralou.png",
+      "planet": "planet_cristallis",
+      "bytes": 6634,
+      "sha256": "2577efc22b246e55dd4dc1c4616fa3ba65e61d6b154bea821aff426963e05749",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_creature_eclatelle",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/creature_eclatelle.png",
+      "planet": "planet_cristallis",
+      "bytes": 2750,
+      "sha256": "9df7de0929b8afe0eb73d90e3eb8bb12defc08ca67608e06905f47e02598afa7",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_creature_facettille",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/creature_facettille.png",
+      "planet": "planet_cristallis",
+      "bytes": 2104,
+      "sha256": "ec6e96a8d36b564ec19803eec9947eb42f88e846c7fd681e0c9c53c5e4dfd58a",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_creature_geodoux",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/creature_geodoux.png",
+      "planet": "planet_cristallis",
+      "bytes": 3775,
+      "sha256": "0a377a9a10d1123d504be474386f6738816bdb68951f5c426b7c118ba1c8a721",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_creature_miroitin",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/creature_miroitin.png",
+      "planet": "planet_cristallis",
+      "bytes": 2381,
+      "sha256": "ae278b16797b72270852236ddfe7c93749d7bf34f5455ece68ab41236e6b248f",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_creature_prismuse",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/creature_prismuse.png",
+      "planet": "planet_cristallis",
+      "bytes": 3637,
+      "sha256": "593a746d47ab0703b91c62def158f4b35d6c5a45c9990360515349f900bf7ca6",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_creature_trotteclat",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/creature_trotteclat.png",
+      "planet": "planet_cristallis",
+      "bytes": 3498,
+      "sha256": "c0354cb6dea1854590eadd2a2e10b8607dfc3cf0717888ec54e031a29c37dc5b",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_arch",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_arch.png",
+      "planet": "planet_cristallis",
+      "bytes": 2046,
+      "sha256": "e2e6c535cfba0f326f27debb33ee14ecb7ed74472a34cdc557dae49fc14c4efc",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_bud",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_bud.png",
+      "planet": "planet_cristallis",
+      "bytes": 2905,
+      "sha256": "cfcabf1e0b006b29e6f327b744f5fa88dbd3ddf0a2d9629200b6a647737a254b",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_fan",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_fan.png",
+      "planet": "planet_cristallis",
+      "bytes": 2415,
+      "sha256": "c919b345d03ec7f93fa6e06b483ca82999c7a6f4a468eeeb71f4839dcfae51e8",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_fern",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_fern.png",
+      "planet": "planet_cristallis",
+      "bytes": 3275,
+      "sha256": "5da1a6784d4a7379f0d7bd0ec3ef34320c79b2376f462633c7d5ae3e4618da87",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_geode",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_geode.png",
+      "planet": "planet_cristallis",
+      "bytes": 2779,
+      "sha256": "35a0f7e51fd1c8a4efbd25c4901f7040b31ddd617a6cce624858d9bff5392e95",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_herbarium",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_herbarium.png",
+      "planet": "planet_cristallis",
+      "bytes": 2492,
+      "sha256": "52406980f55152dfadc7f1c0477907a26f6baee5cfe053ad5563af50fc639e7f",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_leaf",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_leaf.png",
+      "planet": "planet_cristallis",
+      "bytes": 1704,
+      "sha256": "fff64d97d8f816a8924a2d4d2606f8c5f9bde69a63941b244afa342b5a3e5be6",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_moon",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_moon.png",
+      "planet": "planet_cristallis",
+      "bytes": 1588,
+      "sha256": "41701f509b1aefc6f91d0a4d22db5d2c4d54a8f59769cbbe3f91ded236dbbf8e",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_plinth",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_plinth.png",
+      "planet": "planet_cristallis",
+      "bytes": 2345,
+      "sha256": "bf8f82864cab46588aad3a36e3fb258fb0aec80a4ae2f7eebe7eb74642e5029f",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_prism",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_prism.png",
+      "planet": "planet_cristallis",
+      "bytes": 1879,
+      "sha256": "a7285a7c5e4078d6466ab97a69488ab4a3d00dd3164667c63f6eb2f7f1681391",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_spring",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_spring.png",
+      "planet": "planet_cristallis",
+      "bytes": 2060,
+      "sha256": "2a616959b801dec66ea9fa39aebe678349a200251b909b79732360d7f97947c6",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_vein",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_vein.png",
+      "planet": "planet_cristallis",
+      "bytes": 3149,
+      "sha256": "b1a51636c3226cdcf791d36742882e696a18efd5e4307a26720cd4ea34d27cfa",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_cristallis_prop_space_cristallis_well",
+      "type": "icon",
+      "path": "buzz/cristallis/ui/prop_space_cristallis_well.png",
+      "planet": "planet_cristallis",
+      "bytes": 2306,
+      "sha256": "7631df23ce8d40f6e10d1a6415e8dabf5df3b9bc7d23b77fb7a13b9052e9f1a2",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "catalog_cristallis",
+      "path": "buzz/cristallis/catalog.json",
+      "planet": "planet_cristallis",
+      "type": "data",
+      "bytes": 21278,
+      "sha256": "d24586107d9791ef8b1c6391fb992ccbda64ad58a3cbaa52aa03045090c07dcd",
+      "triangleBudget": 0,
+      "dependencies": [
+        "alien_miralou",
+        "creature_eclatelle",
+        "creature_facettille",
+        "creature_geodoux",
+        "creature_miroitin",
+        "creature_prismuse",
+        "creature_trotteclat",
+        "prop_space_cristallis_agate",
+        "prop_space_cristallis_arch",
+        "prop_space_cristallis_basin",
+        "prop_space_cristallis_bloom",
+        "prop_space_cristallis_boulder",
+        "prop_space_cristallis_bowl",
+        "prop_space_cristallis_bridge",
+        "prop_space_cristallis_bud",
+        "prop_space_cristallis_cairn",
+        "prop_space_cristallis_clover",
+        "prop_space_cristallis_cluster",
+        "prop_space_cristallis_crown",
+        "prop_space_cristallis_curl",
+        "prop_space_cristallis_dial",
+        "prop_space_cristallis_fan",
+        "prop_space_cristallis_fern",
+        "prop_space_cristallis_frond",
+        "prop_space_cristallis_geode",
+        "prop_space_cristallis_gorge",
+        "prop_space_cristallis_grotto",
+        "prop_space_cristallis_herbarium",
+        "prop_space_cristallis_island",
+        "prop_space_cristallis_lantern",
+        "prop_space_cristallis_leaf",
+        "prop_space_cristallis_ledge",
+        "prop_space_cristallis_lily",
+        "prop_space_cristallis_moon",
+        "prop_space_cristallis_moss",
+        "prop_space_cristallis_pebble",
+        "prop_space_cristallis_petal",
+        "prop_space_cristallis_plinth",
+        "prop_space_cristallis_plume",
+        "prop_space_cristallis_pool",
+        "prop_space_cristallis_prism",
+        "prop_space_cristallis_reed",
+        "prop_space_cristallis_ripple",
+        "prop_space_cristallis_rotor",
+        "prop_space_cristallis_shelf",
+        "prop_space_cristallis_spire",
+        "prop_space_cristallis_split",
+        "prop_space_cristallis_spring",
+        "prop_space_cristallis_stack",
+        "prop_space_cristallis_strata",
+        "prop_space_cristallis_tassel",
+        "prop_space_cristallis_terrace",
+        "prop_space_cristallis_tuft",
+        "prop_space_cristallis_twin",
+        "prop_space_cristallis_vein",
+        "prop_space_cristallis_well",
+        "prop_space_cristallis_willow",
+        "terrain_cristallis",
+        "audio_cristallis_align",
+        "audio_cristallis_cave",
+        "audio_cristallis_day",
+        "audio_cristallis_leaf",
+        "audio_cristallis_night",
+        "audio_cristallis_seed",
+        "audio_cristallis_turn",
+        "audio_cristallis_voice",
+        "texture_cristallis_atlas",
+        "texture_cristallis_glint",
+        "texture_cristallis_height",
+        "texture_cristallis_map",
+        "texture_cristallis_sky",
+        "texture_cristallis_splat",
+        "icon_cristallis_alien_miralou",
+        "icon_cristallis_creature_eclatelle",
+        "icon_cristallis_creature_facettille",
+        "icon_cristallis_creature_geodoux",
+        "icon_cristallis_creature_miroitin",
+        "icon_cristallis_creature_prismuse",
+        "icon_cristallis_creature_trotteclat",
+        "icon_cristallis_prop_space_cristallis_arch",
+        "icon_cristallis_prop_space_cristallis_bud",
+        "icon_cristallis_prop_space_cristallis_fan",
+        "icon_cristallis_prop_space_cristallis_fern",
+        "icon_cristallis_prop_space_cristallis_geode",
+        "icon_cristallis_prop_space_cristallis_herbarium",
+        "icon_cristallis_prop_space_cristallis_leaf",
+        "icon_cristallis_prop_space_cristallis_moon",
+        "icon_cristallis_prop_space_cristallis_plinth",
+        "icon_cristallis_prop_space_cristallis_prism",
+        "icon_cristallis_prop_space_cristallis_spring",
+        "icon_cristallis_prop_space_cristallis_vein",
+        "icon_cristallis_prop_space_cristallis_well"
+      ]
+    }
+  ]
+}

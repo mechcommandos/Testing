@@ -1,0 +1,170 @@
+{
+  "id": "mountain",
+  "terrainMeters": {
+    "width": 64,
+    "depth": 64,
+    "height": 16
+  },
+  "placementHeight": "offset-from-terrain",
+  "atlas": "texture.mountain-atlas",
+  "heightmap": "texture.mountain-height",
+  "splat": "texture.mountain-splat",
+  "splatChannels": [
+    "shore",
+    "soil",
+    "grass",
+    "stone"
+  ],
+  "music": "audio.kite-path.ogg",
+  "nightMusic": "audio.star-summit.ogg",
+  "ambience": "audio.wind.ogg",
+  "props": [
+    {
+      "model": "model.rock-1",
+      "icon": "icon.rock-1",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.rock-2",
+      "icon": "icon.rock-2",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.rock-3",
+      "icon": "icon.rock-3",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4.4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.rock-4",
+      "icon": "icon.rock-4",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -1.6000000000000014,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.rock-5",
+      "icon": "icon.rock-5",
+      "sound": "audio.collect.ogg",
+      "position": [
+        1.1999999999999993,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.rock-6",
+      "icon": "icon.rock-6",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.cloud-finch",
+      "icon": "icon.cloud-finch",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6.799999999999997,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.reed-wren",
+      "icon": "icon.reed-wren",
+      "sound": "audio.collect.ogg",
+      "position": [
+        9.599999999999998,
+        0,
+        10
+      ]
+    },
+    {
+      "model": "model.bay-tern",
+      "icon": "icon.bay-tern",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -10,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.moss-hare",
+      "icon": "icon.moss-hare",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7.2,
+        0,
+        13
+      ]
+    },
+    {
+      "model": "model.snow-hare",
+      "icon": "icon.snow-hare",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4.4,
+        0,
+        13
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "npc": "nuvin",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "model": "model.nuvin",
+      "icon": "icon.nuvin",
+      "sound": "audio.nuvin-blip.ogg"
+    }
+  ],
+  "pointsOfInterest": [
+    {
+      "id": "rock-6",
+      "position": [
+        4,
+        0,
+        10
+      ],
+      "model": "model.rock-6",
+      "icon": "icon.rock-6",
+      "sound": "audio.collect.ogg"
+    }
+  ],
+  "triggers": [
+    {
+      "event": "meet-nuvin",
+      "position": [
+        2,
+        0,
+        -4
+      ],
+      "radius": 2
+    }
+  ]
+}

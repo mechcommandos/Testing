@@ -1,0 +1,366 @@
+{
+  "downloadBytes": 866042,
+  "models": 58,
+  "props": 50,
+  "maxPropTriangles": 500,
+  "maxAlienTriangles": 5911,
+  "icons": 20,
+  "errors": [],
+  "results": [
+    {
+      "id": "alien_velune",
+      "triangles": 5911,
+      "limit": 6000
+    },
+    {
+      "id": "creature_brumaille",
+      "triangles": 432,
+      "limit": 800
+    },
+    {
+      "id": "creature_nuagelle",
+      "triangles": 272,
+      "limit": 800
+    },
+    {
+      "id": "creature_ourlevent",
+      "triangles": 336,
+      "limit": 800
+    },
+    {
+      "id": "creature_poisson_pli",
+      "triangles": 384,
+      "limit": 800
+    },
+    {
+      "id": "creature_soieplane",
+      "triangles": 368,
+      "limit": 800
+    },
+    {
+      "id": "creature_voilou",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_1",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_2",
+      "triangles": 144,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_3",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_4",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_5",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_1",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_2",
+      "triangles": 144,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_3",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_4",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_5",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_1",
+      "triangles": 196,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_2",
+      "triangles": 272,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_3",
+      "triangles": 348,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_4",
+      "triangles": 424,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_5",
+      "triangles": 500,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_1",
+      "triangles": 88,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_2",
+      "triangles": 132,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_3",
+      "triangles": 176,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_4",
+      "triangles": 220,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_5",
+      "triangles": 264,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_1",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_2",
+      "triangles": 144,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_3",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_4",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_5",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_1",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_2",
+      "triangles": 144,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_3",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_4",
+      "triangles": 240,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_5",
+      "triangles": 288,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_1",
+      "triangles": 172,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_2",
+      "triangles": 220,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_3",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_4",
+      "triangles": 316,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_5",
+      "triangles": 364,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_1",
+      "triangles": 64,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_2",
+      "triangles": 96,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_3",
+      "triangles": 128,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_4",
+      "triangles": 160,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_5",
+      "triangles": 192,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_1",
+      "triangles": 220,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_2",
+      "triangles": 268,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_3",
+      "triangles": 316,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_4",
+      "triangles": 364,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_5",
+      "triangles": 412,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_1",
+      "triangles": 196,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_2",
+      "triangles": 244,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_3",
+      "triangles": 292,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_4",
+      "triangles": 340,
+      "limit": 800
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_5",
+      "triangles": 388,
+      "limit": 800
+    },
+    {
+      "id": "terrain_nebuleuse",
+      "triangles": 800,
+      "limit": 2000
+    }
+  ],
+  "audio": [
+    {
+      "name": "night",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -15.992,
+      "boundaryStep": 0.00063
+    },
+    {
+      "name": "ambience",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -16.001,
+      "boundaryStep": 0.01382
+    },
+    {
+      "name": "day",
+      "loop": true,
+      "frames": 768000,
+      "decodedLUFS": -15.995,
+      "boundaryStep": 0.00038
+    },
+    {
+      "name": "voice",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.011,
+      "boundaryStep": 0.0001
+    },
+    {
+      "name": "lift",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.011,
+      "boundaryStep": 0.00021
+    },
+    {
+      "name": "glide",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.004,
+      "boundaryStep": 0.00169
+    },
+    {
+      "name": "land",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.985,
+      "boundaryStep": 0.00124
+    },
+    {
+      "name": "ribbon",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -16.012,
+      "boundaryStep": 0.00013
+    },
+    {
+      "name": "chime",
+      "loop": false,
+      "frames": 47872,
+      "decodedLUFS": -15.957,
+      "boundaryStep": 0.00015
+    }
+  ]
+}

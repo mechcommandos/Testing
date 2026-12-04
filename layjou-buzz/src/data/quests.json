@@ -1,0 +1,52 @@
+[
+  {
+    "id": "first-tide",
+    "giver": "melo",
+    "item": "shell",
+    "quantity": 3,
+    "reward": "lantern",
+    "model": "model.shell",
+    "icon": "icon.shell",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "gift-sivelle",
+    "giver": "sivelle",
+    "item": "plum",
+    "quantity": 1,
+    "reward": "shell",
+    "model": "model.plum",
+    "icon": "icon.plum",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "gift-nuvin",
+    "giver": "nuvin",
+    "item": "carrot",
+    "quantity": 1,
+    "reward": "shell",
+    "model": "model.carrot",
+    "icon": "icon.carrot",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "gift-orlune",
+    "giver": "orlune",
+    "item": "fig",
+    "quantity": 1,
+    "reward": "shell",
+    "model": "model.fig",
+    "icon": "icon.fig",
+    "sound": "audio.collect.ogg"
+  },
+  {
+    "id": "gift-pibou",
+    "giver": "pibou",
+    "item": "apricot",
+    "quantity": 1,
+    "reward": "shell",
+    "model": "model.apricot",
+    "icon": "icon.apricot",
+    "sound": "audio.collect.ogg"
+  }
+]

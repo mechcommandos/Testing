@@ -1,0 +1,58 @@
+[
+  {
+    "name": "align",
+    "frames": 45952,
+    "loop": false,
+    "decodedLUFS": -16.0,
+    "boundaryStep": 0.0004
+  },
+  {
+    "name": "cave",
+    "frames": 768000,
+    "loop": true,
+    "decodedLUFS": -15.997,
+    "boundaryStep": 0.00263
+  },
+  {
+    "name": "day",
+    "frames": 768000,
+    "loop": true,
+    "decodedLUFS": -15.996,
+    "boundaryStep": 0.0
+  },
+  {
+    "name": "leaf",
+    "frames": 45952,
+    "loop": false,
+    "decodedLUFS": -16.022,
+    "boundaryStep": 0.00061
+  },
+  {
+    "name": "night",
+    "frames": 768000,
+    "loop": true,
+    "decodedLUFS": -15.995,
+    "boundaryStep": 0.00214
+  },
+  {
+    "name": "seed",
+    "frames": 45952,
+    "loop": false,
+    "decodedLUFS": -15.992,
+    "boundaryStep": 3e-05
+  },
+  {
+    "name": "turn",
+    "frames": 45952,
+    "loop": false,
+    "decodedLUFS": -16.015,
+    "boundaryStep": 0.00065
+  },
+  {
+    "name": "voice",
+    "frames": 45952,
+    "loop": false,
+    "decodedLUFS": -15.988,
+    "boundaryStep": 0.00026
+  }
+]

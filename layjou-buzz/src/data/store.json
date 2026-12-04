@@ -1,0 +1,42 @@
+{
+  "revenueCat": {
+    "offering": "default"
+  },
+  "links": {
+    "privacy": "https://layjou.com/privacy"
+  },
+  "products": [
+    {
+      "id": "pack_star",
+      "kind": "cosmetic_pack",
+      "entitlement": "pack_star",
+      "storeProductIds": {
+        "ios": "com.layjou.world.pack_star",
+        "android": "com.layjou.world.pack_star"
+      },
+      "targetPrice": {
+        "amount": 1.99,
+        "currency": "EUR"
+      },
+      "title": {
+        "fr": "Collection Étoile",
+        "en": "Star collection"
+      },
+      "description": {
+        "fr": "Six accessoires de fête à teindre : casquette, nœud, sac, tablier, écharpe et chaussons.",
+        "en": "Six party accessories to dye: cap, bow, bag, apron, scarf and slippers."
+      },
+      "icon": "icon.bow-5",
+      "unlocks": {
+        "clothes": [
+          "cap-5",
+          "bow-5",
+          "bag-5",
+          "apron-5",
+          "scarf-5",
+          "slipper-5"
+        ]
+      }
+    }
+  ]
+}

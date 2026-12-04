@@ -1,0 +1,42 @@
+[
+  {
+    "id": "melo-welcome",
+    "speaker": "melo",
+    "text": "Tu entends les coquillages ? Avec trois, on peut fabriquer une lanterne pour le quai.",
+    "model": "model.melo",
+    "icon": "icon.melo",
+    "sound": "audio.melo-blip.ogg"
+  },
+  {
+    "id": "sivelle-welcome",
+    "speaker": "sivelle",
+    "text": "Chaque graine a son tiroir. Tu m’apportes une prune pour mon herbier ?",
+    "model": "model.sivelle",
+    "icon": "icon.sivelle",
+    "sound": "audio.sivelle-blip.ogg"
+  },
+  {
+    "id": "nuvin-welcome",
+    "speaker": "nuvin",
+    "text": "Les nuages passent si vite ! Une carotte pour la route et je monte les observer.",
+    "model": "model.nuvin",
+    "icon": "icon.nuvin",
+    "sound": "audio.nuvin-blip.ogg"
+  },
+  {
+    "id": "orlune-welcome",
+    "speaker": "orlune",
+    "text": "J’ai dessiné les étoiles sur une feuille. On partage une figue en attendant la nuit ?",
+    "model": "model.orlune",
+    "icon": "icon.orlune",
+    "sound": "audio.orlune-blip.ogg"
+  },
+  {
+    "id": "pibou-welcome",
+    "speaker": "pibou",
+    "text": "La grande roue tourne enfin ! Une pause abricot avant le prochain tour ?",
+    "model": "model.pibou",
+    "icon": "icon.pibou",
+    "sound": "audio.pibou-blip.ogg"
+  }
+]

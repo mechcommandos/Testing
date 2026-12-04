@@ -1,0 +1,1007 @@
+{
+  "creatures": [
+    {
+      "id": "species_flanflot",
+      "name": "Flanflot",
+      "kind": "fauna",
+      "time": "morning",
+      "rarity": "common",
+      "planet": "planet_aquarion",
+      "model": "creature_flanflot",
+      "icon": "icon_aquarion_creature_flanflot"
+    },
+    {
+      "id": "species_medusson",
+      "name": "Médusson",
+      "kind": "fauna",
+      "time": "afternoon",
+      "rarity": "common",
+      "planet": "planet_aquarion",
+      "model": "creature_medusson",
+      "icon": "icon_aquarion_creature_medusson"
+    },
+    {
+      "id": "species_nappeline",
+      "name": "Nappeline",
+      "kind": "fauna",
+      "time": "evening",
+      "rarity": "uncommon",
+      "planet": "planet_aquarion",
+      "model": "creature_nappeline",
+      "icon": "icon_aquarion_creature_nappeline"
+    },
+    {
+      "id": "species_perlimousse",
+      "name": "Perlimousse",
+      "kind": "fauna",
+      "time": "night",
+      "rarity": "rare",
+      "planet": "planet_aquarion",
+      "model": "creature_perlimousse",
+      "icon": "icon_aquarion_creature_perlimousse"
+    },
+    {
+      "id": "species_rubanguille",
+      "name": "Rubanguille",
+      "kind": "fish",
+      "time": "morning",
+      "rarity": "common",
+      "planet": "planet_aquarion",
+      "model": "creature_rubanguille",
+      "icon": "icon_aquarion_creature_rubanguille"
+    },
+    {
+      "id": "species_perlevoile",
+      "name": "Perlevoile",
+      "kind": "fish",
+      "time": "evening",
+      "rarity": "uncommon",
+      "planet": "planet_aquarion",
+      "model": "creature_perlevoile",
+      "icon": "icon_aquarion_creature_perlevoile"
+    },
+    {
+      "id": "species_flottille",
+      "name": "Flottille",
+      "kind": "insect",
+      "time": "afternoon",
+      "rarity": "common",
+      "planet": "planet_aquarion",
+      "model": "creature_flottille",
+      "icon": "icon_aquarion_creature_flottille"
+    },
+    {
+      "id": "species_gelinacre",
+      "name": "Gelinacre",
+      "kind": "fish",
+      "time": "night",
+      "rarity": "rare",
+      "planet": "planet_aquarion",
+      "model": "creature_gelinacre",
+      "icon": "icon_aquarion_creature_gelinacre"
+    }
+  ],
+  "music": [
+    {
+      "id": "score_aquarion_night",
+      "sound": "audio_aquarion_night",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    },
+    {
+      "id": "score_aquarion_ambience",
+      "sound": "audio_aquarion_ambience",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    },
+    {
+      "id": "score_aquarion_day",
+      "sound": "audio_aquarion_day",
+      "loopSamples": [
+        0,
+        768000
+      ]
+    }
+  ],
+  "planets": [
+    {
+      "id": "planet_aquarion",
+      "name": "Aquarion",
+      "palette": [
+        "lagoon",
+        "aqua",
+        "ocean",
+        "foam",
+        "peach",
+        "coral"
+      ],
+      "zone": "zone_aquarion",
+      "requiresEvent": "event_cristallis_seed"
+    }
+  ],
+  "zones/aquarion": {
+    "id": "zone_aquarion",
+    "planet": "planet_aquarion",
+    "terrain": "terrain_aquarion",
+    "visitors": [
+      "npc_ondelie"
+    ],
+    "characters": [
+      {
+        "speaker": "npc_ondelie",
+        "model": "alien_ondelie",
+        "position": [
+          2,
+          0.29,
+          2
+        ],
+        "yaw": 0
+      }
+    ],
+    "props": [
+      {
+        "model": "prop_space_aquarion_reef_1",
+        "position": [
+          5.1,
+          0.192,
+          0
+        ],
+        "yaw": 0
+      },
+      {
+        "model": "prop_space_aquarion_reef_2",
+        "position": [
+          -4.36,
+          0.259,
+          3.99
+        ],
+        "yaw": 2.4
+      },
+      {
+        "model": "prop_space_aquarion_reef_3",
+        "position": [
+          0.59,
+          0.315,
+          -6.69
+        ],
+        "yaw": 4.8
+      },
+      {
+        "model": "prop_space_aquarion_reef_4",
+        "position": [
+          4.58,
+          0.209,
+          5.98
+        ],
+        "yaw": 0.917
+      },
+      {
+        "model": "prop_space_aquarion_reef_5",
+        "position": [
+          -8.21,
+          0.138,
+          -1.45
+        ],
+        "yaw": 3.317
+      },
+      {
+        "model": "prop_space_aquarion_shoal_1",
+        "position": [
+          7.72,
+          0.363,
+          -4.91
+        ],
+        "yaw": 5.717
+      },
+      {
+        "model": "prop_space_aquarion_shoal_2",
+        "position": [
+          -2.59,
+          0.317,
+          9.62
+        ],
+        "yaw": 1.833
+      },
+      {
+        "model": "prop_space_aquarion_shoal_3",
+        "position": [
+          -2.35,
+          0.427,
+          -4.53
+        ],
+        "yaw": 4.233
+      },
+      {
+        "model": "prop_space_aquarion_shoal_4",
+        "position": [
+          5.55,
+          0.238,
+          2.03
+        ],
+        "yaw": 0.35
+      },
+      {
+        "model": "prop_space_aquarion_shoal_5",
+        "position": [
+          -6.21,
+          0.333,
+          2.56
+        ],
+        "yaw": 2.75
+      },
+      {
+        "model": "prop_space_aquarion_pebble_1",
+        "position": [
+          3.19,
+          0.423,
+          -6.82
+        ],
+        "yaw": 5.15
+      },
+      {
+        "model": "prop_space_aquarion_pebble_2",
+        "position": [
+          2.5,
+          0.023,
+          7.96
+        ],
+        "yaw": 1.267
+      },
+      {
+        "model": "prop_space_aquarion_pebble_3",
+        "position": [
+          -7.92,
+          0.096,
+          -4.59
+        ],
+        "yaw": 3.667
+      },
+      {
+        "model": "prop_space_aquarion_pebble_4",
+        "position": [
+          9.73,
+          0.317,
+          -2.14
+        ],
+        "yaw": 6.067
+      },
+      {
+        "model": "prop_space_aquarion_pebble_5",
+        "position": [
+          -2.93,
+          0.14,
+          4.17
+        ],
+        "yaw": 2.184
+      },
+      {
+        "model": "prop_space_aquarion_pillar_1",
+        "position": [
+          -0.76,
+          0.327,
+          -5.86
+        ],
+        "yaw": 4.583
+      },
+      {
+        "model": "prop_space_aquarion_pillar_2",
+        "position": [
+          5.14,
+          0.295,
+          4.33
+        ],
+        "yaw": 0.7
+      },
+      {
+        "model": "prop_space_aquarion_pillar_3",
+        "position": [
+          -7.52,
+          0.248,
+          0.31
+        ],
+        "yaw": 3.1
+      },
+      {
+        "model": "prop_space_aquarion_pillar_4",
+        "position": [
+          5.91,
+          0.424,
+          -5.88
+        ],
+        "yaw": 5.5
+      },
+      {
+        "model": "prop_space_aquarion_pillar_5",
+        "position": [
+          -0.42,
+          0.236,
+          9.14
+        ],
+        "yaw": 1.617
+      },
+      {
+        "model": "prop_space_aquarion_pearl_1",
+        "position": [
+          -6.38,
+          0.306,
+          -7.65
+        ],
+        "yaw": 4.017
+      },
+      {
+        "model": "prop_space_aquarion_pearl_2",
+        "position": [
+          5.05,
+          0.212,
+          0.68
+        ],
+        "yaw": 0.134
+      },
+      {
+        "model": "prop_space_aquarion_pearl_3",
+        "position": [
+          -4.85,
+          0.269,
+          3.38
+        ],
+        "yaw": 2.534
+      },
+      {
+        "model": "prop_space_aquarion_pearl_4",
+        "position": [
+          1.47,
+          0.34,
+          -6.56
+        ],
+        "yaw": 4.934
+      },
+      {
+        "model": "prop_space_aquarion_pearl_5",
+        "position": [
+          3.74,
+          0.109,
+          6.53
+        ],
+        "yaw": 1.05
+      },
+      {
+        "model": "prop_space_aquarion_coral_1",
+        "position": [
+          -7.95,
+          0.081,
+          -2.53
+        ],
+        "yaw": 3.45
+      },
+      {
+        "model": "prop_space_aquarion_coral_2",
+        "position": [
+          8.31,
+          0.339,
+          -3.84
+        ],
+        "yaw": 5.85
+      },
+      {
+        "model": "prop_space_aquarion_coral_3",
+        "position": [
+          -3.84,
+          0.313,
+          9.19
+        ],
+        "yaw": 1.967
+      },
+      {
+        "model": "prop_space_aquarion_coral_4",
+        "position": [
+          -1.73,
+          0.405,
+          -4.8
+        ],
+        "yaw": 4.367
+      },
+      {
+        "model": "prop_space_aquarion_coral_5",
+        "position": [
+          5.23,
+          0.275,
+          2.75
+        ],
+        "yaw": 0.484
+      },
+      {
+        "model": "prop_space_aquarion_kelp_1",
+        "position": [
+          -6.5,
+          0.293,
+          1.71
+        ],
+        "yaw": 2.884
+      },
+      {
+        "model": "prop_space_aquarion_kelp_2",
+        "position": [
+          4.07,
+          0.427,
+          -6.33
+        ],
+        "yaw": 5.284
+      },
+      {
+        "model": "prop_space_aquarion_kelp_3",
+        "position": [
+          1.41,
+          0.055,
+          8.22
+        ],
+        "yaw": 1.4
+      },
+      {
+        "model": "prop_space_aquarion_kelp_4",
+        "position": [
+          -7.23,
+          0.203,
+          -5.6
+        ],
+        "yaw": 3.8
+      },
+      {
+        "model": "prop_space_aquarion_kelp_5",
+        "position": [
+          9.93,
+          0.303,
+          -0.82
+        ],
+        "yaw": 6.2
+      },
+      {
+        "model": "prop_space_aquarion_lily_1",
+        "position": [
+          -3.46,
+          0.166,
+          3.74
+        ],
+        "yaw": 2.317
+      },
+      {
+        "model": "prop_space_aquarion_lily_2",
+        "position": [
+          0.03,
+          0.314,
+          -5.91
+        ],
+        "yaw": 4.717
+      },
+      {
+        "model": "prop_space_aquarion_lily_3",
+        "position": [
+          4.52,
+          0.251,
+          4.98
+        ],
+        "yaw": 0.834
+      },
+      {
+        "model": "prop_space_aquarion_lily_4",
+        "position": [
+          -7.5,
+          0.169,
+          -0.69
+        ],
+        "yaw": 3.234
+      },
+      {
+        "model": "prop_space_aquarion_lily_5",
+        "position": [
+          6.64,
+          0.391,
+          -5.04
+        ],
+        "yaw": 5.634
+      },
+      {
+        "model": "prop_space_aquarion_bell_1",
+        "position": [
+          -1.64,
+          0.29,
+          9
+        ],
+        "yaw": 1.751
+      },
+      {
+        "model": "prop_space_aquarion_bell_2",
+        "position": [
+          -5.31,
+          0.275,
+          -8.43
+        ],
+        "yaw": 4.151
+      },
+      {
+        "model": "prop_space_aquarion_bell_3",
+        "position": [
+          4.92,
+          0.24,
+          1.35
+        ],
+        "yaw": 0.267
+      },
+      {
+        "model": "prop_space_aquarion_bell_4",
+        "position": [
+          -5.26,
+          0.264,
+          2.7
+        ],
+        "yaw": 2.667
+      },
+      {
+        "model": "prop_space_aquarion_bell_5",
+        "position": [
+          2.34,
+          0.363,
+          -6.3
+        ],
+        "yaw": 5.067
+      },
+      {
+        "model": "prop_space_aquarion_garden_1",
+        "position": [
+          2.84,
+          0.032,
+          6.97
+        ],
+        "yaw": 1.184
+      },
+      {
+        "model": "prop_space_aquarion_garden_2",
+        "position": [
+          -7.54,
+          0.093,
+          -3.57
+        ],
+        "yaw": 3.584
+      },
+      {
+        "model": "prop_space_aquarion_garden_3",
+        "position": [
+          8.74,
+          0.317,
+          -2.7
+        ],
+        "yaw": 5.984
+      },
+      {
+        "model": "prop_space_aquarion_garden_4",
+        "position": [
+          -5.03,
+          0.318,
+          8.59
+        ],
+        "yaw": 2.101
+      },
+      {
+        "model": "prop_space_aquarion_garden_5",
+        "position": [
+          -1.07,
+          0.377,
+          -4.99
+        ],
+        "yaw": 4.501
+      }
+    ],
+    "wildlife": [
+      "species_flanflot",
+      "species_medusson",
+      "species_nappeline",
+      "species_perlimousse",
+      "species_rubanguille",
+      "species_perlevoile",
+      "species_flottille",
+      "species_gelinacre"
+    ],
+    "puzzle": "puzzle_aquarion_bulles",
+    "atlas": "texture_aquarion_atlas",
+    "heightmap": "texture_aquarion_height",
+    "splat": "texture_aquarion_splat",
+    "sky": "texture_aquarion_sky",
+    "skyEffect": "planet_sky",
+    "map": "texture_aquarion_map",
+    "particle": "texture_aquarion_glint",
+    "ambience": "audio_aquarion_ambience",
+    "music": "audio_aquarion_day",
+    "nightMusic": "audio_aquarion_night",
+    "surfaceEffect": "jelly",
+    "propsByFamily": {
+      "reef": [
+        "prop_space_aquarion_reef_1",
+        "prop_space_aquarion_reef_2",
+        "prop_space_aquarion_reef_3",
+        "prop_space_aquarion_reef_4",
+        "prop_space_aquarion_reef_5"
+      ],
+      "shoal": [
+        "prop_space_aquarion_shoal_1",
+        "prop_space_aquarion_shoal_2",
+        "prop_space_aquarion_shoal_3",
+        "prop_space_aquarion_shoal_4",
+        "prop_space_aquarion_shoal_5"
+      ],
+      "pebble": [
+        "prop_space_aquarion_pebble_1",
+        "prop_space_aquarion_pebble_2",
+        "prop_space_aquarion_pebble_3",
+        "prop_space_aquarion_pebble_4",
+        "prop_space_aquarion_pebble_5"
+      ],
+      "pillar": [
+        "prop_space_aquarion_pillar_1",
+        "prop_space_aquarion_pillar_2",
+        "prop_space_aquarion_pillar_3",
+        "prop_space_aquarion_pillar_4",
+        "prop_space_aquarion_pillar_5"
+      ],
+      "pearl": [
+        "prop_space_aquarion_pearl_1",
+        "prop_space_aquarion_pearl_2",
+        "prop_space_aquarion_pearl_3",
+        "prop_space_aquarion_pearl_4",
+        "prop_space_aquarion_pearl_5"
+      ],
+      "coral": [
+        "prop_space_aquarion_coral_1",
+        "prop_space_aquarion_coral_2",
+        "prop_space_aquarion_coral_3",
+        "prop_space_aquarion_coral_4",
+        "prop_space_aquarion_coral_5"
+      ],
+      "kelp": [
+        "prop_space_aquarion_kelp_1",
+        "prop_space_aquarion_kelp_2",
+        "prop_space_aquarion_kelp_3",
+        "prop_space_aquarion_kelp_4",
+        "prop_space_aquarion_kelp_5"
+      ],
+      "lily": [
+        "prop_space_aquarion_lily_1",
+        "prop_space_aquarion_lily_2",
+        "prop_space_aquarion_lily_3",
+        "prop_space_aquarion_lily_4",
+        "prop_space_aquarion_lily_5"
+      ],
+      "bell": [
+        "prop_space_aquarion_bell_1",
+        "prop_space_aquarion_bell_2",
+        "prop_space_aquarion_bell_3",
+        "prop_space_aquarion_bell_4",
+        "prop_space_aquarion_bell_5"
+      ],
+      "garden": [
+        "prop_space_aquarion_garden_1",
+        "prop_space_aquarion_garden_2",
+        "prop_space_aquarion_garden_3",
+        "prop_space_aquarion_garden_4",
+        "prop_space_aquarion_garden_5"
+      ]
+    }
+  },
+  "aliens": [
+    {
+      "id": "npc_ondelie",
+      "name": "Ondélie",
+      "species": "gélipode",
+      "personality": "Patiente",
+      "likes": [
+        "Les ronds sur l’eau"
+      ],
+      "favoriteGifts": [
+        "item_aquarion_pearl"
+      ],
+      "planet": "planet_aquarion",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice",
+      "dialogue": "line_ondelie_0",
+      "quest": "quest_ondelie"
+    }
+  ],
+  "items": [
+    {
+      "id": "item_aquarion_pearl",
+      "model": "prop_space_aquarion_pearl_1",
+      "icon": "icon_aquarion_prop_space_aquarion_pearl_1",
+      "sound": "audio_aquarion_surface"
+    },
+    {
+      "id": "item_aquarion_piece",
+      "model": "prop_space_aquarion_reef_1",
+      "icon": "icon_aquarion_prop_space_aquarion_reef_1",
+      "sound": "audio_aquarion_bubble"
+    },
+    {
+      "id": "item_aquarion_seed",
+      "model": "prop_space_bud",
+      "icon": "icon.palm",
+      "sound": "audio_aquarion_garden"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe_aquarion_pearl",
+      "inputs": [
+        {
+          "item": "item_aquarion_piece",
+          "count": 3
+        }
+      ],
+      "result": "item_aquarion_pearl"
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest_ondelie",
+      "giver": "npc_ondelie",
+      "item": "item_aquarion_pearl",
+      "quantity": 1,
+      "steps": [
+        "follow_ripple",
+        "catch_bubbles",
+        "lift_garden"
+      ],
+      "reward": "item_aquarion_seed",
+      "puzzle": "puzzle_aquarion_bulles"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "puzzle_aquarion_bulles",
+      "control": "drag_bubble",
+      "goal": "guide_three_bubbles",
+      "items": [
+        "prop_space_aquarion_pearl_1",
+        "prop_space_aquarion_pearl_2",
+        "prop_space_aquarion_pearl_3"
+      ],
+      "target": "prop_space_aquarion_bell_1",
+      "result": "prop_space_aquarion_garden_1",
+      "breath": "unlimited"
+    }
+  ],
+  "events": [
+    {
+      "id": "event_aquarion_seed",
+      "quests": [
+        "quest_ondelie"
+      ],
+      "item": "item_aquarion_seed",
+      "action": "plant"
+    }
+  ],
+  "rides": [],
+  "minigames": [],
+  "cosmetics": [],
+  "dialogues/fr": [
+    {
+      "id": "line_ondelie_0",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "Une bulle te suit.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_1",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "Regarde sous la cloche.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_2",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "Je compte trois cercles.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_3",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "La mer tremble un tout petit peu.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_4",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "Glisse ta bulle vers la cloche.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_5",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "Ma perle roule dans ta main.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_6",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "Tu peux rester sous l’eau.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_7",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "Le jardin monte déjà.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_8",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "Viens saluer le Flanflot.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_9",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "On partage cette perle ?",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_10",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "Une graine flotte entre nous.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_11",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "La marée ramène nos amis.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    }
+  ],
+  "dialogues/en": [
+    {
+      "id": "line_ondelie_0",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "A bubble is following you.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_1",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "Look beneath the bell.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_2",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "I count three rings.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_3",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 0,
+      "text": "The sea is wobbling just a little.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_4",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "Slide your bubble towards the bell.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_5",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "My pearl rolls in your hand.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_6",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "You can stay underwater.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_7",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 1,
+      "text": "The garden is rising already.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_8",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "Come and greet the Flanflot.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_9",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "Shall we share this pearl?",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_10",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "A seed is floating between us.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    },
+    {
+      "id": "line_ondelie_11",
+      "speaker": "npc_ondelie",
+      "friendshipLevel": 2,
+      "text": "The tide brings our friends back.",
+      "model": "alien_ondelie",
+      "icon": "icon_aquarion_alien_ondelie",
+      "sound": "audio_aquarion_voice"
+    }
+  ]
+}

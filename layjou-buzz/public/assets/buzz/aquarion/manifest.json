@@ -1,0 +1,1189 @@
+{
+  "version": 1,
+  "base": "/assets/",
+  "zones": {
+    "planet_aquarion": [
+      "catalog_aquarion"
+    ]
+  },
+  "assets": [
+    {
+      "id": "alien_ondelie",
+      "type": "model",
+      "path": "buzz/aquarion/models/alien_ondelie.glb",
+      "planet": "planet_aquarion",
+      "sha256": "455030f5be8a58b0627ded4dc8dfd520abef4bd73aacab289a485dc48561decf",
+      "bytes": 55448,
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_flanflot",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_flanflot.glb",
+      "planet": "planet_aquarion",
+      "sha256": "26641b9e4e4acf31f1850f74f2ddb8a0ff26d1a07acb004a75702da0326d8e11",
+      "bytes": 5196,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_flottille",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_flottille.glb",
+      "planet": "planet_aquarion",
+      "sha256": "6d3608558010326e8197ff8a945ec76f1a6d7bf2c13210b2e42eddad4b58990e",
+      "bytes": 5952,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_gelinacre",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_gelinacre.glb",
+      "planet": "planet_aquarion",
+      "sha256": "1023e98ae094fe6214a1a53e771efb859f2343d4a2bf737832a0e9608da7573d",
+      "bytes": 4824,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_medusson",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_medusson.glb",
+      "planet": "planet_aquarion",
+      "sha256": "f498021a49080b6c5d626f2bfc38dc947e7a36ccf0ec6a246adbac0f924dd61f",
+      "bytes": 5176,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_nappeline",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_nappeline.glb",
+      "planet": "planet_aquarion",
+      "sha256": "cb2cc9d0e240b869728286f56060523e27e92187630bdd31b568d5bb17935afc",
+      "bytes": 4528,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_perlevoile",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_perlevoile.glb",
+      "planet": "planet_aquarion",
+      "sha256": "3817ef9b120ab758f9638defb248b106ab94eb4a0918213411a60f05f005499c",
+      "bytes": 5500,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_perlimousse",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_perlimousse.glb",
+      "planet": "planet_aquarion",
+      "sha256": "76d728dad0ba8f024b1428d806c335e5e93c9ef66d64760d7ee49d7950e0bbe3",
+      "bytes": 7236,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "creature_rubanguille",
+      "type": "model",
+      "path": "buzz/aquarion/models/creature_rubanguille.glb",
+      "planet": "planet_aquarion",
+      "sha256": "8a1dd67d171e6f667c8dda38ec50838bb153d924cc3f69517b55695e319aa1f0",
+      "bytes": 5172,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_bell_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_bell_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "f843db8cb94f5ee6c4a7523558e881c44e97ffc1616829e642ef6e794e061400",
+      "bytes": 3360,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_bell_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_bell_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "187885c162b164f391d6e7cd4957d2f517a093d364a79a19603a3f70aeab8b5d",
+      "bytes": 3340,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_bell_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_bell_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "3494e4480b8bb63e25c8acbcb5b516f14d4cd3942a5d733f67e48071d170e26a",
+      "bytes": 3308,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_bell_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_bell_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "2211a58386a0783493b5ce99c4cdff8bb66fe9403f4720204d7cd8108a74609e",
+      "bytes": 3324,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_bell_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_bell_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "9876620ee040cb5981695a4f8c726db36ce1e611bdc948b7dea24bc671958fbd",
+      "bytes": 3356,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_coral_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_coral_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "60c895ebaeace70a7f65d20cca0e5a214363b755c53833c984081d571195c9b3",
+      "bytes": 3860,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_coral_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_coral_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "19ace45e9910c84ca44a22a723e020561c4864b658ff6678e510c47021a26413",
+      "bytes": 4420,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_coral_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_coral_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "924db9a074bbb58ed8950a6de572cda79c80103eb09dbb49537fbe72a16f62a9",
+      "bytes": 5012,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_coral_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_coral_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "9edd9280a1c33564b6c74282a65198da7865c6d263e896d5dd704a291c36e1dc",
+      "bytes": 5584,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_coral_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_coral_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "83c7679cba7a23eb739d3fb03734ba0b43fccbd82ae845671f211edcd077ba4e",
+      "bytes": 6152,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_garden_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_garden_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "9a670ec2d9e2da8220aef3246c3f3f03dc6918c8613d5a1b1973b9f3ca1a704f",
+      "bytes": 3568,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_garden_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_garden_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "94d75a3af1bc7e4b09d42b0c21de6aa2cb6c5543e439fa3997caf886301266ec",
+      "bytes": 4156,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_garden_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_garden_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "484647f7ec95632b18fc12e9b66e7a5270c36b4bb28f98000b8352c0e7680237",
+      "bytes": 4776,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_garden_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_garden_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "602673629655947b89671d79a70351136fb66b40ebdf704a263d3c5cbe6dd814",
+      "bytes": 5376,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_garden_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_garden_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "51eb8c9f566f390aa7d97f7a4025934b687366f42263670f2327228ebc9469f2",
+      "bytes": 5972,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_kelp_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_kelp_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "1dc069ef07b4def7177e474098947895e2f910ad33b2af1295c59a3c7cbda3e2",
+      "bytes": 2840,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_kelp_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_kelp_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "f28efe4b92f4989a151c93009a7fb829ade86086c592f8f5a90941a6f282717f",
+      "bytes": 3108,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_kelp_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_kelp_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "7b9179214bc7afbefa5f85e68fb116d62327d379afdbeae51c8b53916dca1ece",
+      "bytes": 3372,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_kelp_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_kelp_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "0c3f54b2738283436e430c4d005e2ba10879aa287a271e370229b092c7d94538",
+      "bytes": 3628,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_kelp_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_kelp_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "8884e7233be451cb7b0bab21af58711dd67c4cb5558625c4d81da9fb5ef00653",
+      "bytes": 3876,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_lily_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_lily_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "dba7828c82fd092b52f89d5d28b7a5b80a652e48557b7f17eea2421e0e6598fd",
+      "bytes": 3096,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_lily_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_lily_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "4c018910d6f28185b864cb1ad6f9ed561dedcb9cb2619a709a432effc7ecd26a",
+      "bytes": 3376,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_lily_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_lily_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "265c834a8b376e44ecc55a50c834d8013a91891f03a53b286dfef544616a25b7",
+      "bytes": 3628,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_lily_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_lily_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "bc3bba854fbb56c7ec08552e06620ab6c96822f80b55387a6785032b8821a2ae",
+      "bytes": 3888,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_lily_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_lily_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "55fb4b5414444f0e76887bd83582c9d5f524b1d6b0ed846d016ff287e0b29fa9",
+      "bytes": 4112,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pearl_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pearl_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "c437272080c5cdcfd88c68490c168d667ec2acc7f99d550ad26031e19f2d7286",
+      "bytes": 2916,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pearl_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pearl_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "a7da1b6750ede9c11f2b5ec8afe5d57c355260aa9807a12162112560131a43fb",
+      "bytes": 3164,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pearl_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pearl_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "4038d980139d7121163b865ae3c7bcb8f113356d951322b2d332febe74202bf4",
+      "bytes": 3360,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pearl_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pearl_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "777034bbf84fbb6f62300cdbeba08f980cebe7b3ce338619ae5b7cc6c8c481ff",
+      "bytes": 3544,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pearl_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pearl_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "7bacb24e9f3178711c618f4a8ff5f79f32403409e23843993712ebf684afda1c",
+      "bytes": 3576,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pebble_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pebble_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "0b1f6ac682b37f35946d86ae3962519c142d1371fd9c4e4389ae4a6305474b9a",
+      "bytes": 2144,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pebble_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pebble_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "31def037f6af2d1a7d5032cb3217333c89c6b7b082e4955eb1b585a93694c477",
+      "bytes": 2408,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pebble_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pebble_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "25e6e2b9382b852bb06e2f1e009506a518ab10c08b6b3a58af366577123a6446",
+      "bytes": 2676,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pebble_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pebble_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "88c2dc137d1bf9e55061771e1afe2bf5f9ec4c7fa18cf8d0205236292fa52fde",
+      "bytes": 2904,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pebble_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pebble_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "ac49f2626284803d3043d4aa37637b388e80d0c28495134e591f9cab29291c93",
+      "bytes": 3140,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pillar_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pillar_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "d9d368ce52539fabba01c7d9a7d769aaa94ae8b299bf4a4fdcd0ff109e794f6d",
+      "bytes": 2148,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pillar_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pillar_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "006fa76ac6e0237cd1cafa56487f7df71a7b11038a95aafd2bb05e7a10389d40",
+      "bytes": 2424,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pillar_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pillar_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "a7c8e6e4b88d9bead601bb4ac01970391ed19abe2c3172d6a836cd237026b721",
+      "bytes": 2688,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pillar_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pillar_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "3f3c97814e5fe56376055225ec22c7910d34677dc7e5a75d90a26ce3f28d8314",
+      "bytes": 2912,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_pillar_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_pillar_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "e1ce405d97eaa2739634584a835023dcebcef4ab376c05aefcfe0c41ae70c847",
+      "bytes": 3136,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_reef_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_reef_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "464d7abbb6fea09d620309858a059a09f0990d8f32e08c11ec9d680611261a3b",
+      "bytes": 2808,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_reef_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_reef_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "b57ce6569d6f2c66067810495a6268566991059167b73c87ee77e1153681d5a1",
+      "bytes": 3092,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_reef_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_reef_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "8b717573a1efc8f3b35a128d25de2110aa17ac0ac64d6080066573703addb3b2",
+      "bytes": 3344,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_reef_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_reef_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "14b184294a0eb63425e65a749c5171bcb5618ff5e866c00a1b69681cf2f93e19",
+      "bytes": 3616,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_reef_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_reef_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "1f18c35a02be94b007ac282ea37bda2c980942dd330d51229606f89ca8b345ef",
+      "bytes": 3868,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_shoal_1",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_shoal_1.glb",
+      "planet": "planet_aquarion",
+      "sha256": "c3de4a388c16a399d8326955ec2afee0c34d21cfd42ae8a1a13f571ac6591dee",
+      "bytes": 2144,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_shoal_2",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_shoal_2.glb",
+      "planet": "planet_aquarion",
+      "sha256": "d6c27f98f642f61ff8ba31b25492add8d1d5a2058e2c1808911af813be21e54c",
+      "bytes": 2420,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_shoal_3",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_shoal_3.glb",
+      "planet": "planet_aquarion",
+      "sha256": "f5e9e13d3f75606788a8fa8b9dd5096adc6d23b9dfed1294875c14e2bec524d6",
+      "bytes": 2700,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_shoal_4",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_shoal_4.glb",
+      "planet": "planet_aquarion",
+      "sha256": "9a264a16cbe025edf45e96639c5d93ea270d1fb56b8688a103931e5901fabe5d",
+      "bytes": 2904,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_aquarion_shoal_5",
+      "type": "model",
+      "path": "buzz/aquarion/models/prop_space_aquarion_shoal_5.glb",
+      "planet": "planet_aquarion",
+      "sha256": "f55bf1fe77bede5d7c6df4b140b9e00c618f81746b8c2ef2224e9667906718e7",
+      "bytes": 3052,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "terrain_aquarion",
+      "type": "model",
+      "path": "buzz/aquarion/models/terrain_aquarion.glb",
+      "planet": "planet_aquarion",
+      "sha256": "196ab9d8ef7fdaea07acfad8e488de8aab8f9fde4f787daadc95a994ca815b63",
+      "bytes": 10748,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_aquarion_atlas"
+      ]
+    },
+    {
+      "id": "texture_aquarion_atlas",
+      "type": "texture",
+      "path": "buzz/aquarion/textures/aquarion-atlas.png",
+      "planet": "planet_aquarion",
+      "sha256": "7adfa64010e560827897860d5bc52e15bbf6ffc7b9d3db48548407420589a239",
+      "bytes": 88395,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_aquarion_glint",
+      "type": "texture",
+      "path": "buzz/aquarion/textures/glint.png",
+      "planet": "planet_aquarion",
+      "sha256": "1a2c719a0ff7efca9e9e27f7a1d25fc00fd723205dcf10572f3c54553390fa4d",
+      "bytes": 351,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_aquarion_height",
+      "type": "texture",
+      "path": "buzz/aquarion/textures/height.png",
+      "planet": "planet_aquarion",
+      "sha256": "170a70ccbf6c74b4eaf4f5751aa6fc70b55bf9d263a78afbe36d2da6ace87e1c",
+      "bytes": 124912,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_aquarion_map",
+      "type": "texture",
+      "path": "buzz/aquarion/textures/map.png",
+      "planet": "planet_aquarion",
+      "sha256": "55f1c47998a9f29da182da2edbcd318aa96f2e2179686906c0da65e740cf8908",
+      "bytes": 2706,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_aquarion_sky",
+      "type": "texture",
+      "path": "buzz/aquarion/textures/sky.png",
+      "planet": "planet_aquarion",
+      "sha256": "986249ad97f43219e360b0dcb7d8fbdfba9bec0c17c39f8470c0e0878e7af177",
+      "bytes": 28207,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_aquarion_splat",
+      "type": "texture",
+      "path": "buzz/aquarion/textures/splat.png",
+      "planet": "planet_aquarion",
+      "sha256": "f53acbcb76b6cd4a66faf68d4bfba127931a1ac04d9a27c49da2a2966071764d",
+      "bytes": 77306,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_ambience",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/ambience.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "3aa8a28417a3d311feb54910ad30892118c2036ef083c70ff22f85a0b9e79546",
+      "bytes": 31346,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_bubble",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/bubble.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "e336dfba10d23cd27bf49dc110ffa443240ed5cfbb2140c19f652aea964a6923",
+      "bytes": 5476,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_day",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/day.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "190ea96b7b27840128db8ca6abe16ba5d931ad9b4542889ab0ce90cb7c3102a7",
+      "bytes": 49843,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_dive",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/dive.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "ab04d795fb42290c3f9712713ae577a359bb13c3d8de6eb19abebc8eb5be3b68",
+      "bytes": 5822,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_garden",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/garden.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "a7ed010a429e7b3c1c08fd0628d5735416b0e60607826d1f3f14c7bd7514d248",
+      "bytes": 6287,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_guide",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/guide.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "d6a5b6aaf4c54c30b8faddf1d6aa680fd6e82922cb4133662ac3e5216d4c99e0",
+      "bytes": 5894,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_night",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/night.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "830d282d1e06e6aded47f324369b488f89eabe1708c2c4553e5d8ca4260f03a2",
+      "bytes": 41532,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_surface",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/surface.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "bd213e71d702d766922e0d0e2a380beac6fa3e2d8d2ab00448671eb6244f8696",
+      "bytes": 6184,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_aquarion_voice",
+      "type": "audio",
+      "path": "buzz/aquarion/audio/voice.ogg",
+      "planet": "planet_aquarion",
+      "sha256": "ce370129a2b3bcabb05b010cfa63dc6a2d49c7836fede3ba6e878c11b551f779",
+      "bytes": 5339,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_alien_ondelie",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/alien_ondelie.png",
+      "planet": "planet_aquarion",
+      "sha256": "266dab4dee34766db95ddcde31c7bd557dafff4a2434141d42068b3f59b9db2d",
+      "bytes": 6592,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_flanflot",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_flanflot.png",
+      "planet": "planet_aquarion",
+      "sha256": "2dd1ef15ded6045626479abe84e1893f7590e809175d40308b5989944fe2a670",
+      "bytes": 3133,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_flottille",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_flottille.png",
+      "planet": "planet_aquarion",
+      "sha256": "5a76fe4d69226dd0e1b3f0b60abee18df6925207dc00f8b293990415ad8cc9df",
+      "bytes": 2180,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_gelinacre",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_gelinacre.png",
+      "planet": "planet_aquarion",
+      "sha256": "14d7380fbf92aec853ab2002dce5fb840e4760b9420f7915974ac27062029406",
+      "bytes": 2907,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_medusson",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_medusson.png",
+      "planet": "planet_aquarion",
+      "sha256": "bfb8b3c1052934c0d5c7f7cc039d1d19762c2f521813b7167b2b8a841a700aa7",
+      "bytes": 2787,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_nappeline",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_nappeline.png",
+      "planet": "planet_aquarion",
+      "sha256": "351370a1a2fb4c85c5759738c9a9274a1dff9c7a5fe2d98139d5a59c05a9af84",
+      "bytes": 1918,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_perlevoile",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_perlevoile.png",
+      "planet": "planet_aquarion",
+      "sha256": "74bac7542adfbe81762257cd6aeb593095da79de7f1fadfe4445decbaf3001d4",
+      "bytes": 2639,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_perlimousse",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_perlimousse.png",
+      "planet": "planet_aquarion",
+      "sha256": "f7adb235f6e03349db02a5b0a45396d570246aab73bb0f1fc815768e9837e74b",
+      "bytes": 3481,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_creature_rubanguille",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/creature_rubanguille.png",
+      "planet": "planet_aquarion",
+      "sha256": "2626877684f35206ac4c5bb59c1dac7d1ae543fc5943be9cf469543e596cc187",
+      "bytes": 2620,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_bell_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_bell_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "c8a3031e95116c9adba314a0a8ce76f5119d3bc7aec2b5a7a65f62d36e1eca4f",
+      "bytes": 1969,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_coral_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_coral_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "b83e000bd7af596d9f20b87aa994e3432d2561c11ab03ba6ab1ab058a4de02ed",
+      "bytes": 2692,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_garden_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_garden_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "a1cc22909dc8ca0fe6d0e0b8e85a3ce7f1a3949097f6bdede06c6286a67f04dc",
+      "bytes": 1471,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_kelp_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_kelp_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "6296d2c792266ec1cc97df7d089fa0cf93c8186180b595aa98fd7c80e265bbe2",
+      "bytes": 2266,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_lily_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_lily_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "759dc5503b9dc58853f9e7b73dcceaf8053bc819f6f284f0e35a6fb7aa770f32",
+      "bytes": 2042,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_pearl_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_pearl_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "7df0d75206790d00d2c8ba228e59405883fd8cf01f5476639a33cadbb0b2982b",
+      "bytes": 2489,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_pebble_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_pebble_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "3d4f214cdfe3eb8bc1cdf681ede88c9ebeadfc2d09eb6366cb528674aca88d13",
+      "bytes": 1636,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_pillar_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_pillar_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "286b827ed18135d59b5de1a618ca4449fbf1783f660bd0390a8ada1e6a87ef1b",
+      "bytes": 1864,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_reef_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_reef_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "19ca25f6670498573f2ad3b8286a8351d3e6a462fca23a6e53b430ced7e17493",
+      "bytes": 2048,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_reef_5",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_reef_5.png",
+      "planet": "planet_aquarion",
+      "sha256": "88e38cd70163a8b424f635a191e7ce6a9766dc4962b73626f89e9121c1b58dd8",
+      "bytes": 2863,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_aquarion_prop_space_aquarion_shoal_1",
+      "type": "icon",
+      "path": "buzz/aquarion/ui/prop_space_aquarion_shoal_1.png",
+      "planet": "planet_aquarion",
+      "sha256": "55d1ffedb467b6c2741b36074f3def01a8c2ce28bf55ed7dcf06a3eecb1d3f62",
+      "bytes": 1660,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "catalog_aquarion",
+      "type": "data",
+      "path": "buzz/aquarion/catalog.json",
+      "planet": "planet_aquarion",
+      "sha256": "8c24ff51be4181596eaf1077025d685cc5bf1cec5dc2f49fcddc681acd84b9b8",
+      "bytes": 23159,
+      "triangleBudget": 0,
+      "dependencies": [
+        "alien_ondelie",
+        "audio_aquarion_ambience",
+        "audio_aquarion_bubble",
+        "audio_aquarion_day",
+        "audio_aquarion_dive",
+        "audio_aquarion_garden",
+        "audio_aquarion_guide",
+        "audio_aquarion_night",
+        "audio_aquarion_surface",
+        "audio_aquarion_voice",
+        "creature_flanflot",
+        "creature_flottille",
+        "creature_gelinacre",
+        "creature_medusson",
+        "creature_nappeline",
+        "creature_perlevoile",
+        "creature_perlimousse",
+        "creature_rubanguille",
+        "icon.palm",
+        "icon_aquarion_alien_ondelie",
+        "icon_aquarion_creature_flanflot",
+        "icon_aquarion_creature_flottille",
+        "icon_aquarion_creature_gelinacre",
+        "icon_aquarion_creature_medusson",
+        "icon_aquarion_creature_nappeline",
+        "icon_aquarion_creature_perlevoile",
+        "icon_aquarion_creature_perlimousse",
+        "icon_aquarion_creature_rubanguille",
+        "icon_aquarion_prop_space_aquarion_bell_1",
+        "icon_aquarion_prop_space_aquarion_coral_1",
+        "icon_aquarion_prop_space_aquarion_garden_1",
+        "icon_aquarion_prop_space_aquarion_kelp_1",
+        "icon_aquarion_prop_space_aquarion_lily_1",
+        "icon_aquarion_prop_space_aquarion_pearl_1",
+        "icon_aquarion_prop_space_aquarion_pebble_1",
+        "icon_aquarion_prop_space_aquarion_pillar_1",
+        "icon_aquarion_prop_space_aquarion_reef_1",
+        "icon_aquarion_prop_space_aquarion_reef_5",
+        "icon_aquarion_prop_space_aquarion_shoal_1",
+        "prop_space_aquarion_bell_1",
+        "prop_space_aquarion_bell_2",
+        "prop_space_aquarion_bell_3",
+        "prop_space_aquarion_bell_4",
+        "prop_space_aquarion_bell_5",
+        "prop_space_aquarion_coral_1",
+        "prop_space_aquarion_coral_2",
+        "prop_space_aquarion_coral_3",
+        "prop_space_aquarion_coral_4",
+        "prop_space_aquarion_coral_5",
+        "prop_space_aquarion_garden_1",
+        "prop_space_aquarion_garden_2",
+        "prop_space_aquarion_garden_3",
+        "prop_space_aquarion_garden_4",
+        "prop_space_aquarion_garden_5",
+        "prop_space_aquarion_kelp_1",
+        "prop_space_aquarion_kelp_2",
+        "prop_space_aquarion_kelp_3",
+        "prop_space_aquarion_kelp_4",
+        "prop_space_aquarion_kelp_5",
+        "prop_space_aquarion_lily_1",
+        "prop_space_aquarion_lily_2",
+        "prop_space_aquarion_lily_3",
+        "prop_space_aquarion_lily_4",
+        "prop_space_aquarion_lily_5",
+        "prop_space_aquarion_pearl_1",
+        "prop_space_aquarion_pearl_2",
+        "prop_space_aquarion_pearl_3",
+        "prop_space_aquarion_pearl_4",
+        "prop_space_aquarion_pearl_5",
+        "prop_space_aquarion_pebble_1",
+        "prop_space_aquarion_pebble_2",
+        "prop_space_aquarion_pebble_3",
+        "prop_space_aquarion_pebble_4",
+        "prop_space_aquarion_pebble_5",
+        "prop_space_aquarion_pillar_1",
+        "prop_space_aquarion_pillar_2",
+        "prop_space_aquarion_pillar_3",
+        "prop_space_aquarion_pillar_4",
+        "prop_space_aquarion_pillar_5",
+        "prop_space_aquarion_reef_1",
+        "prop_space_aquarion_reef_2",
+        "prop_space_aquarion_reef_3",
+        "prop_space_aquarion_reef_4",
+        "prop_space_aquarion_reef_5",
+        "prop_space_aquarion_shoal_1",
+        "prop_space_aquarion_shoal_2",
+        "prop_space_aquarion_shoal_3",
+        "prop_space_aquarion_shoal_4",
+        "prop_space_aquarion_shoal_5",
+        "prop_space_bud",
+        "terrain_aquarion",
+        "texture_aquarion_atlas",
+        "texture_aquarion_glint",
+        "texture_aquarion_height",
+        "texture_aquarion_map",
+        "texture_aquarion_sky",
+        "texture_aquarion_splat"
+      ]
+    }
+  ]
+}

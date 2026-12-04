@@ -1,0 +1,1163 @@
+{
+  "version": 1,
+  "base": "/assets/",
+  "zones": {
+    "planet_ferraille": [
+      "catalog_ferraille"
+    ]
+  },
+  "assets": [
+    {
+      "id": "alien_rivelo",
+      "type": "model",
+      "path": "buzz/ferraille/models/alien_rivelo.glb",
+      "planet": "planet_ferraille",
+      "sha256": "7078fde0a4d6b5353f1b46fd01364e5e933f30e090f8cdc8f5d2db37f2b7d7ef",
+      "bytes": 55644,
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "creature_bobinard",
+      "type": "model",
+      "path": "buzz/ferraille/models/creature_bobinard.glb",
+      "planet": "planet_ferraille",
+      "sha256": "0cb9c4d4074b1d3a4a59b56835ed9c11bd3bba8d9c9cf72caf2f97a2685edb4b",
+      "bytes": 7188,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "creature_clapotole",
+      "type": "model",
+      "path": "buzz/ferraille/models/creature_clapotole.glb",
+      "planet": "planet_ferraille",
+      "sha256": "30879e5535b42c10fd421f40fd91b80219e939e7427b29cec4abeff8a1179014",
+      "bytes": 5156,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "creature_rivelibelle",
+      "type": "model",
+      "path": "buzz/ferraille/models/creature_rivelibelle.glb",
+      "planet": "planet_ferraille",
+      "sha256": "82731c19cc1ea4ac0dac84a14a98c6cbf27109ba4663e7cc217dfb3cbbfefe7f",
+      "bytes": 5044,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "creature_rouageon",
+      "type": "model",
+      "path": "buzz/ferraille/models/creature_rouageon.glb",
+      "planet": "planet_ferraille",
+      "sha256": "08d369db6b0b20a673c14f733cddc1abad8b87a06bdc3eaecd0224a52f84140c",
+      "bytes": 5524,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "creature_roulimain",
+      "type": "model",
+      "path": "buzz/ferraille/models/creature_roulimain.glb",
+      "planet": "planet_ferraille",
+      "sha256": "c07e1ad68a3cf9627fee78592aaedd187107c6f1cb24445ff18a1738c3d143dd",
+      "bytes": 5516,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "creature_vispapille",
+      "type": "model",
+      "path": "buzz/ferraille/models/creature_vispapille.glb",
+      "planet": "planet_ferraille",
+      "sha256": "293a13118368215d47ab47c10095f7ae861c243c2a8e6da209e0c1ef5b424438",
+      "bytes": 5576,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_coil_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_coil_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "e73a2a09542bc5823bc217ba82d3143510f56c05da6656ef0dcaf12e0e5a94b3",
+      "bytes": 4360,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_coil_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_coil_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "cb4f0981294cd4ed45c92ae4f307d58421ce8c5cb53758767ed9b6e5b7df1921",
+      "bytes": 4768,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_coil_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_coil_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "ccc2781974e5af43261a4034208dae21152b34c3398b9c4c4044fd8eeda876d4",
+      "bytes": 4940,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_coil_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_coil_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "2f685bb1999aa6a51179ef5415ff27bce6e445bfb61916036879bed757fc9c7a",
+      "bytes": 5224,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_coil_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_coil_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "16264bc042a9e4c10aff2331e119bdc06c799c3c17bd4c2b075f7dd8ff9df444",
+      "bytes": 5684,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_crank_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_crank_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "483f7c8d11b0c85207b54cc56dd987aecdb474faccb2a6fab1d985ae2b864911",
+      "bytes": 3444,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_crank_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_crank_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "e16b299bb342dd79e7f14579d48f71199cc07bc804b0e0cbb62a2b658361f04a",
+      "bytes": 3888,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_crank_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_crank_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "1bb838664beea6d857fb544824436debb07ef11fc4c060b61120651304aecd65",
+      "bytes": 3860,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_crank_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_crank_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "71d0e7f60c4173c3315781f5ea20a9337bd1ff299a0b901eb1b13b87fa528202",
+      "bytes": 4396,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_crank_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_crank_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "74217a9da8be14922aaa4a3735de3c0b8b9299b916a03ab830d1bbcbc843219b",
+      "bytes": 4544,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_quartz_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_quartz_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "dc8186a1f5447bf1c7290fd1af0df032b27ea0f3191fa950836c6de8c5c152d9",
+      "bytes": 2624,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_quartz_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_quartz_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "b07e033020ec5abe9a7a1affd60b64661eb8bc98f04d1a82be79802ea416acf5",
+      "bytes": 3144,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_quartz_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_quartz_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "28ec036f866cdc68cd55f372459f48e462100709c02af9a56e814460d5eaedba",
+      "bytes": 3636,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_quartz_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_quartz_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "16e513a07cda390c0230274a128b6edab446eef3aa4c06268d56e16cb58164a5",
+      "bytes": 4156,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_quartz_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_quartz_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "0a3b33161df90b018027f6557096c531abce5c251edffd871023b8f320bdf1f7",
+      "bytes": 4652,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_rivet_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_rivet_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "f9297a329814c5805bc7f7f377c1b910cc1450d007cc8d0c986b08a4c42f36cc",
+      "bytes": 2216,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_rivet_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_rivet_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "bbe9eee284e9318b95e82de7789d593f69098413f92758b1fde8874e28abf804",
+      "bytes": 2532,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_rivet_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_rivet_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "bbf8fc270fd8d46f5c7c406da65ed84c13df8647464b76f939408d1814b9d83d",
+      "bytes": 2836,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_rivet_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_rivet_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "affddd3a4ea5d8662ab1d92d44b3f9483d06acce3f56eaaf57799937c256e6b0",
+      "bytes": 3140,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_rivet_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_rivet_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "b4a138b4ca4f63aa093d484ca993ebad97ae7e819754590e7f1128c8bb66785e",
+      "bytes": 3428,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_slag_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_slag_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "21826c97d53f610ce94f314c0f5ad0fab97b2cfa2bcdcb1666da5e03dcfed846",
+      "bytes": 2212,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_slag_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_slag_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "7783edc00553f2af37cc501e32a2c8c5e3e5085c29851f18c261e84dc8936aad",
+      "bytes": 2512,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_slag_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_slag_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "704656f1b2371d9f3b1a11f3139221fd4949494afc07bb4f22702a1a63a3c7a7",
+      "bytes": 2804,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_slag_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_slag_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "af03fb2fde80da881fa98b80e0c32a2a7e1727ca758cb0085cdade1062b291a9",
+      "bytes": 3104,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_slag_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_slag_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "8820507f041cf03f20e19f102cab05b1574f46ed62ed058f55cfda71ec92c8dd",
+      "bytes": 3396,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_spool_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_spool_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "793d486f6d96fabee64b6e1d3c57dc52c031b42c9d1857cf0ff2836263e3ee55",
+      "bytes": 3268,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_spool_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_spool_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "e016b472aead640016e92969161c80e0860d0120ca9a559ab9a90cff91e1e907",
+      "bytes": 3704,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_spool_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_spool_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "e44882fde086aa8f2be4f4d75b9654b1f6a70e7496e2203bdb44ab7806f535d1",
+      "bytes": 4192,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_spool_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_spool_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "905bf6d9dd588ba6e9383b2c49ba2faaf6673a7796cb5e650ef0dee4e3bf7fc6",
+      "bytes": 4632,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_spool_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_spool_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "015e5851d45c5de8c5ece42f991664f80d59812e5f077fcb98bf820dcf9ab54c",
+      "bytes": 5024,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_sprout_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_sprout_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "fd956e9cc5746197c610042950d100489c94130b6f0265d819306762a99696a5",
+      "bytes": 2844,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_sprout_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_sprout_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "a34c5ba69eabe85b0b85c064924421ad59e7f6066facc5d9c96228faebf61e04",
+      "bytes": 3092,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_sprout_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_sprout_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "191b64ef1c4563dcb63aea06963dc64ab790ba07e35ecc07fe8bd8f9126d4959",
+      "bytes": 3352,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_sprout_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_sprout_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "94d878fdf169eb4a12035521223f7ef522973be5eebb9b465d15a524870b10b3",
+      "bytes": 3616,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_sprout_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_sprout_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "936a9337ac3da8f7ba2e570812d571716f2842548d605b5a86b5aab998c21905",
+      "bytes": 3864,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_terrace_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_terrace_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "d8e6f68c642e6f6c59e7e2b2ebc5f5b535dc8c3eb6d38b669434df66ae7ad99f",
+      "bytes": 2820,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_terrace_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_terrace_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "91dfaabe283e2bb5e642e098a31ba024ba8a4ad58ec40ff621c0bb9380bb489a",
+      "bytes": 3276,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_terrace_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_terrace_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "c9c292069362ff662202e6d910b5b5be22d8973c75becd5060bb2a5fbca75de2",
+      "bytes": 3672,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_terrace_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_terrace_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "f16e3889d7fa534305e4ffe48c32139c72685de6b93331ea7323be449b56cd0c",
+      "bytes": 4124,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_terrace_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_terrace_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "d6d3ba371b0708634cd1f3a14f4efab77c97823bc8c540470d74479457abc8bf",
+      "bytes": 4500,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_trough_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_trough_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "0e972379c9af609684c3d7cbd43b10c313db107a9fa72e30fc27d2972fdd7ae7",
+      "bytes": 3112,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_trough_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_trough_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "217aa07dc84eeb23d6d9db53a1066e3bf558b19792072249c4b521b4f8461c5a",
+      "bytes": 3504,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_trough_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_trough_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "b2def9598bb3f1108c533d68f85c5f27df165ce089d6f21fa238a34eec19eb48",
+      "bytes": 3876,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_trough_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_trough_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "b5ce31de07be9fe81815e8f150c2b8318ce2914a0b454cee05d3b42f2cea7d63",
+      "bytes": 4272,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_trough_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_trough_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "a6b344e2dd417625d3f9b941468ece9a182f73bf24e993459723a1e208a1f81b",
+      "bytes": 4664,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_washer_1",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_washer_1.glb",
+      "planet": "planet_ferraille",
+      "sha256": "e10d7b24baf5edb42eac1e712d47fa140a07e7ecc4c2ee6e9749a44f9b8807dd",
+      "bytes": 3528,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_washer_2",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_washer_2.glb",
+      "planet": "planet_ferraille",
+      "sha256": "be4fd8cf8847377ffae991d995cb7e1c4d77191793199b7fe947628f5f765314",
+      "bytes": 3680,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_washer_3",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_washer_3.glb",
+      "planet": "planet_ferraille",
+      "sha256": "aaded64986a0830d29b0ff8bf9d157fc418d09f7f99326c3c8b74bef83a2b233",
+      "bytes": 3936,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_washer_4",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_washer_4.glb",
+      "planet": "planet_ferraille",
+      "sha256": "ddf5a2540d9610c22626d8e132e5e279342b87852192877e4fe5ae477ed9c975",
+      "bytes": 4032,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_ferraille_washer_5",
+      "type": "model",
+      "path": "buzz/ferraille/models/prop_space_ferraille_washer_5.glb",
+      "planet": "planet_ferraille",
+      "sha256": "f18ee4eae4040429876cc79b0a30aaec7495ee2ac349c8bb1d0343c38508561d",
+      "bytes": 4184,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "terrain_ferraille",
+      "type": "model",
+      "path": "buzz/ferraille/models/terrain_ferraille.glb",
+      "planet": "planet_ferraille",
+      "sha256": "5a696db21410517d6dea7cb4710b7d6ef7724923486af676360db28fa897fb47",
+      "bytes": 10784,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_ferraille_atlas"
+      ]
+    },
+    {
+      "id": "texture_ferraille_atlas",
+      "type": "texture",
+      "path": "buzz/ferraille/textures/ferraille-atlas.png",
+      "planet": "planet_ferraille",
+      "sha256": "ee16af099400b23a2d8c9ef102455ee2ec0cf5bd0f27a7d7d4314560773ee99d",
+      "bytes": 88322,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_ferraille_glint",
+      "type": "texture",
+      "path": "buzz/ferraille/textures/glint.png",
+      "planet": "planet_ferraille",
+      "sha256": "1a2c719a0ff7efca9e9e27f7a1d25fc00fd723205dcf10572f3c54553390fa4d",
+      "bytes": 351,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_ferraille_height",
+      "type": "texture",
+      "path": "buzz/ferraille/textures/height.png",
+      "planet": "planet_ferraille",
+      "sha256": "ba3b12e0736b3d4fdba6ea0cce19a7529deb644eacf3898d8e67c1ab663f0442",
+      "bytes": 125681,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_ferraille_map",
+      "type": "texture",
+      "path": "buzz/ferraille/textures/map.png",
+      "planet": "planet_ferraille",
+      "sha256": "2ad8cf03967a711e997fb4f5f60c118eb7e6c03cb0e2fdbb189685d9477d19bc",
+      "bytes": 2694,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_ferraille_sky",
+      "type": "texture",
+      "path": "buzz/ferraille/textures/sky.png",
+      "planet": "planet_ferraille",
+      "sha256": "7393d7945e2c4406d78999723bbb452404bdac9e0b0cab7ee84311135626754c",
+      "bytes": 22386,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_ferraille_splat",
+      "type": "texture",
+      "path": "buzz/ferraille/textures/splat.png",
+      "planet": "planet_ferraille",
+      "sha256": "a26ee36ef6dfb8871b5df1dedc5d6e8b6f094d87c78143679817b262817ba68f",
+      "bytes": 77227,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_ambience",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/ambience.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "ddef051f866ce4f1f918f7f2c881938acd9fa1ba4927a2a5147823efbf38f389",
+      "bytes": 31165,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_craft",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/craft.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "32131941072b7a1952e3086ab668cc7450a8e1dd4f0fad0f69a621f7787c7de4",
+      "bytes": 5779,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_day",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/day.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "5afbe56fdc8256a7f5965ad85472bc69d65abe2fc7faa71c3bc2e81f4a5a5788",
+      "bytes": 45290,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_mesh",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/mesh.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "f1626ded37b0833526d404d9d4c8fabce05463064e02fa9a4a1333cd3ab2d71e",
+      "bytes": 6260,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_night",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/night.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "b2ff6678b679ec99425119bdce9f5b0236cb998b9ac66100059db018d70b90e8",
+      "bytes": 37237,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_sort",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/sort.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "490133d9d449f3c8941f95ba05b89148f3e4e1705cc7ae6596a4cb40118d4a8d",
+      "bytes": 5638,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_sprinkle",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/sprinkle.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "d03fb51aeef15db09fe7883cc1f53527fc08a7de47e3f12e1da10303807ce31a",
+      "bytes": 6107,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_voice",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/voice.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "4a755165ce5ee1a628cbf31c3826c69aba0fccc13bc14ee105923ca57c199605",
+      "bytes": 5363,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_ferraille_windup",
+      "type": "audio",
+      "path": "buzz/ferraille/audio/windup.ogg",
+      "planet": "planet_ferraille",
+      "sha256": "fd394674cdf5c88ea35566275be2ddf9f391d893bf1e0826e0cc00abacaa0489",
+      "bytes": 5440,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_alien_rivelo",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/alien_rivelo.png",
+      "planet": "planet_ferraille",
+      "sha256": "767100f7343ded4156e0628f1f44484fffe0c27fecc76847be2971723db1b896",
+      "bytes": 6989,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_creature_bobinard",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/creature_bobinard.png",
+      "planet": "planet_ferraille",
+      "sha256": "f3a1723706d569892bf8f52f0b7e6d490dd0c90189af9803082afc9d1c425790",
+      "bytes": 3403,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_creature_clapotole",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/creature_clapotole.png",
+      "planet": "planet_ferraille",
+      "sha256": "156b4247c58935b18b36eaeb6bd5d6c461a68ec68e65ee987d10553f96a91ecc",
+      "bytes": 2803,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_creature_rivelibelle",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/creature_rivelibelle.png",
+      "planet": "planet_ferraille",
+      "sha256": "9d9a8aed988a55c6485596456b646bf82b3a1f10bb2c66b820d510b54a36cc3f",
+      "bytes": 2368,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_creature_rouageon",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/creature_rouageon.png",
+      "planet": "planet_ferraille",
+      "sha256": "704497f0c449b2e5a7f2ff162d1c57c9b74f42fceb3621def42035cefc884efc",
+      "bytes": 2518,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_creature_roulimain",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/creature_roulimain.png",
+      "planet": "planet_ferraille",
+      "sha256": "eecbf17849fbe9c1104e29fc536fcc5ea09e8743f76f849b56ffdad1f2b96661",
+      "bytes": 3593,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_creature_vispapille",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/creature_vispapille.png",
+      "planet": "planet_ferraille",
+      "sha256": "478724009a3b0dd90412bc5b63400a2dcd2af5ca5afa03b6b0a86a7950e5b46d",
+      "bytes": 2753,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_coil_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_coil_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "aac556bd111ac1a245e9681b538c6876839cc47f9b76774a74d5250b9ada54f8",
+      "bytes": 2550,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_crank_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_crank_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "57ed0eb4e376113adf94178bbb976ca458de07a5c0a1c5b44c81dd28194cc02b",
+      "bytes": 1799,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_quartz_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_quartz_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "d6680bd7cea8b8a77f1ccc617dcd3eaac6b89f5f2b4b847723a753d896f08603",
+      "bytes": 1355,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_rivet_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_rivet_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "8a1ab7385255234024e0a0b39da8264a2f3841deeee3590aea2df6ac2ff78897",
+      "bytes": 1207,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_slag_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_slag_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "3a02ef7caf5e866fcfff70dc26631f73da693fcaee4571fa55c2084ba21cf4c6",
+      "bytes": 997,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_slag_5",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_slag_5.png",
+      "planet": "planet_ferraille",
+      "sha256": "bf625255c017ab602456fb112f3d62e117c84160f967aff6c27283cdc91bacaf",
+      "bytes": 1655,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_spool_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_spool_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "162580de5f86e5e5cc12609e48f118e0ab8ae8e7d2edb75e046acb5c67e66eeb",
+      "bytes": 2077,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_spool_5",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_spool_5.png",
+      "planet": "planet_ferraille",
+      "sha256": "4a7027eadf1eb20059b827c42a56817d4a5e1da828249ad75992c7af67fedf27",
+      "bytes": 2247,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_sprout_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_sprout_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "83673663418d4b0b85907844290d1b35d56f2531daecd0643aa48bbee4b5a345",
+      "bytes": 2325,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_terrace_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_terrace_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "7d56e527e8ba310399c6b6c25d6ba2570099864ddc20b28d4dbac0c4c91d0edb",
+      "bytes": 1156,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_terrace_5",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_terrace_5.png",
+      "planet": "planet_ferraille",
+      "sha256": "571d68dab5de009cd67fafc56068d43915b4878a604b3084f8ee289634eb848a",
+      "bytes": 1709,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_trough_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_trough_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "fd52db2294f844fa1cbda5533db88688108b300b3961890e06ac9ba64b8bc451",
+      "bytes": 1357,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_ferraille_prop_space_ferraille_washer_1",
+      "type": "icon",
+      "path": "buzz/ferraille/ui/prop_space_ferraille_washer_1.png",
+      "planet": "planet_ferraille",
+      "sha256": "c9d07357176c3f79f8eeb9b540179ec79bde3ed991695a50440c48d070f72b07",
+      "bytes": 1715,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "catalog_ferraille",
+      "type": "data",
+      "path": "buzz/ferraille/catalog.json",
+      "planet": "planet_ferraille",
+      "sha256": "e3d1ede0eaaa872d63084fe53e671fce880cf13ecfacb9a05af41e75d04f4056",
+      "bytes": 22776,
+      "triangleBudget": 0,
+      "dependencies": [
+        "alien_rivelo",
+        "audio_ferraille_ambience",
+        "audio_ferraille_craft",
+        "audio_ferraille_day",
+        "audio_ferraille_mesh",
+        "audio_ferraille_night",
+        "audio_ferraille_sort",
+        "audio_ferraille_sprinkle",
+        "audio_ferraille_voice",
+        "audio_ferraille_windup",
+        "creature_bobinard",
+        "creature_clapotole",
+        "creature_rivelibelle",
+        "creature_rouageon",
+        "creature_roulimain",
+        "creature_vispapille",
+        "icon.palm",
+        "icon_ferraille_alien_rivelo",
+        "icon_ferraille_creature_bobinard",
+        "icon_ferraille_creature_clapotole",
+        "icon_ferraille_creature_rivelibelle",
+        "icon_ferraille_creature_rouageon",
+        "icon_ferraille_creature_roulimain",
+        "icon_ferraille_creature_vispapille",
+        "icon_ferraille_prop_space_ferraille_coil_1",
+        "icon_ferraille_prop_space_ferraille_crank_1",
+        "icon_ferraille_prop_space_ferraille_quartz_1",
+        "icon_ferraille_prop_space_ferraille_rivet_1",
+        "icon_ferraille_prop_space_ferraille_slag_1",
+        "icon_ferraille_prop_space_ferraille_slag_5",
+        "icon_ferraille_prop_space_ferraille_spool_1",
+        "icon_ferraille_prop_space_ferraille_spool_5",
+        "icon_ferraille_prop_space_ferraille_sprout_1",
+        "icon_ferraille_prop_space_ferraille_terrace_1",
+        "icon_ferraille_prop_space_ferraille_terrace_5",
+        "icon_ferraille_prop_space_ferraille_trough_1",
+        "icon_ferraille_prop_space_ferraille_washer_1",
+        "prop_space_bud",
+        "prop_space_ferraille_coil_1",
+        "prop_space_ferraille_coil_2",
+        "prop_space_ferraille_coil_3",
+        "prop_space_ferraille_coil_4",
+        "prop_space_ferraille_coil_5",
+        "prop_space_ferraille_crank_1",
+        "prop_space_ferraille_crank_2",
+        "prop_space_ferraille_crank_3",
+        "prop_space_ferraille_crank_4",
+        "prop_space_ferraille_crank_5",
+        "prop_space_ferraille_quartz_1",
+        "prop_space_ferraille_quartz_2",
+        "prop_space_ferraille_quartz_3",
+        "prop_space_ferraille_quartz_4",
+        "prop_space_ferraille_quartz_5",
+        "prop_space_ferraille_rivet_1",
+        "prop_space_ferraille_rivet_2",
+        "prop_space_ferraille_rivet_3",
+        "prop_space_ferraille_rivet_4",
+        "prop_space_ferraille_rivet_5",
+        "prop_space_ferraille_slag_1",
+        "prop_space_ferraille_slag_2",
+        "prop_space_ferraille_slag_3",
+        "prop_space_ferraille_slag_4",
+        "prop_space_ferraille_slag_5",
+        "prop_space_ferraille_spool_1",
+        "prop_space_ferraille_spool_2",
+        "prop_space_ferraille_spool_3",
+        "prop_space_ferraille_spool_4",
+        "prop_space_ferraille_spool_5",
+        "prop_space_ferraille_sprout_1",
+        "prop_space_ferraille_sprout_2",
+        "prop_space_ferraille_sprout_3",
+        "prop_space_ferraille_sprout_4",
+        "prop_space_ferraille_sprout_5",
+        "prop_space_ferraille_terrace_1",
+        "prop_space_ferraille_terrace_2",
+        "prop_space_ferraille_terrace_3",
+        "prop_space_ferraille_terrace_4",
+        "prop_space_ferraille_terrace_5",
+        "prop_space_ferraille_trough_1",
+        "prop_space_ferraille_trough_2",
+        "prop_space_ferraille_trough_3",
+        "prop_space_ferraille_trough_4",
+        "prop_space_ferraille_trough_5",
+        "prop_space_ferraille_washer_1",
+        "prop_space_ferraille_washer_2",
+        "prop_space_ferraille_washer_3",
+        "prop_space_ferraille_washer_4",
+        "prop_space_ferraille_washer_5",
+        "terrain_ferraille",
+        "texture_ferraille_atlas",
+        "texture_ferraille_glint",
+        "texture_ferraille_height",
+        "texture_ferraille_map",
+        "texture_ferraille_sky",
+        "texture_ferraille_splat"
+      ]
+    }
+  ]
+}

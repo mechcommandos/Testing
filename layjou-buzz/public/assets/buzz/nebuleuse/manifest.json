@@ -1,0 +1,1163 @@
+{
+  "version": 1,
+  "base": "/assets/",
+  "zones": {
+    "planet_nebuleuse": [
+      "catalog_nebuleuse"
+    ]
+  },
+  "assets": [
+    {
+      "id": "alien_velune",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/alien_velune.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "c4afeb8add1e5d41006098c5b463a2df174e59bf07051ccff9d0c1a0afb4f1b2",
+      "bytes": 55764,
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "creature_brumaille",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/creature_brumaille.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "d71ed18e61b26a7e91400bc18487491b7582d2dddd23f9963f47f12805992dc7",
+      "bytes": 5532,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "creature_nuagelle",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/creature_nuagelle.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "ed5c56a228813a7c240a8b44ea592c76167bb78534c9af5f88acefd23c979279",
+      "bytes": 5088,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "creature_ourlevent",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/creature_ourlevent.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "6e4600831c5551bc992743312a913d81cfffc2f44463e8f237211755c6699547",
+      "bytes": 5024,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "creature_poisson_pli",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/creature_poisson_pli.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "793b0abd28ca8afc3755552fd1ca162fc2114a96c46d42f7ec4e670bda308a7a",
+      "bytes": 5188,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "creature_soieplane",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/creature_soieplane.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "d6f6c3479b1fc1e22c32cdffdc59f035e4a708f491ce9ad6da7cdd98ceeab493",
+      "bytes": 5600,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "creature_voilou",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/creature_voilou.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "a427e37643c0ec1511c41fb6c49fec042f1e3197fa0bb8b90829aa9e0a6c16e8",
+      "bytes": 4524,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_cloud_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "05a8b8e9dc94d445e2bd7878ef200c80ec81e4505c2869ee96635e0a796a31a1",
+      "bytes": 2128,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_cloud_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "bc6775312e5b0d9e88531bedb2ff3c56ecc85464afeecb43ea59349ea4ef7c59",
+      "bytes": 2392,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_cloud_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "a9b33b6daf9b13e5e795bb1d2429f72e5922c0169d12bb717f7bf68667590ab6",
+      "bytes": 2660,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_cloud_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "196abe3e3ddc36381f9547511dd165da0e45cb3ba5f1cd0b47a257d3f864a9aa",
+      "bytes": 2872,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_cloud_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_cloud_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "874646eb8c56b7345c37250e231cec32e8d773fc51eaf8c24b9bf7857dd0404c",
+      "bytes": 3012,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_mist_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "489594017bf1e3444880916f70815c16a7afbe8dd4ee9df7385319b378c27124",
+      "bytes": 2092,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_mist_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "ae05355ce292ea29dba430c64a5c0966b8d7f862a8c2362bcce378d73020e7c3",
+      "bytes": 2312,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_mist_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "04aa602f7a014cf1ea6e568126c2ddff91ba7bca76222130ceadacac1360fd2a",
+      "bytes": 2532,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_mist_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "1f1c042736cca14c0f01ba095a8b50a3728121ef07c362b384db1f947caa5061",
+      "bytes": 2668,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_mist_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_mist_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "b19b17945e2d297d9705e9d2fab4c215331562520bf76b642a91d21ac9d0488c",
+      "bytes": 2740,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_perch_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "630369c6b8e2b4b5d930c2debe5ba3bc809f5395a85fc70420896a2d3514f9f5",
+      "bytes": 3524,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_perch_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "b11640d4a9b9367537ac8da0a4975a0c1e3fd95a8d7d8f0d85405d3213b6a843",
+      "bytes": 4100,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_perch_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "7bd2f30769390a059fe92e5366f7414f64eb27a2f70cdd6cda131a7efde1605b",
+      "bytes": 4700,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_perch_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "7dd0c2cb8b868bbc409837deb58747e39cf34182e3dab3710208a77f2cc4ebe1",
+      "bytes": 5292,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_perch_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_perch_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "63fc0574e0a498f674f287f56ecbd034316c03a7514afa8149942551c2c325aa",
+      "bytes": 5888,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_platform_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "6c5fad93d6ade5c6cd6f57eff90b7c49b68ab9ed653b0da17b525f211902c8e7",
+      "bytes": 2724,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_platform_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "41ce55afd896ccd137f4525014a2c40b1cbcb259b6f8462b77b605fb5e92f802",
+      "bytes": 3128,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_platform_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "dec6aa4dc047fb64b28f55c467b6b38e4958e18e379b3bcd7a49ba0db773c3a1",
+      "bytes": 3476,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_platform_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "fb6716b6de728ca3d00da7634f7f9e92ae83ecaff3c9d45f69efcba25d1345fa",
+      "bytes": 3888,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_platform_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_platform_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "1b7533b0d5d9d37e43662efe3e4bceb82a64226544289e0ab869ee118f0e62cf",
+      "bytes": 4224,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_pumice_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "3aa52b1bfe9f509caa188134c028abbb273bd04538359cc036e764d011a4c5df",
+      "bytes": 2144,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_pumice_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "147a3cd1615c07f8f1e1863c602ad7e1f027db39803334f02e7cba4d58e0f3db",
+      "bytes": 2404,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_pumice_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "1b48fd14d22f37550db32dc00460f0f106c67260a4a295249f64b46ea9c93fdf",
+      "bytes": 2668,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_pumice_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "434c5e336548d049686fe119aeb7cde89d83896da42b40cebe5adfb994cfee7d",
+      "bytes": 2904,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_pumice_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_pumice_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "c08d14ddcde9c9fc502f8b7f2d7c9c4c4d3e2ebc97eee80849f854f1e0d5aacc",
+      "bytes": 3140,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_ridge_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "7ec3f922541405a0c6cef0d487dae44273c3d1528e9b048990fd9bd809dd6e3b",
+      "bytes": 2144,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_ridge_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "e4c9fb5d88d82232b5095fadc893319bc48ec4cf4d511490f91f4ac937e7a079",
+      "bytes": 2416,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_ridge_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "cc02067a2d6e6961f5bec162052c844b6d399f0a762dbcc17038730ad037d3e9",
+      "bytes": 2684,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_ridge_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "19bdf5ef57a1eb8e9cf398036d5898883e33e5b878b3fb8ecbf25fd4820787a0",
+      "bytes": 2908,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_ridge_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_ridge_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "56b75d3cb68c2d40071e9be2aff29dddc674b2c726cce2bd514e01b6fd14caa6",
+      "bytes": 3136,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sail_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "b2789f8b9a487aab6f32c79d4a299cb4b26c71c79aca453b8bae84de36f06239",
+      "bytes": 2836,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sail_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "56c499fbad4a3661be8f2a48d5b58dc6624752add8d21060ee20865bd8d1a96b",
+      "bytes": 3084,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sail_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "f24ac12e24a967e997fa43c7cf511d5089e25d7385a304ebdd6b4d9d9d886356",
+      "bytes": 3336,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sail_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "46cf901b9f0325cc63a85a75bd16f1fbb778856b1a3e08484b49dc7531b74464",
+      "bytes": 3588,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sail_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sail_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "e4c0b0f30cb9b68a426faa098cce2c9a9444112b18d28f2578e133686d13b880",
+      "bytes": 3836,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sugar_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "5e78ff442e3ae27e8dbbfbc40d8fcb73c6e2f196691497bcc0b28705717780f7",
+      "bytes": 2660,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sugar_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "1b112fb2d93bf497873600db311e2795f1e8c60fc9350ae6233b4de225cd8836",
+      "bytes": 3208,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sugar_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "3765e41537b30809faf265b459ffe70c8939ea0c6ac3e1113582782040552506",
+      "bytes": 3724,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sugar_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "b3d71eb634ba2c548e3a4a5985eae28c0501f68833919d5fee9539ad8fac904b",
+      "bytes": 4264,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_sugar_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_sugar_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "70e639ffcb3ed4a16b763098c3cd8e721603fb1ffc54662b873c5ec902b68909",
+      "bytes": 4768,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_tuft_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "a58ee6a8536ea4f968c8bf24e351d02d1d8943f98301d98e4650197b89dad181",
+      "bytes": 3080,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_tuft_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "04af9dffbf29b7c4a3e877fc4503a3a05aabc21525e966c838fcc2a65a84a8b7",
+      "bytes": 3348,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_tuft_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "566323d1249a5cb72f4beda6119f2c0f57a5482cf7b4bfdf9f061790de7f2a99",
+      "bytes": 3596,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_tuft_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "57c8c59176a13b4233319d64bf82b2328bf71880d3717244643cb64113cc7cfd",
+      "bytes": 3848,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_tuft_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_tuft_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "661e81cd6a57dc1cf245309e8232d84dab53b48309f39a64c87e2a9cbca72f2a",
+      "bytes": 4104,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_1",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_vane_1.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "7913bf27cc912ae4fa29bd831d6714be1901e0081ff07ad4d123d3e90926a05d",
+      "bytes": 3404,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_2",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_vane_2.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "31b92260ff6daf2e370513f0a51258609fc2932dde94d2c0de6174d7906f005a",
+      "bytes": 3852,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_3",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_vane_3.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "e72f7bb2590893e05a92fce192935c38680a5b7a544143eeb06b486e94eafb55",
+      "bytes": 3820,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_4",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_vane_4.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "5243661abd3e4f341c189daefb6c19ce37067cec9bfe6bfb99bd7f5d1f77b294",
+      "bytes": 4348,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_nebuleuse_vane_5",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/prop_space_nebuleuse_vane_5.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "5209d281275abab4c0f17c4f5b1c67c0b0db7217244d1d4d7443084c1922198d",
+      "bytes": 4592,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "terrain_nebuleuse",
+      "type": "model",
+      "path": "buzz/nebuleuse/models/terrain_nebuleuse.glb",
+      "planet": "planet_nebuleuse",
+      "sha256": "dfcb584da264a7e670a3efe747570f523f9b8f29e13774fd252dab5ce80d9363",
+      "bytes": 10608,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_nebuleuse_atlas"
+      ]
+    },
+    {
+      "id": "texture_nebuleuse_glint",
+      "type": "texture",
+      "path": "buzz/nebuleuse/textures/glint.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "1a2c719a0ff7efca9e9e27f7a1d25fc00fd723205dcf10572f3c54553390fa4d",
+      "bytes": 351,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_nebuleuse_height",
+      "type": "texture",
+      "path": "buzz/nebuleuse/textures/height.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "e431d27b82b23a6ebe866a7b3ce6a9b4d0db1c858c40c92da2c3663244c2e6c7",
+      "bytes": 125551,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_nebuleuse_map",
+      "type": "texture",
+      "path": "buzz/nebuleuse/textures/map.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "80d5c6e5d66e76493e7b56e0e141029b9561bf0b9f20d611d81e6af7d9ab886b",
+      "bytes": 2773,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_nebuleuse_atlas",
+      "type": "texture",
+      "path": "buzz/nebuleuse/textures/nebuleuse-atlas.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "248f808a6241858c23bae354870a1b263e42fb01f2b1836470cd5763adc0fd10",
+      "bytes": 89049,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_nebuleuse_sky",
+      "type": "texture",
+      "path": "buzz/nebuleuse/textures/sky.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "0b0935b8e0ee18636a028ecc2842afc08f3be257b6b8a84fbe26862a6f1b0389",
+      "bytes": 25152,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_nebuleuse_splat",
+      "type": "texture",
+      "path": "buzz/nebuleuse/textures/splat.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "47ec3def45288970c50ffabb58e3ade58f53d4c1fdad3e7ca83fa438d84eafa6",
+      "bytes": 77285,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_ambience",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/ambience.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "cad17edeb90d8c24064e65f947f0388a797a75166e35ec4878f827aeb794d3bf",
+      "bytes": 31203,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_chime",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/chime.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "423b5327232b66520cc79dfa9a567441c2817a0a785abcb30dff5cbfeb3d5465",
+      "bytes": 6696,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_day",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/day.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "5b1db316067ea3a32046f787aa7720341fedd24482b931da678e409683aa3a7e",
+      "bytes": 56057,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_glide",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/glide.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "70a92ea88bbcaaa0c177552dffd0aae01da8d7f53edab48278fb3103065396e5",
+      "bytes": 6860,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_land",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/land.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "b476c721bfceb5f93711bb44a3f8cc4d3ae123605a366b2b42182124770be59c",
+      "bytes": 5704,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_lift",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/lift.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "7d6ccd90b55566635bfc61f8f66d65fda3ac9fc9492012c391ae6d791a172878",
+      "bytes": 6301,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_night",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/night.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "f98278f961782d02b4d075bfe931229654a3ca2983cd8db15a70096f8741b6ca",
+      "bytes": 48190,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_ribbon",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/ribbon.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "65adfcb2fe551941295d6d398a65cb0939e061b165f14f416d124eafe85af19e",
+      "bytes": 6219,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_nebuleuse_voice",
+      "type": "audio",
+      "path": "buzz/nebuleuse/audio/voice.ogg",
+      "planet": "planet_nebuleuse",
+      "sha256": "50b27ea5e563f35cf1ad556bb207929043d19cbacdcf6ba8b9efe2b5500559f3",
+      "bytes": 5696,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_alien_velune",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/alien_velune.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "da9266140831c3983dbf8a93d66abdc8956cf0cab4c284029c27e0677162d0ba",
+      "bytes": 7019,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_creature_brumaille",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/creature_brumaille.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "58395cc1fc044df80cdf06886b11a43a399b0580aae57dd71922fe1c64f16e55",
+      "bytes": 3482,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_creature_nuagelle",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/creature_nuagelle.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "5a50ac36c2385650d3f0b3efb372168c346bad55f517660f5fc8406354b0c3e9",
+      "bytes": 2430,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_creature_ourlevent",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/creature_ourlevent.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "6c95762b9f8be078d5d7b18372b565f812b9720e74785d67b47a2efa9b0eaca9",
+      "bytes": 3070,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_creature_poisson_pli",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/creature_poisson_pli.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "b3c8e7f8ff1eaefb43f76acf6fc0d4fa973639132e618b5473a706055ca76cbb",
+      "bytes": 2675,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_creature_soieplane",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/creature_soieplane.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "3b60b982f49bd941283b8d8deffa3f90aba9dc13dfa1f2985fa85414c48ecade",
+      "bytes": 2836,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_creature_voilou",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/creature_voilou.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "d38fa8c2846b884894fd88a9db40d9f3f6da0a5caf0633c72b8b34579536d0db",
+      "bytes": 1923,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_cloud_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_cloud_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "415214d02f461fde9b170f8ffd00333f6ce4068526eb64f902711db097992bd9",
+      "bytes": 1677,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_cloud_5",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_cloud_5.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "4dde97be307cf794b034aa08f7adc7fcc192ce0d4554f4f94181ed7e14f1c0a1",
+      "bytes": 2783,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_mist_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_mist_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "637c48e4e1fb0a5cc3d8a7b81c6baaf4f885e450def82736be0fce1495ee3f27",
+      "bytes": 1629,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_perch_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_perch_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "20ebeb82c94cbfa3dc331ec5d8ee81807c5cbffb51e3abff1e5cbaa66c57abe8",
+      "bytes": 1460,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_platform_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_platform_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "de0789837be1d341b0662341caa1aba8472866742cdef56111c88b962cc8e5c3",
+      "bytes": 1199,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_platform_5",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_platform_5.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "38aa64e625d5f279665b591b992253ec32b0d584aaaf00e37485815eb556ef4a",
+      "bytes": 1756,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_pumice_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_pumice_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "0c5ca6ccf015cae16736e089b1265b82468cfcb3a05a709d51f2f19a9b018c17",
+      "bytes": 1719,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_pumice_5",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_pumice_5.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "166a3e7114db78519d6b975a0cb2721b0ad36d075fe4e2f70617f48aa64cc5f3",
+      "bytes": 3036,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_ridge_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_ridge_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "d9fe14038dbee468e4b50cf68f2449c1bf41c18df8311622da5e45464854fb17",
+      "bytes": 1922,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_sail_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_sail_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "99675829e8c2078a834c95beb23d427b2f48be89cf9a37f7ffe68ad9df9ed8b4",
+      "bytes": 2336,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_sugar_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_sugar_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "0334240a3339aca95bb874dbf898b76c384ad9adc68c4cced75992eec2a74b81",
+      "bytes": 1344,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_tuft_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_tuft_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "e516f71216f6e2b0986dd59a3f7dfadd64a242e4c0e73c27d2f43622edf17f14",
+      "bytes": 2396,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_nebuleuse_prop_space_nebuleuse_vane_1",
+      "type": "icon",
+      "path": "buzz/nebuleuse/ui/prop_space_nebuleuse_vane_1.png",
+      "planet": "planet_nebuleuse",
+      "sha256": "b5cc50eba2543c7ed81e647cb6df81381d24e133a6593f3f019b5409f29fdfd3",
+      "bytes": 1818,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "catalog_nebuleuse",
+      "type": "data",
+      "path": "buzz/nebuleuse/catalog.json",
+      "planet": "planet_nebuleuse",
+      "sha256": "13d979f0072e1ddd96aa202d51b724318f72c99bb495006aad9e3e6ea4816a35",
+      "bytes": 22620,
+      "triangleBudget": 0,
+      "dependencies": [
+        "alien_velune",
+        "audio_nebuleuse_ambience",
+        "audio_nebuleuse_chime",
+        "audio_nebuleuse_day",
+        "audio_nebuleuse_glide",
+        "audio_nebuleuse_land",
+        "audio_nebuleuse_lift",
+        "audio_nebuleuse_night",
+        "audio_nebuleuse_ribbon",
+        "audio_nebuleuse_voice",
+        "creature_brumaille",
+        "creature_nuagelle",
+        "creature_ourlevent",
+        "creature_poisson_pli",
+        "creature_soieplane",
+        "creature_voilou",
+        "icon.palm",
+        "icon_nebuleuse_alien_velune",
+        "icon_nebuleuse_creature_brumaille",
+        "icon_nebuleuse_creature_nuagelle",
+        "icon_nebuleuse_creature_ourlevent",
+        "icon_nebuleuse_creature_poisson_pli",
+        "icon_nebuleuse_creature_soieplane",
+        "icon_nebuleuse_creature_voilou",
+        "icon_nebuleuse_prop_space_nebuleuse_cloud_1",
+        "icon_nebuleuse_prop_space_nebuleuse_cloud_5",
+        "icon_nebuleuse_prop_space_nebuleuse_mist_1",
+        "icon_nebuleuse_prop_space_nebuleuse_perch_1",
+        "icon_nebuleuse_prop_space_nebuleuse_platform_1",
+        "icon_nebuleuse_prop_space_nebuleuse_platform_5",
+        "icon_nebuleuse_prop_space_nebuleuse_pumice_1",
+        "icon_nebuleuse_prop_space_nebuleuse_pumice_5",
+        "icon_nebuleuse_prop_space_nebuleuse_ridge_1",
+        "icon_nebuleuse_prop_space_nebuleuse_sail_1",
+        "icon_nebuleuse_prop_space_nebuleuse_sugar_1",
+        "icon_nebuleuse_prop_space_nebuleuse_tuft_1",
+        "icon_nebuleuse_prop_space_nebuleuse_vane_1",
+        "prop_space_bud",
+        "prop_space_nebuleuse_cloud_1",
+        "prop_space_nebuleuse_cloud_2",
+        "prop_space_nebuleuse_cloud_3",
+        "prop_space_nebuleuse_cloud_4",
+        "prop_space_nebuleuse_cloud_5",
+        "prop_space_nebuleuse_mist_1",
+        "prop_space_nebuleuse_mist_2",
+        "prop_space_nebuleuse_mist_3",
+        "prop_space_nebuleuse_mist_4",
+        "prop_space_nebuleuse_mist_5",
+        "prop_space_nebuleuse_perch_1",
+        "prop_space_nebuleuse_perch_2",
+        "prop_space_nebuleuse_perch_3",
+        "prop_space_nebuleuse_perch_4",
+        "prop_space_nebuleuse_perch_5",
+        "prop_space_nebuleuse_platform_1",
+        "prop_space_nebuleuse_platform_2",
+        "prop_space_nebuleuse_platform_3",
+        "prop_space_nebuleuse_platform_4",
+        "prop_space_nebuleuse_platform_5",
+        "prop_space_nebuleuse_pumice_1",
+        "prop_space_nebuleuse_pumice_2",
+        "prop_space_nebuleuse_pumice_3",
+        "prop_space_nebuleuse_pumice_4",
+        "prop_space_nebuleuse_pumice_5",
+        "prop_space_nebuleuse_ridge_1",
+        "prop_space_nebuleuse_ridge_2",
+        "prop_space_nebuleuse_ridge_3",
+        "prop_space_nebuleuse_ridge_4",
+        "prop_space_nebuleuse_ridge_5",
+        "prop_space_nebuleuse_sail_1",
+        "prop_space_nebuleuse_sail_2",
+        "prop_space_nebuleuse_sail_3",
+        "prop_space_nebuleuse_sail_4",
+        "prop_space_nebuleuse_sail_5",
+        "prop_space_nebuleuse_sugar_1",
+        "prop_space_nebuleuse_sugar_2",
+        "prop_space_nebuleuse_sugar_3",
+        "prop_space_nebuleuse_sugar_4",
+        "prop_space_nebuleuse_sugar_5",
+        "prop_space_nebuleuse_tuft_1",
+        "prop_space_nebuleuse_tuft_2",
+        "prop_space_nebuleuse_tuft_3",
+        "prop_space_nebuleuse_tuft_4",
+        "prop_space_nebuleuse_tuft_5",
+        "prop_space_nebuleuse_vane_1",
+        "prop_space_nebuleuse_vane_2",
+        "prop_space_nebuleuse_vane_3",
+        "prop_space_nebuleuse_vane_4",
+        "prop_space_nebuleuse_vane_5",
+        "terrain_nebuleuse",
+        "texture_nebuleuse_atlas",
+        "texture_nebuleuse_glint",
+        "texture_nebuleuse_height",
+        "texture_nebuleuse_map",
+        "texture_nebuleuse_sky",
+        "texture_nebuleuse_splat"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "planets": 6,
+  "aliens": 8,
+  "skins": 6,
+  "fauna": 20,
+  "fishAndInsects": 20,
+  "props": 300,
+  "icons": 120,
+  "attractions": 6,
+  "minigames": 5,
+  "sfx": 40,
+  "initialBytes": 2995337,
+  "models": 381,
+  "dialogueLinesPerLanguage": 96,
+  "errors": [],
+  "budgets": [
+    {
+      "name": "Pastelia",
+      "bytes": 2995337,
+      "props": 50,
+      "maxSmallTriangles": 624,
+      "maxModularTriangles": 1128,
+      "maxAlienTriangles": 5911
+    },
+    {
+      "name": "Cristallis",
+      "bytes": 912172,
+      "props": 50,
+      "maxSmallTriangles": 474,
+      "maxModularTriangles": 800,
+      "maxAlienTriangles": 5815
+    },
+    {
+      "name": "Aquarion",
+      "bytes": 875912,
+      "props": 50,
+      "maxSmallTriangles": 576,
+      "maxModularTriangles": 800,
+      "maxAlienTriangles": 5863
+    },
+    {
+      "name": "Nébuleuse Sucrée",
+      "bytes": 866042,
+      "props": 50,
+      "maxSmallTriangles": 500,
+      "maxModularTriangles": 800,
+      "maxAlienTriangles": 5911
+    },
+    {
+      "name": "Ferraille-Ville",
+      "bytes": 859382,
+      "props": 50,
+      "maxSmallTriangles": 580,
+      "maxModularTriangles": 800,
+      "maxAlienTriangles": 5827
+    },
+    {
+      "name": "Playora",
+      "bytes": 1107597,
+      "props": 50,
+      "maxSmallTriangles": 480,
+      "maxModularTriangles": 800,
+      "maxAlienTriangles": 5815
+    }
+  ]
+}

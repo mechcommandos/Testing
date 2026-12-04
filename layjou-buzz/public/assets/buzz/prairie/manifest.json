@@ -1,0 +1,536 @@
+{
+  "version": 1,
+  "base": "/assets/",
+  "zones": {
+    "planet_pastelia": [
+      "catalog_prairie"
+    ]
+  },
+  "assets": [
+    {
+      "id": "creature_lamellune",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_lamellune.glb",
+      "planet": "planet_pastelia",
+      "sha256": "390fb1a5a6d3e6c16d832d20852762d7a54d4219b0db8df22c9f897e66953bfb",
+      "bytes": 5188,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "creature_lampimite",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_lampimite.glb",
+      "planet": "planet_pastelia",
+      "sha256": "92e74cace7b6d58588096d636e3535b577ae42fbee8f67529de1f21757647e71",
+      "bytes": 5548,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "creature_lunecaille",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_lunecaille.glb",
+      "planet": "planet_pastelia",
+      "sha256": "f1634986c0780cef98b84f3b93fb3066188da57a83dcdb5181abccf91e4bc0f3",
+      "bytes": 5524,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "creature_moussouffle",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_moussouffle.glb",
+      "planet": "planet_pastelia",
+      "sha256": "ccaf77cab4c8e1adf1ec128cf3776825536ed1cbd45148c8af25642d394fb060",
+      "bytes": 5228,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "creature_nacrelle",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_nacrelle.glb",
+      "planet": "planet_pastelia",
+      "sha256": "3692949706f0723260297ea66e968d2aa18c59783ad7b9f1deb8ae39d8b30324",
+      "bytes": 4816,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "creature_patinelle",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_patinelle.glb",
+      "planet": "planet_pastelia",
+      "sha256": "8fdd8967b532a3fcb3d2d3780d640f27cc1331c84604db6518bdeedfbe7e6733",
+      "bytes": 5916,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "creature_rondinou",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_rondinou.glb",
+      "planet": "planet_pastelia",
+      "sha256": "e1f431642863978f28d5f12b0ee4078872e751ccea219adc31ed148f6e41a733",
+      "bytes": 5204,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "creature_treflabot",
+      "type": "model",
+      "path": "buzz/prairie/models/creature_treflabot.glb",
+      "planet": "planet_pastelia",
+      "sha256": "215900d0a1420a0da151312c6ebf667134b252aefb4c6acfc1c97b239bd768ac",
+      "bytes": 5000,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "wear_space_pack",
+      "type": "model",
+      "path": "buzz/prairie/models/wear_space_pack.glb",
+      "planet": "planet_pastelia",
+      "sha256": "fcc6dc7a64665f545630ccabce194573b5a536c5cb3c10797aaf56e0e07d5df6",
+      "bytes": 2852,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "wear_space_suit",
+      "type": "model",
+      "path": "buzz/prairie/models/wear_space_suit.glb",
+      "planet": "planet_pastelia",
+      "sha256": "77381719cfe5a3a2aefb1286254a4138880cf84b13102e13f11c55a0cae43694",
+      "bytes": 3244,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "wear_space_wings",
+      "type": "model",
+      "path": "buzz/prairie/models/wear_space_wings.glb",
+      "planet": "planet_pastelia",
+      "sha256": "3307c60f9bdd0626d1f30fec46500794366f7306213c9fe1e2d80cb024932fdd",
+      "bytes": 3148,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_space_pastelia_atlas"
+      ]
+    },
+    {
+      "id": "texture_prairie_map",
+      "type": "texture",
+      "path": "buzz/prairie/textures/map.png",
+      "planet": "planet_pastelia",
+      "sha256": "9780859803a3d34303051896b41c36810fcfdba513833fcbd6cdc6780d5de8d5",
+      "bytes": 2541,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_ambience",
+      "type": "audio",
+      "path": "buzz/prairie/audio/ambience.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "b7ca72196403e4498f8a44453bd6b4c804a6b771de017eefe7b079e3461894b3",
+      "bytes": 31041,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_door",
+      "type": "audio",
+      "path": "buzz/prairie/audio/door.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "3d853319fcd895df077c8b526ad038a00c501d1f46296d115172fbeadf03bed0",
+      "bytes": 5648,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_equip",
+      "type": "audio",
+      "path": "buzz/prairie/audio/equip.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "b69ae0912512a246634b856355a5291111ed1f6d794805182936fd4dde0be203",
+      "bytes": 6627,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_float",
+      "type": "audio",
+      "path": "buzz/prairie/audio/float.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "7f41bd24137677bf68392f62075e35880f343ffe55b90ee3c5bc7c9414c2b0c3",
+      "bytes": 5671,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_hyperspace",
+      "type": "audio",
+      "path": "buzz/prairie/audio/hyperspace.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "1b672c6e75c2f68d42cb4f54af517eac5538de7eb1906beaaf8f290b1de5c6bc",
+      "bytes": 6530,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_menu",
+      "type": "audio",
+      "path": "buzz/prairie/audio/menu.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "42a97029e3fd77f6e1b0d6a382af246060aa60cb9fc978565692c9ab6bf5c38a",
+      "bytes": 53206,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_night",
+      "type": "audio",
+      "path": "buzz/prairie/audio/night.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "50456aede9f551d9b3665f14b2aec6ce8eae1882821efb4269d019ee7a737dca",
+      "bytes": 45058,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_plant",
+      "type": "audio",
+      "path": "buzz/prairie/audio/plant.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "d0f63af61b0b3228a2b3d8aa681dc058ba4f525f7ecb3672edd10d3b67c62798",
+      "bytes": 6169,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_scan",
+      "type": "audio",
+      "path": "buzz/prairie/audio/scan.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "8209a9026041c226a071af0a29ec1dc042419828ddd3ba174744ae0503ddde35",
+      "bytes": 6044,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_prairie_ship",
+      "type": "audio",
+      "path": "buzz/prairie/audio/ship.ogg",
+      "planet": "planet_pastelia",
+      "sha256": "8a24deb7f4da483730ab9b12c0ed9596ee2f0004691a8f8441ceb4412eecc31f",
+      "bytes": 43437,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_alien_bulbine",
+      "type": "icon",
+      "path": "buzz/prairie/ui/alien_bulbine.png",
+      "planet": "planet_pastelia",
+      "sha256": "cbfc3fa46a7201044d4a2d48bc83da6105ec29edf432c5a51ba9c4050d7c9cc7",
+      "bytes": 6132,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_alien_tournelle",
+      "type": "icon",
+      "path": "buzz/prairie/ui/alien_tournelle.png",
+      "planet": "planet_pastelia",
+      "sha256": "8f1ad42dc129885b0a51dc6a13c26bc343892fbb2b779618f33eed384df67153",
+      "bytes": 6883,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_lamellune",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_lamellune.png",
+      "planet": "planet_pastelia",
+      "sha256": "99200f8b2b8ac3f7b2be6bc36a49e89b2fb90232d226d54648588c30312a94ce",
+      "bytes": 2781,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_lampimite",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_lampimite.png",
+      "planet": "planet_pastelia",
+      "sha256": "f9894029983d20a55774cc5798bb0d63c16bb88383477c78a7b2da34d17ccf42",
+      "bytes": 2863,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_lunecaille",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_lunecaille.png",
+      "planet": "planet_pastelia",
+      "sha256": "42898254f4a374ab14e07255f5adf9ab846897501ea3467a9e0f268f02cd7d1d",
+      "bytes": 2597,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_moussouffle",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_moussouffle.png",
+      "planet": "planet_pastelia",
+      "sha256": "00558e258f9c8ab628038ec4be022f48e7263f86af65baae5afd591a09d219be",
+      "bytes": 3230,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_nacrelle",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_nacrelle.png",
+      "planet": "planet_pastelia",
+      "sha256": "0e45fb20c408f781520013919ed2c47f70941f845a4eb73d18b7caee5219cc44",
+      "bytes": 2861,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_patinelle",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_patinelle.png",
+      "planet": "planet_pastelia",
+      "sha256": "76a53c1c62d1f5633c7a5ccbf9eb71c57238d806dd20567e3f56714da3487575",
+      "bytes": 2200,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_rondinou",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_rondinou.png",
+      "planet": "planet_pastelia",
+      "sha256": "1f2e358d9b51d2165c888c820423b87aa0102cb333437009cb9d4e4406957e88",
+      "bytes": 3315,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_creature_treflabot",
+      "type": "icon",
+      "path": "buzz/prairie/ui/creature_treflabot.png",
+      "planet": "planet_pastelia",
+      "sha256": "43ff7eb74669150606dab1479fd2392a2079e8e2eeea8a0ff52103e893c7001d",
+      "bytes": 3056,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ui_space_logo",
+      "type": "ui",
+      "path": "buzz/prairie/ui/logo.png",
+      "planet": "planet_pastelia",
+      "sha256": "1dc4a53676cfc17b9cb9bf66042dd559ca45c170b0bc9c88cd87f58155fcc8d1",
+      "bytes": 208744,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_prop_space_bud",
+      "type": "icon",
+      "path": "buzz/prairie/ui/prop_space_bud.png",
+      "planet": "planet_pastelia",
+      "sha256": "9e1e56643212108b4139ffbd16fe8d23f6687edfa6e32441fbf0af28e759d6e0",
+      "bytes": 2570,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_prop_space_lamella",
+      "type": "icon",
+      "path": "buzz/prairie/ui/prop_space_lamella.png",
+      "planet": "planet_pastelia",
+      "sha256": "515289430da7a00f47a1d64bdd9e1193bd26c2c21cdb02bcf086c19cb9c3eed5",
+      "bytes": 1836,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_prop_space_prism",
+      "type": "icon",
+      "path": "buzz/prairie/ui/prop_space_prism.png",
+      "planet": "planet_pastelia",
+      "sha256": "a3eedc183d2c4fbcd0cf6bc00c370f8010e5a0ead7920772c936494bf05eca01",
+      "bytes": 2232,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_ship_console",
+      "type": "icon",
+      "path": "buzz/prairie/ui/ship_console.png",
+      "planet": "planet_pastelia",
+      "sha256": "6031098da8f9c5663abcb895935c601997b466119599e7bd54745ad573bdbdd9",
+      "bytes": 1848,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_ship_dormant",
+      "type": "icon",
+      "path": "buzz/prairie/ui/ship_dormant.png",
+      "planet": "planet_pastelia",
+      "sha256": "7bc696596d879866d45119aba152137256c30134c865a1b2f870faaa93053d8d",
+      "bytes": 5118,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_ship_restored",
+      "type": "icon",
+      "path": "buzz/prairie/ui/ship_restored.png",
+      "planet": "planet_pastelia",
+      "sha256": "70ae47f1ca9637689f5c6c197da98a7dda0f6243a5332e3ce97d2367af5dd74f",
+      "bytes": 4422,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ui_space_title",
+      "type": "ui",
+      "path": "buzz/prairie/ui/title.png",
+      "planet": "planet_pastelia",
+      "sha256": "67134c1a0b7b32e1ce424bd99bb4f5fec3172aa56dd8d57e97f1e087aa9f0a49",
+      "bytes": 923414,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_wear_space_helmet",
+      "type": "icon",
+      "path": "buzz/prairie/ui/wear_space_helmet.png",
+      "planet": "planet_pastelia",
+      "sha256": "54f358ee9902bdaddb2035e93b9d2a065f96c09da051311b8e5527fc2b2da735",
+      "bytes": 3184,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_wear_space_pack",
+      "type": "icon",
+      "path": "buzz/prairie/ui/wear_space_pack.png",
+      "planet": "planet_pastelia",
+      "sha256": "64afaaee88728eefc8edefe9c475828c47c1497d66fb4fab5cf54c5ca02b239c",
+      "bytes": 2050,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_wear_space_suit",
+      "type": "icon",
+      "path": "buzz/prairie/ui/wear_space_suit.png",
+      "planet": "planet_pastelia",
+      "sha256": "a3276745a09674995b16187afedd847d36e24ef5e48cb6f86a9391af39619774",
+      "bytes": 2973,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_prairie_wear_space_wings",
+      "type": "icon",
+      "path": "buzz/prairie/ui/wear_space_wings.png",
+      "planet": "planet_pastelia",
+      "sha256": "5e2d057046a0049bdad684e93cb5b1e195d8bbf1795ee9ccd486c4b25cb47b4c",
+      "bytes": 2379,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "catalog_prairie",
+      "type": "data",
+      "path": "buzz/prairie/catalog.json",
+      "planet": "planet_pastelia",
+      "sha256": "102295cb88e26fa7423370fdeade628a1e08b6b9f4891f6edf85a852bfbac55c",
+      "bytes": 4534,
+      "triangleBudget": 0,
+      "dependencies": [
+        "audio_prairie_ambience",
+        "audio_prairie_door",
+        "audio_prairie_equip",
+        "audio_prairie_float",
+        "audio_prairie_hyperspace",
+        "audio_prairie_menu",
+        "audio_prairie_night",
+        "audio_prairie_plant",
+        "audio_prairie_scan",
+        "audio_prairie_ship",
+        "creature_lamellune",
+        "creature_lampimite",
+        "creature_lunecaille",
+        "creature_moussouffle",
+        "creature_nacrelle",
+        "creature_patinelle",
+        "creature_rondinou",
+        "creature_treflabot",
+        "icon_prairie_alien_bulbine",
+        "icon_prairie_alien_tournelle",
+        "icon_prairie_creature_lamellune",
+        "icon_prairie_creature_lampimite",
+        "icon_prairie_creature_lunecaille",
+        "icon_prairie_creature_moussouffle",
+        "icon_prairie_creature_nacrelle",
+        "icon_prairie_creature_patinelle",
+        "icon_prairie_creature_rondinou",
+        "icon_prairie_creature_treflabot",
+        "icon_prairie_prop_space_bud",
+        "icon_prairie_prop_space_lamella",
+        "icon_prairie_prop_space_prism",
+        "icon_prairie_ship_console",
+        "icon_prairie_ship_dormant",
+        "icon_prairie_ship_restored",
+        "icon_prairie_wear_space_helmet",
+        "icon_prairie_wear_space_pack",
+        "icon_prairie_wear_space_suit",
+        "icon_prairie_wear_space_wings",
+        "texture_prairie_map",
+        "ui.bar",
+        "ui.button",
+        "ui.cursor",
+        "ui.fill",
+        "ui.inventory",
+        "ui.joystick",
+        "ui.panel",
+        "ui.thumb",
+        "ui_space_logo",
+        "ui_space_title",
+        "wear_space_pack",
+        "wear_space_suit",
+        "wear_space_wings"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "night",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.0,
+    "boundaryStep": 1e-05
+  },
+  {
+    "name": "ambience",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.002,
+    "boundaryStep": 0.00389
+  },
+  {
+    "name": "day",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -15.991,
+    "boundaryStep": 0.00417
+  },
+  {
+    "name": "voice",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.042,
+    "boundaryStep": 0.00013
+  },
+  {
+    "name": "dive",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.003,
+    "boundaryStep": 0.00047
+  },
+  {
+    "name": "surface",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.982,
+    "boundaryStep": 6e-05
+  },
+  {
+    "name": "bubble",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.013,
+    "boundaryStep": 0.0
+  },
+  {
+    "name": "guide",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.96,
+    "boundaryStep": 1e-05
+  },
+  {
+    "name": "garden",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.999,
+    "boundaryStep": 4e-05
+  }
+]

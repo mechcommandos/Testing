@@ -1,0 +1,1409 @@
+{
+  "version": 1,
+  "base": "/assets/",
+  "zones": {
+    "planet_playora": [
+      "catalog_playora"
+    ]
+  },
+  "assets": [
+    {
+      "id": "alien_cleodie",
+      "type": "model",
+      "path": "buzz/playora/models/alien_cleodie.glb",
+      "planet": "planet_playora",
+      "sha256": "368596549db83ce7a758f07e21c03e4113e338734c58606fc245270a1003fb34",
+      "bytes": 55692,
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "alien_pomplin",
+      "type": "model",
+      "path": "buzz/playora/models/alien_pomplin.glb",
+      "planet": "planet_playora",
+      "sha256": "b2eea75cfed3f096f3a201f53d75736118c990cd30ed823dcef3658a7befe137",
+      "bytes": 55280,
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "cosmetic_model_chime_band",
+      "type": "model",
+      "path": "buzz/playora/models/cosmetic_model_chime_band.glb",
+      "planet": "planet_playora",
+      "sha256": "f518545cc5e9d751ef1e0ba032888c02e9407e5c716b5c8637fb9ad0acf4f47a",
+      "bytes": 3832,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "cosmetic_model_kart_flag",
+      "type": "model",
+      "path": "buzz/playora/models/cosmetic_model_kart_flag.glb",
+      "planet": "planet_playora",
+      "sha256": "bcd9a45447e20a57fad0a04733be1971604388f6dee5ba92f5b2daa460dc5c1b",
+      "bytes": 2612,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "cosmetic_model_pearl_visor",
+      "type": "model",
+      "path": "buzz/playora/models/cosmetic_model_pearl_visor.glb",
+      "planet": "planet_playora",
+      "sha256": "0fb3331b09222764af377b09ab16d80626998969d416f9763ba6080cec9b2baa",
+      "bytes": 3968,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "cosmetic_model_sky_badge",
+      "type": "model",
+      "path": "buzz/playora/models/cosmetic_model_sky_badge.glb",
+      "planet": "planet_playora",
+      "sha256": "36aa0b6bb0b07e482a4239f88da043b90b0abe68cc1f0647e408fd21aef67496",
+      "bytes": 3088,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "cosmetic_model_star_pin",
+      "type": "model",
+      "path": "buzz/playora/models/cosmetic_model_star_pin.glb",
+      "planet": "planet_playora",
+      "sha256": "a3c5f1ce85c649cb1cfaf97b5bd560a185150f627a1c73f40f4e0868dd2c353f",
+      "bytes": 2892,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "creature_carrousaile",
+      "type": "model",
+      "path": "buzz/playora/models/creature_carrousaile.glb",
+      "planet": "planet_playora",
+      "sha256": "f4d32e79e3af717a70a16ce8ba213c8f45fcff6dc080567be52b76c047d751e5",
+      "bytes": 5608,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "creature_confettile",
+      "type": "model",
+      "path": "buzz/playora/models/creature_confettile.glb",
+      "planet": "planet_playora",
+      "sha256": "e37f29a5c44d97b9b1c2a00aba31f488c99e01506e5fb31ccbd1cd1fbe836f71",
+      "bytes": 5032,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "creature_faniflot",
+      "type": "model",
+      "path": "buzz/playora/models/creature_faniflot.glb",
+      "planet": "planet_playora",
+      "sha256": "0e4c9158d4af3e1efdcb2c71b385a7b1ea0baa67e8144c9735c61300f7e93106",
+      "bytes": 4532,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "creature_fanionnet",
+      "type": "model",
+      "path": "buzz/playora/models/creature_fanionnet.glb",
+      "planet": "planet_playora",
+      "sha256": "5e0b1cb602354c959d3f63cbc2fb1646444fc6d0dc5e163e07518894b0399dfd",
+      "bytes": 5480,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "creature_pomponnet",
+      "type": "model",
+      "path": "buzz/playora/models/creature_pomponnet.glb",
+      "planet": "planet_playora",
+      "sha256": "3b532b4dba95084e48f1f6b903ac6b9fe8764c485cbb79d3ed4181974f30608d",
+      "bytes": 4984,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "creature_voltibulle",
+      "type": "model",
+      "path": "buzz/playora/models/creature_voltibulle.glb",
+      "planet": "planet_playora",
+      "sha256": "3e97659c697ac3aff4422cfb41291d09a20c16e07909e04353fb333d6b48299d",
+      "bytes": 5736,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_arch_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_arch_1.glb",
+      "planet": "planet_playora",
+      "sha256": "827c3b887baeef270a4678cf2b605080686ccd030a5e9bfa96455f70db5757f4",
+      "bytes": 3456,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_arch_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_arch_2.glb",
+      "planet": "planet_playora",
+      "sha256": "35a9ae9a8b4d14aa2041974e25bfa265d2cc0412479f7eb62b2def9f2226bf44",
+      "bytes": 3908,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_arch_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_arch_3.glb",
+      "planet": "planet_playora",
+      "sha256": "f9901e7baf08f9782e756adaa8b3387d460276c80fb841b25f6628e625cc5101",
+      "bytes": 3884,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_arch_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_arch_4.glb",
+      "planet": "planet_playora",
+      "sha256": "4abbb6c575f9d7dbe2ac1d4c49bd665719732a3bda11493720a9d8fcd05a42c4",
+      "bytes": 4444,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_arch_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_arch_5.glb",
+      "planet": "planet_playora",
+      "sha256": "2f97a5d50eade60baa5b45c9073a2f25a4607a657d77f4ddc99a1907d1bd5941",
+      "bytes": 4696,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cairn_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cairn_1.glb",
+      "planet": "planet_playora",
+      "sha256": "0fee95129a3d7bb5a29b9231ef49c73ccb9c64c7500ab05ce293bf48fc7761c6",
+      "bytes": 2144,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cairn_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cairn_2.glb",
+      "planet": "planet_playora",
+      "sha256": "be21a9114249a9a5624e50454a354f5a32bfbe4b4474eef88fe924758699fe73",
+      "bytes": 2424,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cairn_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cairn_3.glb",
+      "planet": "planet_playora",
+      "sha256": "312937ae1fcf8d996785312b639a95e00d65db7536c788e3b919efee084df5b8",
+      "bytes": 2692,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cairn_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cairn_4.glb",
+      "planet": "planet_playora",
+      "sha256": "18164d38026142909b7755c80a2a3a7ce8c5b96220ad98488d25ad15c6d8567f",
+      "bytes": 2948,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cairn_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cairn_5.glb",
+      "planet": "planet_playora",
+      "sha256": "4b82ad636f5ae92dd2d27a6b85e05e33eb745015e841136f032bf94d5e53dd62",
+      "bytes": 3172,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cobble_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cobble_1.glb",
+      "planet": "planet_playora",
+      "sha256": "009a7ee1df94e40d458cb6ee5b743cf04bc99ff043bac9444c5dfd618db721fa",
+      "bytes": 2140,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cobble_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cobble_2.glb",
+      "planet": "planet_playora",
+      "sha256": "48b940b2d125970240810625d80f18830911adfb6613a8aecad299a3c65a10c9",
+      "bytes": 2412,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cobble_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cobble_3.glb",
+      "planet": "planet_playora",
+      "sha256": "1b748384b65e76acb9442ada4c09408ebd704db92e2f24ab1f01adc094d45c8b",
+      "bytes": 2676,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cobble_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cobble_4.glb",
+      "planet": "planet_playora",
+      "sha256": "8dcad3bd7bb54967ab7d7bc4b30d954847c1c8bf1776ca4fe87c4dc2a8a6db4f",
+      "bytes": 2944,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_cobble_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_cobble_5.glb",
+      "planet": "planet_playora",
+      "sha256": "24c2bba12ae55a0d9f90bc08d66f924cae2974ad7876eb770bd933c275ff4b81",
+      "bytes": 3176,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_flower_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_flower_1.glb",
+      "planet": "planet_playora",
+      "sha256": "cdcc29638262ec25400772e9eb88bd38fdbd8ef038c52b968cb617be12fc85f3",
+      "bytes": 3116,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_flower_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_flower_2.glb",
+      "planet": "planet_playora",
+      "sha256": "9bf4c7ef4a581ee30577b4b73ac6dc8893849f27228198b851e3461daeb39a0e",
+      "bytes": 3384,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_flower_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_flower_3.glb",
+      "planet": "planet_playora",
+      "sha256": "2164de9b420f9f8a33d3e9001c5550927770bb2a19f9849cd6cbb3288d10a70c",
+      "bytes": 3636,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_flower_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_flower_4.glb",
+      "planet": "planet_playora",
+      "sha256": "62414e855f79275eb03633c748a263a4a21cd0f2a5d55eddbd7ba57363289a7a",
+      "bytes": 3900,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_flower_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_flower_5.glb",
+      "planet": "planet_playora",
+      "sha256": "38167b90b211a06ac58e6443f636b6183689027a37f4ae6d0373b4b4ce8200c8",
+      "bytes": 4164,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_island_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_island_1.glb",
+      "planet": "planet_playora",
+      "sha256": "16c640f9ea3a33eaf22145774a012e99d8a62960f43163c19e610b0f1d8e24ff",
+      "bytes": 2812,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_island_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_island_2.glb",
+      "planet": "planet_playora",
+      "sha256": "76094f0eb1b7d9512cb01f15dd3fc4adf47dd725ed7bbed3c42e46bfcd549e5e",
+      "bytes": 3096,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_island_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_island_3.glb",
+      "planet": "planet_playora",
+      "sha256": "2ca3ad4e1dc0852a76b8ae77b3c50d86fd4f729749ac127940cb6fd8d87c31a0",
+      "bytes": 3352,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_island_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_island_4.glb",
+      "planet": "planet_playora",
+      "sha256": "7c89d24b4e8d20d73c5e62dbe255c5d9cdd671f41a68731c65e27e8de1612bb9",
+      "bytes": 3628,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_island_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_island_5.glb",
+      "planet": "planet_playora",
+      "sha256": "67d4cead6fc47262de35325fcb4c413c2175d4d763dad783e1e6bc822c8dccd8",
+      "bytes": 3876,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_prism_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_prism_1.glb",
+      "planet": "planet_playora",
+      "sha256": "692ff533f4f8cbde462fa989d36bcd64f3789e9426abf233b0739b9126a2276d",
+      "bytes": 2636,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_prism_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_prism_2.glb",
+      "planet": "planet_playora",
+      "sha256": "1b22ed53b32beeab0bac6d8e1cf45707b6bf8eb3e5b2eea16d057e21956bc18b",
+      "bytes": 3172,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_prism_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_prism_3.glb",
+      "planet": "planet_playora",
+      "sha256": "7d79f8dce779527b5a439268fed8b2c88693f892d3c2d83f05a8e03d5b70564f",
+      "bytes": 3676,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_prism_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_prism_4.glb",
+      "planet": "planet_playora",
+      "sha256": "3eb0094eb69298ddbb3f0ba4b0acd13ea35c2ac2435061d7636104309e155d9d",
+      "bytes": 4212,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_prism_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_prism_5.glb",
+      "planet": "planet_playora",
+      "sha256": "71baa11235678445bb65045b2b1643f0c5ff57e23c389ad6c3fdd6a2a0ae4f1a",
+      "bytes": 4704,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stage_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stage_1.glb",
+      "planet": "planet_playora",
+      "sha256": "6950fd278784f792247d3b75c47248ddf211e83495520dd3fb377bfc816a90c6",
+      "bytes": 2752,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stage_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stage_2.glb",
+      "planet": "planet_playora",
+      "sha256": "ad14cc1cd71b1d881a5e504f50eba5c8d591f6aa0e44d25dfb7616ef35092a5a",
+      "bytes": 3180,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stage_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stage_3.glb",
+      "planet": "planet_playora",
+      "sha256": "c7f5456ec9a94033d5a8b70a99c97c313f7f097e689ac90904638909c5ca8cde",
+      "bytes": 3552,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stage_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stage_4.glb",
+      "planet": "planet_playora",
+      "sha256": "d48a3832ea5179bd78bc0d813dd94d23ed382bef7e1fd37c5a53d2c118eb2e46",
+      "bytes": 3984,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stage_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stage_5.glb",
+      "planet": "planet_playora",
+      "sha256": "9dca6ce7663ecdffc006ef6090bcee19dbaf3b670cb9f662a805ed8fbe762a8a",
+      "bytes": 4348,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stand_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stand_1.glb",
+      "planet": "planet_playora",
+      "sha256": "dc23ad953b4f2c5582074de5564a10bf232f9fdcbb2230f769fae54b13575ae3",
+      "bytes": 3140,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stand_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stand_2.glb",
+      "planet": "planet_playora",
+      "sha256": "0f7da5d7095049109dc9b692b841adb9c1a9c5f246bd53494670a52c12c462c4",
+      "bytes": 3548,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stand_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stand_3.glb",
+      "planet": "planet_playora",
+      "sha256": "6395660688c51586cbc7e45902665f0184ce98b50a822fd9495dce5bceb8257f",
+      "bytes": 3924,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stand_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stand_4.glb",
+      "planet": "planet_playora",
+      "sha256": "2af394d17216d5ec0dee9b7b8ab3a30033f45622ce8c80b1f337866efea666f9",
+      "bytes": 4328,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_stand_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_stand_5.glb",
+      "planet": "planet_playora",
+      "sha256": "75f1e2afa4615e9c36827b956c7edfc4076de5f06afb0c489b60f19845779542",
+      "bytes": 4724,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_star_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_star_1.glb",
+      "planet": "planet_playora",
+      "sha256": "c37f1cbb6f94fae9fe92ba23c942bd0b34d98081af65da3165de8bfd6869c989",
+      "bytes": 2140,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_star_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_star_2.glb",
+      "planet": "planet_playora",
+      "sha256": "09a70e70e6c34688835b488002388287e9e92392630c708fc448abf7de8156fc",
+      "bytes": 2412,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_star_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_star_3.glb",
+      "planet": "planet_playora",
+      "sha256": "9fac0b397daece3a783612ef72a682d8630048bfbed50a91649a1fb5f739988f",
+      "bytes": 2680,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_star_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_star_4.glb",
+      "planet": "planet_playora",
+      "sha256": "062d5c69d8e43c0d31489e06c7771c4845ba3ded638d4bf287a513e8354dd9db",
+      "bytes": 2948,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_star_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_star_5.glb",
+      "planet": "planet_playora",
+      "sha256": "e4aee1ffed74ce541bfef848729eebba1b33324e253f76506daf02c0998cd868",
+      "bytes": 3208,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_topiary_1",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_topiary_1.glb",
+      "planet": "planet_playora",
+      "sha256": "323265fe5d32f1f72faaa26fadd37cacce680dd38af0e020314f1b539a547295",
+      "bytes": 2792,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_topiary_2",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_topiary_2.glb",
+      "planet": "planet_playora",
+      "sha256": "630d8948db2ac233546cacd5cc0ee8ee7ae7daeb861496df0b382e1ed9b44927",
+      "bytes": 2960,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_topiary_3",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_topiary_3.glb",
+      "planet": "planet_playora",
+      "sha256": "bfc1420d193ba817dfbe8cc658155d73c9b22d5c61a2903038593386d7c27ae2",
+      "bytes": 3128,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_topiary_4",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_topiary_4.glb",
+      "planet": "planet_playora",
+      "sha256": "9e2db40e60ca6896b8bf79b3ab72f0a440ab1685652e1628bd4e64da57ee3c4a",
+      "bytes": 3272,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "prop_space_playora_topiary_5",
+      "type": "model",
+      "path": "buzz/playora/models/prop_space_playora_topiary_5.glb",
+      "planet": "planet_playora",
+      "sha256": "eebea5ba27c0cf3a2049324c3747d5e06cef3e80930302926a470012ad80a55a",
+      "bytes": 3448,
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_arcade_dormant",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_arcade_dormant.glb",
+      "planet": "planet_playora",
+      "sha256": "5f21e90c3af31a0ebe269d4dd5c58fe4e9c9db321173b342ada1494d31a8c1ed",
+      "bytes": 4340,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_arcade_restored",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_arcade_restored.glb",
+      "planet": "planet_playora",
+      "sha256": "13d1005ebe7f1a5ec112caa617465e2ed8f477ee9f4b5529fc1146159175cc38",
+      "bytes": 4860,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_bubbles_dormant",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_bubbles_dormant.glb",
+      "planet": "planet_playora",
+      "sha256": "739db06110e3d69d97717120641e72fd1bbdb4fa20d630cbcf441e12c152a6a4",
+      "bytes": 5296,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_bubbles_restored",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_bubbles_restored.glb",
+      "planet": "planet_playora",
+      "sha256": "658ad7002b7d5ed58807bcd6f4f4649fda240f879a1839774bec18803971b5b4",
+      "bytes": 8260,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_carousel_dormant",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_carousel_dormant.glb",
+      "planet": "planet_playora",
+      "sha256": "29e1a9d7a5e54139679fd7bc675f9975d10da43f9f306cc3426856de5bcda9cc",
+      "bytes": 7128,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_carousel_restored",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_carousel_restored.glb",
+      "planet": "planet_playora",
+      "sha256": "4f957b3fc4b666eee0c5c6092dfac82e3d191fa61164bca1e45dd5bc95129c47",
+      "bytes": 9492,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_coaster_dormant",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_coaster_dormant.glb",
+      "planet": "planet_playora",
+      "sha256": "3fbf3c0b1259bf68b56ec7f7b4a288e4cde803b55bd7811479b503fba314d015",
+      "bytes": 6556,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_coaster_restored",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_coaster_restored.glb",
+      "planet": "planet_playora",
+      "sha256": "2d5cf823c6288e162fb2e3457a9a82ea51ba52eb1a849c71487a273115250410",
+      "bytes": 7776,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_karts_dormant",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_karts_dormant.glb",
+      "planet": "planet_playora",
+      "sha256": "d75a3446d8e99c9f1a76be2046831562453488b9003e6a96d112f4665ec1fed7",
+      "bytes": 4164,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_karts_restored",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_karts_restored.glb",
+      "planet": "planet_playora",
+      "sha256": "e648f00293304684143747742651186d4a323854bb5f8920956921902b4f5538",
+      "bytes": 5328,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_wheel_dormant",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_wheel_dormant.glb",
+      "planet": "planet_playora",
+      "sha256": "807de9cfc64fbe6f3b1fb6cad93248643cc45407e9be767e1bea83d34acd403c",
+      "bytes": 8224,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "ride_playora_wheel_restored",
+      "type": "model",
+      "path": "buzz/playora/models/ride_playora_wheel_restored.glb",
+      "planet": "planet_playora",
+      "sha256": "a7c4c740315758d56e839f8cea5563ee601d84663b6797783f42b54cfbe9ddb8",
+      "bytes": 9252,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "terrain_playora",
+      "type": "model",
+      "path": "buzz/playora/models/terrain_playora.glb",
+      "planet": "planet_playora",
+      "sha256": "65493df76bda57e14c07bfa915f170c9269585f1a5331d2a6b2aee2e1892a30c",
+      "bytes": 10768,
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture_playora_atlas"
+      ]
+    },
+    {
+      "id": "texture_playora_glint",
+      "type": "texture",
+      "path": "buzz/playora/textures/glint.png",
+      "planet": "planet_playora",
+      "sha256": "1a2c719a0ff7efca9e9e27f7a1d25fc00fd723205dcf10572f3c54553390fa4d",
+      "bytes": 351,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_playora_height",
+      "type": "texture",
+      "path": "buzz/playora/textures/height.png",
+      "planet": "planet_playora",
+      "sha256": "60ea223768cbf9da6dd0427ad391f1a705a19b1b293669b00eec596f1d6f3a93",
+      "bytes": 125499,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_playora_map",
+      "type": "texture",
+      "path": "buzz/playora/textures/map.png",
+      "planet": "planet_playora",
+      "sha256": "e810f5cba55f4ab56fa2bc4b6dd3699966b64eb87f915c5214379b9676916928",
+      "bytes": 2686,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_playora_atlas",
+      "type": "texture",
+      "path": "buzz/playora/textures/playora-atlas.png",
+      "planet": "planet_playora",
+      "sha256": "11a5cfa091a80a6973a0160bf1df1c84e43406ba84bdb96c658102afd739f385",
+      "bytes": 88676,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_playora_sky",
+      "type": "texture",
+      "path": "buzz/playora/textures/sky.png",
+      "planet": "planet_playora",
+      "sha256": "ae537b84edb7a76bbfcb994b5065e34659266c48634dbff211bb51396a4e2bb8",
+      "bytes": 28787,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture_playora_splat",
+      "type": "texture",
+      "path": "buzz/playora/textures/splat.png",
+      "planet": "planet_playora",
+      "sha256": "f416f2478274fc64d21da94c47fae0fce562c93b1b50f21cc263e94b3a5aced0",
+      "bytes": 77538,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_ambience",
+      "type": "audio",
+      "path": "buzz/playora/audio/ambience.ogg",
+      "planet": "planet_playora",
+      "sha256": "8d14c88f85d7a773cdcb12e357f5d1e85098532be670ad468b4d439d35c6db2c",
+      "bytes": 31101,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_cleodie",
+      "type": "audio",
+      "path": "buzz/playora/audio/cleodie.ogg",
+      "planet": "planet_playora",
+      "sha256": "b3275bf9e9b5d9b9ab742490fcaa201215108c3e805a979d8f754cf9b47113fe",
+      "bytes": 6616,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_day",
+      "type": "audio",
+      "path": "buzz/playora/audio/day.ogg",
+      "planet": "planet_playora",
+      "sha256": "926ca84c4f0a9145acb9d08a6be2ef048d4861088a2a15c8d99908ca234d8e63",
+      "bytes": 57932,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_festival",
+      "type": "audio",
+      "path": "buzz/playora/audio/festival.ogg",
+      "planet": "planet_playora",
+      "sha256": "8f89ff56d2508d42f3c15e1d72dc1fa9628d04e2e96dbcef520ddb634a5518c9",
+      "bytes": 57929,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_night",
+      "type": "audio",
+      "path": "buzz/playora/audio/night.ogg",
+      "planet": "planet_playora",
+      "sha256": "ab2666283e4b56ba52a17680ac4470a4ef1b4b2e705ba37b08ce739f2297f0d8",
+      "bytes": 48108,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_parade",
+      "type": "audio",
+      "path": "buzz/playora/audio/parade.ogg",
+      "planet": "planet_playora",
+      "sha256": "ea8f3a0e0a79bc5b0c4fd0ff4a272ef827719f7d2685c55be3e4124da27fe92c",
+      "bytes": 5679,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_pomplin",
+      "type": "audio",
+      "path": "buzz/playora/audio/pomplin.ogg",
+      "planet": "planet_playora",
+      "sha256": "59b14f282ec5f66fff9f5688f6e5a25cd48ca522abac9123e2ddc3ba6d7bceea",
+      "bytes": 6227,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_rhythm",
+      "type": "audio",
+      "path": "buzz/playora/audio/rhythm.ogg",
+      "planet": "planet_playora",
+      "sha256": "ce5c16726a58731b825701356a814b325cb141df5934aab7beabcffc670d85f6",
+      "bytes": 6617,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_ride",
+      "type": "audio",
+      "path": "buzz/playora/audio/ride.ogg",
+      "planet": "planet_playora",
+      "sha256": "5a5e0fe05699114b67463b9c7f073667e06b40efdad27652cf10b51483957653",
+      "bytes": 6395,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "audio_playora_ticket",
+      "type": "audio",
+      "path": "buzz/playora/audio/ticket.ogg",
+      "planet": "planet_playora",
+      "sha256": "e8230a546f9ae8496ccec727c80a8c0722c9247929ebd6c13dd14e879b4fb6d3",
+      "bytes": 5673,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_alien_cleodie",
+      "type": "icon",
+      "path": "buzz/playora/ui/alien_cleodie.png",
+      "planet": "planet_playora",
+      "sha256": "7b1805bc43a0445116f50c37024b095182fb60f84b25d4584e5500f29110a44f",
+      "bytes": 6626,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_alien_pomplin",
+      "type": "icon",
+      "path": "buzz/playora/ui/alien_pomplin.png",
+      "planet": "planet_playora",
+      "sha256": "ff37945e2aa1a2e09229c794b8f9d6ad6db104dffd5f4b560b120e20082b0572",
+      "bytes": 7019,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_creature_carrousaile",
+      "type": "icon",
+      "path": "buzz/playora/ui/creature_carrousaile.png",
+      "planet": "planet_playora",
+      "sha256": "a746c64ac76d10e5dd72de983efa54bda870e5fa028f396a256c4c606dddc0e4",
+      "bytes": 2771,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_creature_confettile",
+      "type": "icon",
+      "path": "buzz/playora/ui/creature_confettile.png",
+      "planet": "planet_playora",
+      "sha256": "f389408dfe07c811d8296e24e56d995bc31e2efe8981278b2e050abc5c7677fb",
+      "bytes": 2425,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_creature_faniflot",
+      "type": "icon",
+      "path": "buzz/playora/ui/creature_faniflot.png",
+      "planet": "planet_playora",
+      "sha256": "2a4199f499e119da365300e60f3ac83004fce47e8b1624f373d4af9b23b52e9c",
+      "bytes": 1891,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_creature_fanionnet",
+      "type": "icon",
+      "path": "buzz/playora/ui/creature_fanionnet.png",
+      "planet": "planet_playora",
+      "sha256": "d313e4273285739f6ef4de43508e4e3e0f6b63f4fc57963d133d60887a8bc888",
+      "bytes": 2573,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_creature_pomponnet",
+      "type": "icon",
+      "path": "buzz/playora/ui/creature_pomponnet.png",
+      "planet": "planet_playora",
+      "sha256": "2e74d23a5ed42869993e48fed063ab6fb01d876ebd774258709fd46eec430593",
+      "bytes": 3012,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_creature_voltibulle",
+      "type": "icon",
+      "path": "buzz/playora/ui/creature_voltibulle.png",
+      "planet": "planet_playora",
+      "sha256": "40f0083e992763211681b1657ec0d23450269082c9b1320fab05a1a8907df36c",
+      "bytes": 3738,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_prop_space_playora_cobble_1",
+      "type": "icon",
+      "path": "buzz/playora/ui/prop_space_playora_cobble_1.png",
+      "planet": "planet_playora",
+      "sha256": "2be2bc38bbb60cf50792eee47940b8f28afa0dbebbbf634912523e8d5ba227c5",
+      "bytes": 1693,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_prop_space_playora_island_1",
+      "type": "icon",
+      "path": "buzz/playora/ui/prop_space_playora_island_1.png",
+      "planet": "planet_playora",
+      "sha256": "8841236c296431e7e1f8a5a2acaddfa7fd3cc81de888b8c8fc33db8f002134d1",
+      "bytes": 2092,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_prop_space_playora_stage_1",
+      "type": "icon",
+      "path": "buzz/playora/ui/prop_space_playora_stage_1.png",
+      "planet": "planet_playora",
+      "sha256": "721c0432fde2619fc0e1279ca3931512b5383101cc943e5ab24a5a9b1f9d6071",
+      "bytes": 1208,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_prop_space_playora_stand_1",
+      "type": "icon",
+      "path": "buzz/playora/ui/prop_space_playora_stand_1.png",
+      "planet": "planet_playora",
+      "sha256": "ba9b64828441037c9cfa9d94328bea5497368a8880ba7c25ec08d7851685fdb1",
+      "bytes": 1370,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_prop_space_playora_star_1",
+      "type": "icon",
+      "path": "buzz/playora/ui/prop_space_playora_star_1.png",
+      "planet": "planet_playora",
+      "sha256": "320ecdb362d8dd928b60eb73a5bee5154f4f015abe3fb005a90585b9be9ef0ee",
+      "bytes": 658,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_prop_space_playora_topiary_1",
+      "type": "icon",
+      "path": "buzz/playora/ui/prop_space_playora_topiary_1.png",
+      "planet": "planet_playora",
+      "sha256": "c0d03955571ef7b286830b3a1f0db645e07970b906090106a1a0a09d0d0e1379",
+      "bytes": 2285,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_ride_playora_arcade_restored",
+      "type": "icon",
+      "path": "buzz/playora/ui/ride_playora_arcade_restored.png",
+      "planet": "planet_playora",
+      "sha256": "98aad41728d736f316b04860f085726635d3920220cb2a26819ec97b1261fe1a",
+      "bytes": 1571,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_ride_playora_bubbles_restored",
+      "type": "icon",
+      "path": "buzz/playora/ui/ride_playora_bubbles_restored.png",
+      "planet": "planet_playora",
+      "sha256": "01043646e0925449636a7b5abf41b194a6d380efbf037d47e5f1096bc4289a91",
+      "bytes": 1864,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_ride_playora_carousel_restored",
+      "type": "icon",
+      "path": "buzz/playora/ui/ride_playora_carousel_restored.png",
+      "planet": "planet_playora",
+      "sha256": "9c8cd9bd118f48b2059fb098abbb304fbf07762d546e26e445972f53b0bdf8bb",
+      "bytes": 2986,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_ride_playora_coaster_restored",
+      "type": "icon",
+      "path": "buzz/playora/ui/ride_playora_coaster_restored.png",
+      "planet": "planet_playora",
+      "sha256": "9a1b893c98e86a04bac0202c69377577446214e6f5b8e007102657cea28f542c",
+      "bytes": 1731,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_ride_playora_karts_restored",
+      "type": "icon",
+      "path": "buzz/playora/ui/ride_playora_karts_restored.png",
+      "planet": "planet_playora",
+      "sha256": "7c01654460e651eb00ac26aadfeb7a154711420b4afd1210beba93decab80d05",
+      "bytes": 1456,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "icon_playora_ride_playora_wheel_restored",
+      "type": "icon",
+      "path": "buzz/playora/ui/ride_playora_wheel_restored.png",
+      "planet": "planet_playora",
+      "sha256": "3cfde208a164468fc53803539317d840442a1dfb83a329d0da571d21defaccf6",
+      "bytes": 4325,
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "catalog_playora",
+      "type": "data",
+      "path": "buzz/playora/catalog.json",
+      "planet": "planet_playora",
+      "sha256": "f072fe91a7a211c50db54bfb2d867ee6487204472ff8dabf79e1212bced6f6da",
+      "bytes": 36102,
+      "triangleBudget": 0,
+      "dependencies": [
+        "alien_cleodie",
+        "alien_pomplin",
+        "alien_tournelle",
+        "audio_playora_ambience",
+        "audio_playora_cleodie",
+        "audio_playora_day",
+        "audio_playora_festival",
+        "audio_playora_night",
+        "audio_playora_parade",
+        "audio_playora_pomplin",
+        "audio_playora_rhythm",
+        "audio_playora_ride",
+        "audio_playora_ticket",
+        "cosmetic_model_chime_band",
+        "cosmetic_model_kart_flag",
+        "cosmetic_model_pearl_visor",
+        "cosmetic_model_sky_badge",
+        "cosmetic_model_star_pin",
+        "creature_carrousaile",
+        "creature_confettile",
+        "creature_faniflot",
+        "creature_fanionnet",
+        "creature_pomponnet",
+        "creature_voltibulle",
+        "icon.palm",
+        "icon_playora_alien_cleodie",
+        "icon_playora_alien_pomplin",
+        "icon_playora_creature_carrousaile",
+        "icon_playora_creature_confettile",
+        "icon_playora_creature_faniflot",
+        "icon_playora_creature_fanionnet",
+        "icon_playora_creature_pomponnet",
+        "icon_playora_creature_voltibulle",
+        "icon_playora_prop_space_playora_cobble_1",
+        "icon_playora_prop_space_playora_island_1",
+        "icon_playora_prop_space_playora_stage_1",
+        "icon_playora_prop_space_playora_stand_1",
+        "icon_playora_prop_space_playora_star_1",
+        "icon_playora_prop_space_playora_topiary_1",
+        "icon_playora_ride_playora_arcade_restored",
+        "icon_playora_ride_playora_bubbles_restored",
+        "icon_playora_ride_playora_carousel_restored",
+        "icon_playora_ride_playora_coaster_restored",
+        "icon_playora_ride_playora_karts_restored",
+        "icon_playora_ride_playora_wheel_restored",
+        "prop_space_bud",
+        "prop_space_playora_arch_1",
+        "prop_space_playora_arch_2",
+        "prop_space_playora_arch_3",
+        "prop_space_playora_arch_4",
+        "prop_space_playora_arch_5",
+        "prop_space_playora_cairn_1",
+        "prop_space_playora_cairn_2",
+        "prop_space_playora_cairn_3",
+        "prop_space_playora_cairn_4",
+        "prop_space_playora_cairn_5",
+        "prop_space_playora_cobble_1",
+        "prop_space_playora_cobble_2",
+        "prop_space_playora_cobble_3",
+        "prop_space_playora_cobble_4",
+        "prop_space_playora_cobble_5",
+        "prop_space_playora_flower_1",
+        "prop_space_playora_flower_2",
+        "prop_space_playora_flower_3",
+        "prop_space_playora_flower_4",
+        "prop_space_playora_flower_5",
+        "prop_space_playora_island_1",
+        "prop_space_playora_island_2",
+        "prop_space_playora_island_3",
+        "prop_space_playora_island_4",
+        "prop_space_playora_island_5",
+        "prop_space_playora_prism_1",
+        "prop_space_playora_prism_2",
+        "prop_space_playora_prism_3",
+        "prop_space_playora_prism_4",
+        "prop_space_playora_prism_5",
+        "prop_space_playora_stage_1",
+        "prop_space_playora_stage_2",
+        "prop_space_playora_stage_3",
+        "prop_space_playora_stage_4",
+        "prop_space_playora_stage_5",
+        "prop_space_playora_stand_1",
+        "prop_space_playora_stand_2",
+        "prop_space_playora_stand_3",
+        "prop_space_playora_stand_4",
+        "prop_space_playora_stand_5",
+        "prop_space_playora_star_1",
+        "prop_space_playora_star_2",
+        "prop_space_playora_star_3",
+        "prop_space_playora_star_4",
+        "prop_space_playora_star_5",
+        "prop_space_playora_topiary_1",
+        "prop_space_playora_topiary_2",
+        "prop_space_playora_topiary_3",
+        "prop_space_playora_topiary_4",
+        "prop_space_playora_topiary_5",
+        "ride_playora_arcade_dormant",
+        "ride_playora_arcade_restored",
+        "ride_playora_bubbles_dormant",
+        "ride_playora_bubbles_restored",
+        "ride_playora_carousel_dormant",
+        "ride_playora_carousel_restored",
+        "ride_playora_coaster_dormant",
+        "ride_playora_coaster_restored",
+        "ride_playora_karts_dormant",
+        "ride_playora_karts_restored",
+        "ride_playora_wheel_dormant",
+        "ride_playora_wheel_restored",
+        "terrain_playora",
+        "texture_playora_atlas",
+        "texture_playora_glint",
+        "texture_playora_height",
+        "texture_playora_map",
+        "texture_playora_sky",
+        "texture_playora_splat"
+      ]
+    }
+  ]
+}

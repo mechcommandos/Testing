@@ -1,0 +1,72 @@
+[
+  {
+    "name": "night",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -15.999,
+    "boundaryStep": 0.00363
+  },
+  {
+    "name": "ambience",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.001,
+    "boundaryStep": 0.00909
+  },
+  {
+    "name": "day",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -15.993,
+    "boundaryStep": 0.00543
+  },
+  {
+    "name": "festival",
+    "loop": true,
+    "frames": 768000,
+    "decodedLUFS": -16.004,
+    "boundaryStep": 0.00049
+  },
+  {
+    "name": "pomplin",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.018,
+    "boundaryStep": 0.0003
+  },
+  {
+    "name": "cleodie",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.998,
+    "boundaryStep": 0.0003
+  },
+  {
+    "name": "ticket",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.99,
+    "boundaryStep": 4e-05
+  },
+  {
+    "name": "ride",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -15.981,
+    "boundaryStep": 0.00155
+  },
+  {
+    "name": "rhythm",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.003,
+    "boundaryStep": 0.00024
+  },
+  {
+    "name": "parade",
+    "loop": false,
+    "frames": 47872,
+    "decodedLUFS": -16.032,
+    "boundaryStep": 0.00156
+  }
+]
