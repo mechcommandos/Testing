@@ -3,7 +3,7 @@ import type { Inventory } from '../items/inventory';
 import type { Friendship } from './friendship';
 import type { QuestLog } from './quests';
 
-export type ChoiceId = 'give' | 'gift' | 'bye';
+export type ChoiceId = 'give' | 'gift' | 'bye' | 'gesture';
 export interface Line {
   /** i18n key, or null when `text` is a literal (pipeline dialogue). */
   key: string | null;

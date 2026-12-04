@@ -25,6 +25,13 @@ export const BuzzSaveV1 = z.strictObject({
     .optional(),
   taken: z.record(z.string(), z.number()).optional(),
   album: z.record(z.string(), z.strictObject({ count: z.number().int().positive(), firstDay: z.number().int().positive() })).optional(),
+  /** Step 6: friendship (World's shape), quests in three gestures, talk counters, unlocked wearables. */
+  friendship: z
+    .strictObject({ points: z.record(z.string(), z.number()), lastTalkDay: z.record(z.string(), z.number()), lastGiftDay: z.record(z.string(), z.number()) })
+    .optional(),
+  quests: z.strictObject({ active: z.array(z.string()), gestures: z.record(z.string(), z.number().int().min(0)), done: z.array(z.string()) }).optional(),
+  talks: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  wardrobe: z.array(z.string()).optional(),
 });
 export type BuzzSave = z.infer<typeof BuzzSaveV1>;
 export const BUZZ_SAVE_VERSION = 1;
