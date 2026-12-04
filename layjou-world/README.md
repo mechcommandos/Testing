@@ -4,7 +4,8 @@ Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacito
 
 - **APK de test (0.9.5)** : [`release/LayjouWorld-0.9.5-debug.apk`](release/LayjouWorld-0.9.5-debug.apk)
 - **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
-- **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
+- **Plan technique (cahier v2)** : [`docs/PLAN.md`](docs/PLAN.md)
+- **Audit des assets (cahier v2)** : [`ASSETS_AUDIT.md`](ASSETS_AUDIT.md), premier audit dans [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
 
 Les assets (`public/assets`, `src/data`, `src/shaders`, `design`, `tools/assets`) viennent de la pipeline Codex et ne sont pas modifiés à la main.

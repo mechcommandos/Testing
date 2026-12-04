@@ -27,6 +27,7 @@ import beachJson from './zones/beach.json';
 import forestJson from './zones/forest.json';
 import mountainJson from './zones/mountain.json';
 import parkZoneJson from './zones/park.json';
+import storeJson from './store.json';
 import charactersJson from '../../design/characters.json';
 import paletteJson from '../../tools/assets/palette.json';
 
@@ -62,6 +63,7 @@ export function loadGameData() {
       mountain: parseData('zones/mountain.json', S.Zone, mountainJson),
       park: parseData('zones/park.json', S.Zone, parkZoneJson),
     } satisfies Record<S.BiomeId, S.Zone>,
+    store: parseData('store.json', S.StoreCatalog, storeJson),
     characters: parseData('design/characters.json', S.Characters, charactersJson),
     palette: parseData('tools/assets/palette.json', Palette, paletteJson),
   };

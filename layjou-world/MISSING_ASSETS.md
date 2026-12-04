@@ -130,3 +130,26 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 ### 0.9.4 : cabane
 - [ ] `cabins.json` : la cabane `layjou-home` (3 × 3 cases, 6 × 6 m) a été ajoutée à la main. La pipeline devra la reprendre.
 - [ ] `model.cabin-roof` n'est qu'un pan incliné : posé par case, il fait des dents de scie. Provisoire : toit à deux pentes construit par le jeu (`buildGableRoof`), avec les couleurs des atlas du toit et du mur. Il faudrait un toit à deux pentes à la bonne taille, ou des modules faîtage, pan et pignon.
+
+### Cahier des charges v2 (étape 0 du 4 décembre)
+Assets et données que le nouveau plan demande et que la pipeline ne fournit pas encore. Chaque manque aura un placeholder en jeu.
+
+**Boutique et achats (étape 9)**
+- [ ] `store.json` : brouillon écrit côté jeu (1 produit `full_game`, démo = plage + LayJou), avec les ids produits `com.layjou.world.full_game` sur les deux stores. À valider avant de créer les produits dans App Store Connect et la Play Console.
+- [ ] Visuels de la boutique : bannière « Jeu complet », vignettes de packs, icône cadenas, icône « possédé ». Provisoire : formes et SVG dessinés par le jeu.
+- [ ] Sons : achat réussi, achat en attente, restauration. Provisoire : `audio.equip`, `audio.menu-focus`.
+- [ ] Contenu DLC (vêtements, mobilier, cabanes, saisons, biomes) : aucun pack défini. Le catalogue l'accepte dès qu'il existe (`kind: dlc` ou `cosmetic_pack`).
+
+**Monde et PNJ**
+- [ ] Événements saisonniers : `events.json` ne contient que des rencontres. Il manque un format de saison (dates, décor, objets, musique).
+- [ ] Routines horaires des PNJ (lieux selon l'heure) et points de navigation. Provisoire : PNJ fixes.
+- [ ] Poissons de forêt, de montagne et du parc ; insectes de plage, de montagne et du parc.
+- [ ] Musiques de nuit : `nightMusic` est dans les zones, mais le jeu ne l'utilise pas encore. Ce n'est pas un manque d'asset.
+- [ ] Visiteurs de cabane selon le style : il manque des tags de style sur les meubles (`furniture.json`) et une table de visiteurs.
+
+**Accessibilité**
+- [ ] Mode daltonien : palettes alternatives pour les repères colorés (parcelles, poissons rares, états des boutons). Données à définir côté jeu ; aucun asset nécessaire.
+
+**Stores (étape 10)**
+- [ ] Captures d'écran et vidéo de présentation (App Store, Google Play), icône 1024 px sans transparence pour iOS, bannière Google Play 1024 × 500.
+

@@ -650,3 +650,55 @@ export const Gameplay = z.strictObject({
   }),
 });
 export type Gameplay = z.infer<typeof Gameplay>;
+
+// ----- store.json: in-app purchases (step 9) -----
+/** Store product or entitlement id (snake or kebab case, as App Store Connect / Play Console accept). */
+export const ProductId = z.string().regex(/^[a-z0-9]+([_-][a-z0-9]+)*$/, 'expected snake_case or kebab-case id');
+/** Platform product id: lowercase letters, digits, dots and underscores (valid on both stores). */
+export const PlatformProductId = z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/, 'expected a reverse-DNS product id');
+export const LocalText = z.strictObject({ fr: z.string().min(1), en: z.string().min(1) });
+export const StoreProductKind = z.enum(['full_game', 'dlc', 'cosmetic_pack']);
+/** Content a purchase unlocks; every id is checked against the other data files (references.ts). */
+export const StoreUnlocks = z.strictObject({
+  zones: z.array(BiomeId).optional(),
+  npcs: z.array(Slug).optional(),
+  furniture: z.array(Slug).optional(),
+  clothes: z.array(Slug).optional(),
+  skins: z.array(Slug).optional(),
+  cabins: z.array(Slug).optional(),
+});
+export const StoreProduct = z.strictObject({
+  id: ProductId,
+  kind: StoreProductKind,
+  /** RevenueCat entitlement granted by the purchase (non-consumable). */
+  entitlement: ProductId,
+  storeProductIds: z.strictObject({ ios: PlatformProductId, android: PlatformProductId }),
+  /**
+   * Price target used to configure the stores only. The game never displays it: prices shown
+   * to players are the localized ones returned by the store.
+   */
+  targetPrice: z.strictObject({ amount: z.number().positive(), currency: z.literal('EUR') }),
+  title: LocalText,
+  description: LocalText,
+  icon: IconId.optional(),
+  preview: ModelId.optional(),
+  unlocks: StoreUnlocks,
+});
+export const StoreCatalog = z
+  .strictObject({
+    revenueCat: z.strictObject({ offering: ProductId }),
+    /** Free demo: what is playable without any purchase. Progress made there is kept. */
+    demo: z.strictObject({ zones: z.array(BiomeId).min(1), npcs: z.array(Slug) }),
+    products: z.array(StoreProduct).min(1),
+  })
+  .superRefine((c, ctx) => {
+    if (c.products.filter((p) => p.kind === 'full_game').length !== 1) ctx.addIssue({ code: 'custom', message: 'exactly one full_game product is required' });
+    const ids = c.products.map((p) => p.id);
+    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: 'duplicate product id' });
+    for (const os of ['ios', 'android'] as const) {
+      const platform = c.products.map((p) => p.storeProductIds[os]);
+      if (new Set(platform).size !== platform.length) ctx.addIssue({ code: 'custom', message: `duplicate ${os} product id` });
+    }
+  });
+export type StoreCatalog = z.infer<typeof StoreCatalog>;
+export type StoreProduct = z.infer<typeof StoreProduct>;
