@@ -42,10 +42,13 @@ function svg(name: string): string {
 const css = `
 .lw-touch{position:fixed;inset:0;z-index:8;touch-action:none;user-select:none;-webkit-user-select:none}
 .lw-touch-zone{position:absolute;inset:0}
-.lw-stick{position:absolute;width:120px;height:120px;background-size:100% 100%;opacity:.9;pointer-events:none;
-  border-radius:50%;box-shadow:0 0 0 10px #fff8eb33,0 6px 18px #123c6133}
-.lw-thumb{position:absolute;left:34px;top:34px;width:52px;height:52px;background-size:100% 100%;pointer-events:none;
-  filter:drop-shadow(0 3px 4px #123c6155);transition:transform .04s linear}
+.lw-stick{position:absolute;box-sizing:border-box;width:120px;height:120px;border-radius:50%;pointer-events:none;
+  border:2px solid #ffffffb3;background:radial-gradient(circle at 50% 50%,#ffffff00 0 52%,#ffffff26 53% 100%),radial-gradient(circle,#fff8eb38,#fff8eb1f);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 4px 16px #123c6129,inset 0 0 0 7px #ffffff14;transition:opacity .2s}
+.lw-stick::before{content:'';position:absolute;inset:26px;border-radius:50%;border:1.5px dashed #ffffff73}
+.lw-thumb{position:absolute;box-sizing:border-box;left:31px;top:31px;width:54px;height:54px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 36% 30%,#ffffff 0 18%,#f3fbfa 40%,#d4efec 100%);border:2px solid #ffffff;
+  box-shadow:0 4px 10px #123c6140,inset 0 -3px 6px #16c3c633;transition:transform .04s linear}
 .lw-pad{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:184px;height:184px;pointer-events:none}
 .lw-bubble{position:absolute;pointer-events:auto;border:3px solid #fff8eb;border-radius:50%;padding:0;display:grid;place-items:center;
   color:#fff;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;
@@ -84,7 +87,7 @@ export interface TouchContext {
 }
 
 /**
- * On-screen controls: a floating joystick on the left 40 % of the screen, camera drag on the
+ * On-screen controls: a floating joystick (soft CSS circles, sharp at any screen density) on the left 40 % of the screen, camera drag on the
  * rest, and round candy "bubble" buttons in an arc under the right thumb. Buttons follow the
  * context: the action button shows what it will do and pulses when something is in reach, the
  * dive button only appears in the water, jump turns into a leaf when gliding is possible.
@@ -103,7 +106,7 @@ export class TouchControls {
   private ctx: TouchContext = { verb: null, inWater: false, airborne: false, canGlide: false, toolIcon: null };
   onNextTool: () => void = () => undefined;
 
-  constructor(host: HTMLElement, ui: Interface, manifest: ManifestIndex, private readonly input: InputManager) {
+  constructor(host: HTMLElement, _ui: Interface, _manifest: ManifestIndex, private readonly input: InputManager) {
     if (!document.getElementById('lw-touch-css')) {
       const s = document.createElement('style');
       s.id = 'lw-touch-css';
@@ -116,10 +119,8 @@ export class TouchControls {
     zone.className = 'lw-touch-zone';
     this.base = document.createElement('div');
     this.base.className = 'lw-stick';
-    this.base.style.backgroundImage = `url("${manifest.get(ui.joystick).url}")`;
     this.thumb = document.createElement('div');
     this.thumb.className = 'lw-thumb';
-    this.thumb.style.backgroundImage = `url("${manifest.get(ui.thumb).url}")`;
     this.base.append(this.thumb);
     zone.append(this.base);
 

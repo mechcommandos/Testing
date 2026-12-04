@@ -36,6 +36,11 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.14.1 : palmiers et joystick
+
+- **Plage** : bien plus de palmiers sur le sable (29 sur l'île au lieu de 4), en bosquets le long du rivage, de tailles variées (de 0,55 à 1,6 fois la taille normale). Réglage : `engine.json > vegetation.zones.beach` (règle « sand »).
+- **Joystick tactile** : les deux cercles sont dessinés en CSS (anneau givré et pastille nacrée) au lieu d'images étirées. Ils restent nets sur tous les écrans.
+
 ## 0.14.0 : voix audibles, parties multiples, réglages mobiles
 
 - **Voix des personnages** : la musique et l'ambiance baissent à 20 % pendant qu'un personnage parle (`gameplay.json > voice.duck`), puis remontent en douceur. La voix du téléphone n'est plus couverte par la musique.
