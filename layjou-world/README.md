@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (0.19.0, boutique de test)** : [`release/LayjouWorld-0.19.0-debug.apk`](release/LayjouWorld-0.19.0-debug.apk)
+- **APK de test (1.0.0, boutique de test)** : [`release/LayjouWorld-1.0.0-debug.apk`](release/LayjouWorld-1.0.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -35,6 +35,13 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 1.0.0 : version majeure
+
+Même contenu que la 0.19.0 : seul le numéro change (1.0.0, `versionCode` 27, iOS synchronisé). Elle regroupe les trois versions de la feuille de route ci-dessous (0.17 réponse aux gestes, 0.18 contenu, 0.19 raisons de revenir).
+
+- Tests : 219 tests unitaires et 48 tests de bout en bout passent.
+- Restent à faire avant une mise en vente (voir [`docs/GAME_AUDIT.md`](docs/GAME_AUDIT.md)) : les étapes 0.15 (fondations) et 0.16 (première minute guidée), sautées volontairement, et une mesure sur de vrais téléphones (images par seconde, confort tactile, coût des ombres).
 
 ## 0.19.0 : des raisons de revenir
 

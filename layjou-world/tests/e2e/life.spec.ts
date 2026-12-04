@@ -89,7 +89,7 @@ test.describe('v2 step 8b: NPC routines, cabin visitors, seasons', () => {
     await expect.poll(async () => (await life(page)).season).toBe('autumn');
     // Two messages that day: the new season, and its festival (0.19).
     await expect(page.locator('.lw-toast', { hasText: /automne|autumn/i }).first()).toBeVisible();
-    await expect(page.locator('.lw-toast', { hasText: /fête|festival/i })).toBeVisible();
+    await expect(page.locator('.lw-toast', { hasText: /fête de l.automne|autumn festival/i })).toBeVisible();
     await page.evaluate(() => {
       window.__layjou!.setDay!(10);
       window.__layjou!.setWeather!('rain');
