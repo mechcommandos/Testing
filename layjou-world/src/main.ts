@@ -66,6 +66,9 @@ import { bugsFor, dayPart, netTarget } from './game/activities/bugs';
 import { pickChatter } from './game/social/chatter';
 import { speciesHere } from './game/world/habitats';
 import { pickPrize, ridePose } from './game/world/rides';
+import { earnedStickers, stickerBook, type StickerSources } from './game/progress/stickers';
+import { dailyDone, festivalId, friendGiftsDue, markDaily, surpriseSpot } from './game/progress/daily';
+import { createGiftBox } from './game/world/giftBox';
 import { BugSwarm } from './game/world/bugsSwarm';
 import { CookingOverlay, AlbumPanel, BiteIndicator } from './ui/activitiesUi';
 import { Accessories, ACCESSORY_SLOTS, NO_ACCESSORIES, type Outfit } from './game/player/accessories';
@@ -132,6 +135,9 @@ declare global {
       quests?: () => { active: string[]; done: string[]; seen: string[] };
       friendship?: (npc: string) => { points: number; level: number };
       species?: () => { fish: string[]; bugs: string[] };
+      stickers?: () => string[];
+      festival?: () => string | null;
+      surprise?: () => { x: number; z: number } | null;
       riding?: () => string | null;
       npcs?: () => Array<{ id: string; x: number; z: number }>;
       life?: () => { season: string; visitor: string | null; visitorShown: boolean; snowing: boolean; walkable: (x: number, z: number) => boolean; talking: string | null; npcs: Array<{ id: string; x: number; z: number; moving: boolean; home: { x: number; z: number } }> };
@@ -985,13 +991,11 @@ async function boot(): Promise<void> {
       return;
     }
     if (def.motion === 'prize') {
-      const key = `prize:${id}`;
-      const hours = clock.day * 24 + clock.hour;
-      const today = gameplay.respawns.taken[key] !== undefined && Math.floor(gameplay.respawns.taken[key]! / 24) === clock.day;
+      const today = dailyDone(quests.state.seen, `prize:${id}`, clock.day);
       const prize = pickPrize(def.prizes ?? [], prizeRandom());
       if (today || !def.prizes?.length) return itemsHud.toast(t('ride.prizeLater'));
       if (!inv.add(prize, 1)) return itemsHud.toast(t('inventory.full'));
-      gameplay.respawns.take(key, hours);
+      markDaily(quests.state.seen, `prize:${id}`, clock.day);
       audio!.play(social.giftSound);
       player.act('cheer');
       bursts.emit('pickup', node.position.x, node.position.y + 1.4, node.position.z, 18);
@@ -1301,6 +1305,19 @@ async function boot(): Promise<void> {
     rig.root.rotation.y = Math.atan2(p.x - n.x, p.z - n.z);
     player.state.yaw = Math.atan2(n.x - p.x, n.z - p.z);
   };
+  quests.markSeen(`visited:${zone.id}`);
+  /** A friend gives a present for each friendship level reached (kept for later if the bag is full). */
+  const claimFriendGifts = (npcId: string) => {
+    for (const g of friendGiftsDue(friendship.level(npcId), data.story.friendGifts[npcId] ?? [], (l) => quests.state.seen.includes(`gift:${npcId}:${l}`))) {
+      if (!inv.add(g.item, 1)) break;
+      quests.state.seen.push(`gift:${npcId}:${g.level}`);
+      audio!.play(social.giftSound);
+      itemsHud.toast(t('friend.gift', { name: nameOf(npcId), item: t(`item.${g.item}`) }), g.item);
+      state.events.push(`friendgift:${npcId}:${g.level}`);
+    }
+  };
+  /** Today's festival ("spring:0"), or null on an ordinary day. */
+  const festival = () => festivalId(clock.day, data.gameplay.seasons.daysPerSeason);
   const levelToast = (npcId: string, gained: number) => {
     if (gained <= 0) return;
     const rig = placed.npcs.get(npcId);
@@ -1312,12 +1329,60 @@ async function boot(): Promise<void> {
   const nameOf = (id: string) => npcById.get(id)?.name ?? id;
   const ridesRepaired = () => puzzleState.solved.filter((k) => k.startsWith('park:')).length;
   const questCtx = () => ({ inventory: inv, ridesRepaired: ridesRepaired() });
+  // 0.19: the sticker book, read from what the save already knows.
+  const iconOf = (id: string) => itemMap.get(id)?.icon ?? '';
+  const stickerSources: StickerSources = {
+    fish: data.fish.map((f) => ({ id: f.id, icon: iconOf(f.id) })),
+    bugs: data.bugs.map((b) => ({ id: b.id, icon: iconOf(b.id) })),
+    dishes: dishes.map((d) => ({ id: d, icon: iconOf(d) })),
+    npcs: data.npcs.map((n) => ({ id: n.id, icon: n.icon, name: n.name })),
+    zones: travelRules.order,
+    rides: data.parkRestoration.map((r) => ({ id: r.id, icon: r.restored.icon })),
+    quests: data.quests,
+  };
+  const stickerDefs = stickerBook(stickerSources);
+  const stickersNow = () =>
+    earnedStickers(stickerSources, {
+      fish: Object.keys(album.state.fish),
+      bugs: Object.keys(album.state.bugs),
+      dishes: Object.keys(album.state.dishes),
+      friendLevel: (n) => friendship.level(n),
+      visited: quests.state.seen.filter((k) => k.startsWith('visited:')).map((k) => k.slice(8)),
+      rides: puzzleState.solved.filter((k) => k.startsWith('park:')).map((k) => k.slice(5)),
+      questsDone: quests.state.done,
+    });
+  const stickerName = (d: (typeof stickerDefs)[number]) => t(d.label, d.params);
+  let stickersKnown = stickersNow();
+  let stickerClock = 0;
+  /** Once a second: a toast for each sticker just earned. */
+  const checkStickers = (dt: number) => {
+    stickerClock += dt;
+    if (stickerClock < 1) return;
+    stickerClock = 0;
+    const now = stickersNow();
+    if (now.size === stickersKnown.size) return;
+    for (const d of stickerDefs) {
+      if (!now.has(d.id) || stickersKnown.has(d.id)) continue;
+      audio!.play(social.questSound, 0.5);
+      itemsHud.toast(t('sticker.new', { name: stickerName(d) }), d.group === 'fish' || d.group === 'bugs' || d.group === 'dishes' ? d.id.slice(d.id.indexOf(':') + 1) : undefined);
+      state.events.push(`sticker:${d.id}`);
+    }
+    stickersKnown = now;
+  };
+  albumUi.stickers = () => {
+    const now = stickersNow();
+    return stickerDefs.map((d) => ({ id: d.id, src: d.icon && manifest.has(d.icon) ? manifest.get(d.icon).url : null, emoji: d.emoji, label: stickerName(d), earned: now.has(d.id) }));
+  };
+  state.stickers = () => [...stickersNow()];
+  state.festival = () => festival();
   const talkTo = (npcId: string, opening?: string) => {
     const npc = npcById.get(npcId);
     if (!npc) return;
     faceEachOther(npcId);
     if (!dialogue.isOpen) audio!.play(npc.sound);
     levelToast(npcId, friendship.talk(npcId, clock.day));
+    claimFriendGifts(npcId);
+    const fest = festival();
     let first = opening;
     let chatter: string | null = null;
     if (!first) {
@@ -1334,6 +1399,15 @@ async function boot(): Promise<void> {
         itemsHud.toast(t('quest.new', { quest: t(`quest.${next.id}`) }), next.item);
         bus.emit('quest:started', { quest: next.id });
         first = t(`questIntro.${next.id}`);
+      } else if (fest && !quests.state.seen.includes(`festival:${fest}:${npcId}`) && inv.add(data.story.festivals[currentSeason()].item, 1)) {
+        // Festival day: every friend has a treat, once.
+        const treat = data.story.festivals[currentSeason()].item;
+        quests.state.seen.push(`festival:${fest}:${npcId}`);
+        audio!.play(social.giftSound);
+        npcAct(npcId, 'cheer');
+        itemsHud.toast(t('toast.got', { count: 1, item: t(`item.${treat}`) }), treat);
+        first = t(`festival.hello.${currentSeason()}`);
+        state.events.push(`festival:${npcId}`);
       } else {
         const n = chatCount.get(npcId) ?? 0;
         chatCount.set(npcId, n + 1);
@@ -1768,6 +1842,62 @@ async function boot(): Promise<void> {
     break;
   }
   const ballWorld = { ground, waterLevel, half: zone.terrainMeters.width / 2 - 1 };
+  // 0.19: the daily surprise, a wrapped present somewhere new on each island every day.
+  const surpriseRules = data.story.surprise;
+  const giftMesh = createGiftBox(scene, vertexToon, 0.5, pal(surpriseRules.colors[0]), pal(surpriseRules.colors[1]));
+  giftMesh.setEnabled(false);
+  const giftShadow = shadows.create('surprise');
+  let surprise: { x: number; y: number; z: number } | null = null;
+  let surpriseFull = 0;
+  const placeSurprise = () => {
+    surprise = null;
+    giftMesh.setEnabled(false);
+    if (dailyDone(quests.state.seen, `surprise:${zone.id}`, clock.day)) return;
+    const half = zone.terrainMeters.width / 2 - 4;
+    const spot = surpriseSpot(clock.day, data.engine.weather.seed + travelRules.order.indexOf(zone.id) * 17, { x: sx, z: sz }, (x, z) =>
+      Math.abs(x) < half && Math.abs(z) < half && ground(x, z) > waterLevel + 0.4 && Math.abs(ground(x + 0.6, z) - ground(x - 0.6, z)) < 0.5 && Math.abs(ground(x, z + 0.6) - ground(x, z - 0.6)) < 0.5 &&
+      !boxes.some((b) => x > b.minX - 1 && x < b.maxX + 1 && z > b.minZ - 1 && z < b.maxZ + 1));
+    if (!spot) return;
+    surprise = { x: spot.x, y: ground(spot.x, spot.z), z: spot.z };
+    giftMesh.setEnabled(true);
+  };
+  const updateSurprise = (dt: number, seconds: number) => {
+    shadows.place(giftShadow, surprise?.x ?? 0, surprise?.y ?? 0, surprise?.z ?? 0, 0.8, !!surprise && !decor.active);
+    if (!surprise) return;
+    giftMesh.position.set(surprise.x, surprise.y + 0.45 + Math.sin(seconds * 2.4) * 0.08, surprise.z);
+    giftMesh.rotation.y += dt * 1.2;
+    surpriseFull = Math.max(0, surpriseFull - dt);
+    const ps = player.state;
+    if (ps.mode !== 'ground' || Math.hypot(ps.pos.x - surprise.x, ps.pos.z - surprise.z) > 1.1 || Math.abs(ps.pos.y - surprise.y) > 1.5) return;
+    const item = pickPrize(surpriseRules.items, prizeRandom());
+    if (!inv.add(item, 1)) {
+      if (surpriseFull <= 0) itemsHud.toast(t('inventory.full'));
+      surpriseFull = 4;
+      return;
+    }
+    markDaily(quests.state.seen, `surprise:${zone.id}`, clock.day);
+    audio!.play(social.giftSound);
+    impact('medium');
+    player.act('cheer');
+    bursts.emit('pickup', surprise.x, surprise.y + 0.8, surprise.z, 26);
+    itemsHud.toast(t('surprise.found', { item: t(`item.${item}`) }), item);
+    bus.emit('item:collected', { item, count: 1, source: 'surprise' });
+    state.events.push(`surprise:${item}`);
+    surprise = null;
+    giftMesh.setEnabled(false);
+  };
+  let dayShown = -1;
+  /** Things that change with the day: the surprise moves, a festival is announced once. */
+  const checkDay = () => {
+    if (clock.day === dayShown) return;
+    dayShown = clock.day;
+    placeSurprise();
+    if (festival() && !dailyDone(quests.state.seen, 'festival', clock.day)) {
+      markDaily(quests.state.seen, 'festival', clock.day);
+      itemsHud.toast(`🎉 ${t(`festival.${currentSeason()}`)}`);
+    }
+  };
+  state.surprise = () => (surprise ? { x: surprise.x, z: surprise.z } : null);
   const updateBall = (dt: number) => {
     if (!ball || !ballMesh) return;
     const ps = player.state;
@@ -2196,6 +2326,9 @@ async function boot(): Promise<void> {
     const period = clock.advance(dt);
     updateLife(dt);
     updateBall(dt);
+    checkDay();
+    updateSurprise(dt, now / 1000);
+    checkStickers(dt);
     updateShadows();
     if (period) bus.emit('time:period', { period, day: clock.day });
     const changed = weather.update(dt);
@@ -2233,7 +2366,7 @@ async function boot(): Promise<void> {
     vegetation.update(camera.position.x, camera.position.z);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
     sky.update(weather.mix, camera.position);
-    hud.setClock(season ? `${SEASON_ICON[season]} ${clock.label}` : clock.label, sky.snowing ? 'weather.snow' : `weather.${weather.state}`);
+    hud.setClock(season ? `${festival() ? '🎉' : SEASON_ICON[season]} ${clock.label}` : clock.label, sky.snowing ? 'weather.snow' : `weather.${weather.state}`);
     const mix = soundMix({ daylight: clock.daylight, underwater: underwaterNow, rain: weather.mix.rain });
     rainLoop.update(mix.rain, dt, 1.5);
     if (zone.ambience !== nightLayer.id) nightLayer.update(mix.night, dt);

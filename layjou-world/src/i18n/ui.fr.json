@@ -357,5 +357,20 @@
   "ride.end": "Quel tour ! Encore ?",
   "ride.prize": "Le kiosque t’offre : {item}",
   "ride.prizeLater": "Le kiosque prépare une surprise pour demain.",
-  "poi.oven": "Four"
+  "poi.oven": "Four",
+  "album.stickers": "Autocollants",
+  "sticker.new": "Nouvel autocollant : {name}",
+  "sticker.friend": "Ami : {name}",
+  "sticker.best": "Grand ami : {name}",
+  "sticker.story": "L’histoire de {name}",
+  "friend.gift": "{name} t’offre : {item}",
+  "surprise.found": "Une surprise ! Tu trouves : {item}",
+  "festival.spring": "C’est la fête du printemps !",
+  "festival.summer": "C’est la fête de l’été !",
+  "festival.autumn": "C’est la fête de l’automne !",
+  "festival.winter": "C’est la fête de l’hiver !",
+  "festival.hello.spring": "Bonne fête du printemps ! Tiens, j’ai gardé ça pour toi.",
+  "festival.hello.summer": "Bonne fête de l’été ! Un fruit bien frais pour toi.",
+  "festival.hello.autumn": "Bonne fête de l’automne ! Goûte, c’est tout chaud.",
+  "festival.hello.winter": "Bonne fête de l’hiver ! Ce biscuit va te réchauffer."
 }

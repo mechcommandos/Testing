@@ -36,6 +36,17 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.19.0 : des raisons de revenir
+
+Troisième version de la feuille de route. Rien de tout cela ne change le format des sauvegardes : ce qui est déjà pris est noté par de courts repères dans le journal des quêtes.
+
+- **Album d'autocollants** : un quatrième onglet dans l'album, avec 56 autocollants (poissons, papillons, plats, amis, grands amis, îles visitées, manèges réparés, histoire finie de chaque personnage). Le carnet se remplit tout seul à partir de ce que la sauvegarde sait déjà, et un message annonce chaque nouvel autocollant.
+- **Cadeaux d'amitié** : à chaque niveau d'amitié atteint (1 à 4), le personnage offre un cadeau. Si le sac est plein, le cadeau attend la prochaine discussion.
+- **Surprise du jour** : chaque jour, un paquet cadeau attend à un nouvel endroit de chaque île. Il suffit de marcher dessus pour l'ouvrir.
+- **Fêtes de saison** : le premier jour de chaque saison est une fête. Elle est annoncée, l'horloge affiche 🎉, et chaque personnage offre une friandise ce jour-là.
+- Le lot du stand du parc est maintenant bien limité à un par jour.
+- Réglages dans [`src/data/story.json`](src/data/story.json) : `friendGifts`, `festivals`, `surprise`.
+
 ## 0.18.0 : contenu
 
 Deuxième version de la feuille de route. Tout le contenu d'histoire vit dans un nouveau fichier tenu à la main, [`src/data/story.json`](src/data/story.json), que le pipeline d'assets n'écrit jamais.

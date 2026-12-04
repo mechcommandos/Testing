@@ -66,6 +66,13 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
   const bugIds = new Set(data.bugs.map((b) => b.id));
   for (const id of Object.keys(data.story.habitats.fish)) if (!fishIds.has(id)) err('story.json', `habitats: unknown fish ${id}`);
   for (const id of Object.keys(data.story.habitats.bugs)) if (!bugIds.has(id)) err('story.json', `habitats: unknown butterfly ${id}`);
+  for (const [npc, gifts] of Object.entries(data.story.friendGifts)) {
+    if (!npcs.has(npc)) err('story.json', `friendGifts: unknown npc ${npc}`);
+    for (const g of gifts) if (!items.has(g)) err('story.json', `friendGifts.${npc}: unknown item ${g}`);
+  }
+  for (const [season, f] of Object.entries(data.story.festivals)) if (!items.has(f.item)) err('story.json', `festivals.${season}: unknown item ${f.item}`);
+  for (const p of data.story.surprise.items) if (!items.has(p.item)) err('story.json', `surprise: unknown item ${p.item}`);
+  for (const c of data.story.surprise.colors) if (!data.palette[c]) err('story.json', `surprise: palette color ${c} does not exist`);
   const rideIds = new Set(data.parkRestoration.map((r) => r.id));
   for (const [id, def] of Object.entries(data.story.rides)) {
     if (!rideIds.has(id)) err('story.json', `rides: unknown ride ${id}`);

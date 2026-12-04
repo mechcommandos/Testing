@@ -670,5 +670,87 @@
         }
       ]
     }
+  },
+  "friendGifts": {
+    "melo": [
+      "sweet-bun",
+      "bucket",
+      "honey-cake",
+      "starfish"
+    ],
+    "sivelle": [
+      "plum",
+      "berry-scone",
+      "apple-tart",
+      "lavender-cream"
+    ],
+    "nuvin": [
+      "carrot",
+      "oat-cookie",
+      "rice-cake",
+      "pumpkin-soup"
+    ],
+    "orlune": [
+      "fig",
+      "ginger-biscuit",
+      "milk-roll",
+      "fruit-bowl"
+    ],
+    "pibou": [
+      "apricot",
+      "rye-bun",
+      "sesame-loaf",
+      "crate"
+    ]
+  },
+  "festivals": {
+    "spring": {
+      "item": "berry-scone"
+    },
+    "summer": {
+      "item": "melon"
+    },
+    "autumn": {
+      "item": "apple-tart"
+    },
+    "winter": {
+      "item": "ginger-biscuit"
+    }
+  },
+  "surprise": {
+    "colors": [
+      "candy",
+      "butter"
+    ],
+    "items": [
+      {
+        "item": "shell",
+        "weight": 3
+      },
+      {
+        "item": "starfish",
+        "weight": 2
+      },
+      {
+        "item": "pebbles",
+        "weight": 2
+      },
+      {
+        "item": "peach",
+        "weight": 2
+      },
+      {
+        "item": "honey-cake",
+        "weight": 2
+      },
+      {
+        "item": "lantern",
+        "weight": 1
+      },
+      {
+        "item": "crate",
+        "weight": 1
+      }
+    ]
   }
 }

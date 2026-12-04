@@ -730,6 +730,12 @@ export const Story = z.strictObject({
   recipes: z.array(z.strictObject({ id: Slug, inputs: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })).min(1), result: Slug })),
   /** What a repaired park ride does when the player uses it. */
   rides: z.record(Slug, RideDef),
+  /** 0.19: the present each friend gives at friendship levels 1, 2, 3 and 4. */
+  friendGifts: z.record(Slug, z.array(Slug).min(1).max(4)),
+  /** The treat every friend hands out on the first day of a season. */
+  festivals: z.record(SeasonName, z.strictObject({ item: Slug })),
+  /** The wrapped present that waits somewhere new on each island every day. */
+  surprise: z.strictObject({ colors: z.tuple([z.string(), z.string()]), items: z.array(z.strictObject({ item: Slug, weight: Positive })).min(1) }),
 });
 export type Story = z.infer<typeof Story>;
 

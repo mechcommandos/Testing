@@ -357,5 +357,20 @@
   "ride.end": "What a ride! Again?",
   "ride.prize": "The booth gives you: {item}",
   "ride.prizeLater": "The booth is getting a surprise ready for tomorrow.",
-  "poi.oven": "Oven"
+  "poi.oven": "Oven",
+  "album.stickers": "Stickers",
+  "sticker.new": "New sticker: {name}",
+  "sticker.friend": "Friend: {name}",
+  "sticker.best": "Best friend: {name}",
+  "sticker.story": "{name}’s story",
+  "friend.gift": "{name} gives you: {item}",
+  "surprise.found": "A surprise! You found: {item}",
+  "festival.spring": "It is the spring festival!",
+  "festival.summer": "It is the summer festival!",
+  "festival.autumn": "It is the autumn festival!",
+  "festival.winter": "It is the winter festival!",
+  "festival.hello.spring": "Happy spring festival! Here, I kept this for you.",
+  "festival.hello.summer": "Happy summer festival! A nice fresh fruit for you.",
+  "festival.hello.autumn": "Happy autumn festival! Taste this, it is still warm.",
+  "festival.hello.winter": "Happy winter festival! This biscuit will warm you up."
 }
