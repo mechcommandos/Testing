@@ -1,0 +1,124 @@
+.layjou-splash {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 58%, #fff 0, #eefaff 37%, transparent 67%),
+    linear-gradient(160deg, #cef5ff 5%, #edf8ff 58%, #fff0fa);
+  color: #12396b;
+  font: 700 16px/1.35 ui-rounded, system-ui, sans-serif;
+}
+
+.layjou-splash-scene {
+  min-height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(12px, 3vh, 30px);
+}
+
+.layjou-splash-logo {
+  width: min(62vw, 245px);
+  height: auto;
+}
+
+.layjou-splash-character { position: relative; }
+.layjou-splash-robot {
+  position: relative;
+  display: block;
+  width: min(56vw, 230px, 34vh);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: layjou-splash-arrive .48s cubic-bezier(.2, .72, .26, 1.22) both;
+}
+.layjou-splash-robot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 13px #1c589229);
+}
+.layjou-splash-antenna {
+  position: absolute;
+  top: 0;
+  left: 37.8%;
+  width: 13.8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: layjou-splash-glow .48s ease-in-out .38s both;
+}
+.layjou-splash-wink {
+  position: absolute;
+  top: 27.5%;
+  left: 52%;
+  width: 19%;
+  height: 14.5%;
+  border-radius: 50%;
+  background: #064796;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: rotate(-12deg);
+  animation: layjou-splash-wink .2s linear .78s;
+}
+.layjou-splash-wink::after {
+  content: "";
+  width: 68%;
+  height: 42%;
+  border: .22em solid transparent;
+  border-top-color: #7ff4ff;
+  border-radius: 50%;
+}
+.layjou-splash-greeting {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  color: #0c4384;
+  background: #fff;
+  border: 2px solid #bfe8f9;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 1.2rem;
+  box-shadow: 0 5px 16px #1a559322;
+}
+.layjou-splash-greeting:empty { display: none; }
+.layjou-splash-skip {
+  min-width: 88px;
+  min-height: 44px;
+  border: 1px solid #b5cfe9;
+  border-radius: 100px;
+  color: #174677;
+  background: #fff;
+  padding: 8px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+.layjou-splash button:focus-visible { outline: 3px solid #205ca4; outline-offset: 4px; }
+
+@keyframes layjou-splash-arrive {
+  from { opacity: 0; transform: translateY(16px) scale(.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes layjou-splash-glow {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 21px 9px #ff79bfa8; }
+}
+@keyframes layjou-splash-wink {
+  0%, 100% { opacity: 0; }
+  12%, 88% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layjou-splash-robot, .layjou-splash-antenna, .layjou-splash-wink { animation: none; }
+}
+.reduced-motion :is(.layjou-splash-robot, .layjou-splash-antenna, .layjou-splash-wink) { animation: none; }

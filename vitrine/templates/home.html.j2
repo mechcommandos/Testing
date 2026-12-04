@@ -1,0 +1,186 @@
+<main id="contenu" class="lj-h">
+
+<section class="lj-hero" aria-labelledby="lj-hero-title">
+  <div class="lj-hero-shapes" aria-hidden="true">
+    <i class="lj-shape lj-shape-sun" data-depth="0.6"></i>
+    <i class="lj-shape lj-shape-pink" data-depth="1.2"></i>
+    <i class="lj-shape lj-shape-mint" data-depth="0.9"></i>
+    <i class="lj-shape lj-shape-cobalt" data-depth="0.4"></i>
+    <i class="lj-shape lj-shape-star" data-depth="1.5"></i>
+    <i class="lj-shape lj-shape-arch" data-depth="0.7"></i>
+  </div>
+  <div class="lj-hero-floats" aria-hidden="true">
+    {%- for g in floats %}
+    <img class="lj-float lj-float-{{ loop.index }}" src="{{ g.img }}" alt="" width="640" height="360" data-depth="{{ [0.5, 1.1, 0.8, 1.4, 0.6, 1.0][loop.index0] }}">
+    {%- endfor %}
+  </div>
+
+  <div class="lj-hero-in">
+    <p class="lj-tag" data-hero-in><i></i>{{ hero.tag }}</p>
+    <h1 id="lj-hero-title" class="lj-hero-title"><span class="lj-ht-a">{{ hero.h1a }}</span> <em class="lj-ht-b">{{ hero.h1b }}</em></h1>
+    <div class="lj-hero-row">
+      <div class="lj-hero-copy">
+        <p class="lj-hero-lead" data-hero-in>{{ hero.lead }}</p>
+        <div class="lj-stores" data-hero-in>{{ hero.stores | safe }}</div>
+        <p class="lj-hero-note" data-hero-in>{{ hero.note }}</p>
+      </div>
+      <div class="lj-hero-art">
+        <svg class="lj-ring" viewBox="0 0 300 300" aria-hidden="true"><defs><path id="lj-ring-path" d="M150,150 m-118,0 a118,118 0 1,1 236,0 a118,118 0 1,1 -236,0"/></defs><text><textPath href="#lj-ring-path">{{ ring }}</textPath></text></svg>
+        <span class="lj-bubble">{{ hero.bubble }}</span>
+        <img class="lj-mascot" src="{{ hero.mascot_src }}" alt="{{ hero.mascot_alt }}" width="325" height="420">
+        <nav class="lj-hero-social" aria-label="{{ hero.social_label }}">{{ hero.social | safe }}</nav>
+      </div>
+    </div>
+  </div>
+  <div class="lj-scroll" aria-hidden="true"><span></span></div>
+</section>
+
+<section class="lj-stats" aria-label="{{ stats_label }}">
+  <ul class="lj-stats-list">
+    {%- for s in stats %}
+    <li><strong data-count="{{ s.num }}">{{ s.num }}</strong><span>{{ s.label }}</span></li>
+    {%- endfor %}
+  </ul>
+  <div class="lj-marquee" aria-hidden="true">
+    <div class="lj-marquee-track">
+      {%- for _ in range(4) %}{% for s in stats %}<span>{{ s.num }} {{ s.label }}</span><i></i>{% endfor %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="lj-shots">
+  <div class="lj-shots-pin">
+    <div class="lj-shots-stage">
+      {{ shots | safe }}
+    </div>
+  </div>
+</section>
+
+<section class="lj-features" aria-labelledby="lj-features-title">
+  <header class="lj-sec-head">
+    <p class="lj-kicker"><span>01</span></p>
+    <h2 id="lj-features-title" data-split>{{ features.h2 }}</h2>
+    <p class="lj-sec-sub" data-reveal>{{ features.sub }}</p>
+  </header>
+  <ol class="lj-stack">
+    {%- for f in features.list %}
+    <li class="lj-feature lj-feature-{{ loop.index }}">
+      <div class="lj-feature-in">
+        <span class="lj-feature-num">0{{ loop.index }}</span>
+        <span class="lj-feature-ico" aria-hidden="true">{{ icons[loop.index0] | safe }}</span>
+        <h3>{{ f.title }}</h3>
+        <p>{{ f.text }}</p>
+      </div>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+
+<section class="lj-cartoon" aria-labelledby="lj-cartoon-title" data-bg="ink">
+  <header class="lj-sec-head">
+    <p class="lj-kicker"><span>02</span></p>
+    <h2 id="lj-cartoon-title" data-split>{{ cartoon.h2 }}</h2>
+    <p class="lj-sec-sub" data-reveal>{{ cartoon.sub }}</p>
+  </header>
+  <div class="lj-reel" data-cursor="{{ ui.drag }}">
+    <ul class="lj-reel-track">
+      {%- for c in cartoon.cards %}
+      <li class="lj-ep">
+        <a href="{{ c.href }}" target="_blank" rel="noopener" draggable="false">
+          <span class="lj-ep-thumb"><img src="{{ c.img }}" alt="" width="480" height="270" draggable="false" loading="lazy"><span class="lj-ep-play" aria-hidden="true"></span></span>
+          <span class="lj-ep-tag{% if c.new %} is-new{% endif %}">{{ c.ep }}</span>
+          <span class="lj-ep-cap">{{ c.cap }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  <p class="lj-center"><a class="lj-btn lj-btn-light" href="{{ cartoon.cta_href }}" target="_blank" rel="noopener" data-magnetic>{{ cartoon.cta }} <span class="lj-btn-arrow" aria-hidden="true">↗</span></a></p>
+</section>
+
+<section class="lj-cols" id="jeux" aria-labelledby="lj-cols-title">
+  <header class="lj-sec-head">
+    <p class="lj-kicker"><span>03</span></p>
+    <h2 id="lj-cols-title" data-split>{{ cols.h2 }}</h2>
+    <p class="lj-sec-sub" data-reveal>{{ cols.sub }}</p>
+  </header>
+  <div class="lj-cols-body">
+    <nav class="lj-cols-nav" aria-label="{{ cols.h2 }}">
+      <ol>
+        {%- for g in cols.groups %}
+        <li><a href="#col-{{ g.key }}" data-col="{{ g.key }}" style="--c: var(--{{ g.color }})"><span class="lj-cols-n">{{ '%02d' % loop.index }}</span><span class="lj-cols-name">{{ g.name }}</span><small>{{ g.count }}</small></a></li>
+        {%- endfor %}
+      </ol>
+    </nav>
+    <div class="lj-cols-list">
+      {%- for g in cols.groups %}
+      <section class="lj-col" id="col-{{ g.key }}" data-col="{{ g.key }}" style="--c: var(--{{ g.color }})" aria-labelledby="col-{{ g.key }}-t">
+        <header class="lj-col-head">
+          <h3 id="col-{{ g.key }}-t"><span>{{ g.name }}</span></h3>
+          <p>{{ g.sub }} <small>{{ g.count }}</small></p>
+        </header>
+        <ul class="lj-games">
+          {%- for x in g.games %}
+          <li>
+            <a class="lj-game" href="{{ x.href }}" data-cursor="{{ ui.see }}">
+              <span class="lj-game-img"><img src="{{ x.img }}" alt="" width="640" height="360" loading="lazy"></span>
+              <span class="lj-game-age">{{ x.age }}</span>
+              <strong>{{ x.name }}</strong>
+              <span class="lj-game-desc">{{ x.desc }}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="lj-offers" id="offres" aria-labelledby="lj-offers-title">
+  <header class="lj-sec-head">
+    <p class="lj-kicker"><span>04</span></p>
+    <h2 id="lj-offers-title" data-split>{{ offers.h2 }}</h2>
+    <p class="lj-sec-sub" data-reveal>{{ offers.sub }}</p>
+  </header>
+  <p class="lj-noads" data-reveal><span>{{ offers.noads }}</span></p>
+  <div class="lj-offer-grid">
+    {%- for o in offers.list %}
+    <article class="lj-offer {{ 'lj-offer-family' if o.family else 'lj-offer-free' }}">
+      {%- if o.badge %}<p class="lj-offer-badge">{{ o.badge }}</p>{% endif %}
+      <h3>{{ o.title }}</h3>
+      <div class="lj-offer-price">{{ o.price | safe }}</div>
+      <ul>{% for li in o.points %}<li>{{ li }}</li>{% endfor %}</ul>
+      <a class="lj-btn{{ '' if o.family else ' lj-btn-ghost' }}" href="{{ o.btn_href }}" data-magnetic>{{ o.btn }} <span class="lj-btn-arrow" aria-hidden="true">→</span></a>
+      {%- if o.note %}<p class="lj-offer-note">{{ o.note }}</p>{% endif %}
+    </article>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="lj-cta" aria-labelledby="lj-cta-title">
+  <div class="lj-cta-bg" aria-hidden="true"></div>
+  <div class="lj-cta-in">
+    <img class="lj-cta-mascot" src="{{ cta.img }}" alt="" width="300" height="495" loading="lazy">
+    <div class="lj-cta-copy">
+      <h2 id="lj-cta-title">{{ cta.h2 }}</h2>
+      <p>{{ cta.p }}</p>
+      <div class="lj-stores">{{ cta.stores | safe }}</div>
+    </div>
+  </div>
+</section>
+
+{%- if arcade %}
+<section class="lj-arcade" aria-label="{{ arcade.label }}">
+  <img class="lj-arcade-art" src="{{ arcade.art }}" alt="" width="640" height="640" loading="lazy">
+  <ul class="lj-arcade-list">
+    {%- for a in arcade.games %}
+    <li><a href="{{ a.href }}"><img src="{{ a.img }}" alt="" width="192" height="192" loading="lazy"><span>{{ a.label }}</span></a></li>
+    {%- endfor %}
+  </ul>
+  <p class="lj-center"><a class="lj-btn lj-btn-ghost" href="{{ arcade.btn_href }}" data-magnetic>{{ arcade.btn }} <span class="lj-btn-arrow" aria-hidden="true">→</span></a></p>
+</section>
+{%- endif %}
+
+{{ dialog | safe }}
+</main>
