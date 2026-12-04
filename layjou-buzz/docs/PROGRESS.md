@@ -44,4 +44,27 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Pas encore de contrôles : la caméra orbitale sert de test.
 - Le manifeste n'a pas changé depuis le lot du 4 décembre : aucun nouvel asset Codex.
 
-**Prochaines tâches (Étape 2)** : contrôleur du joueur (réutilisé de World) avec la gravité de `engine.json` par planète, caméra suiveuse, contrôles tactiles, HUD.
+## Étape 2 : joueur, caméra, contrôles tactiles, gravité, HUD (terminée)
+
+**Fait**
+- `src/data/game/buzz-engine.json` (schéma `BuzzEngine`) : par planète, la gravité, l'échelle du saut, le niveau de l'eau, le planeur, la durée du jour, la météo et la marge de bord. Également la caméra et le jetpack. Aucun ID d'asset.
+- `movementFor()` adapte les réglages de mouvement de World à chaque planète (D11). Le contrôleur de World gagne un jetpack léger optionnel.
+- `BuzzGame` (`src/buzz/game.ts`) relie les systèmes de World : `PlayerAvatar` (pas fixe), caméra orbitale qui ne traverse pas le sol, `InputManager` (clavier, souris, manette, tactile) et `TouchControls` (joystick et boutons, affichés sur écran tactile). Il gère aussi le HUD (nom de la planète, aide, écran de chargement avec barre de progression).
+- Collisions : sol lu sur le maillage, cercles pour les props et les aliens, bords doux réglables (D9). Au changement de planète, le joueur est replacé au point d'atterrissage avec la nouvelle gravité.
+- `main.ts` se réduit au démarrage et aux hooks de test (`player()`, `teleport`, `gravity()`, `missingClips`).
+
+**Testé**
+- typecheck, lint, **189/189** tests unitaires (dont 3 sur la physique par planète et le jetpack), build, `npx cap sync` OK.
+- e2e : marche au clavier (1,1 m en 0,9 s, retour au mode sol). Saut mesuré : 1,25 m sur Pastelia et 1,54 m sur Nébuleuse, contre 1,32 m et 1,58 m en théorie (échantillonnage à 4 images/s sous SwiftShader). Capture : `test-results/step2-nebuleuse.png`.
+
+**Métriques**
+- Logique par image (entrées, contrôleur, caméra) : **0,12 ms** de CPU en moyenne. FPS non mesurable ici : le rendu logiciel SwiftShader donne 4 à 9 FPS quelle que soit la scène.
+- Pastelia : 53 draw calls, 26 206 triangles. Nébuleuse : 36 draw calls, 17 439 triangles.
+- Bundle : 413 ko de JS de jeu (+77 ko : HUD, contrôles tactiles et entrées de World) et 2,88 Mo de Babylon.
+
+**Limites connues**
+- Les boutons Boutique, Garde-robe et Réglages du HUD de World s'affichent mais ne font rien : ils seront branchés aux Étapes 5 et 10.
+- Clips `fall`, `dive` et `climb` absents du rig (comme dans World) : ils se rabattent sur `jump`, `swim` et `idle` (M-09).
+- Pas encore de sons ni de vibrations sur les événements du joueur (Étape 4).
+
+**Prochaines tâches (Étape 3)** : vaisseau (`cabin_space_cloud`), carte stellaire avec verrous, hyperespace qui précharge la planète, variante à mouvement réduit.

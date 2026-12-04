@@ -47,3 +47,9 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 ## D10. Rendu des props : clones plutôt qu'instances
 - Contexte : des instances d'un maillage qui n'est pas ajouté à la scène ne s'affichent pas.
 - Choix : clones (géométrie partagée avec le conteneur en cache). Les 50 props d'une planète sont tous distincts, donc les instances n'économiseraient rien. Mesure sur Pastelia : 49 draw calls.
+
+## D11. Saut et jetpack selon la gravité
+- Contexte : la gravité change par planète (`buzz-engine.json`). Avec une vitesse de saut en √g, la hauteur reste identique partout et la gravité ne se sent pas.
+- Choix : vitesse de saut en g^0,25 × `jumpScale`. La hauteur varie donc en 1/√g : 1,32 m sur Pastelia (g 0,8) et 1,58 m sur Nébuleuse (g 0,45), contre 1,18 m dans World. La chute maximale et le planeur varient en √g.
+- Jetpack : on maintient Saut en l'air (même geste que le planeur de World, aucun bouton de plus pour un enfant de 4 ans). Il pousse vers le haut pendant 1,2 s au plus et se recharge au sol. Le clip `glide` sert d'animation (M-09).
+- Ajout au contrôleur partagé (`controller.ts`) : champ `jetpack` optionnel, donc sans effet quand il est absent. Les 177 tests World passent toujours.
