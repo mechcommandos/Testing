@@ -67,4 +67,27 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Clips `fall`, `dive` et `climb` absents du rig (comme dans World) : ils se rabattent sur `jump`, `swim` et `idle` (M-09).
 - Pas encore de sons ni de vibrations sur les événements du joueur (Étape 4).
 
-**Prochaines tâches (Étape 3)** : vaisseau (`cabin_space_cloud`), carte stellaire avec verrous, hyperespace qui précharge la planète, variante à mouvement réduit.
+## Étape 3 : vaisseau, carte des étoiles, hyperespace (terminée)
+
+**Fait**
+- Vaisseau (`src/buzz/ship.ts`) : la coque est garée près du point d'atterrissage de chaque planète (D12). Elle est dormante avant la réparation de Bulbine, restaurée après. Approcher puis « Monter à bord » (E ou bouton d'action) mène à la cabine `cabin_space_cloud` : pièce de 4 × 4 m, meubles et console aux positions des données, sol plat, caméra rapprochée, pas de jetpack.
+- Carte des étoiles (`starMapUi.ts`), ouverte depuis la console : les 6 planètes dans l'ordre de `universe.json`, avec la vignette `map` de chaque zone. Les planètes verrouillées par `requiresEvent` montrent un cadenas et un message doux ; la planète actuelle fait redescendre sans voyage.
+- Hyperespace (`hyperspace.ts`) : tunnel `hyperspace` de la pipeline pendant le chargement de la planète, puis libération de la précédente. Variante sans tunnel si le système demande moins d'animations (D13).
+- Progression (`progress.ts`) et sauvegarde Buzz V1 (`save.ts`, D14) : planète, à bord ou non, événements, planètes visitées. Reprise au même endroit après relance.
+- `recordEvent()` est prêt pour les quêtes de l'Étape 6.
+
+**Testé**
+- typecheck, lint, **195/195** tests unitaires (+6 : verrous de la carte, vaisseau présent sur chaque planète, stationnement, sauvegarde et repli sur la sauvegarde précédente), build, `npx cap sync` OK.
+- e2e, 4/4 au vert. Parcours complet : monter à bord, console, carte verrouillée, événement, voyage vers Cristallis, rechargement de la page, reprise sur Cristallis. Variante à mouvement réduit testée à part. Captures : `test-results/step3-*.png`.
+
+**Métriques**
+- Voyage Pastelia → Cristallis : **3,9 s** avec le tunnel (2,6 s minimum plus les fondus), **1,1 s** en mouvement réduit (chargement réel d'environ 0,9 s en local).
+- Mémoire : 69 ressources libérées. Le cache passe de 81 à 77 entrées : les 4 assets du vaisseau restent chargés. Le tas JS de Chromium reste à 26 Mo, mais cette mesure est arrondie et peu fiable ; la mesure sur appareil est à faire.
+- Logique par image : 0,16 à 0,24 ms. Pastelia : 54 draw calls (+1 pour la coque). Bundle de jeu : 435 ko (110 ko gzip).
+
+**Limites connues**
+- On ne sort pas encore de la cabine à pied : la carte ramène sur la planète actuelle.
+- Pas de sons de voyage (Étape 4, avec l'audio).
+- Seule Pastelia est ouverte en jeu normal. Les autres planètes s'ouvriront avec les quêtes de l'Étape 6 ; pour les tests, le hook `__buzz.grant()` les ouvre.
+
+**Prochaines tâches (Étape 4)** : Pastelia complète (faune selon l'heure, météo, jour et nuit, musique jour/nuit en fondu, Bulbine), dans le budget de 150 draw calls.

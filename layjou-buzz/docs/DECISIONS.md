@@ -53,3 +53,17 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Choix : vitesse de saut en g^0,25 × `jumpScale`. La hauteur varie donc en 1/√g : 1,32 m sur Pastelia (g 0,8) et 1,58 m sur Nébuleuse (g 0,45), contre 1,18 m dans World. La chute maximale et le planeur varient en √g.
 - Jetpack : on maintient Saut en l'air (même geste que le planeur de World, aucun bouton de plus pour un enfant de 4 ans). Il pousse vers le haut pendant 1,2 s au plus et se recharge au sol. Le clip `glide` sert d'animation (M-09).
 - Ajout au contrôleur partagé (`controller.ts`) : champ `jetpack` optionnel, donc sans effet quand il est absent. Les 177 tests World passent toujours.
+
+## D12. Le vaisseau se pose sur chaque planète
+- Contexte : seule la zone de Pastelia nomme le vaisseau (`ship: cabin_space_cloud`), sans position pour la coque.
+- Choix : le Nuage-Fusée (coque, cabine, console) fait partie des assets de **toutes** les planètes. Il n'est jamais libéré pendant un voyage et sert de retour au hub partout. Sa place est calculée, sans être inventée dans les données : on teste trois anneaux de 16 positions autour du point d'atterrissage, et on garde celle qui laisse le plus de place aux props, aliens et créatures, à l'intérieur des bords. Le calcul est déterministe et testé.
+- Coque `ship_dormant` jusqu'à `event_space_first_seed` (réparation par la quête de Bulbine), puis `ship_restored`.
+- À revoir si la pipeline fournit une position de vaisseau par zone : elle aurait alors priorité.
+
+## D13. Hyperespace et mouvement réduit
+- Tunnel : l'effet `hyperspace` de la pipeline, sur un disque placé devant la caméra, pendant que la planète se charge. Durée minimale de 2,6 s, pour que le voyage se sente même si la planète est déjà en cache.
+- Avec « réduire les animations » (préférence du système, `prefers-reduced-motion`) : pas de tunnel, juste un fondu court vers le bleu nuit. L'option dans les réglages du jeu sera ajoutée avec le panneau Buzz.
+
+## D14. Sauvegarde Buzz séparée
+- Clés `layjou-buzz.save` et `layjou-buzz.save.previous` : on ne touche jamais une sauvegarde Layjou World sur le même appareil. Le schéma est versionné (V1 : planète, à bord ou non, événements, planètes visitées), avec le même moteur de migrations que World.
+- Les 6 emplacements de partie de World seront repris quand la sauvegarde contiendra l'inventaire (Étape 5).
