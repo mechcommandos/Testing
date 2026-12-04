@@ -472,6 +472,10 @@ export const BuzzEngine = z
   jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
   /** Planet props that give an item come back after this many in-game hours (D16). */
   pickups: z.strictObject({ respawnHours: z.number().positive() }),
+  /** Step 7 (D18): cabin decoration grid and the World furniture offered in the ship. */
+  decor: z.strictObject({ gridStep: z.number().positive(), cameraHeight: z.number().positive(), catalog: z.array(z.string()).min(1) }),
+  /** Step 7 (D18): the World dye palette size kept for space wear, and garments won by quests. */
+  wardrobe: z.strictObject({ dyes: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(1) }),
 })
   .superRefine((e, ctx) => {
     for (const [planet, p] of Object.entries(e.planets)) {

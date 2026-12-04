@@ -5,6 +5,8 @@ import type { KeyValueStore } from '../core/save';
  * The Layjou Buzz save: plain JSON, versioned like World's (later versions add an upgrade step in
  * BUZZ_MIGRATIONS). Kept under its own keys so it never touches a Layjou World save on the same device.
  */
+const Worn = z.strictObject({ id: z.string(), dye: z.string().regex(/^#[0-9a-f]{6}$/i) });
+
 export const BuzzSaveV1 = z.strictObject({
   version: z.literal(1),
   savedAt: z.string(),
@@ -32,6 +34,25 @@ export const BuzzSaveV1 = z.strictObject({
   quests: z.strictObject({ active: z.array(z.string()), gestures: z.record(z.string(), z.number().int().min(0)), done: z.array(z.string()) }).optional(),
   talks: z.record(z.string(), z.number().int().nonnegative()).optional(),
   wardrobe: z.array(z.string()).optional(),
+  /** Step 7: the cabin furniture (World layout shape), the skin and the dyed space wear. */
+  layout: z
+    .strictObject({
+      cabin: z.string(),
+      items: z.array(
+        z.strictObject({
+          uid: z.number().int(),
+          furniture: z.string(),
+          variant: z.number().int().nonnegative(),
+          x: z.number(),
+          z: z.number(),
+          rot: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+        }),
+      ),
+      nextUid: z.number().int().positive(),
+    })
+    .optional(),
+  skin: z.string().optional(),
+  outfit: z.strictObject({ head: Worn.nullable(), body: Worn.nullable(), feet: Worn.nullable() }).optional(),
 });
 export type BuzzSave = z.infer<typeof BuzzSaveV1>;
 export const BUZZ_SAVE_VERSION = 1;

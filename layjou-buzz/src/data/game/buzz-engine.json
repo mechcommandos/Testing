@@ -26,5 +26,11 @@
   "ship": {"gravity": 1.0, "edgeMargin": 0.35, "cameraRadius": 2.6, "cameraMaxRadius": 3.2},
   "camera": {"radius": 4.2, "minRadius": 2.2, "maxRadius": 7.5},
   "jetpack": {"lift": 9.0, "fuelSeconds": 1.2, "rechargePerSecond": 0.8},
-  "pickups": {"respawnHours": 6}
+  "pickups": {"respawnHours": 6},
+  "decor": {
+    "gridStep": 0.25,
+    "cameraHeight": 4.2,
+    "catalog": ["reading-chair", "garden-chair", "cafe-chair", "floor-lamp", "desk-lamp", "bedside-light", "fern-pot", "aloe-pot", "palm-pot", "berry-pot", "woven-mat", "play-mat", "wooden-bird", "pull-duck", "toy-train", "rocking-foal", "toy-whale", "vase", "tea-jar", "alarm-clock", "tide-clock", "display-shelf"]
+  },
+  "wardrobe": {"dyes": ["#ffffff", "#f7a3c6", "#ffd36e", "#8fe3dd", "#b5a3f2", "#9bd77f", "#ff9a7a", "#7fb5ff"]}
 }

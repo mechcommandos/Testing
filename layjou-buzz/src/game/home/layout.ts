@@ -51,6 +51,8 @@ export class CabinLayout {
     /** Width (x) and depth (z) of a furniture at rot 0, in meters. */
     private readonly size: (furniture: string) => { w: number; d: number },
     state: LayoutState,
+    /** Fixed furniture of the room (Buzz cabin stations) that placed pieces may not overlap. */
+    private readonly obstacles: readonly Rect[] = [],
   ) {
     this.state = state;
   }
@@ -76,6 +78,7 @@ export class CabinLayout {
     const i = this.interior;
     const eps = 1e-6;
     if (r.minX < i.minX - eps || r.maxX > i.maxX + eps || r.minZ < i.minZ - eps || r.maxZ > i.maxZ + eps) return false;
+    if (this.obstacles.some((q) => !(r.maxX <= q.minX + eps || r.minX >= q.maxX - eps || r.maxZ <= q.minZ + eps || r.minZ >= q.maxZ - eps))) return false;
     return this.state.items.every((o) => {
       if (o.uid === ignoreUid) return true;
       const q = this.rect(o);
