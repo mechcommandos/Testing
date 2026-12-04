@@ -74,12 +74,18 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
     const peak = page.evaluate(
       () =>
         new Promise<number>((resolve) => {
+          // Until the landing, not for a fixed time: on a slow machine the game clock runs behind
+          // the wall clock, and a long low-gravity jump would be cut before its peak.
           let max = -Infinity;
+          let flew = false;
           const t0 = performance.now();
           const step = () => {
-            max = Math.max(max, window.__buzz!.player!().y);
-            if (performance.now() - t0 < 2500) requestAnimationFrame(step);
-            else resolve(max);
+            const p = window.__buzz!.player!();
+            max = Math.max(max, p.y);
+            if (p.mode !== 'ground') flew = true;
+            const ms = performance.now() - t0;
+            if ((flew && p.mode === 'ground' && ms > 600) || ms > 12_000 || (!flew && ms > 2500)) resolve(max);
+            else requestAnimationFrame(step);
           };
           step();
         }),
@@ -99,7 +105,8 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
   console.log('jump pastelia', pastelia.toFixed(2), JSON.stringify(gP), 'nebuleuse', nebuleuse.toFixed(2), JSON.stringify(gN));
   expect(gN.gravity).toBeLessThan(gP.gravity);
   expect(pastelia).toBeGreaterThan(0.3);
-  expect(nebuleuse).toBeGreaterThan(pastelia * 1.2);
+  // The physics gives a ratio of 1.20 (v²/2g: 1.58 m against 1.32 m); frame steps move it a little on a slow machine.
+  expect(nebuleuse).toBeGreaterThan(pastelia * 1.1);
   await page.screenshot({ path: 'test-results/step2-nebuleuse.png' });
 
   const perf = await page.evaluate(
@@ -849,4 +856,67 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
   expect(Object.values(await page.evaluate(() => window.__buzz!.bag!())).reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
   await page.screenshot({ path: 'test-results/polish-gift.png' });
   expect(errors).toEqual([]);
+});
+
+test('guide and voice (D26): marker and arrow to the next step, pictures in the talk, lines read aloud, hand on a phone', async ({ page, browser }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  // A new game points at the first friend, and the narrator says so.
+  await page.waitForFunction(() => window.__buzz!.guide!().goal === 'npc:npc_bulbine:unknown' && window.__buzz!.guide!().marker);
+  await page.waitForFunction(() => window.__buzz!.voice!()?.npc === 'narrator' && window.__buzz!.events.includes('guide:npc:npc_bulbine:unknown'));
+  expect(await page.evaluate(() => window.__buzz!.guide!().hand)).toBe(false); // keyboard: no hand
+
+  // Talking: the friend speaks with her own voice, the wanted item is a picture, the guide steps aside.
+  const a = (await page.evaluate(() => window.__buzz!.alien!('npc_bulbine')))!;
+  await page.evaluate(({ x, z }) => {
+    window.__buzz!.teleport!(x + 0.9, z);
+    window.__buzz!.face!(x, z);
+  }, a);
+  await page.waitForFunction(() => window.__buzz!.target!() === 'npc:npc_bulbine');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.voice!()?.npc === 'npc_bulbine');
+  const narrator = 1.08;
+  expect((await page.evaluate(() => window.__buzz!.voice!()))!.pitch).not.toBe(narrator);
+  await expect(page.locator('.lw-dialogue .want img.missing')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__buzz!.guide!().marker)).toBe(false);
+  await page.keyboard.press('Escape');
+
+  // The quest is on: the guide shows the nearest dew; with it in the bag, back to the friend.
+  await page.waitForFunction(() => window.__buzz!.guide!().goal === 'pickup:item_space_dew');
+  await page.evaluate(() => window.__buzz!.give!('item_space_dew', 1));
+  await page.waitForFunction(() => window.__buzz!.guide!().goal === 'npc:npc_bulbine:ready');
+
+  // Reading aloud can be switched off in the settings.
+  await page.locator('.lw-gear').click();
+  const read = page.locator('.lw-settings .lw-switch').first();
+  await expect(read).toBeChecked();
+  await read.click();
+  await page.waitForFunction(() => window.__buzz!.events.includes('settings'));
+  await page.locator('.lw-settings header button').click();
+  const said = await page.evaluate(() => window.__buzz!.voice!()?.text);
+  await page.evaluate(({ x, z }) => {
+    window.__buzz!.teleport!(x + 0.9, z);
+    window.__buzz!.face!(x, z);
+  }, a);
+  await page.waitForFunction(() => window.__buzz!.target!() === 'npc:npc_bulbine');
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('.lw-dialogue .want img')).toHaveCount(1);
+  await expect(page.locator('.lw-dialogue .want img.missing')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__buzz!.voice!()?.text)).toBe(said);
+  expect(errors).toEqual([]);
+
+  // On a phone, a hand shows the joystick until the first steps.
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  const phone = await ctx.newPage();
+  await phone.goto('/');
+  await phone.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  await phone.touchscreen.tap(600, 200);
+  await phone.waitForFunction(() => window.__buzz!.guide!().hand);
+  await phone.waitForFunction(() => window.__buzz!.voice!()?.npc === 'narrator');
+  await ctx.close();
 });
