@@ -687,6 +687,8 @@ export const StoreProduct = z.strictObject({
 export const StoreCatalog = z
   .strictObject({
     revenueCat: z.strictObject({ offering: ProductId }),
+    /** Privacy policy page, opened behind the parental gate (required in-app by Apple and Google). */
+    links: z.strictObject({ privacy: z.url({ protocol: /^https$/ }) }),
     /** Free demo: what is playable without any purchase. Progress made there is kept. */
     demo: z.strictObject({ zones: z.array(BiomeId).min(1), npcs: z.array(Slug) }),
     products: z.array(StoreProduct).min(1),

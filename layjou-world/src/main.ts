@@ -23,7 +23,10 @@ import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
 import { AdaptiveResolution, resolveLevel } from './core/quality';
 import { HeldTool } from './game/player/heldTool';
 import { SpeechVoice } from './core/voice';
-import { registerServiceWorker } from './core/pwa';
+import { Capacitor } from '@capacitor/core';
+import { createEntitlements, MockPurchaseService } from './core/store';
+import type { MockBehavior } from './core/store/mockPurchases';
+import { ParentalGate, StorePanel } from './ui/storeUi';
 import { buildUnderwaterSound } from './core/underwaterSound';
 import { FishSchools, UnderwaterView } from './game/world/underwater';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
@@ -115,7 +118,12 @@ declare global {
       fishingSpeed?: (factor: number) => void;
       /** Dev aid for screenshots: [x, y, z, targetX, targetY, targetZ], or null for the follow camera. */
       freeCam?: (c: number[] | null) => void;
-      serviceWorker?: 'registered' | 'skipped' | 'failed';
+      store?: () => { kind: string; synced: boolean; active: string[]; pending: string[]; unlocked: Record<string, boolean> };
+      storeOpen?: (zone?: string) => void;
+      mockStore?: (behavior: string) => void;
+      approvePending?: () => Promise<void>;
+      refund?: (entitlement: string) => Promise<void>;
+      gateAnswer?: () => number | null;
       quality?: () => { setting: string; level: string; ratio: number };
       underwater?: () => { view: boolean; fish: number; species: string[]; sound: number };
       saveInfo?: { loaded: boolean; migratedFrom: number | null; fromBackup: boolean };
@@ -142,7 +150,6 @@ async function boot(): Promise<void> {
   const state: NonNullable<Window['__layjou']> = { ready: false, missing: [], dataIssues: 0, events: [] };
   window.__layjou = state;
   void initPlatform();
-  void registerServiceWorker().then((r) => (state.serviceWorker = r));
 
   const data = loadGameData();
   let settings: Settings = await loadSettings(defaultSettings(detectLang(), data.controls.hapticsDefault));
@@ -222,8 +229,35 @@ async function boot(): Promise<void> {
     : null;
   let puzzleState: SaveData['puzzles'] = saved ? structuredClone(saved.puzzles) : { solved: [], progress: {} };
   state.saveInfo = { loaded: loaded.ok, migratedFrom: loaded.ok ? loaded.migratedFrom : null, fromBackup: 'fromBackup' in loaded && !!loaded.fromBackup };
+  // ----- step 9 (v2): store, entitlements and content locks -----
+  const ent = createEntitlements(
+    data.store,
+    {
+      platform: Capacitor.getPlatform(),
+      forced: import.meta.env.VITE_STORE as string | undefined,
+      keys: { ios: import.meta.env.VITE_REVENUECAT_IOS_KEY as string | undefined, android: import.meta.env.VITE_REVENUECAT_ANDROID_KEY as string | undefined },
+    },
+    preferencesStore,
+    () => navigator.language || getLang(),
+  );
+  if (ent.service instanceof MockPurchaseService) {
+    // Test store controls: `?owned=full_game` (account already owning it), `?store=pending|cancel|fail|offline`.
+    const owned = params.get('owned');
+    if (owned) {
+      await ent.service.init();
+      await ent.service.grant(owned.split(',').filter(Boolean));
+    }
+    const behavior = params.get('store');
+    if (behavior) ent.service.behavior = behavior as MockBehavior;
+  }
+  // The store answers within a few seconds or the cached entitlements decide (offline start).
+  await Promise.race([ent.start(), new Promise((r) => setTimeout(r, 4000))]);
+  loader.zoneAllowed = (z) => ent.zoneUnlocked(z);
   const zoneParam = params.get('zone');
-  const zoneId = BiomeId.catch(BiomeId.parse(manifest.manifest.initialZone)).parse(zoneParam ?? saved?.zone ?? manifest.manifest.initialZone);
+  const wantedZone = BiomeId.catch(BiomeId.parse(manifest.manifest.initialZone)).parse(zoneParam ?? saved?.zone ?? manifest.manifest.initialZone);
+  // A refund or a fresh device without restore: the saved island is locked → back to the demo beach.
+  const zoneId = ent.zoneUnlocked(wantedZone) ? wantedZone : BiomeId.parse(data.store.demo.zones[0]);
+  const redirected = zoneId !== wantedZone;
   const zone = data.zones[zoneId];
   const zoneKey = `zone.${zone.id}`;
   bus.on('load:progress', (p) => hud.progress(zoneKey, p.loaded, p.total, p.bytesTotal ? p.bytesLoaded / p.bytesTotal : 1));
@@ -608,7 +642,14 @@ async function boot(): Promise<void> {
       if (solved) await restoreRide(id);
     }
   }
-  for (const [npc, rig] of placed.npcs) gameplay.addNpc(npc, data.npcs.find((n) => n.id === npc)?.name ?? npc, rig.root.position.x, rig.root.position.z);
+  for (const [npc, rig] of placed.npcs) {
+    // A friend sold with the full game stays away until it is owned (their islands are locked anyway).
+    if (!ent.unlocked('npcs', npc)) {
+      rig.root.setEnabled(false);
+      continue;
+    }
+    gameplay.addNpc(npc, data.npcs.find((n) => n.id === npc)?.name ?? npc, rig.root.position.x, rig.root.position.z);
+  }
   const bursts = new Bursts(scene);
   const loadTex = (id: string) => (manifest.has(id) ? loader.texture(id).catch(() => null) : Promise.resolve(null));
   bursts.add('pickup', await loadTex('texture.star'), data.palette.butter ?? '#ffe08a', 2);
@@ -770,6 +811,20 @@ async function boot(): Promise<void> {
   };
   albumUi.onClose = () => audio!.play(sfx.menuClose);
   const bite = new BiteIndicator(uiHost);
+  // ----- step 9 (v2): shop and parental gate -----
+  const gate = new ParentalGate(uiHost);
+  const openLink = (url: string) => void window.open(url, '_blank', 'noopener');
+  const shop = new StorePanel(uiHost, data.ui, manifest, input, ent, gate, openLink);
+  shop.onMessage = (text) => itemsHud.toast(text);
+  shop.onClose = () => audio!.play(sfx.menuClose);
+  const openShop = (lockedZone: string | null = null) => {
+    if (bag.isOpen || crafting.isOpen || panel.isOpen || dialogue.isOpen || wardrobe.isOpen || albumUi.isOpen) return;
+    travelUi.close();
+    if (shop.isOpen) return shop.close();
+    audio!.play(sfx.menuOpen);
+    shop.open(lockedZone ? BiomeId.parse(lockedZone) : null);
+  };
+  hud.storeButton.addEventListener('click', () => openShop());
   // ----- step 8: travel panel and park rides -----
   const travelUi = new TravelPanel(uiHost, data.ui, manifest, input);
   travelUi.onClose = () => audio!.play(sfx.menuClose);
@@ -779,6 +834,13 @@ async function boot(): Promise<void> {
   /** `at`: where the player appears (island frame); null = the island's usual spawn point. */
   const travel = async (to: string, at: { x: number; z: number; yaw: number } | null = null) => {
     if (travelling) return;
+    if (!ent.zoneUnlocked(to)) {
+      // Locked island: a soft word and the shop (behind the parental gate), never a dead end.
+      state.events.push(`locked:${to}`);
+      travelUi.close();
+      openShop(to);
+      return;
+    }
     travelling = true;
     audio!.play(travelRules.sound);
     travelUi.close();
@@ -1203,7 +1265,7 @@ async function boot(): Promise<void> {
         break;
       case 'travel':
         audio!.play(sfx.menuOpen);
-        travelUi.open(travelRules.order, zone.id);
+        travelUi.open(travelRules.order, zone.id, (z) => !ent.zoneUnlocked(z));
         break;
       case 'ride':
         openRide(o.ride);
@@ -1363,17 +1425,42 @@ async function boot(): Promise<void> {
     location.replace(location.pathname);
     return true;
   };
-  panel.onSaveAction = (action, text) => {
-    if (action === 'export') exportSave();
-    else if (action === 'import' && text !== undefined) void importSave(text);
-    else if (action === 'new') void newGame();
-  };
+  // Data settings (export, import, erase) are for grown-ups: behind the parental gate.
+  panel.onSaveAction = (action, text) =>
+    void gate.ask().then((ok) => {
+      if (!ok) return;
+      if (action === 'export') exportSave();
+      else if (action === 'import' && text !== undefined) void importSave(text);
+      else if (action === 'new') void newGame();
+    });
   state.snapshot = snapshot;
   state.save = () => saveNow('manual');
   state.exportSave = () => JSON.stringify(exportSave());
   state.importSave = importSave;
   state.newGame = newGame;
   if (saved && loaded.ok && (loaded.migratedFrom !== null || ('fromBackup' in loaded && loaded.fromBackup))) void saveNow('migrated');
+
+  // Back from the background (a purchase approved, a refund, a restore on another device): ask the store again.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void ent.refresh();
+  });
+  ent.onChange(() => state.events.push(`store:${ent.service.kind}`));
+  state.store = () => ({
+    kind: ent.service.kind,
+    synced: ent.synced,
+    active: ent.catalog.products.filter((p) => ent.ownsProduct(p)).map((p) => p.entitlement),
+    pending: [...ent.pending],
+    unlocked: Object.fromEntries(Object.keys(data.zones).map((z) => [z, ent.zoneUnlocked(z)])),
+  });
+  state.storeOpen = (z) => openShop(z ?? null);
+  if (ent.service instanceof MockPurchaseService) {
+    const mock = ent.service;
+    state.mockStore = (b) => void (mock.behavior = b as MockBehavior);
+    state.approvePending = () => mock.approvePending();
+    state.refund = (e) => mock.refund(e);
+    state.gateAnswer = () => gate.answerForTests();
+  }
+  if (redirected) hud.showHint('lock.redirect', 12000);
 
   state.ready = true;
   bus.emit('zone:ready', { zone: zone.id });
@@ -1392,6 +1479,7 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => audio?.setPaused(document.visibilityState === 'hidden'));
   state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))], sound: underwaterSound.level });
   let last = performance.now();
+  let lockedToastAt = -1e9;
   const frame = () => {
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
@@ -1417,6 +1505,7 @@ async function boot(): Promise<void> {
     applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
 
     const move = cameraRelative(orbit.yaw, frame.stickX, frame.stickY);
+    const beforeMove = { ...player.state.pos };
     const events = player.update(
       { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run: frame.run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive },
       env,
@@ -1424,7 +1513,18 @@ async function boot(): Promise<void> {
     );
     // Past the middle of a channel (bridge or swimming): the next island takes over.
     const crossed = crossedTo(player.state.pos, others, spacing);
-    if (crossed && !travelling) {
+    if (crossed && !travelling && !ent.zoneUnlocked(crossed.zone)) {
+      // Locked island ahead: the player gently stops in the middle of the bridge.
+      // Back to where it stood; if that was already past the line (a teleport), a step toward home.
+      const back = crossedTo(beforeMove, others, spacing) ? Math.hypot(beforeMove.x, beforeMove.z) || 1 : 0;
+      player.state.pos = back ? { ...beforeMove, x: beforeMove.x * (1 - 1.5 / back), z: beforeMove.z * (1 - 1.5 / back) } : { ...beforeMove };
+      player.state.vel = { x: 0, y: Math.min(0, player.state.vel.y), z: 0 };
+      if (performance.now() - lockedToastAt > 6000) {
+        lockedToastAt = performance.now();
+        itemsHud.toast(t('lock.zone', { zone: t(`zoneName.${crossed.zone}`) }));
+        state.events.push(`locked:${crossed.zone}`);
+      }
+    } else if (crossed && !travelling) {
       const arrive = arrivalPoint(player.state.pos, crossed, spacing, bridgeRules.inset);
       void travel(crossed.zone, { ...arrive, yaw: player.state.yaw });
     }

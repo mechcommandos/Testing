@@ -2,9 +2,16 @@
   "revenueCat": {
     "offering": "default"
   },
+  "links": {
+    "privacy": "https://layjou.com/privacy"
+  },
   "demo": {
-    "zones": ["beach"],
-    "npcs": ["melo"]
+    "zones": [
+      "beach"
+    ],
+    "npcs": [
+      "melo"
+    ]
   },
   "products": [
     {
@@ -28,8 +35,17 @@
         "en": "Unlocks the forest, the mountain and the park, with their friends Sivelle, Orlune, Nuvin and Pibou. Your progress is kept."
       },
       "unlocks": {
-        "zones": ["forest", "mountain", "park"],
-        "npcs": ["sivelle", "orlune", "nuvin", "pibou"]
+        "zones": [
+          "forest",
+          "mountain",
+          "park"
+        ],
+        "npcs": [
+          "sivelle",
+          "orlune",
+          "nuvin",
+          "pibou"
+        ]
       }
     }
   ]

@@ -1,9 +1,10 @@
 # Layjou World
 
-Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
+Jeu d'aventure cosy en 3D pour enfants (4 ans et plus), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (0.9.5)** : [`release/LayjouWorld-0.9.5-debug.apk`](release/LayjouWorld-0.9.5-debug.apk)
-- **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
+- **APK de test (0.10.0, boutique de test)** : [`release/LayjouWorld-0.10.0-debug.apk`](release/LayjouWorld-0.10.0-debug.apk)
+- **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
+- **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
 - **Plan technique (cahier v2)** : [`docs/PLAN.md`](docs/PLAN.md)
 - **Audit des assets (cahier v2)** : [`ASSETS_AUDIT.md`](ASSETS_AUDIT.md), premier audit dans [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
@@ -33,6 +34,28 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 0.10.0 : démo, boutique et contrôle parental
+
+- **Démo gratuite** : la plage et LayJou. La forêt, la montagne, le parc et leurs habitants font partie du **jeu complet** (achat unique, sans pub ni monnaie virtuelle).
+- **Boutique** (bouton cadeau en haut) :
+  - onglets Jeu complet / Packs / Cosmétiques ;
+  - prix localisé venant du store, jamais écrit en dur ;
+  - états « Possédé » et « En attente » ;
+  - « Restaurer mes achats » ;
+  - mention du droit de rétractation et lien de confidentialité.
+- **Contrôle parental** avant tout achat, toute restauration, le lien externe et l'export, l'import ou l'effacement de la sauvegarde. C'est une multiplication écrite en lettres (« Combien font sept fois huit ? »), avec 30 s d'attente après trois erreurs.
+- **Verrous doux** :
+  - cadenas sur la carte de voyage ;
+  - arrêt au milieu du pont avec un petit mot ;
+  - retour à la plage si une île n'est plus possédée (remboursement), sans toucher à la progression ;
+  - le chargeur refuse une île verrouillée.
+- **Achats** : RevenueCat (StoreKit et Play Billing), sans compte, sans diagnostics ni identifiant d'appareil. Le cache local est signé pour jouer hors ligne. Les achats en attente, les remboursements et la restauration sont gérés.
+- **L'APK de test utilise la boutique de test** (`VITE_STORE=mock`, bandeau rose « Boutique de test ») : on peut tout essayer sans payer.
+- **Le web n'est plus publié** : plus de service worker ni de déploiement sur layjou.com. Le build web sert au développement et aux tests.
+
+![Boutique](release/apercu-boutique.png)
+![Contrôle parental](release/apercu-controle-parental.png)
 
 ## 0.9.5 : la cabane de Layjou
 
@@ -155,9 +178,7 @@ Cette version réunit les changements de Codex (écran de lancement illustré, r
   - En mode Automatique, le niveau est choisi d'après l'appareil (mémoire, cœurs, écran tactile).
   - La **résolution est adaptative** : si le jeu passe sous 30 i/s pendant 3 s, la définition baisse par paliers de 0,25, jusqu'à 0,6 au minimum. Elle remonte après 12 s confortables.
 - **Arrière-plan** : quand l'app passe en arrière-plan, le son se coupe. Le rendu s'arrête déjà de lui-même. La partie est sauvegardée.
-- **PWA** : le site est installable sur l'écran d'accueil (manifeste, icônes, plein écran en paysage) et jouable hors ligne grâce au service worker.
-  - Le code et les données sont précachés.
-  - Les modèles, textures et sons sont gardés après le premier usage.
+- ~~PWA~~ : retirée en 0.10.0. Le jeu sort uniquement sur iOS et Android ; le build web ne sert qu'au développement et aux tests.
   - Le cache du code et celui des assets ont chacun leur version : une mise à jour du code ne fait pas retélécharger les 15 Mo d'assets.
 - **Icône et écrans de démarrage** générés pour le web, Android (icône adaptative turquoise) et iOS.
 - **Android release** signée par `android/keystore.properties`, que git ignore. `npm run android:release` produit l'AAB pour le Play Store et l'APK de release. La signature a été vérifiée avec `apksigner`.
@@ -180,7 +201,6 @@ npm test
 npm run build && npm run test:e2e
 ```
 
-Pour tester la PWA à la main : servir `dist/`, l'ouvrir sur un téléphone, faire « Ajouter à l'écran d'accueil », puis couper le réseau et relancer.
 
 ### Métriques
 

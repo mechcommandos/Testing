@@ -1,13 +1,16 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Boots the game. Encounter triggers (step 5) are skipped unless asked, so movement tests are not interrupted. */
-export async function boot(page: Page, opts: { encounters?: boolean } = {}): Promise<string[]> {
+/**
+ * Boots the game. Encounter triggers (step 5) are skipped unless asked, so movement tests are not interrupted.
+ * The test store account owns the full game unless `demo` is set (the store keeps it across reloads).
+ */
+export async function boot(page: Page, opts: { encounters?: boolean; demo?: boolean } = {}): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto('/');
+  await page.goto(opts.demo ? '/' : '/?owned=full_game');
   await page.waitForFunction(() => window.__layjou?.ready || window.__layjou?.error, null, { timeout: 80_000 });
   expect(await page.evaluate(() => window.__layjou?.error)).toBeUndefined();
   if (!opts.encounters) await page.evaluate(() => window.__layjou!.skipEncounters!());

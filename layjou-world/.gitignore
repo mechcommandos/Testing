@@ -18,3 +18,7 @@ android/keystore.properties
 *.keystore
 ios/App/App/public/
 ios/DerivedData/
+
+# Local environment (RevenueCat keys, test store)
+.env.local
+.env.*.local

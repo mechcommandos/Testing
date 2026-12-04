@@ -1,5 +1,5 @@
-# Layjou World (step 9): checks every push, builds the web app and the Android packages,
-# and deploys the web build to layjou.com on demand.
+# Layjou World: checks every push (types, unit and e2e tests on the dev web build) and builds the
+# Android packages. The game ships on iOS and Android only: the web build is never published.
 name: layjou-world
 
 on:
@@ -8,11 +8,6 @@ on:
   pull_request:
     paths: ['layjou-world/**']
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: 'Deploy the web build to layjou.com'
-        type: boolean
-        default: false
 
 defaults:
   run:
@@ -59,7 +54,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      # Store keys: public RevenueCat SDK keys from repository variables (never secret keys).
       - run: npm run build && npx cap sync android
+        env:
+          VITE_REVENUECAT_IOS_KEY: ${{ vars.REVENUECAT_IOS_KEY }}
+          VITE_REVENUECAT_ANDROID_KEY: ${{ vars.REVENUECAT_ANDROID_KEY }}
       # Release signing from repository secrets (base64 keystore); without them the release is unsigned.
       - name: Signing key
         env:
@@ -80,25 +79,3 @@ jobs:
             layjou-world/android/app/build/outputs/apk/release/*.apk
             layjou-world/android/app/build/outputs/bundle/release/*.aab
 
-  deploy:
-    needs: web
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: layjou-world-web
-          path: dist
-      # Upload over SSH. Secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH, DEPLOY_SSH_KEY.
-      - name: Upload to layjou.com
-        working-directory: .
-        env:
-          HOST: ${{ secrets.DEPLOY_HOST }}
-          USER: ${{ secrets.DEPLOY_USER }}
-          TARGET: ${{ secrets.DEPLOY_PATH }}
-          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-        run: |
-          install -m 600 /dev/null key && echo "$KEY" > key
-          rsync -az --delete -e "ssh -i key -o StrictHostKeyChecking=accept-new" dist/ "$USER@$HOST:$TARGET/"
-          rm key

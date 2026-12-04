@@ -1,42 +1,10 @@
 # Publication de Layjou World
 
-## Web (layjou.com, PWA)
+## Web : développement et tests seulement
 
-```bash
-npm run build
-```
+Le jeu sort uniquement sur iOS et Android. Le build web (`npm run dev`, `npm run build`) sert au développement, aux tests e2e et à Capacitor : il n'est publié nulle part, sans service worker ni hébergement public.
 
-Le dossier `dist/` contient le site complet, avec des chemins relatifs. On peut le copier tel quel à la racine ou dans un sous-dossier, par exemple `layjou.com/world/`.
-
-- `sw.js` : le service worker. Il précache le code et les données au premier lancement. Les modèles, textures et sons sont mis en cache la première fois qu'ils servent : chaque île visitée une fois se rejoue hors ligne.
-- `manifest.webmanifest` et `icons/` : installation sur l'écran d'accueil, en plein écran et en paysage.
-- `.htaccess` : règles de cache pour Apache. Sur nginx :
-
-```nginx
-location = /sw.js { add_header Cache-Control "no-cache"; }
-location = /index.html { add_header Cache-Control "no-cache"; }
-location ~* -[A-Za-z0-9_-]{8}\.js$ { add_header Cache-Control "public, max-age=31536000, immutable"; }
-types { application/manifest+json webmanifest; application/wasm wasm; model/gltf-binary glb; }
-```
-
-Le site doit être servi en HTTPS, sinon le service worker ne s'installe pas. Pour contourner un cache bloqué pendant un débogage, ouvrir la page avec `?nosw`.
-
-### Déploiement automatique
-
-Le workflow GitHub `layjou-world` vérifie chaque push (types, tests unitaires, build, e2e). Il produit l'APK, l'AAB et le build web.
-
-Pour déployer :
-1. Dans *Actions → layjou-world → Run workflow*, cocher **deploy**.
-2. Renseigner ces secrets du dépôt :
-
-| Secret | Contenu |
-| --- | --- |
-| `DEPLOY_HOST` | Serveur |
-| `DEPLOY_USER` | Utilisateur SSH |
-| `DEPLOY_PATH` | Dossier web |
-| `DEPLOY_SSH_KEY` | Clé privée SSH |
-
-L'envoi se fait avec `rsync` et un environnement GitHub `production`, ce qui permet d'exiger une approbation.
+La CI (workflow `layjou-world`) vérifie chaque push (types, tests unitaires, build, e2e) puis produit l'APK et l'AAB. Les clés publiques RevenueCat viennent des **variables** du dépôt `REVENUECAT_IOS_KEY` et `REVENUECAT_ANDROID_KEY` (voir `docs/STORE_SETUP.md`).
 
 ## Android (Google Play)
 

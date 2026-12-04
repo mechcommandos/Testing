@@ -9,6 +9,10 @@ const GEAR =
   '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><g fill="#fff">' +
   [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="19.5" y="3.5" width="9" height="11" rx="3.6" transform="rotate(${a} 24 24)"/>`).join('') +
   '<circle cx="24" cy="24" r="14.5"/></g><circle cx="24" cy="24" r="6" fill="currentColor"/><circle cx="21.5" cy="21.5" r="1.8" fill="#fff" opacity=".75"/></svg>';
+// The shop: a small gift box.
+const GIFT =
+  '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' +
+  '<rect x="8" y="19" width="32" height="21" rx="3"/><path d="M6 13.5h36v6H6zM24 13.5V40"/><path d="M24 13.5c-3-6-11-7-11-2.5 0 2.5 5 2.5 11 2.5zM24 13.5c3-6 11-7 11-2.5 0 2.5-5 2.5-11 2.5z"/></svg>';
 // The wardrobe: a coat hanger.
 const HANGER =
   '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">' +
@@ -34,6 +38,7 @@ const css = `
 .lw-round:active{transform:translateY(2px) scale(.96)}
 .lw-round:focus-visible{outline:3px solid #f268ac;outline-offset:3px}
 .lw-gear{color:#2b8e86;background:radial-gradient(circle at 32% 26%,#d8fbef 0,#7fdcc6 38%,#38ab9d 78%,#2b8e86);box-shadow:0 4px 0 #23766f,0 7px 14px rgba(18,60,97,.32)}
+.lw-gift{color:#d98a1c;background:radial-gradient(circle at 32% 26%,#fff6d6 0,#ffd76e 38%,#f5a93a 78%,#de8d22);box-shadow:0 4px 0 #b9701a,0 7px 14px rgba(18,60,97,.32)}
 .lw-hanger{color:#d4588f;background:radial-gradient(circle at 32% 26%,#ffe3ef 0,#f7a3c6 38%,#e66fa3 78%,#cf5b8f);box-shadow:0 4px 0 #ad4676,0 7px 14px rgba(18,60,97,.32)}
 .lw-debug{font:calc(12px*var(--lw-scale))/1.5 ui-monospace,monospace;color:#123c61;padding:0 6px}
 .lw-spacer{flex:1}
@@ -86,9 +91,11 @@ export class Hud {
     this.debug.hidden = true;
     this.wardrobeButton = el('button', 'lw-round lw-hanger');
     this.wardrobeButton.type = 'button';
+    this.storeButton = el('button', 'lw-round lw-gift');
+    this.storeButton.type = 'button';
     this.settingsButton = el('button', 'lw-round lw-gear');
     this.settingsButton.type = 'button';
-    top.append(this.zoneChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.wardrobeButton, this.settingsButton);
+    top.append(this.zoneChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.storeButton, this.wardrobeButton, this.settingsButton);
     top.hidden = true;
     this.top = top;
     this.hint = el('div', 'lw-hint');
@@ -105,6 +112,7 @@ export class Hud {
   private readonly hint: HTMLDivElement;
   readonly settingsButton: HTMLButtonElement;
   readonly wardrobeButton: HTMLButtonElement;
+  readonly storeButton: HTMLButtonElement;
   private zoneKey = '';
   private modeKey = '';
   private hintKey = '';
@@ -115,6 +123,9 @@ export class Hud {
     this.settingsButton.innerHTML = GEAR;
     this.settingsButton.title = t('button.settings');
     this.settingsButton.setAttribute('aria-label', t('button.settings'));
+    this.storeButton.innerHTML = GIFT;
+    this.storeButton.title = t('button.store');
+    this.storeButton.setAttribute('aria-label', t('button.store'));
     this.wardrobeButton.innerHTML = HANGER;
     this.wardrobeButton.title = t('button.wardrobe');
     this.wardrobeButton.setAttribute('aria-label', t('button.wardrobe'));
