@@ -87,3 +87,14 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Quête : apporter l'objet, puis faire les 3 gestes un par un dans le dialogue (choix + animation + voix). La récompense et les événements arrivent après le 3ᵉ geste. Les gestes s'enregistrent un par un : on peut s'interrompre et reprendre.
 - Événements : `repair`/`restore` dès que leurs quêtes sont terminées ; `plant` quand l'enfant plante l'étoile-graine dans le pot de la serre (`model.herb-pot-mint` de la cabine). La serre est le geste de la bible qui « fait apparaître un chemin sur la carte ».
 - Récompense vêtement (`wear_*`) : ajoutée à la liste `wardrobe` de la sauvegarde, distincte des accessoires de la boutique (Étape 10).
+
+## D18. Décoration de la cabine et garde-robe
+- Contexte : World a une décoration (`CabinLayout`, `FurnitureView`, `DecorUi`) et une garde-robe (`WardrobePanel`, `Accessories`). La pipeline Buzz fournit une seule cabine (le Nuage-Fusée), 6 tenues, 4 vêtements spatiaux et aucun habitat.
+- Options : (A) décorer seulement le vaisseau avec les meubles World, ou (B) inventer des habitats par planète. **Choix : A.** B demanderait des données et des IDs absents ; c'est la question M-13.
+- Catalogue : 22 meubles World choisis pour leur petite taille (`buzz-engine.json` > `decor.catalog`, tous vérifiés dans `furniture.json` par un test). Pas de lits ni de grandes tables : la cabine fait 4 × 4 m.
+- Postes fixes : les meubles de `cabins.json` restent en place (ils portent les interactions). `CabinLayout` reçoit des obstacles en option ; sans eux, World se comporte comme avant (testé).
+- Grille de 0,25 m, au lieu de 0,5 m dans World : la pièce est petite.
+- Entrée : la couchette, qui est le coin repos de la bible.
+- Caméra : vue plongeante fixe en décoration. En jeu, elle est limitée aux murs de la cabine.
+- Garde-robe : les tenues et vêtements sont gratuits, sauf le casque de pilote, récompense de Tournelle (D17). La teinte utilise l'attribut COLOR_0 des modèles, comme World. Les accessoires de la boutique viendront à l'Étape 10.
+- Démarrage : les manifestes des packs (JSON légers) sont indexés avant la création du jeu, pour que les icônes et vêtements des autres packs soient connus. Le coût est faible (0,7 s jusqu'à « prêt » en local).

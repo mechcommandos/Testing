@@ -159,4 +159,28 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Les gestes sont des choix dans le dialogue, avec une animation. Les vrais mini-gestes (puzzle de lumière de Cristallis…) viendront avec les puzzles à l'Étape 9.
 - Le vêtement gagné est enregistré, mais la garde-robe Buzz n'est pas encore affichée (Étape 7).
 
-**Prochaines tâches (Étape 7)** : décoration de la cabine et garde-robe.
+
+## Étape 7 : décoration du vaisseau et garde-robe (terminée ; habitats en attente, M-13)
+
+**Fait**
+- Décoration de la cabine (`decor.ts`) : la barre de décoration, la grille et la vue des meubles de World. On l'ouvre à la couchette (« E · Décorer »). Une sélection de 22 petits meubles World tient dans la cabine de 4 × 4 m. On peut poser, déplacer (toucher le sol ou les flèches), tourner, changer de couleur et ranger. Les postes fixes (console, établi, pot de la serre, cuisine, couchette) ne peuvent pas être recouverts : un meuble posé dessus va à la place libre la plus proche.
+- Vue plongeante de toute la pièce pendant la décoration. Hors décoration, la caméra reste à l'intérieur des murs : avant, elle passait derrière la paroi quand on reculait.
+- Garde-robe (`outfit.ts`, panneau et accessoires de World) : les 6 tenues de `wardrobe.json`, changées en direct, et les 4 vêtements spatiaux teintables (8 couleurs). Le casque de pilote reste verrouillé jusqu'à la quête de Tournelle.
+- Les meubles posés sont des obstacles pour le joueur.
+- Sauvegarde : disposition, tenue et vêtements portés (champs optionnels V1). La tenue sauvegardée est chargée dès le démarrage.
+- Les manifestes de tous les packs sont indexés au démarrage : de petits JSON, sans charger d'asset.
+
+**Testé**
+- typecheck, lint, **226/226** tests unitaires (+7 : catalogue, postes fixes, comportement de World inchangé, vêtements, verrou de quête, noms, sauvegarde), build, `npx cap sync`.
+- e2e « étape 7 » : décoration au toucher réel du sol, puis par les crochets de test (tourner, couleur, ranger), garde-robe (tenue et combinaison), rechargement. Captures : `test-results/step7-*.png`. **8/8** e2e.
+
+**Métriques**
+- Cabine avec 5 meubles et une autre tenue : 18 draw calls, 7 400 triangles, logique par image 0,34 ms.
+- Démarrage local jusqu'à « prêt » : 0,7 s (cache chaud).
+- Bundle de jeu : 515 ko (134 ko gzip), soit +28 ko pour la décoration et la garde-robe de World.
+
+**Limites connues**
+- Habitats des aliens : aucune donnée (M-13, question ouverte).
+- Ajustement visuel des vêtements spatiaux à relire (M-14) ; noms provisoires (M-15).
+
+**Prochaines tâches (Étape 8)** : Playora et le cadre des mini-jeux.
