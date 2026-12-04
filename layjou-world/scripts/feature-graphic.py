@@ -9,7 +9,9 @@ SUBTITLE = {'fr': 'Îles douces à explorer', 'en': 'Gentle islands to explore'}
 
 
 def build(lang):
-    shot = Image.open(os.path.join(ROOT, f'release/store/{lang}/play/1-plage.jpg')).convert('RGB')
+    # Shot without interface by the store screenshot run (play format).
+    # Mirrored: the characters go to the right half, the title to the left (no text in the shot).
+    shot = Image.open(os.path.join(ROOT, 'release/store/feature-source.jpg')).convert('RGB').transpose(Image.FLIP_LEFT_RIGHT)
     # Cover crop, keeping the cabin and the characters (right half of the shot).
     scale = W / shot.width
     img = shot.resize((W, round(shot.height * scale)), Image.LANCZOS)
@@ -22,14 +24,6 @@ def build(lang):
         a = int(235 * max(0.0, 1 - x / 560) ** 0.8)
         d.line([(x, 0), (x, H)], fill=(255, 248, 235, a))
     img = Image.alpha_composite(img.convert('RGBA'), band)
-    # Hide the HUD corners of the screenshot (zone title and buttons).
-    blur = img.filter(ImageFilter.GaussianBlur(14))
-    mask = Image.new('L', (W, H), 0)
-    md = ImageDraw.Draw(mask)
-    md.rectangle([W - 300, 0, W, 70], fill=255)
-    md.rectangle([W - 330, H - 190, W, H], fill=255)
-    md.rectangle([0, H - 80, W, H], fill=255)
-    img = Image.composite(blur, img, mask.filter(ImageFilter.GaussianBlur(10)))
     font_path = os.path.join(ROOT, 'node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff')
     title = ImageFont.truetype(font_path, 92)
     sub = ImageFont.truetype(font_path, 34)

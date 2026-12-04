@@ -37,6 +37,23 @@ test('store screenshots', async ({ page }, info) => {
   await settle(page);
   await out(page, p, '1-plage');
 
+  // Feature graphic source (Google Play, 1024×500): no interface, the characters on the right half.
+  if (p === 'play') {
+    await page.addStyleTag({ content: 'body *:not(canvas){visibility:hidden!important}' });
+    await page.evaluate(() => {
+      const q = window.__layjou!.player!();
+      const fx = Math.sin(q.yaw);
+      const fz = Math.cos(q.yaw);
+      // Off-centre framing (the player on one side); feature-graphic.py mirrors it so the title has room.
+      const tx = q.x + fz * 2.2;
+      const tz = q.z - fx * 2.2;
+      window.__layjou!.freeCam!([q.x + fx * 6 + fz * 2.2, q.y + 2.6, q.z + fz * 6 - fx * 2.2, tx, q.y + 1.1, tz]);
+    });
+    await settle(page, 3000);
+    await page.screenshot({ path: 'release/store/feature-source.jpg', type: 'jpeg', quality: 92 });
+    await page.evaluate(() => window.__layjou!.freeCam!(null));
+  }
+
   // 2. Talking with a friend in the forest.
   await open(page, '?zone=forest&hour=11&weather=clear&season=spring');
   const npc = (await page.evaluate(() => window.__layjou!.targets!())).find((t) => t.id === 'npc:sivelle')!;

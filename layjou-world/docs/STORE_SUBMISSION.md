@@ -110,7 +110,8 @@ Réponses : aucune violence, aucune peur, aucun contenu sexuel, aucun langage gr
 ### Fiche
 - Textes : `docs/store-listing.md`. Limites : titre 30, description courte 80, description complète 4000.
 - Captures téléphone 1920×1080 : `release/store/<langue>/play/`.
-- Il manque encore l'**icône 512×512** et l'**image de présentation 1024×500** (voir `MISSING_ASSETS.md`).
+- Icône 512×512 à bords pleins : `public/icons/icon-maskable-512.png`.
+- Image de présentation 1024×500 : `release/store/<langue>/feature-graphic-1024x500.png` (`python3 scripts/feature-graphic.py` après les captures).
 
 ## 4. Décisions à prendre (étape 10)
 
