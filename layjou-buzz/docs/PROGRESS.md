@@ -298,3 +298,25 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 **Prochaines tâches (Étape 11)** : optimisation, builds signés, TestFlight et test interne Play, conformité, soumission.
 
+## Étape 11 : préparation de la sortie (terminée dans le dépôt ; reste chez Hamza)
+
+**Fait**
+- Android : signature de release par `android/keystore.properties` (jamais commité), paysage, retrait d'AD_ID, version 0.1.0.
+- iOS : `Info.plist` de World (paysage, plein écran, chiffrement non soumis à déclaration, français et anglais, arm64) et `PrivacyInfo.xcprivacy` ajouté au projet Xcode.
+- `npm run release:check` vérifie les versions, le privacy manifest, l'absence de SDK de pub ou d'analytics, les permissions, les deux langues, l'absence de clé secrète RevenueCat et la longueur des textes des fiches. Il passe.
+- `npm run store:screenshots` produit 6 scènes Buzz dans les 4 formats exigés : Play 1920×1080, iPhone 2622×1206 et 2868×1320, iPad 2752×2064. Les fichiers vont dans `release/store/<langue>/`, ignoré par git.
+- Le workflow CI `layjou-buzz` lance lint, types, tests, build, e2e, APK et AAB, avec des variables et secrets préfixés `BUZZ_` (D23).
+- Réglages : le panneau de World est branché dans Buzz avec les options que Buzz applique (D23). L'affichage des performances est rempli pour les mesures sur appareil.
+- Docs : STORE_SETUP, STORE_SUBMISSION, DEPLOY, DEVICE_CHECKLIST et PRIVACY_CHECKLIST adaptés à Buzz, `store-listing.md` en brouillon, et le modèle de politique de confidentialité.
+
+**Testé**
+- typecheck, lint, **254/254** tests unitaires, build, `npx cap sync`, `release:check`.
+- **13/13** e2e : ajout de l'étape 11 (réglages gardés au rechargement, options absentes masquées).
+
+**Métriques**
+- Bundle : 623 ko (environ 166 ko gzip).
+- Planètes : 31 à 35 appels de rendu, 12 000 à 17 000 triangles, 0,2 à 0,7 ms de logique par image (rendu logiciel).
+- Le fps réel reste à mesurer sur téléphone (DEVICE_CHECKLIST).
+
+**Non faisable ici (comptes, certificats, matériel)** : build Android signé (pas de SDK Android dans le conteneur), archive iOS (Mac et Xcode), TestFlight, test interne Play, soumission.
+
