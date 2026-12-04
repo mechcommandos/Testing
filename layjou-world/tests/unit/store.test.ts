@@ -7,12 +7,24 @@ import { Manifest, StoreCatalog } from '../../src/data/schemas';
 const manifest = Manifest.parse(JSON.parse(readFileSync('public/assets/manifest.json', 'utf8')));
 const raw = () => JSON.parse(readFileSync('src/data/store.json', 'utf8')) as Record<string, unknown> & { products: Array<Record<string, unknown>> };
 const storeErrors = (data: ReturnType<typeof loadGameData>) => checkReferences(data, manifest).filter((i) => i.file === 'store.json');
+const pack = (id: string, unlocks: Record<string, string[]>) => ({
+  id,
+  kind: 'cosmetic_pack',
+  entitlement: id,
+  storeProductIds: { ios: `com.layjou.world.${id}`, android: `com.layjou.world.${id}` },
+  targetPrice: { amount: 1.99, currency: 'EUR' },
+  title: { fr: 'Pack', en: 'Pack' },
+  description: { fr: 'Pack', en: 'Pack' },
+  unlocks,
+});
 
-describe('store catalogue', () => {
-  it('has one full game, a beach demo, and covers every zone and friend of the base game', () => {
+describe('store catalogue (accessories only)', () => {
+  it('sells no game content: only accessory packs, all of them known', () => {
     const data = loadGameData();
-    expect(data.store.products.filter((p) => p.kind === 'full_game')).toHaveLength(1);
-    expect(data.store.demo.zones).toEqual(['beach']);
+    for (const p of data.store.products) {
+      expect(p.kind).toBe('cosmetic_pack');
+      expect(Object.keys(p.unlocks).every((k) => ['furniture', 'clothes', 'skins'].includes(k))).toBe(true);
+    }
     expect(storeErrors(data)).toEqual([]);
   });
 
@@ -20,20 +32,23 @@ describe('store catalogue', () => {
     for (const p of loadGameData().store.products) expect(Object.keys(p)).not.toContain('price');
   });
 
-  it('rejects a second full game and duplicate platform ids', () => {
+  it('rejects a full game, zones or friends for sale, empty packs and duplicate ids', () => {
     const c = raw();
-    c.products.push({ ...c.products[0]!, id: 'full_game_bis' });
+    c.products = [{ ...pack('a', { clothes: ['x'] }), kind: 'full_game' }];
+    expect(StoreCatalog.safeParse(c).success).toBe(false);
+    c.products = [pack('a', { zones: ['forest'] } as never)];
+    expect(StoreCatalog.safeParse(c).success).toBe(false);
+    c.products = [pack('a', {})];
+    expect(StoreCatalog.safeParse(c).error?.issues.map((i) => i.message)).toContain('a pack unlocks at least one accessory');
+    c.products = [pack('a', { clothes: ['x'] }), pack('a', { clothes: ['y'] })];
     const issues = StoreCatalog.safeParse(c).error?.issues.map((i) => i.message) ?? [];
-    expect(issues).toContain('exactly one full_game product is required');
+    expect(issues).toContain('duplicate product id');
     expect(issues).toContain('duplicate ios product id');
   });
 
-  it('reports content left out of both the demo and the full game, and unknown ids', () => {
+  it('reports unknown accessories', () => {
     const data = loadGameData();
-    const full = data.store.products[0]!;
-    full.unlocks = { ...full.unlocks, zones: ['forest', 'mountain'], npcs: [...(full.unlocks.npcs ?? []), 'nobody'] };
-    const messages = storeErrors(data).map((i) => i.message);
-    expect(messages).toContain('zone park is neither in the demo nor in the full game');
-    expect(messages).toContain('full_game: unknown npcs nobody');
+    data.store.products = [StoreCatalog.parse({ ...raw(), products: [pack('p', { furniture: ['nothing-here'] })] }).products[0]!];
+    expect(storeErrors(data).map((i) => i.message)).toContain('p: unknown furniture nothing-here');
   });
 });

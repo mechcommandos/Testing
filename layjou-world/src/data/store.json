@@ -5,46 +5,36 @@
   "links": {
     "privacy": "https://layjou.com/privacy"
   },
-  "demo": {
-    "zones": [
-      "beach"
-    ],
-    "npcs": [
-      "melo"
-    ]
-  },
   "products": [
     {
-      "id": "full_game",
-      "kind": "full_game",
-      "entitlement": "full_game",
+      "id": "pack_star",
+      "kind": "cosmetic_pack",
+      "entitlement": "pack_star",
       "storeProductIds": {
-        "ios": "com.layjou.world.full_game",
-        "android": "com.layjou.world.full_game"
+        "ios": "com.layjou.world.pack_star",
+        "android": "com.layjou.world.pack_star"
       },
       "targetPrice": {
-        "amount": 6.99,
+        "amount": 1.99,
         "currency": "EUR"
       },
       "title": {
-        "fr": "Jeu complet",
-        "en": "Full game"
+        "fr": "Collection Étoile",
+        "en": "Star collection"
       },
       "description": {
-        "fr": "Débloque la forêt, la montagne et le parc, et leurs habitants : Sivelle, Orlune, Nuvin et Pibou. Ta progression est conservée.",
-        "en": "Unlocks the forest, the mountain and the park, with their friends Sivelle, Orlune, Nuvin and Pibou. Your progress is kept."
+        "fr": "Six accessoires de fête à teindre : casquette, nœud, sac, tablier, écharpe et chaussons.",
+        "en": "Six party accessories to dye: cap, bow, bag, apron, scarf and slippers."
       },
+      "icon": "icon.bow-5",
       "unlocks": {
-        "zones": [
-          "forest",
-          "mountain",
-          "park"
-        ],
-        "npcs": [
-          "sivelle",
-          "orlune",
-          "nuvin",
-          "pibou"
+        "clothes": [
+          "cap-5",
+          "bow-5",
+          "bag-5",
+          "apron-5",
+          "scarf-5",
+          "slipper-5"
         ]
       }
     }

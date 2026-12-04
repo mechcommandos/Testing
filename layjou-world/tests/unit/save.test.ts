@@ -34,6 +34,7 @@ describe('save: parse and migrate', () => {
     expect(r.save.version).toBe(SAVE_VERSION);
     expect(r.save.puzzles).toEqual({ solved: [], progress: {} });
     expect(r.save.skin).toBeNull(); // v3: default outfit
+    expect(r.save.accessories).toEqual({ head: null, body: null, feet: null }); // v4: no accessory
     expect(r.save.inventory.slots[0]).toEqual({ item: 'shell', count: 2 });
     expect(r.save.layout?.items).toHaveLength(1);
   });

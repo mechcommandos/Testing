@@ -517,6 +517,8 @@ export const ToolSettings = z.strictObject({
 export type ToolSettings = z.infer<typeof ToolSettings>;
 export const Gameplay = z.strictObject({
   $comment: z.string().optional(),
+  /** Accessories (clothes.json): the dye colours offered in the wardrobe (multiply COLOR_0). */
+  wardrobe: z.strictObject({ dyes: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(2) }),
   inventory: z.strictObject({
     slots: z.number().int().positive(),
     stackSize: z.number().int().positive(),
@@ -657,16 +659,16 @@ export const ProductId = z.string().regex(/^[a-z0-9]+([_-][a-z0-9]+)*$/, 'expect
 /** Platform product id: lowercase letters, digits, dots and underscores (valid on both stores). */
 export const PlatformProductId = z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/, 'expected a reverse-DNS product id');
 export const LocalText = z.strictObject({ fr: z.string().min(1), en: z.string().min(1) });
-export const StoreProductKind = z.enum(['full_game', 'dlc', 'cosmetic_pack']);
-/** Content a purchase unlocks; every id is checked against the other data files (references.ts). */
-export const StoreUnlocks = z.strictObject({
-  zones: z.array(BiomeId).optional(),
-  npcs: z.array(Slug).optional(),
-  furniture: z.array(Slug).optional(),
-  clothes: z.array(Slug).optional(),
-  skins: z.array(Slug).optional(),
-  cabins: z.array(Slug).optional(),
-});
+/** The whole game is free: the shop only sells accessory packs (cosmetics, non-consumable). */
+export const StoreProductKind = z.enum(['cosmetic_pack']);
+/** Accessories a pack unlocks; every id is checked against the other data files (references.ts). */
+export const StoreUnlocks = z
+  .strictObject({
+    furniture: z.array(Slug).optional(),
+    clothes: z.array(Slug).optional(),
+    skins: z.array(Slug).optional(),
+  })
+  .refine((u) => Object.values(u).some((ids) => ids && ids.length), { message: 'a pack unlocks at least one accessory' });
 export const StoreProduct = z.strictObject({
   id: ProductId,
   kind: StoreProductKind,
@@ -689,12 +691,9 @@ export const StoreCatalog = z
     revenueCat: z.strictObject({ offering: ProductId }),
     /** Privacy policy page, opened behind the parental gate (required in-app by Apple and Google). */
     links: z.strictObject({ privacy: z.url({ protocol: /^https$/ }) }),
-    /** Free demo: what is playable without any purchase. Progress made there is kept. */
-    demo: z.strictObject({ zones: z.array(BiomeId).min(1), npcs: z.array(Slug) }),
-    products: z.array(StoreProduct).min(1),
+    products: z.array(StoreProduct),
   })
   .superRefine((c, ctx) => {
-    if (c.products.filter((p) => p.kind === 'full_game').length !== 1) ctx.addIssue({ code: 'custom', message: 'exactly one full_game product is required' });
     const ids = c.products.map((p) => p.id);
     if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: 'duplicate product id' });
     for (const os of ['ios', 'android'] as const) {

@@ -33,8 +33,7 @@ export class TravelPanel extends Modal {
     style();
   }
 
-  /** `locked`: islands of the full game the player does not own yet (padlock; a tap opens the shop). */
-  open(zones: readonly string[], current: string, locked: (zone: string) => boolean = () => false): void {
+  open(zones: readonly string[], current: string): void {
     this.panel.replaceChildren();
     this.header('travel.title');
     const grid = document.createElement('div');
@@ -45,11 +44,6 @@ export class TravelPanel extends Modal {
       b.className = 'lw-btn';
       b.dataset.zone = z;
       b.textContent = t(`zoneName.${z}`);
-      if (locked(z)) {
-        b.dataset.locked = 'true';
-        b.textContent = `🔒 ${t(`zoneName.${z}`)}`;
-        b.setAttribute('aria-label', t('lock.zone', { zone: t(`zoneName.${z}`) }));
-      }
       if (z === current) {
         b.disabled = true;
         b.setAttribute('aria-current', 'true');

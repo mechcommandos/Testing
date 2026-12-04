@@ -114,15 +114,11 @@ export class AssetLoader {
    * Loads the given ids (plus dependencies) with progress events. Unknown ids are reported, not thrown,
    * so a missing asset degrades to a placeholder instead of blocking the zone.
    */
-  /** Content lock (store): a zone the player does not own is never loaded, whatever asks for it. */
-  zoneAllowed: (zone: string) => boolean = () => true;
-
   async preload(
     zone: string,
     ids: Iterable<string>,
     options: { types?: readonly AssetType[]; asBytes?: ReadonlySet<string> } = {},
   ): Promise<Set<string>> {
-    if (!this.zoneAllowed(zone)) throw new Error(`zone ${zone} is locked`);
     const types = options.types ?? ['model', 'texture'];
     const asBytes = options.asBytes ?? new Set<string>();
     const known = [...ids].filter((id) => {

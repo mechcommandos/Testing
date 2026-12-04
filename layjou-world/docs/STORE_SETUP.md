@@ -6,15 +6,15 @@ Ces étapes se font une seule fois, dans les consoles. Aucune clé secrète n'en
 
 | Produit | iOS (App Store Connect) | Android (Play Console) | Entitlement RevenueCat |
 | --- | --- | --- | --- |
-| Jeu complet | `com.layjou.world.full_game` | `com.layjou.world.full_game` | `full_game` |
+| Collection Étoile (accessoires) | `com.layjou.world.pack_star` | `com.layjou.world.pack_star` | `pack_star` |
 
 Ils viennent de `src/data/store.json` (`storeProductIds`, `entitlement`). Pour en ajouter un, l'ajouter d'abord dans `store.json`, puis dans les consoles.
 
 ## 2. App Store Connect (iOS)
 
 1. Accords, taxes et banque : signer l'accord « Paid Apps ». Sans lui, aucun produit ne se charge.
-2. App → Monétisation → Achats intégrés : créer `com.layjou.world.full_game`, de type **Non-Consumable**.
-   - Prix : le palier le plus proche de 6,99 €. Apple convertit vers les autres pays.
+2. App → Monétisation → Achats intégrés : créer `com.layjou.world.pack_star`, de type **Non-Consumable**.
+   - Prix : le palier le plus proche de 1,99 €. Apple convertit vers les autres pays.
    - Nom et description en français et en anglais. Ajouter une capture de la boutique pour la revue.
 3. Catégorie **Kids**, tranche d'âge 5 ans et moins. Cette catégorie entraîne les règles 1.3 et 5.1.4 : contrôle parental avant achat et lien externe, pas de publicité, pas d'analytics tiers.
 4. Activer **Family Sharing** sur le produit si on le souhaite. RevenueCat le gère.
@@ -25,7 +25,7 @@ Ils viennent de `src/data/store.json` (`storeProductIds`, `entitlement`). Pour e
 
 1. Profil de paiement marchand actif.
 2. Téléverser au moins un AAB sur une piste de test (test interne ou fermé). Sinon, les produits ne peuvent pas être créés.
-3. Monétiser → Produits → Produits intégrés : créer `com.layjou.world.full_game`, en le rendant actif. Prix : 6,99 € ; la console propose les prix locaux.
+3. Monétiser → Produits → Produits intégrés : créer `com.layjou.world.pack_star`, en le rendant actif. Prix : 1,99 € ; la console propose les prix locaux.
 4. Règlement → Contenu de l'application :
    - public cible : moins de 5 ans et 6-8 ans, donc programme Familles ;
    - Data safety, voir `PRIVACY_CHECKLIST.md` ;
@@ -36,7 +36,7 @@ Ils viennent de `src/data/store.json` (`storeProductIds`, `entitlement`). Pour e
 ## 4. RevenueCat
 
 1. Créer un projet, puis deux apps : App Store (bundle `com.layjou.world`) et Play Store (package `com.layjou.world`).
-2. Entitlement `full_game` : y attacher les deux produits.
+2. Entitlement `pack_star` (un par pack) : y attacher les deux produits.
 3. Offering `default` (la valeur de `revenueCat.offering` dans `store.json`) avec un package qui contient le produit. Le jeu charge les produits par identifiant ; l'offering sert au tableau de bord.
 4. Clés : Project settings → API keys. Copier les deux clés **publiques** (`appl_…`, `goog_…`).
    - En local, dans `.env.local` (voir `.env.example`) : `VITE_REVENUECAT_IOS_KEY` et `VITE_REVENUECAT_ANDROID_KEY`.
@@ -48,7 +48,7 @@ Ils viennent de `src/data/store.json` (`storeProductIds`, `entitlement`). Pour e
 
 | Build | Commande | Boutique |
 | --- | --- | --- |
-| APK de test (démo, revue interne) | `VITE_STORE=mock npm run build && npx cap sync android && cd android && ./gradlew assembleDebug` | boutique de test, sans paiement réel |
+| APK de test (revue interne) | `VITE_STORE=mock npm run build && npx cap sync android && cd android && ./gradlew assembleDebug` | boutique de test, sans paiement réel |
 | AAB pour Play | `npm run build && npx cap sync android && cd android && ./gradlew bundleRelease`, avec les clés dans `.env.local` | RevenueCat |
 | iOS | `npm run build && npx cap sync ios`, puis Archive dans Xcode | RevenueCat |
 
@@ -56,11 +56,11 @@ Sans clé, une build de store affiche « La boutique n'est pas disponible sur ce
 
 ## 6. Recette avant soumission
 
-- [ ] Achat du jeu complet : la forêt, la montagne et le parc s'ouvrent, et les amis apparaissent.
-- [ ] Prix affiché dans la devise du compte de test (pas 6,99 € codé en dur).
+- [ ] Achat du pack : ses six accessoires se déverrouillent dans le vestiaire et se portent.
+- [ ] Prix affiché dans la devise du compte de test (pas 1,99 € codé en dur).
 - [ ] Annulation : rien ne change.
 - [ ] Ask to Buy (iOS) ou paiement différé (Android) : « En attente », puis déblocage après approbation.
 - [ ] Désinstaller, réinstaller, puis « Restaurer mes achats » : tout revient.
-- [ ] Remboursement de test (Play : commandes → rembourser) : l'île se reverrouille au lancement suivant et la sauvegarde reste intacte.
+- [ ] Remboursement de test (Play : commandes → rembourser) : les accessoires du pack se reverrouillent au lancement suivant et la sauvegarde reste intacte.
 - [ ] Mode avion après achat : le jeu reste débloqué.
 - [ ] Le contrôle parental apparaît avant chaque achat, chaque restauration, le lien de confidentialité et l'export, l'import ou l'effacement de la sauvegarde.

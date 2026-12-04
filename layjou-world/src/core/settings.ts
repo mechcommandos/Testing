@@ -28,12 +28,36 @@ export const SettingsV4 = SettingsV3.extend({
   version: z.literal(4),
   readDialogues: z.boolean(),
 });
-export type Settings = z.infer<typeof SettingsV4>;
+/** V5 (step 8b): ambience volume, frame-rate cap (30 saves battery and heat), colour vision aid. */
+export const ColorVision = z.enum(['off', 'protanopia', 'deuteranopia', 'tritanopia']);
+export const SettingsV5 = SettingsV4.extend({
+  version: z.literal(5),
+  ambienceVolume: z.number().min(0).max(1),
+  fpsCap: z.union([z.literal(30), z.literal(60)]),
+  colorVision: ColorVision,
+});
+export type Settings = z.infer<typeof SettingsV5>;
 
 export const SETTINGS_KEY = 'layjou.settings';
 
 export function defaultSettings(lang: 'fr' | 'en', haptics: boolean): Settings {
-  return { version: 4, lang, textScale: 1, invertY: false, lookSensitivity: 1, haptics, showDebug: false, keys: {}, musicVolume: 0.6, sfxVolume: 0.8, quality: 'auto', readDialogues: true };
+  return {
+    version: 5,
+    lang,
+    textScale: 1,
+    invertY: false,
+    lookSensitivity: 1,
+    haptics,
+    showDebug: false,
+    keys: {},
+    musicVolume: 0.6,
+    sfxVolume: 0.8,
+    quality: 'auto',
+    readDialogues: true,
+    ambienceVolume: 0.8,
+    fpsCap: 60,
+    colorVision: 'off',
+  };
 }
 
 /** Upgrades any stored shape to the current version; invalid data falls back to defaults. */
@@ -46,7 +70,9 @@ export function migrateSettings(raw: unknown, fallback: Settings): Settings {
   if (value.version === 2) value = { ...value, version: 3, quality: fallback.quality };
   // v3 -> v4: spoken dialogues on by default.
   if (value.version === 3) value = { ...value, version: 4, readDialogues: fallback.readDialogues };
-  const parsed = SettingsV4.safeParse({ ...fallback, ...value });
+  // v4 -> v5: ambience bus, frame cap and colour vision with their defaults.
+  if (value.version === 4) value = { ...value, version: 5, ambienceVolume: fallback.ambienceVolume, fpsCap: fallback.fpsCap, colorVision: fallback.colorVision };
+  const parsed = SettingsV5.safeParse({ ...fallback, ...value });
   return parsed.success ? parsed.data : fallback;
 }
 

@@ -100,3 +100,20 @@ export class AdaptiveResolution {
 }
 
 const round = (v: number) => Math.round(v * 100) / 100;
+
+/**
+ * Frame-rate cap: the frame to draw now, or to skip. `last` is when the previous frame was drawn.
+ * A small margin (2 ms) keeps 30 i/s steady on 60 Hz screens despite timer jitter.
+ */
+export function frameDue(now: number, last: number, cap: number): boolean {
+  return now - last >= 1000 / cap - 2;
+}
+
+/**
+ * With a 30 i/s cap the frame rate can no longer show headroom, so adaptive resolution only steps
+ * down when even 30 i/s cannot be held, and never steps up (neutral value inside the band).
+ */
+export function cappedFps(rendered: number, cap: number, rules: { targetFps: number; headroom: number }): number {
+  if (cap >= rules.targetFps + rules.headroom) return rendered;
+  return rendered >= cap - 2 ? rules.targetFps + 1 : rendered * (rules.targetFps / cap);
+}

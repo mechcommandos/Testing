@@ -42,14 +42,22 @@ export const SaveV3 = SaveV2.extend({
   version: z.literal(3),
   skin: z.string().nullable(),
 });
-export const SAVE_VERSION = 3;
-export type SaveData = z.infer<typeof SaveV3>;
+/** Accessories worn per slot: garment id and dye colour (#rrggbb). */
+export const WornAccessory = z.object({ id: z.string(), dye: z.string().regex(/^#[0-9a-f]{6}$/i) });
+/** V4 (0.11.0, accessories): what the player wears on the head, the body and the feet. */
+export const SaveV4 = SaveV3.extend({
+  version: z.literal(4),
+  accessories: z.object({ head: WornAccessory.nullable(), body: WornAccessory.nullable(), feet: WornAccessory.nullable() }),
+});
+export const SAVE_VERSION = 4;
+export type SaveData = z.infer<typeof SaveV4>;
 
 type Raw = Record<string, unknown> & { version?: unknown };
 /** MIGRATIONS[n] upgrades a version-n save to version n + 1. Never edit a published migration. */
 export const MIGRATIONS: Record<number, (s: Raw) => Raw> = {
   1: (s) => ({ ...s, version: 2, puzzles: { solved: [], progress: {} } }),
   2: (s) => ({ ...s, version: 3, skin: null }),
+  3: (s) => ({ ...s, version: 4, accessories: { head: null, body: null, feet: null } }),
 };
 
 export type LoadResult = { ok: true; save: SaveData; migratedFrom: number | null } | { ok: false; reason: 'empty' | 'json' | 'version' | 'invalid'; detail?: string };
@@ -70,19 +78,20 @@ export function parseSave(input: unknown): LoadResult {
   const from = s.version;
   if (typeof from !== 'number' || !Number.isInteger(from) || from < 1 || from > SAVE_VERSION) return { ok: false, reason: 'version', detail: String(from) };
   for (let v = from; v < SAVE_VERSION; v++) s = MIGRATIONS[v]!(s);
-  const parsed = SaveV3.safeParse(s);
+  const parsed = SaveV4.safeParse(s);
   if (!parsed.success) return { ok: false, reason: 'invalid', detail: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') };
   return { ok: true, save: parsed.data, migratedFrom: from === SAVE_VERSION ? null : from };
 }
 
 /** Drops references to ids the current data no longer has (removed items, quests, furniture…). */
-export function pruneSave(save: SaveData, known: { items: Set<string>; quests: Set<string>; furniture: Set<string>; zones: Set<string>; fallbackZone: string; skins?: Set<string> }): SaveData {
+export function pruneSave(save: SaveData, known: { items: Set<string>; quests: Set<string>; furniture: Set<string>; zones: Set<string>; fallbackZone: string; skins?: Set<string>; clothes?: Set<string> }): SaveData {
   const s: SaveData = structuredClone(save);
   s.inventory.slots = s.inventory.slots.map((slot) => (slot && known.items.has(slot.item) ? slot : null));
   if (s.inventory.equipped && !s.inventory.slots.some((slot) => slot?.item === s.inventory.equipped)) s.inventory.equipped = null;
   s.quests.active = s.quests.active.filter((q) => known.quests.has(q));
   s.quests.done = s.quests.done.filter((q) => known.quests.has(q));
   if (s.skin && known.skins && !known.skins.has(s.skin)) s.skin = null;
+  if (known.clothes) for (const slot of ['head', 'body', 'feet'] as const) if (s.accessories[slot] && !known.clothes.has(s.accessories[slot].id)) s.accessories[slot] = null;
   if (s.layout) s.layout.items = s.layout.items.filter((it) => known.furniture.has(it.furniture));
   if (!known.zones.has(s.zone)) {
     s.zone = known.fallbackZone;

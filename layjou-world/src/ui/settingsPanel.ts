@@ -119,7 +119,17 @@ export class SettingsPanel {
     quality.addEventListener('change', () => this.update({ quality: quality.value as Settings['quality'] }));
     row('settings.quality', quality);
 
-    const range = (key: 'textScale' | 'lookSensitivity' | 'musicVolume' | 'sfxVolume', min: number, max: number, step: number, labelKey: string) => {
+    // Step 8b: frame-rate cap (30 i/s: less heat, longer battery) and colour vision aid.
+    const fps = document.createElement('select');
+    for (const value of [60, 30] as const) fps.append(new Option(t(`fps.${value}`), String(value), false, value === s.fpsCap));
+    fps.addEventListener('change', () => this.update({ fpsCap: Number(fps.value) === 30 ? 30 : 60 }));
+    row('settings.fps', fps);
+    const vision = document.createElement('select');
+    for (const value of ['off', 'protanopia', 'deuteranopia', 'tritanopia'] as const) vision.append(new Option(t(`colorVision.${value}`), value, false, value === s.colorVision));
+    vision.addEventListener('change', () => this.update({ colorVision: vision.value as Settings['colorVision'] }));
+    row('settings.colorVision', vision);
+
+    const range = (key: 'textScale' | 'lookSensitivity' | 'musicVolume' | 'sfxVolume' | 'ambienceVolume', min: number, max: number, step: number, labelKey: string) => {
       const r = document.createElement('input');
       r.type = 'range';
       r.min = String(min);
@@ -133,6 +143,7 @@ export class SettingsPanel {
     range('lookSensitivity', 0.3, 2.5, 0.1, 'settings.sensitivity');
     range('musicVolume', 0, 1, 0.05, 'settings.music');
     range('sfxVolume', 0, 1, 0.05, 'settings.sfx');
+    range('ambienceVolume', 0, 1, 0.05, 'settings.ambience');
 
     const check = (key: 'invertY' | 'haptics' | 'showDebug' | 'readDialogues', labelKey: string) => {
       const c = document.createElement('input');

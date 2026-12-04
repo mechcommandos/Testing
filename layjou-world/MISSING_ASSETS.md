@@ -135,8 +135,9 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 Assets et données que le nouveau plan demande et que la pipeline ne fournit pas encore. Chaque manque aura un placeholder en jeu.
 
 **Boutique et achats (étape 9)**
-- [ ] `store.json` : brouillon écrit côté jeu (1 produit `full_game`, démo = plage + LayJou), avec les ids produits `com.layjou.world.full_game` sur les deux stores. À valider avant de créer les produits dans App Store Connect et la Play Console.
-- [ ] Visuels de la boutique : bannière « Jeu complet », vignettes de packs, icône cadenas, icône « possédé ». Provisoire : formes et SVG dessinés par le jeu.
+- [ ] `store.json` : le jeu est gratuit (0.11.0). Un seul pack d'accessoires, écrit côté jeu : `pack_star` (les six accessoires « -5 »), id `com.layjou.world.pack_star` sur les deux stores. À valider avant de créer les produits dans App Store Connect et la Play Console.
+- [ ] Visuels de la boutique : vignettes de packs, icône cadenas, icône « possédé ». Provisoire : l'icône d'un accessoire du pack et des emojis.
+- [ ] `clothes.json` : les `offset` ne correspondent pas aux tenues jouables (`skin-*`). L'écharpe se retrouve dans le corps, le nœud dans la tête, et les chaussons dépassent à peine des pieds. En 0.11.0, le jeu ajuste chaque famille d'accessoires d'après la taille réelle de la partie du corps (`fitOnSocket` dans `src/game/player/accessories.ts`). Des offsets par tenue, ou mesurés sur `skin-*`, permettraient de revenir aux données.
 - [ ] Sons : achat réussi, achat en attente, restauration. Provisoire : `audio.equip`, `audio.menu-focus`.
 - [ ] Contenu DLC (vêtements, mobilier, cabanes, saisons, biomes) : aucun pack défini. Le catalogue l'accepte dès qu'il existe (`kind: dlc` ou `cosmetic_pack`).
 

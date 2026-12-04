@@ -1,4 +1,4 @@
-import type { BiomeId, StoreCatalog, StoreProduct } from '../../data/schemas';
+import type { StoreCatalog, StoreProduct } from '../../data/schemas';
 import type { KeyValueStore } from '../save';
 import type { EntitlementSnapshot, PurchaseResult, PurchaseService, RestoreResult } from './purchases';
 
@@ -6,7 +6,7 @@ export const ENTITLEMENT_CACHE_KEY = 'layjou.entitlements';
 const CACHE_VERSION = 1;
 
 /** Content kinds a store product can unlock (store.json > products[].unlocks). */
-export type LockKind = 'zones' | 'npcs' | 'furniture' | 'clothes' | 'skins' | 'cabins';
+export type LockKind = 'furniture' | 'clothes' | 'skins';
 
 /**
  * Checksum of the cached entitlements. It only detects a damaged or hand-edited cache: a secret
@@ -45,7 +45,8 @@ export type StoreOs = 'ios' | 'android';
 /**
  * What the player owns, and therefore what is playable. Starts from the local cache (works
  * offline, survives a crash), then asks the store; any change the store reports (pending purchase
- * approved, refund, Family Sharing) is applied and cached. Demo content is always unlocked.
+ * approved, refund, Family Sharing) is applied and cached. The whole game is free: only the
+ * accessory packs of the shop are sold.
  */
 export class EntitlementService {
   private active = new Set<string>();
@@ -144,24 +145,9 @@ export class EntitlementService {
     return this.catalog.products.filter((p) => ((p.unlocks as Partial<Record<LockKind, string[]>>)[kind] ?? []).includes(id));
   }
 
-  /**
-   * Zones and friends are locked unless they are in the demo or owned. Other content (furniture,
-   * clothes…) is free unless a product sells it.
-   */
+  /** Accessories are free unless a pack of the shop sells them; then they need that pack. */
   unlocked(kind: LockKind, id: string): boolean {
-    if (kind === 'zones' && this.catalog.demo.zones.includes(id as BiomeId)) return true;
-    if (kind === 'npcs' && this.catalog.demo.npcs.includes(id)) return true;
     const sellers = this.productsFor(kind, id);
-    if (!sellers.length) return kind !== 'zones' && kind !== 'npcs';
-    return sellers.some((p) => this.owns(p.entitlement));
-  }
-
-  zoneUnlocked(zone: string): boolean {
-    return this.unlocked('zones', zone);
-  }
-
-  /** The full game product (store.json requires exactly one). */
-  get fullGame(): StoreProduct {
-    return this.catalog.products.find((p) => p.kind === 'full_game')!;
+    return !sellers.length || sellers.some((p) => this.owns(p.entitlement));
   }
 }

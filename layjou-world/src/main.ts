@@ -20,7 +20,7 @@ import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Ax
 import { buildDistantLandmarks, cabinOrigin } from './game/world/landmarks';
 import { buildBridge, createVertexToon } from './game/world/bridge';
 import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
-import { AdaptiveResolution, resolveLevel } from './core/quality';
+import { AdaptiveResolution, cappedFps, frameDue, resolveLevel } from './core/quality';
 import { HeldTool } from './game/player/heldTool';
 import { SpeechVoice } from './core/voice';
 import { Capacitor } from '@capacitor/core';
@@ -28,9 +28,11 @@ import { createEntitlements, MockPurchaseService } from './core/store';
 import type { MockBehavior } from './core/store/mockPurchases';
 import { ParentalGate, StorePanel } from './ui/storeUi';
 import { buildUnderwaterSound } from './core/underwaterSound';
+import { LazyLoop, SOUND_MIX, soundMix } from './core/soundMix';
 import { FishSchools, UnderwaterView } from './game/world/underwater';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { createEnvironment } from './game/world/environment';
+import { ColorVisionFilter } from './game/world/colorVision';
 import { WorldMaterials } from './game/world/materials';
 import { placeZone, toonForModel, zoneRequirements } from './game/world/zone';
 import { boxFor, circleFor } from './game/world/colliders';
@@ -58,6 +60,7 @@ import { Album } from './game/activities/album';
 import { bugsFor, dayPart, netTarget } from './game/activities/bugs';
 import { BugSwarm } from './game/world/bugsSwarm';
 import { CookingOverlay, AlbumPanel, BiteIndicator } from './ui/activitiesUi';
+import { Accessories, ACCESSORY_SLOTS, NO_ACCESSORIES, type Outfit } from './game/player/accessories';
 import { buildCabin, FurnitureView, instance, type BuiltCabin } from './game/home/cabin';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { CabinLayout, interiorOf } from './game/home/layout';
@@ -118,8 +121,12 @@ declare global {
       fishingSpeed?: (factor: number) => void;
       /** Dev aid for screenshots: [x, y, z, targetX, targetY, targetZ], or null for the follow camera. */
       freeCam?: (c: number[] | null) => void;
-      store?: () => { kind: string; synced: boolean; active: string[]; pending: string[]; unlocked: Record<string, boolean> };
-      storeOpen?: (zone?: string) => void;
+      store?: () => { kind: string; synced: boolean; active: string[]; pending: string[] };
+      storeOpen?: () => void;
+      music?: () => { day: { id: string; active: boolean; level: number | null } | null; night: { id: string; active: boolean; level: number | null } | null; buses: { music: number; sfx: number; ambience: number } };
+      colorVision?: () => string;
+      lifecycle?: () => { paused: boolean; pauses: number; loops: number; fps: number; cap: number };
+      accessories?: () => { outfit: Record<string, { id: string; dye: string } | null>; meshes: number };
       mockStore?: (behavior: string) => void;
       approvePending?: () => Promise<void>;
       refund?: (entitlement: string) => Promise<void>;
@@ -149,7 +156,9 @@ declare global {
 async function boot(): Promise<void> {
   const state: NonNullable<Window['__layjou']> = { ready: false, missing: [], dataIssues: 0, events: [] };
   window.__layjou = state;
-  void initPlatform();
+  /** Set once the world runs: pauses everything in the background, resumes on return. */
+  let onActive: (active: boolean) => void = () => undefined;
+  void initPlatform((active) => onActive(active));
 
   const data = loadGameData();
   let settings: Settings = await loadSettings(defaultSettings(detectLang(), data.controls.hapticsDefault));
@@ -158,9 +167,12 @@ async function boot(): Promise<void> {
     document.documentElement.lang = s.lang;
     document.documentElement.style.setProperty('--lw-scale', String(s.textScale));
     setHaptics(s.haptics);
-    audio?.setVolumes(s.musicVolume, s.sfxVolume);
+    audio?.setVolumes(s.musicVolume, s.sfxVolume, s.ambienceVolume);
     onQualitySetting(s);
+    onColorVision(s.colorVision);
   };
+  /** Set once the camera exists (step 8b colour aid). */
+  let onColorVision: (mode: Settings['colorVision']) => void = () => undefined;
   let onQualitySetting: (s: Settings) => void = () => undefined;
   let audio: AudioSystem | null = null;
   applySettings(settings);
@@ -168,7 +180,7 @@ async function boot(): Promise<void> {
   const base = document.baseURI;
   const manifest = await ManifestIndex.fetch(new URL('assets/manifest.json', base).href);
   audio = new AudioSystem(manifest);
-  audio.setVolumes(settings.musicVolume, settings.sfxVolume);
+  audio.setVolumes(settings.musicVolume, settings.sfxVolume, settings.ambienceVolume);
   const issues = checkReferences(data, manifest.manifest);
   state.dataIssues = issues.length;
   for (const issue of issues) console.warn(`[data] ${issue.severity} ${issue.file}: ${issue.message}`);
@@ -225,6 +237,7 @@ async function boot(): Promise<void> {
         zones: new Set(Object.keys(data.zones)),
         fallbackZone: manifest.manifest.initialZone,
         skins: new Set(data.skins.map((s) => s.id)),
+        clothes: new Set(data.clothes.map((c) => c.id)),
       })
     : null;
   let puzzleState: SaveData['puzzles'] = saved ? structuredClone(saved.puzzles) : { solved: [], progress: {} };
@@ -252,12 +265,8 @@ async function boot(): Promise<void> {
   }
   // The store answers within a few seconds or the cached entitlements decide (offline start).
   await Promise.race([ent.start(), new Promise((r) => setTimeout(r, 4000))]);
-  loader.zoneAllowed = (z) => ent.zoneUnlocked(z);
   const zoneParam = params.get('zone');
-  const wantedZone = BiomeId.catch(BiomeId.parse(manifest.manifest.initialZone)).parse(zoneParam ?? saved?.zone ?? manifest.manifest.initialZone);
-  // A refund or a fresh device without restore: the saved island is locked → back to the demo beach.
-  const zoneId = ent.zoneUnlocked(wantedZone) ? wantedZone : BiomeId.parse(data.store.demo.zones[0]);
-  const redirected = zoneId !== wantedZone;
+  const zoneId = BiomeId.catch(BiomeId.parse(manifest.manifest.initialZone)).parse(zoneParam ?? saved?.zone ?? manifest.manifest.initialZone);
   const zone = data.zones[zoneId];
   const zoneKey = `zone.${zone.id}`;
   bus.on('load:progress', (p) => hud.progress(zoneKey, p.loaded, p.total, p.bytesTotal ? p.bytesLoaded / p.bytesTotal : 1));
@@ -643,11 +652,6 @@ async function boot(): Promise<void> {
     }
   }
   for (const [npc, rig] of placed.npcs) {
-    // A friend sold with the full game stays away until it is owned (their islands are locked anyway).
-    if (!ent.unlocked('npcs', npc)) {
-      rig.root.setEnabled(false);
-      continue;
-    }
     gameplay.addNpc(npc, data.npcs.find((n) => n.id === npc)?.name ?? npc, rig.root.position.x, rig.root.position.z);
   }
   const bursts = new Bursts(scene);
@@ -659,9 +663,13 @@ async function boot(): Promise<void> {
   const uwRules = data.gameplay.underwater;
   const underwater = new UnderwaterView(scene, waterLevel, (spacing + zone.terrainMeters.width) * 2.4, { shallow: pal(uwRules.colors.shallow), bright: pal(uwRules.colors.bright) }, await loadTex('texture.bubble'));
   const fishSchools = new FishSchools(loader, materials, uwRules, data.fish, rng(data.engine.weather.seed + 303), ground, waterLevel);
-  if (zone.ambience) audio.loop(zone.ambience, 'sfx', 0.5);
-  if (manifest.has('audio.rain.ogg')) audio.loop('audio.rain.ogg', 'sfx', 0);
-  if (zone.music) audio.loop(zone.music, 'music', 1);
+  // Step 8b: three buses. Ambience (waves, wind, rain, crickets) has its own volume; day and
+  // night music cross-fade with the light; each track is decoded only while it can be heard.
+  if (zone.ambience) audio.loop(zone.ambience, 'ambience', SOUND_MIX.ambience);
+  const rainLoop = new LazyLoop(audio, 'audio.rain.ogg', 'ambience');
+  const nightLayer = new LazyLoop(audio, 'audio.crickets.ogg', 'ambience');
+  const dayMusic = zone.music ? new LazyLoop(audio, zone.music, 'music', 30) : null;
+  const nightMusic = zone.nightMusic && zone.nightMusic !== zone.music ? new LazyLoop(audio, zone.nightMusic, 'music', 30) : null;
   // Under water: procedural ambience, the zone ambience ducks and every sound is muffled.
   const uwSound = data.gameplay.underwater.sound;
   let underwaterNow = false;
@@ -709,6 +717,10 @@ async function boot(): Promise<void> {
     orbit.current = orbit.distance;
   }
   const camera = new TargetCamera('camera', new Vector3(0, 5, -5), scene);
+  const colorVision = new ColorVisionFilter(camera);
+  onColorVision = (mode) => colorVision.set(mode);
+  onColorVision(settings.colorVision);
+  state.colorVision = () => colorVision.mode;
   camera.minZ = 0.1;
   camera.maxZ = 400;
   camera.fov = 0.9;
@@ -752,8 +764,38 @@ async function boot(): Promise<void> {
   let heldWanted: string | null | undefined;
   bag.onEquip = equip;
   // Wardrobe: swap the outfit live (same pose, same animation, the tool stays in hand).
-  const wardrobe = new WardrobePanel(uiHost, data.ui, manifest, input, data.skins);
+  const wardrobe = new WardrobePanel(uiHost, data.ui, manifest, input, data.skins, data.clothes, data.gameplay.wardrobe.dyes);
   wardrobe.current = skinId;
+  // ----- step 8b: accessories (clothes.json), dyed, some sold in shop packs -----
+  const accessories = new Accessories(new Map(data.clothes.map((g) => [g.id, g])), (m) => loader.model(m), vertexToon);
+  /** Only what the player may wear: a refunded pack takes its accessories off (progress stays). */
+  const allowed = (o: Outfit): Outfit =>
+    Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, o[slot] && ent.unlocked('clothes', o[slot].id) ? o[slot] : null])) as Outfit;
+  let outfit: Outfit = allowed(saved?.accessories ?? NO_ACCESSORIES);
+  wardrobe.outfit = outfit;
+  wardrobe.available = (id) => ent.unlocked('clothes', id);
+  void accessories.attach(rig);
+  void accessories.apply(outfit);
+  wardrobe.onAccessories = (next) => {
+    audio!.play(sfx.equip);
+    outfit = allowed(next);
+    state.events.push('accessories');
+    void accessories.apply(outfit).then(() => saveNow('wardrobe'));
+  };
+  wardrobe.onLocked = () => {
+    wardrobe.close();
+    openShop();
+  };
+  ent.onChange(() => {
+    const kept = allowed(outfit);
+    if (JSON.stringify(kept) !== JSON.stringify(outfit)) {
+      outfit = kept;
+      wardrobe.outfit = kept;
+      void accessories.apply(kept);
+    }
+    if (wardrobe.isOpen) wardrobe.render();
+  });
+  state.accessories = () => ({ outfit: accessories.current, meshes: rig.root.getScene().meshes.filter((m) => m.name.includes('-worn-')).length });
   let wearing: Promise<void> = Promise.resolve();
   const wear = (id: string): Promise<void> =>
     (wearing = wearing
@@ -764,6 +806,7 @@ async function boot(): Promise<void> {
         const old = player.rig;
         player.setRig(next);
         held.attach(next);
+        await accessories.attach(next);
         old.dispose();
         skinId = id;
         playerModel = model;
@@ -816,13 +859,18 @@ async function boot(): Promise<void> {
   const openLink = (url: string) => void window.open(url, '_blank', 'noopener');
   const shop = new StorePanel(uiHost, data.ui, manifest, input, ent, gate, openLink);
   shop.onMessage = (text) => itemsHud.toast(text);
+  const garmentById = new Map(data.clothes.map((g) => [g.id, g]));
+  shop.contents = (p) =>
+    (p.unlocks.clothes ?? []).flatMap((id) => {
+      const g = garmentById.get(id);
+      return g ? [{ id, icon: manifest.get(g.icon).url, label: t(`item.${id}`) }] : [];
+    });
   shop.onClose = () => audio!.play(sfx.menuClose);
-  const openShop = (lockedZone: string | null = null) => {
+  const openShop = () => {
     if (bag.isOpen || crafting.isOpen || panel.isOpen || dialogue.isOpen || wardrobe.isOpen || albumUi.isOpen) return;
-    travelUi.close();
     if (shop.isOpen) return shop.close();
     audio!.play(sfx.menuOpen);
-    shop.open(lockedZone ? BiomeId.parse(lockedZone) : null);
+    shop.open();
   };
   hud.storeButton.addEventListener('click', () => openShop());
   // ----- step 8: travel panel and park rides -----
@@ -834,13 +882,6 @@ async function boot(): Promise<void> {
   /** `at`: where the player appears (island frame); null = the island's usual spawn point. */
   const travel = async (to: string, at: { x: number; z: number; yaw: number } | null = null) => {
     if (travelling) return;
-    if (!ent.zoneUnlocked(to)) {
-      // Locked island: a soft word and the shop (behind the parental gate), never a dead end.
-      state.events.push(`locked:${to}`);
-      travelUi.close();
-      openShop(to);
-      return;
-    }
     travelling = true;
     audio!.play(travelRules.sound);
     travelUi.close();
@@ -1265,7 +1306,7 @@ async function boot(): Promise<void> {
         break;
       case 'travel':
         audio!.play(sfx.menuOpen);
-        travelUi.open(travelRules.order, zone.id, (z) => !ent.zoneUnlocked(z));
+        travelUi.open(travelRules.order, zone.id);
         break;
       case 'ride':
         openRide(o.ride);
@@ -1369,6 +1410,7 @@ async function boot(): Promise<void> {
     layout: layout ? structuredClone(layout.state) : (saved?.layout ?? null),
     puzzles: structuredClone(puzzleState),
     skin: skinId,
+    accessories: structuredClone(outfit),
   });
   let saveTimer: number | null = null;
   let saving: Promise<boolean> = Promise.resolve(true);
@@ -1389,10 +1431,6 @@ async function boot(): Promise<void> {
   };
   for (const ev of saveRules.triggers) bus.on(ev, saveSoon);
   window.setInterval(() => void saveNow('timer'), saveRules.autosaveSeconds * 1000);
-  const onHide = () => {
-    if (document.visibilityState === 'hidden') void saveNow('hidden');
-  };
-  document.addEventListener('visibilitychange', onHide);
   window.addEventListener('pagehide', () => void saveNow('hidden'));
   /** Starts over: the save is erased (the previous one too), then the game reloads on the first zone. */
   const newGame = async () => {
@@ -1440,19 +1478,14 @@ async function boot(): Promise<void> {
   state.newGame = newGame;
   if (saved && loaded.ok && (loaded.migratedFrom !== null || ('fromBackup' in loaded && loaded.fromBackup))) void saveNow('migrated');
 
-  // Back from the background (a purchase approved, a refund, a restore on another device): ask the store again.
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void ent.refresh();
-  });
   ent.onChange(() => state.events.push(`store:${ent.service.kind}`));
   state.store = () => ({
     kind: ent.service.kind,
     synced: ent.synced,
     active: ent.catalog.products.filter((p) => ent.ownsProduct(p)).map((p) => p.entitlement),
     pending: [...ent.pending],
-    unlocked: Object.fromEntries(Object.keys(data.zones).map((z) => [z, ent.zoneUnlocked(z)])),
   });
-  state.storeOpen = (z) => openShop(z ?? null);
+  state.storeOpen = () => openShop();
   if (ent.service instanceof MockPurchaseService) {
     const mock = ent.service;
     state.mockStore = (b) => void (mock.behavior = b as MockBehavior);
@@ -1460,7 +1493,6 @@ async function boot(): Promise<void> {
     state.refund = (e) => mock.refund(e);
     state.gateAnswer = () => gate.answerForTests();
   }
-  if (redirected) hud.showHint('lock.redirect', 12000);
 
   state.ready = true;
   bus.emit('zone:ready', { zone: zone.id });
@@ -1475,11 +1507,13 @@ async function boot(): Promise<void> {
     fishSchools.maxSchools = p.fishSchools;
   };
   applyWorldQuality();
-  // In the background (app switched, screen locked): no sound; the render loop already sleeps.
-  document.addEventListener('visibilitychange', () => audio?.setPaused(document.visibilityState === 'hidden'));
+  state.music = () => ({
+    day: dayMusic ? { id: dayMusic.id, active: dayMusic.active, level: audio!.loopLevel(dayMusic.id) } : null,
+    night: nightMusic ? { id: nightMusic.id, active: nightMusic.active, level: audio!.loopLevel(nightMusic.id) } : null,
+    buses: audio!.busVolumes,
+  });
   state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))], sound: underwaterSound.level });
   let last = performance.now();
-  let lockedToastAt = -1e9;
   const frame = () => {
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
@@ -1487,12 +1521,16 @@ async function boot(): Promise<void> {
 
     // Auto quality: lower the resolution while the frame rate stays under target, raise it back later.
     if (settings.quality === 'auto') {
-      const r = adaptive.sample(engine.getFps(), dt);
+      const r = adaptive.sample(cappedFps(renderedFps, settings.fpsCap, qualityRules.adaptive), dt);
       if (r !== null) setRatio(r);
     }
     const frame = input.frame(dt);
     if (frame.menuPressed) {
-      if (dialogue.isOpen) dialogue.close();
+      if (gate.isOpen) {
+        // The parental gate answers Escape itself (cancel).
+      } else if (dialogue.isOpen) dialogue.close();
+      else if (shop.isOpen) shop.close();
+      else if (travelUi.isOpen) travelUi.close();
       else if (cookingUi.isOpen) cookingUi.close();
       else if (wardrobe.isOpen) wardrobe.close();
       else if (albumUi.isOpen) albumUi.close();
@@ -1505,7 +1543,6 @@ async function boot(): Promise<void> {
     applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
 
     const move = cameraRelative(orbit.yaw, frame.stickX, frame.stickY);
-    const beforeMove = { ...player.state.pos };
     const events = player.update(
       { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run: frame.run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive },
       env,
@@ -1513,18 +1550,7 @@ async function boot(): Promise<void> {
     );
     // Past the middle of a channel (bridge or swimming): the next island takes over.
     const crossed = crossedTo(player.state.pos, others, spacing);
-    if (crossed && !travelling && !ent.zoneUnlocked(crossed.zone)) {
-      // Locked island ahead: the player gently stops in the middle of the bridge.
-      // Back to where it stood; if that was already past the line (a teleport), a step toward home.
-      const back = crossedTo(beforeMove, others, spacing) ? Math.hypot(beforeMove.x, beforeMove.z) || 1 : 0;
-      player.state.pos = back ? { ...beforeMove, x: beforeMove.x * (1 - 1.5 / back), z: beforeMove.z * (1 - 1.5 / back) } : { ...beforeMove };
-      player.state.vel = { x: 0, y: Math.min(0, player.state.vel.y), z: 0 };
-      if (performance.now() - lockedToastAt > 6000) {
-        lockedToastAt = performance.now();
-        itemsHud.toast(t('lock.zone', { zone: t(`zoneName.${crossed.zone}`) }));
-        state.events.push(`locked:${crossed.zone}`);
-      }
-    } else if (crossed && !travelling) {
+    if (crossed && !travelling) {
       const arrive = arrivalPoint(player.state.pos, crossed, spacing, bridgeRules.inset);
       void travel(crossed.zone, { ...arrive, yaw: player.state.yaw });
     }
@@ -1651,14 +1677,18 @@ async function boot(): Promise<void> {
       underwaterNow = underwater.active;
       underwaterSound.setLevel(underwaterNow ? uwSound.level : 0, 0.6);
       audio!.setMuffle(underwaterNow ? uwSound.muffleHz : null);
-      if (zone.ambience) audio!.setLoopLevel(zone.ambience, underwaterNow ? uwSound.duckAmbience : 0.5);
+      if (zone.ambience) audio!.setLoopLevel(zone.ambience, underwaterNow ? uwSound.duckAmbience : SOUND_MIX.ambience);
     }
     fishSchools.update(dt, lighting.time, player.state.pos, pm === 'swim' || pm === 'dive');
     vegetation.update(camera.position.x, camera.position.z);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
     sky.update(weather.mix, camera.position);
     hud.setClock(clock.label, `weather.${weather.state}`);
-    audio!.setLoopLevel('audio.rain.ogg', weather.mix.rain * 0.8);
+    const mix = soundMix({ daylight: clock.daylight, underwater: underwaterNow, rain: weather.mix.rain });
+    rainLoop.update(mix.rain, dt, 1.5);
+    if (zone.ambience !== nightLayer.id) nightLayer.update(mix.night, dt);
+    dayMusic?.update(nightMusic ? mix.dayMusic : 1, dt);
+    nightMusic?.update(mix.nightMusic, dt);
     scene.render();
 
     hud.setMode(player.state.mode);
@@ -1671,7 +1701,14 @@ async function boot(): Promise<void> {
   // Safety net: a bug in one system must never freeze the whole game (the loop would stop for good).
   // The frame is still drawn, the fishing line is reset, and each distinct error is reported once.
   const reported = new Set<string>();
-  engine.runRenderLoop(() => {
+  // Frame-rate cap (settings: 30 i/s saves heat and battery) and the rate actually drawn.
+  let lastDrawn = 0;
+  let renderedFps = 60;
+  const loop = () => {
+    const now = performance.now();
+    if (!frameDue(now, lastDrawn, settings.fpsCap)) return;
+    if (lastDrawn) renderedFps += (Math.min(120, 1000 / Math.max(1, now - lastDrawn)) - renderedFps) * 0.1;
+    lastDrawn = now;
     try {
       frame();
     } catch (e) {
@@ -1683,7 +1720,30 @@ async function boot(): Promise<void> {
       if (line.active || line.phase !== 'idle') endLine('error');
       scene.render();
     }
-  });
+  };
+  // ----- step 8b: app lifecycle. In the background: save, no sound, no rendering at all
+  // (the GPU and the battery rest); back in front: resume, and ask the store again (a purchase
+  // approved meanwhile, a refund, a restore on another device).
+  let paused = false;
+  let pauses = 0;
+  onActive = (active) => {
+    if (active === !paused) return;
+    paused = !active;
+    audio?.setPaused(paused);
+    if (paused) {
+      pauses++;
+      void saveNow('hidden');
+      engine.stopRenderLoop(loop);
+    } else {
+      last = performance.now();
+      lastDrawn = 0;
+      engine.runRenderLoop(loop);
+      void ent.refresh();
+    }
+    state.events.push(paused ? 'app:pause' : 'app:resume');
+  };
+  state.lifecycle = () => ({ paused, pauses, loops: engine.activeRenderLoops.length, fps: Math.round(renderedFps), cap: settings.fpsCap });
+  engine.runRenderLoop(loop);
 }
 
 boot().catch((error: unknown) => {

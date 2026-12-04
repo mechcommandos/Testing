@@ -1,7 +1,10 @@
 import type { ManifestIndex } from './manifest';
 
+export type Bus = 'sfx' | 'music' | 'ambience';
+
 /**
- * Small Web Audio layer: one-shot effects, looping ambience and music, each with its own gain.
+ * Small Web Audio layer with three buses (music, effects, ambience), each with its own volume:
+ * one-shot effects, looping ambience and music.
  * Files come from the manifest (ogg where supported, aac otherwise). Decoding is lazy and cached;
  * nothing plays before the first user gesture (autoplay rules), loops start then.
  */
@@ -9,12 +12,13 @@ export class AudioSystem {
   private ctx: AudioContext | null = null;
   private sfxGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
+  private ambienceGain: GainNode | null = null;
   /** Master low-pass: wide open on land, closed under water (everything sounds muffled). */
   private filter: BiquadFilterNode | null = null;
   private readonly synths: Array<{ build: (ctx: AudioContext, out: GainNode) => void; gain: GainNode | null; level: number }> = [];
   private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
-  private readonly loops = new Map<string, { gain: GainNode; source: AudioBufferSourceNode | null; level: number; bus: 'sfx' | 'music' }>();
-  private volumes = { music: 0.6, sfx: 0.8 };
+  private readonly loops = new Map<string, { gain: GainNode; source: AudioBufferSourceNode | null; level: number; bus: Bus }>();
+  private volumes = { music: 0.6, sfx: 0.8, ambience: 0.8 };
   played: string[] = [];
 
   constructor(private readonly manifest: ManifestIndex) {
@@ -33,21 +37,39 @@ export class AudioSystem {
     this.ctx = new Ctor();
     this.sfxGain = this.ctx.createGain();
     this.musicGain = this.ctx.createGain();
+    this.ambienceGain = this.ctx.createGain();
     this.filter = this.ctx.createBiquadFilter();
     this.filter.type = 'lowpass';
     this.filter.frequency.value = 22000;
     this.filter.connect(this.ctx.destination);
     this.sfxGain.connect(this.filter);
     this.musicGain.connect(this.filter);
+    this.ambienceGain.connect(this.filter);
     for (const s of this.synths) this.buildSynth(s);
-    this.setVolumes(this.volumes.music, this.volumes.sfx);
+    this.setVolumes(this.volumes.music, this.volumes.sfx, this.volumes.ambience);
     return this.ctx;
   }
 
-  setVolumes(music: number, sfx: number): void {
-    this.volumes = { music, sfx };
-    if (this.musicGain) this.musicGain.gain.value = music;
-    if (this.sfxGain) this.sfxGain.gain.value = sfx;
+  /** Bus volumes (0–1); changes glide over a short time instead of clicking. */
+  setVolumes(music: number, sfx: number, ambience = this.volumes.ambience): void {
+    this.volumes = { music, sfx, ambience };
+    const set = (g: GainNode | null, v: number) => {
+      if (!g || !this.ctx) return;
+      g.gain.cancelScheduledValues(this.ctx.currentTime);
+      g.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+    };
+    set(this.musicGain, music);
+    set(this.sfxGain, sfx);
+    set(this.ambienceGain, ambience);
+  }
+
+  get busVolumes(): { music: number; sfx: number; ambience: number } {
+    return { ...this.volumes };
+  }
+
+  /** Target level of a declared loop (tests and debug), or null when it is not declared. */
+  loopLevel(id: string): number | null {
+    return this.loops.get(id)?.level ?? null;
   }
 
   private buffer(id: string): Promise<AudioBuffer | null> {
@@ -83,13 +105,13 @@ export class AudioSystem {
   }
 
   /** Declares a looping sound; `setLoopLevel` fades it in and out (0 = silent). */
-  loop(id: string, bus: 'sfx' | 'music', level = 1): void {
+  loop(id: string, bus: Bus, level = 1): void {
     if (this.loops.has(id) || !this.manifest.has(id)) return;
     const ctx = this.ensure();
     if (!ctx) return;
     const gain = ctx.createGain();
     gain.gain.value = level;
-    gain.connect(bus === 'music' ? this.musicGain! : this.sfxGain!);
+    gain.connect(bus === 'music' ? this.musicGain! : bus === 'ambience' ? this.ambienceGain! : this.sfxGain!);
     this.loops.set(id, { gain, source: null, level, bus });
     if (ctx.state === 'running') void this.startLoop(id);
   }
@@ -149,9 +171,9 @@ export class AudioSystem {
 
   setLoopLevel(id: string, level: number, seconds = 1.5): void {
     const loop = this.loops.get(id);
-    if (!loop || !this.ctx || Math.abs(loop.level - level) < 0.01) return;
+    if (!loop || Math.abs(loop.level - level) < 0.01) return;
     loop.level = level;
-    loop.gain.gain.setTargetAtTime(level, this.ctx.currentTime, seconds / 3);
+    if (this.ctx) loop.gain.gain.setTargetAtTime(level, this.ctx.currentTime, seconds / 3);
   }
 
   stopLoop(id: string): void {

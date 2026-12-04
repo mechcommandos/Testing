@@ -1,4 +1,4 @@
-import type { BiomeId, Interface, StoreProduct } from '../data/schemas';
+import type { Interface, StoreProduct } from '../data/schemas';
 import type { ManifestIndex } from '../core/manifest';
 import type { InputManager } from '../game/input/input';
 import type { EntitlementService, StoreOffer } from '../core/store';
@@ -9,19 +9,18 @@ import { Modal } from './itemsUi';
 const css = `
 .lw-store .lw-panel{max-width:min(94vw,640px)}
 .lw-store .lw-panel h2{font-family:Marcellus,Georgia,serif;font-weight:400}
-.lw-store-tabs{display:flex;gap:6px;margin:2px 0 10px}
-.lw-store-tabs button{flex:1;border:0;border-radius:999px;padding:8px 10px;background:#e4f7f5;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;cursor:pointer}
-.lw-store-tabs button[aria-selected=true]{background:#16c3c6;color:#fff}
 .lw-store-note{margin:6px 0;color:#123c61;font:600 calc(13px*var(--lw-scale))/1.35 system-ui,sans-serif}
 .lw-store-note.lw-soft{background:#fff3c4;border-radius:12px;padding:8px 10px}
 .lw-store-note.lw-test{background:#ffe3ef;border-radius:12px;padding:6px 10px;font-weight:800}
 .lw-offer{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:#fffdf6;border-radius:18px;padding:12px;margin:6px 0;box-shadow:0 2px 0 #f0e2c4}
-.lw-offer img,.lw-offer .lw-offer-art{grid-row:span 3;width:calc(72px*var(--lw-scale));height:calc(72px*var(--lw-scale));object-fit:contain;border-radius:14px;background:radial-gradient(circle at 35% 30%,#fff7d6,#ffd36e 70%,#f2a93b);display:grid;place-items:center;font-size:calc(34px*var(--lw-scale))}
+.lw-offer img,.lw-offer .lw-offer-art{grid-row:span 4;width:calc(72px*var(--lw-scale));height:calc(72px*var(--lw-scale));object-fit:contain;border-radius:14px;background:radial-gradient(circle at 35% 30%,#fff7d6,#ffd36e 70%,#f2a93b);display:grid;place-items:center;font-size:calc(34px*var(--lw-scale))}
 .lw-offer h3{margin:0;color:#123c61;font:400 calc(18px*var(--lw-scale)) Marcellus,Georgia,serif}
 .lw-offer p{margin:0;color:#3b5a75;font:500 calc(13px*var(--lw-scale))/1.35 system-ui,sans-serif}
 .lw-offer .lw-buy{justify-self:start;border:0;border-radius:999px;padding:9px 18px;background:#f268ac;color:#fff;font:800 calc(15px*var(--lw-scale)) system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #b94f78}
 .lw-offer .lw-buy[disabled]{background:#c9d6dd;box-shadow:none;cursor:default}
 .lw-offer .lw-buy.lw-owned{background:#5fc493;box-shadow:0 3px 0 #3c8f68}
+.lw-offer-items{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}
+.lw-offer-items img{width:calc(34px*var(--lw-scale));height:calc(34px*var(--lw-scale));object-fit:contain;background:#fff3dc;border-radius:10px}
 .lw-offer small{grid-column:2;color:#6b7d8c;font:500 calc(11px*var(--lw-scale))/1.3 system-ui,sans-serif}
 .lw-store-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .lw-store-foot button{border:0;border-radius:999px;padding:8px 14px;background:#e4f7f5;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif;cursor:pointer}
@@ -160,20 +159,17 @@ export class ParentalGate {
   }
 }
 
-type Tab = StoreProduct['kind'];
-const TABS: readonly Tab[] = ['full_game', 'dlc', 'cosmetic_pack'];
-
 /**
- * The shop: full game, packs and cosmetics. Prices are the store's localized ones; owned and
+ * The shop: accessory packs only (the whole game is free). Prices are the store's localized ones; owned and
  * pending products are shown as such; "Restore purchases" and the privacy link sit behind the gate.
  */
 export class StorePanel extends Modal {
+  /** Icons of what a pack contains (shown under its description). */
+  contents: (p: StoreProduct) => Array<{ id: string; icon: string; label: string }> = () => [];
   /** Short message for the HUD toast (purchase result). */
   onMessage: (text: string) => void = () => undefined;
-  private tab: Tab = 'full_game';
   private offers = new Map<string, StoreOffer>();
   private offersState: 'loading' | 'ready' | 'failed' = 'loading';
-  private lockedZone: BiomeId | null = null;
   private busy = false;
 
   constructor(
@@ -190,10 +186,7 @@ export class StorePanel extends Modal {
     ent.onChange(() => this.isOpen && this.render());
   }
 
-  /** Opens the shop; `zone`: the locked island the player tried to reach (soft message on top). */
-  open(zone: BiomeId | null = null, tab: Tab = 'full_game'): void {
-    this.lockedZone = zone;
-    this.tab = tab;
+  open(): void {
     this.render();
     this.show();
     void this.loadOffers();
@@ -223,29 +216,11 @@ export class StorePanel extends Modal {
     this.header('store.title');
     const kind = this.ent.service.kind;
     if (kind === 'mock') this.panel.append(this.note(t('store.test'), 'lw-test'));
-    if (this.lockedZone) this.panel.append(this.note(`${t('store.lockedZone', { zone: t(`zoneName.${this.lockedZone}`) })} ${t('store.keep')}`, 'lw-soft'));
-
-    const tabs = document.createElement('div');
-    tabs.className = 'lw-store-tabs';
-    tabs.setAttribute('role', 'tablist');
-    for (const tab of TABS) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.dataset.tab = tab;
-      b.setAttribute('aria-selected', String(tab === this.tab));
-      b.textContent = t(`store.tab.${tab}`);
-      b.addEventListener('click', () => {
-        this.tab = tab;
-        this.render();
-      });
-      tabs.append(b);
-    }
-    this.panel.append(tabs);
+    this.panel.append(this.note(t('store.intro')));
 
     const list = document.createElement('div');
-    list.setAttribute('role', 'tabpanel');
-    const products = this.ent.catalog.products.filter((p) => p.kind === this.tab);
+    list.className = 'lw-store-list';
+    const products = this.ent.catalog.products;
     if (!products.length) list.append(this.note(t('store.empty')));
     for (const p of products) list.append(this.card(p));
     if (kind === 'unavailable') list.append(this.note(t('store.unavailable'), 'lw-soft'));
@@ -282,7 +257,7 @@ export class StorePanel extends Modal {
       const art = document.createElement('div');
       art.className = 'lw-offer-art';
       art.setAttribute('aria-hidden', 'true');
-      art.textContent = p.kind === 'full_game' ? '🏝️' : '🎁';
+      art.textContent = '🎀';
       card.append(art);
     }
     const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
@@ -309,7 +284,20 @@ export class StorePanel extends Modal {
       buy.textContent = this.offersState === 'loading' ? t('store.priceLoading') : t('store.priceUnavailable');
       buy.disabled = true;
     }
-    card.append(h, d, buy);
+    const items = this.contents(p);
+    if (items.length) {
+      const strip = document.createElement('div');
+      strip.className = 'lw-offer-items';
+      for (const it of items) {
+        const img = document.createElement('img');
+        img.src = it.icon;
+        img.alt = it.label;
+        img.title = it.label;
+        img.dataset.item = it.id;
+        strip.append(img);
+      }
+      card.append(h, d, strip, buy);
+    } else card.append(h, d, buy);
     if (!this.ent.ownsProduct(p)) {
       const small = document.createElement('small');
       small.textContent = t('store.withdrawal');
@@ -324,7 +312,7 @@ export class StorePanel extends Modal {
     this.busy = true;
     try {
       const r = await this.ent.purchase(p);
-      if (r.status === 'purchased') this.onMessage(p.kind === 'full_game' ? t('store.thanks') : t('store.owned'));
+      if (r.status === 'purchased') this.onMessage(t('store.thanks'));
       else if (r.status === 'pending') this.onMessage(t('store.pendingToast'));
       else if (r.status === 'cancelled') this.onMessage(t('store.cancelled'));
       else this.onMessage(r.reason === 'network' ? t('store.failedNetwork') : r.reason === 'not-allowed' ? t('store.failedNotAllowed') : t('store.failed'));

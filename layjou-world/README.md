@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (4 ans et plus), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (0.10.0, boutique de test)** : [`release/LayjouWorld-0.10.0-debug.apk`](release/LayjouWorld-0.10.0-debug.apk)
+- **APK de test (0.11.0, boutique de test)** : [`release/LayjouWorld-0.11.0-debug.apk`](release/LayjouWorld-0.11.0-debug.apk)
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
 - **Plan technique (cahier v2)** : [`docs/PLAN.md`](docs/PLAN.md)
@@ -35,7 +35,29 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.11.0 : jeu gratuit, boutique d'accessoires, confort et accessibilité
+
+- **Tout le jeu est gratuit** : toutes les îles et tous les habitants sont ouverts. L'achat du jeu complet et tous les verrous d'île ont été retirés.
+- **Boutique d'accessoires uniquement** : un pack, « Collection Étoile » (`pack_star`, prix cible 1,99 €), avec six accessoires. La boutique reste derrière le contrôle parental, avec la restauration, Ask to Buy et les remboursements.
+- **Accessoires dans la garde-robe** (onglet Accessoires) :
+  - trois emplacements : tête, corps, pieds ;
+  - huit teintures ;
+  - les chaussons vont sur les deux pieds ;
+  - tout est sauvegardé (sauvegarde v4) ;
+  - un accessoire du pack porte un cadenas et ouvre la boutique.
+- **Cycle de vie** : en arrière-plan, le jeu sauvegarde, met le rendu et le son en pause, puis reprend au retour.
+- **Plafond à 30 images/s** (réglage) pour économiser la batterie.
+- **Aide aux couleurs** : protanopie, deutéranopie, tritanopie (filtre plein écran, sans coût quand il est coupé).
+- **Bus « ambiance »** avec son propre volume. La musique de nuit arrive en fondu au crépuscule et n'est décodée qu'à ce moment-là. Le chant des grillons monte la nuit et la pluie suit la météo.
+- **Échap** ferme aussi la boutique et la carte de voyage.
+
+![Boutique d'accessoires](release/apercu-boutique.png)
+![Accessoires](release/apercu-accessoires.png)
+![Aide aux couleurs](release/apercu-aide-couleurs.png)
+
 ## 0.10.0 : démo, boutique et contrôle parental
+
+> Remplacé en 0.11.0 : la démo, le jeu complet et les verrous d'île ont été retirés.
 
 - **Démo gratuite** : la plage et LayJou. La forêt, la montagne, le parc et leurs habitants font partie du **jeu complet** (achat unique, sans pub ni monnaie virtuelle).
 - **Boutique** (bouton cadeau en haut) :

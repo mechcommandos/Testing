@@ -127,7 +127,7 @@ test.describe('step 4: interactions, inventory, tools, crafting', () => {
   test('forest vegetable plot: the prompt names its crop and the shovel digs it up', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?zone=forest&owned=full_game');
+    await page.goto('/?zone=forest');
     await page.waitForFunction(() => window.__layjou?.ready, null, { timeout: 80_000 });
     const gardens = await page.evaluate(() => window.__layjou!.gardens!());
     expect(gardens.length).toBeGreaterThanOrEqual(5);

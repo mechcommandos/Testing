@@ -46,7 +46,7 @@ test.describe('step 8: save, travel, park puzzle', () => {
     await page.reload();
     await ready(page);
     expect(await page.evaluate(() => window.__layjou!.saveInfo)).toMatchObject({ loaded: true, migratedFrom: 1 });
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('CapacitorStorage.layjou.save') ?? '{}').version)).toBe(3);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('CapacitorStorage.layjou.save') ?? '{}').version)).toBe(4);
 
     // A broken import is refused without touching the save.
     expect(await page.evaluate(() => window.__layjou!.importSave!('{"version": 2, "nope": true}'))).toBe(false);

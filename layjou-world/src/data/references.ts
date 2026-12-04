@@ -65,23 +65,15 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     if (!quests.has(e.quest)) err('events.json', `${e.id}: unknown quest ${e.quest}`);
     if (!dlgFr.has(e.dialogue)) err('events.json', `${e.id}: unknown dialogue ${e.dialogue}`);
   }
-  // Store catalogue: every unlocked id exists, and demo + full game cover the whole base game.
+  // Store catalogue (accessory packs only): every unlocked id exists.
   const known: Record<string, Set<string>> = {
-    npcs,
     furniture: new Set(data.furniture.map((f) => f.id)),
     clothes: new Set(data.clothes.map((c) => c.id)),
     skins: new Set(data.skins.map((s) => s.id)),
-    cabins: new Set(data.cabins.map((c) => c.id)),
   };
-  for (const id of data.store.demo.npcs) if (!npcs.has(id)) err('store.json', `demo: unknown npc ${id}`);
   for (const p of data.store.products)
     for (const [kind, set] of Object.entries(known))
       for (const id of (p.unlocks as Record<string, string[] | undefined>)[kind] ?? []) if (!set.has(id)) err('store.json', `${p.id}: unknown ${kind} ${id}`);
-  const full = data.store.products.find((p) => p.kind === 'full_game');
-  const zonesCovered = new Set([...data.store.demo.zones, ...(full?.unlocks.zones ?? [])]);
-  for (const z of Object.keys(data.zones)) if (!zonesCovered.has(z as never)) err('store.json', `zone ${z} is neither in the demo nor in the full game`);
-  const npcsCovered = new Set([...data.store.demo.npcs, ...(full?.unlocks.npcs ?? [])]);
-  for (const n of npcs) if (!npcsCovered.has(n)) err('store.json', `npc ${n} is neither in the demo nor in the full game`);
   for (const id of dlgFr) if (!dlgEn.has(id)) err('dialogues/en.json', `missing translation ${id}`);
   for (const id of dlgEn) if (!dlgFr.has(id)) err('dialogues/fr.json', `missing translation ${id}`);
   for (const lang of ['fr', 'en'] as const)

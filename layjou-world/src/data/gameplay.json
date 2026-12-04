@@ -1,5 +1,8 @@
 {
   "$comment": "Dev-authored, provisional: the pipeline provides no inventory, tool or station data yet (see MISSING_ASSETS.md, step 4).",
+  "wardrobe": {
+    "dyes": ["#ffffff", "#f7a3c6", "#ffd36e", "#8fe3dd", "#b5a3f2", "#9bd77f", "#ff9a7a", "#7fb5ff"]
+  },
   "inventory": {
     "slots": 24,
     "stackSize": 30,

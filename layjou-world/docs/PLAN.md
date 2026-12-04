@@ -26,6 +26,11 @@ Point de départ : la version 0.9.5. Les étapes 1 à 8 de l'ancien plan sont fa
 
 ## 2. Étapes proposées
 
+> **État (0.11.0)** :
+> - L'étape 9 est faite (0.10.0). Elle a été révisée en 0.11.0 : **le jeu est entièrement gratuit**, et la boutique ne vend que des packs d'accessoires. Il n'y a plus ni démo ni jeu complet payant.
+> - L'étape 8b est faite en partie : cycle de vie de l'app, plafond de 30 i/s, aide aux couleurs, bus d'ambiance avec fondu jour et nuit, accessoires teintables.
+> - Reste à faire dans l'étape 8b : routines des PNJ, visiteurs de cabane, saisons.
+
 - **Étape 9 : boutique et achats** (prochaine, après ton « go »)
   - `src/core/store/` : `PurchaseService` (interface), `NativePurchaseService` (RevenueCat), `MockPurchaseService` (dev et tests), `EntitlementService` (droits, cache local, resynchro au démarrage).
   - Verrous : le loader refuse le préchargement d'une zone verrouillée ; le panneau de voyage et les ponts affichent un cadenas et un message doux. La progression de la démo est gardée.
