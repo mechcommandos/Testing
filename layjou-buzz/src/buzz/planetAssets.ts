@@ -59,6 +59,17 @@ export function planetAssets(data: BuzzData, planetId: string): PlanetAssets {
       models.add(ride.restored);
     }
   }
+  // Playora: the six attractions (dormant and restored) of the inauguration puzzle (D20).
+  const puzzle = data.puzzles.find((p) => p.id === zone.puzzle);
+  if (puzzle && 'items' in puzzle) {
+    for (const id of puzzle.items) {
+      const ride = data.rides.find((r) => r.id === id);
+      if (ride && 'manager' in ride) {
+        models.add(ride.dormant);
+        models.add(ride.restored);
+      }
+    }
+  }
   const bytes = [zone.heightmap];
   const ids = [...models, ...textures, ...bytes, ...audio];
   return { planet: planetId, zone: zone.id, ids: [...new Set(ids)], models: [...models], textures: [...textures], audio: [...audio], bytes, packs: [...new Set([...data.universe.initialPacks, ...entry.packs])] };
