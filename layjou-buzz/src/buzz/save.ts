@@ -16,6 +16,15 @@ export const BuzzSaveV1 = z.strictObject({
   visited: z.array(z.string()),
   /** In-game day and hour (optional: absent in the first saves of V1). */
   clock: z.strictObject({ day: z.number().int().positive(), hour: z.number().min(0).max(24) }).optional(),
+  /** Step 5 (optional for earlier V1 saves): bag, picked-up props (key -> game hour taken), species album. */
+  inventory: z
+    .strictObject({
+      slots: z.array(z.strictObject({ item: z.string(), count: z.number().int().positive() }).nullable()),
+      equipped: z.string().nullable(),
+    })
+    .optional(),
+  taken: z.record(z.string(), z.number()).optional(),
+  album: z.record(z.string(), z.strictObject({ count: z.number().int().positive(), firstDay: z.number().int().positive() })).optional(),
 });
 export type BuzzSave = z.infer<typeof BuzzSaveV1>;
 export const BUZZ_SAVE_VERSION = 1;

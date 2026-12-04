@@ -25,5 +25,6 @@
   },
   "ship": {"gravity": 1.0, "edgeMargin": 0.35, "cameraRadius": 2.6, "cameraMaxRadius": 3.2},
   "camera": {"radius": 4.2, "minRadius": 2.2, "maxRadius": 7.5},
-  "jetpack": {"lift": 9.0, "fuelSeconds": 1.2, "rechargePerSecond": 0.8}
+  "jetpack": {"lift": 9.0, "fuelSeconds": 1.2, "rechargePerSecond": 0.8},
+  "pickups": {"respawnHours": 6}
 }

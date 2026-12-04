@@ -470,6 +470,8 @@ export const BuzzEngine = z
   ship: z.strictObject({ gravity: z.number().positive(), edgeMargin: z.number().nonnegative(), cameraRadius: z.number().positive(), cameraMaxRadius: z.number().positive() }),
   camera: z.strictObject({ radius: z.number().positive(), minRadius: z.number().positive(), maxRadius: z.number().positive() }),
   jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
+  /** Planet props that give an item come back after this many in-game hours (D16). */
+  pickups: z.strictObject({ respawnHours: z.number().positive() }),
 })
   .superRefine((e, ctx) => {
     for (const [planet, p] of Object.entries(e.planets)) {
