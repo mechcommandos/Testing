@@ -96,3 +96,78 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
   console.log('frame', perf.avgMs.toFixed(1), 'ms', JSON.stringify(await page.evaluate(() => window.__buzz!.stats!())));
   expect(errors).toEqual([]);
 });
+
+test('step 3: board the ship, star map with locks, hyperspace trip that preloads and releases, saved on reload', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  expect(await page.evaluate(() => window.__buzz?.placeholders)).toEqual([]);
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  const hull = (await page.evaluate(() => window.__buzz!.hull!()))!;
+  expect(hull.model).toBe('dormant');
+  // Walk up to the hull (teleport next to it), the interact prompt appears, E boards.
+  await page.evaluate(({ x, z }) => window.__buzz!.teleport!(x * 0.45, z * 0.45), hull);
+  await page.waitForFunction(() => window.__buzz!.focus!() === 'prompt.board');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.place!() === 'ship');
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'test-results/step3-cabin.png' });
+
+  const consolePos = (await page.evaluate(() => window.__buzz!.console!()))!;
+  await page.evaluate(({ x, z }) => window.__buzz!.teleport!(x, z - 1), consolePos);
+  await page.waitForFunction(() => window.__buzz!.focus!() === 'prompt.starmap');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.starmap!().length === 6);
+  const locked = await page.evaluate(() => window.__buzz!.starmap!());
+  expect(locked.filter((p) => p.status === 'open').map((p) => p.planet)).toEqual(['planet_pastelia']);
+  // aria-disabled: Playwright sees it as disabled, a child can still tap it and gets the hint.
+  await page.locator('.lb-starmap .planet[data-planet=planet_cristallis]').click({ force: true });
+  await expect(page.locator('.lb-starmap .note')).toHaveText(/asleep|dort/);
+  expect(await page.evaluate(() => window.__buzz!.place!())).toBe('ship');
+  await page.screenshot({ path: 'test-results/step3-starmap-locked.png' });
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => window.__buzz!.grant!('event_space_first_seed'));
+  expect((await page.evaluate(() => window.__buzz!.hull!()))!.model).toBe('restored');
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.starmap!().find((p) => p.planet === 'planet_cristallis')?.status === 'open');
+  const before = await page.evaluate(() => ({ cache: window.__buzz!.stats!().cacheEntries, mem: window.__buzz!.memory!() }));
+  const t0 = Date.now();
+  await page.locator('.lb-starmap .planet[data-planet=planet_cristallis]').click();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/step3-hyperspace.png' });
+  await page.waitForFunction(() => window.__buzz!.planet!() === 'planet_cristallis' && window.__buzz!.place!() === 'planet' && !document.querySelector('.lb-warp.on'), null, { timeout: 30_000 });
+  const ms = Date.now() - t0;
+  const after = await page.evaluate(() => ({ cache: window.__buzz!.stats!().cacheEntries, mem: window.__buzz!.memory!(), events: window.__buzz!.events }));
+  console.log('trip ms', ms, 'cache', before.cache, '->', after.cache, 'heap MB', before.mem?.toFixed(1), '->', after.mem?.toFixed(1));
+  expect(after.events).toContain('warp:planet_cristallis');
+  expect(ms).toBeGreaterThan(2000);
+  expect(await page.evaluate(() => window.__buzz!.placeholders)).toEqual([]);
+  await page.screenshot({ path: 'test-results/step3-cristallis.png' });
+
+  // The save keeps the planet and the event across a reload.
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz!.planet!())).toBe('planet_cristallis');
+  expect(await page.evaluate(() => (window.__buzz!.save!() as { events: string[] }).events)).toEqual(['event_space_first_seed']);
+  expect(errors).toEqual([]);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('step 3: the trip is a short fade without the tunnel', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+    await page.evaluate(() => window.__buzz!.grant!('event_space_first_seed'));
+    const t0 = Date.now();
+    const report = (await page.evaluate(() => window.__buzz!.trip!('planet_cristallis'))) as { ms: number; released: number };
+    console.log('reduced-motion trip ms', Date.now() - t0, JSON.stringify(report));
+    expect(report.released).toBeGreaterThan(20);
+    expect(await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('warp:')))).toEqual(['warp:planet_cristallis']);
+    expect(await page.evaluate(() => !!document.querySelector('.lb-warp.tunnel'))).toBe(false);
+  });
+});

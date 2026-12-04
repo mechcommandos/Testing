@@ -270,5 +270,14 @@
   "zoneName.ship": "Nuage-Fusée",
   "zone.ship": "Nuage-Fusée",
   "hint.buzz.keyboard": "ZQSD/WASD : bouger · Maj : courir · Espace : sauter, encore pour ouvrir les ailes, maintenir pour le jetpack · clic : caméra",
-  "hint.buzz.touch": "Joystick à gauche · glisser à droite pour la caméra · saute, puis touche encore pour planer"
+  "hint.buzz.touch": "Joystick à gauche · glisser à droite pour la caméra · saute, puis touche encore pour planer",
+  "starmap.title": "Carte des étoiles",
+  "starmap.here": "Le vaisseau est ici",
+  "starmap.locked": "Cette planète dort encore. Aide tes amis pour la réveiller !",
+  "starmap.hint": "Touche une planète pour y aller.",
+  "prompt.board": "Monter à bord",
+  "prompt.starmap": "Carte des étoiles",
+  "hint.buzz.board": "E : monter à bord du Nuage-Fusée",
+  "hint.buzz.starmap": "E : ouvrir la carte des étoiles",
+  "warp.to": "Cap sur {zone} !"
 }

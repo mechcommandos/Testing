@@ -270,5 +270,14 @@
   "zoneName.ship": "Cloud Rocket",
   "zone.ship": "Cloud Rocket",
   "hint.buzz.keyboard": "WASD: move · Shift: run · Space: jump, again to open the wings, hold for the jetpack · click: camera",
-  "hint.buzz.touch": "Joystick on the left · drag on the right for the camera · jump, then tap again to glide"
+  "hint.buzz.touch": "Joystick on the left · drag on the right for the camera · jump, then tap again to glide",
+  "starmap.title": "Star map",
+  "starmap.here": "The ship is here",
+  "starmap.locked": "This planet is still asleep. Help your friends to wake it up!",
+  "starmap.hint": "Tap a planet to fly there.",
+  "prompt.board": "Go aboard",
+  "prompt.starmap": "Star map",
+  "hint.buzz.board": "E: go aboard the Cloud Rocket",
+  "hint.buzz.starmap": "E: open the star map",
+  "warp.to": "Off to {zone}!"
 }

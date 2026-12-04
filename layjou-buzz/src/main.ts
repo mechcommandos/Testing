@@ -14,6 +14,15 @@ declare global {
       player?: () => { mode: string; x: number; y: number; z: number; anim: string; fuel: number };
       teleport?: (x: number, z: number) => void;
       gravity?: () => { gravity: number; jumpSpeed: number };
+      place?: () => string;
+      focus?: () => string | null;
+      hull?: () => { x: number; z: number; model: string } | null;
+      console?: () => { x: number; z: number } | null;
+      grant?: (event: string) => Promise<void>;
+      trip?: (planet: string) => Promise<unknown>;
+      starmap?: () => { planet: string; status: string }[];
+      save?: () => unknown;
+      memory?: () => number | null;
     };
   }
 }
@@ -42,9 +51,19 @@ async function boot(): Promise<void> {
     s.pos.z = z;
     s.pos.y = game.env.terrainHeight(x, z);
   };
-  hooks.gravity = () => {
-    const m = (game.player as unknown as { settings: { movement: { gravity: number; jumpSpeed: number } } }).settings.movement;
-    return { gravity: m.gravity, jumpSpeed: m.jumpSpeed };
+  hooks.gravity = () => ({ gravity: game.settings.movement.gravity, jumpSpeed: game.settings.movement.jumpSpeed });
+  hooks.place = () => game.place;
+  hooks.focus = () => game.focus;
+  hooks.hull = () => (game.hull ? { x: game.hull.spot.x, z: game.hull.spot.z, model: String((game.hull.root.metadata as { restored: boolean }).restored ? 'restored' : 'dormant') } : null);
+  hooks.console = () => (game.cabin && game.place === 'ship' ? { ...game.cabin.console } : null);
+  hooks.grant = (event) => game.recordEvent(event);
+  hooks.trip = (planet) => game.travelTo(planet);
+  hooks.starmap = () => [...document.querySelectorAll<HTMLElement>('.lb-starmap:not([hidden]) .planet')].map((b) => ({ planet: b.dataset.planet ?? '', status: b.dataset.status ?? '' }));
+  hooks.save = () => game.save;
+  // Chromium only (performance.memory): JS heap in MB, for the trip measurements.
+  hooks.memory = () => {
+    const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+    return m ? m.usedJSHeapSize / 1048576 : null;
   };
   hooks.ready = true;
 }

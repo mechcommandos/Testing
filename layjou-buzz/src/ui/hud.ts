@@ -170,6 +170,11 @@ export class Hud {
     window.setTimeout(() => (this.hint.style.opacity = '0'), ms);
   }
 
+  /** Hides the current hint at once (Buzz: the prompt changed). */
+  hideHint(): void {
+    this.hint.style.opacity = '0';
+  }
+
   setDebugVisible(v: boolean): void {
     this.debug.hidden = !v;
   }

@@ -5,12 +5,14 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Engine } from '@babylonjs/core/Engines/engine';
 import type { Scene } from '@babylonjs/core/scene';
+import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
 import { loadGameData, type GameData } from '../data/index';
 import { EventBus, type GameEvents } from '../core/events';
 import { ManifestIndex } from '../core/manifest';
 import { AssetLoader, configureDraco } from '../core/loader';
 import { createEngine } from '../core/engine';
 import { detectLang, setLang, t } from '../core/i18n';
+import { preferencesStore } from '../core/save';
 import { WorldMaterials } from '../game/world/materials';
 import { CharacterRig } from '../game/player/rig';
 import { PlayerAvatar } from '../game/player/player';
@@ -20,7 +22,7 @@ import { circleFor } from '../game/world/colliders';
 import { InputManager } from '../game/input/input';
 import { Hud } from '../ui/hud';
 import { TouchControls } from '../ui/touchControls';
-import type { CameraSettings } from '../data/schemas';
+import type { CameraSettings, EngineSettings } from '../data/schemas';
 import { BuzzEngine, type PlanetPhysics } from '../data/buzzSchemas';
 import buzzEngineJson from '../data/game/buzz-engine.json';
 import { parseData } from '../data/parse';
@@ -28,6 +30,11 @@ import { loadBuzzData, type BuzzData } from './data';
 import { PlanetStreamer } from './planetStreamer';
 import { buildPlanetScene, materialFor, type PlanetScene } from './planetScene';
 import { movementFor } from './movement';
+import { BOARD_DISTANCE, CONSOLE_DISTANCE, buildShipExterior, buildShipInterior, parkingSpot, type ShipExterior, type ShipInterior } from './ship';
+import { Hyperspace } from './hyperspace';
+import { StarMapPanel } from './starMapUi';
+import { canTravel, starMap } from './progress';
+import { BuzzSaveStore, newBuzzSave, type BuzzSave } from './save';
 
 export interface GameHooks {
   placeholders: string[];
@@ -39,9 +46,25 @@ export interface GameHooks {
 /** Player events become hook events (e2e) and, later, sounds and haptics. */
 type Listener = (e: PlayerEvent) => void;
 
+/** Where the player is: walking on a planet, or inside the parked ship. */
+export type Place = 'planet' | 'ship';
+
+/** The story event that repairs the ship (quest_space_bulbine, events.json): the hull looks restored after it. */
+const SHIP_REPAIRED = 'event_space_first_seed';
+
+export interface TripReport {
+  from: string;
+  to: string;
+  ms: number;
+  released: number;
+  failed: string[];
+  cacheBefore: number;
+  cacheAfter: number;
+}
+
 /**
- * Layjou Buzz orchestrator: owns the Babylon scene, the planet streamer, the player and the UI.
- * Every subsystem it wires comes from Layjou World (fork, decision D1); only the planet logic is new.
+ * Layjou Buzz orchestrator: owns the Babylon scene, the planet streamer, the player, the ship and the UI.
+ * Every subsystem it wires comes from Layjou World (fork, decision D1); the planet and ship logic is new.
  */
 export class BuzzGame {
   readonly world: GameData;
@@ -49,7 +72,13 @@ export class BuzzGame {
   readonly engineSettings: BuzzEngine;
   planet: PlanetScene | null = null;
   physics: PlanetPhysics | null = null;
+  hull: ShipExterior | null = null;
+  cabin: ShipInterior | null = null;
+  place: Place = 'planet';
   player!: PlayerAvatar;
+  save: BuzzSave;
+  /** i18n key of what the interact button would do now (prompt.*), or null. */
+  focus: string | null = null;
   readonly env: PlayerEnv = {
     terrainHeight: () => 0,
     waterLevel: -10,
@@ -58,12 +87,18 @@ export class BuzzGame {
     boxes: [],
     canGlide: true,
   };
+  /** The PlayerAvatar keeps this object: replacing its movement changes the player's physics. */
+  readonly settings: EngineSettings;
+  readonly reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Exponential average of the CPU time of tick() (input, controller, camera), in ms. */
+  tickMs = 0;
   private orbit!: OrbitState;
   private cameraSettings!: CameraSettings;
   private readonly listeners: Listener[] = [];
-  private travelling = false;
-  /** Exponential average of the CPU time of tick() (input, controller, camera), in ms. */
-  tickMs = 0;
+  private busy = false;
+  private readonly hyperspace: Hyperspace;
+  private readonly map: StarMapPanel;
+  private readonly saves = new BuzzSaveStore(preferencesStore);
 
   private constructor(
     readonly engine: Engine,
@@ -78,11 +113,20 @@ export class BuzzGame {
     readonly touch: TouchControls,
     readonly camera: TargetCamera,
     readonly hooks: GameHooks,
-    data: { world: GameData; buzz: BuzzData; engine: BuzzEngine },
+    uiHost: HTMLElement,
+    data: { world: GameData; buzz: BuzzData; engine: BuzzEngine; save: BuzzSave; ramp: BaseTexture },
   ) {
     this.world = data.world;
     this.buzz = data.buzz;
     this.engineSettings = data.engine;
+    this.save = data.save;
+    this.settings = { ...data.world.engine, movement: { ...data.world.engine.movement } };
+    this.hyperspace = new Hyperspace(scene, materials, uiHost, data.ramp);
+    this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
+    this.map.onChoose = (planet) => {
+      this.map.close();
+      void this.travelTo(planet);
+    };
   }
 
   static async start(canvas: HTMLCanvasElement, uiHost: HTMLElement, hooks: GameHooks): Promise<BuzzGame> {
@@ -101,7 +145,8 @@ export class BuzzGame {
     const loader = new AssetLoader(index, scene, bus);
     const skinModel = buzz.wardrobe.find((w) => w.id === buzz.pilot.defaultSkin)?.model ?? world.engine.player.model;
     const streamer = new PlanetStreamer(buzz, index, loader, assetsBase, undefined, [skinModel, world.engine.render.toonRamp]);
-    const materials = new WorldMaterials(scene, await loader.texture(world.engine.render.toonRamp), world.palette);
+    const ramp = await loader.texture(world.engine.render.toonRamp);
+    const materials = new WorldMaterials(scene, ramp, world.palette);
     const input = new InputManager(world.controls, canvas, {});
     const touch = new TouchControls(uiHost, world.ui, index, input);
     touch.visible = matchMedia('(pointer: coarse)').matches;
@@ -110,21 +155,24 @@ export class BuzzGame {
     camera.maxZ = 300;
     camera.fov = 0.9;
     scene.activeCamera = camera;
-    const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, { world, buzz, engine: engineSettings });
+    let save = (await new BuzzSaveStore(preferencesStore).load()) ?? newBuzzSave(buzz.universe.initialPlanet);
+    // A save may name a planet that is unknown or locked in this data set: start from the first one.
+    if (!canTravel(buzz.universe, new Set(save.events), save.planet)) save = { ...save, planet: buzz.universe.initialPlanet, aboard: false };
+    const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, uiHost, { world, buzz, engine: engineSettings, save, ramp });
     await game.init(skinModel);
     return game;
   }
 
   private async init(skinModel: string): Promise<void> {
-    const first = this.buzz.universe.initialPlanet;
-    await this.enterPlanet(first);
+    await this.enterPlanet(this.save.planet);
     const rig = CharacterRig.instantiate(await this.loader.model(skinModel), 'player', await materialFor(this.loader, this.materials, skinModel));
-    const landing = this.buzz.zones.get(first)?.landing ?? [0, 0, 0];
-    this.player = new PlayerAvatar(rig, this.movementWorld(), { x: landing[0], y: this.env.terrainHeight(landing[0], landing[2]), z: landing[2] }, Math.PI);
+    const landing = this.landing(this.save.planet);
+    this.player = new PlayerAvatar(rig, this.settings, { x: landing.x, y: this.env.terrainHeight(landing.x, landing.z), z: landing.z }, Math.PI);
     for (const key of this.player.missingClips) this.hooks.missingClips.push(`${skinModel}#${key}`);
-    const c = this.world.engine.camera;
-    this.cameraSettings = { ...c, radius: this.engineSettings.camera.radius, minRadius: this.engineSettings.camera.minRadius, maxRadius: this.engineSettings.camera.maxRadius };
+    this.cameraSettings = { ...this.world.engine.camera };
     this.orbit = createOrbit(this.cameraSettings, Math.PI);
+    this.useCamera('planet');
+    if (this.save.aboard) await this.boardShip();
     this.hud.showHint(this.touch.visible ? 'hint.buzz.touch' : 'hint.buzz.keyboard');
     this.hud.hideLoading();
 
@@ -143,70 +191,263 @@ export class BuzzGame {
     });
   }
 
-  /** World engine settings with this planet's movement (gravity, jump) for the PlayerAvatar. */
-  private movementWorld() {
-    const physics = this.physics ?? { gravity: 1, jumpScale: 1 };
-    return { ...this.world.engine, movement: movementFor(this.world.engine.movement, physics) };
-  }
-
   onPlayerEvent(listener: Listener): void {
     this.listeners.push(listener);
   }
 
-  /** Streams the planet in, rebuilds the scene and the collision environment. */
-  async enterPlanet(planetId: string): Promise<{ released: number; failed: string[] }> {
-    if (this.travelling) throw new Error('already travelling');
-    this.travelling = true;
-    try {
-      const result = await this.streamer.enter(planetId);
-      this.planet?.dispose();
-      this.planet = await buildPlanetScene(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, {
-        onPlaceholder: (id) => this.hooks.placeholders.push(id),
-      });
-      const physics = this.engineSettings.planets[planetId];
-      if (!physics) throw new Error(`No physics for ${planetId} in buzz-engine.json`);
-      this.physics = physics;
-      const ground = this.planet.ground;
-      const b = ground.bounds;
-      const m = physics.edgeMargin;
-      this.env.terrainHeight = (x, z) => ground.heightAt(x, z);
-      this.env.waterLevel = physics.waterLevel;
-      this.env.bounds = { minX: b.minX + m, maxX: b.maxX - m, minZ: b.minZ + m, maxZ: b.maxZ - m };
-      this.env.canGlide = physics.glide;
-      this.env.jetpack = this.engineSettings.jetpack;
-      const c = this.world.engine.collision;
-      const circles: CircleCollider[] = [];
-      for (const prop of this.planet.props) {
-        const circle = circleFor(prop, c.radiusScale, c.minPropRadius);
-        if (circle) circles.push(circle);
-      }
-      for (const rig of this.planet.aliens.values()) {
-        const p = rig.root.position;
-        circles.push({ x: p.x, z: p.z, radius: 0.3, top: p.y + 0.9 });
-      }
-      this.env.circles = circles;
-      if (this.player) {
-        // PlayerAvatar keeps a reference to the settings: swap the movement in place.
-        Object.assign((this.player as unknown as { settings: { movement: unknown } }).settings, this.movementWorld());
-        const landing = this.buzz.zones.get(planetId)?.landing ?? [0, 0, 0];
-        const s = this.player.state;
-        s.pos.x = landing[0];
-        s.pos.z = landing[2];
-        s.pos.y = ground.heightAt(landing[0], landing[2]);
-        s.vel.x = s.vel.y = s.vel.z = 0;
-        s.mode = 'ground';
-      }
-      this.hud.setZone(`zoneName.${planetId}`);
-      this.hooks.events.push(`enter:${planetId}`);
-      return { released: result.released, failed: [...result.failed] };
-    } finally {
-      this.travelling = false;
+  private landing(planetId: string): { x: number; z: number } {
+    const l = this.buzz.zones.get(planetId)?.landing ?? [0, 0, 0];
+    return { x: l[0], z: l[2] };
+  }
+
+  private setPhysics(p: { gravity: number; jumpScale: number }): void {
+    this.settings.movement = movementFor(this.world.engine.movement, p);
+  }
+
+  /** The planet camera, or a closer one inside the 4 m cabin. */
+  private useCamera(place: Place): void {
+    const c = this.world.engine.camera;
+    const b = this.engineSettings.camera;
+    const s = this.engineSettings.ship;
+    this.cameraSettings =
+      place === 'ship'
+        ? { ...c, radius: s.cameraRadius, minRadius: Math.min(b.minRadius, s.cameraRadius), maxRadius: s.cameraMaxRadius }
+        : { ...c, radius: b.radius, minRadius: b.minRadius, maxRadius: b.maxRadius };
+    if (this.orbit) {
+      this.orbit.distance = this.cameraSettings.radius;
+      this.orbit.current = Math.min(this.orbit.current, this.cameraSettings.maxRadius);
     }
+  }
+
+  private async persist(patch: Partial<BuzzSave>): Promise<void> {
+    this.save = { ...this.save, ...patch, savedAt: new Date().toISOString() };
+    await this.saves.write(this.save);
+  }
+
+  /** Records a story event (quests call this from Step 6); the planets it unlocks appear on the star map. */
+  async recordEvent(eventId: string): Promise<void> {
+    if (this.save.events.includes(eventId)) return;
+    await this.persist({ events: [...this.save.events, eventId] });
+    this.hooks.events.push(`event:${eventId}`);
+    if (eventId === SHIP_REPAIRED && this.planet) await this.parkShip();
+  }
+
+  private planetColliders(): CircleCollider[] {
+    const circles: CircleCollider[] = [];
+    if (!this.planet) return circles;
+    const c = this.world.engine.collision;
+    for (const prop of this.planet.props) {
+      const circle = circleFor(prop, c.radiusScale, c.minPropRadius);
+      if (circle) circles.push(circle);
+    }
+    for (const rig of this.planet.aliens.values()) {
+      const p = rig.root.position;
+      circles.push({ x: p.x, z: p.z, radius: 0.3, top: p.y + 0.9 });
+    }
+    return circles;
+  }
+
+  /** Builds (or rebuilds) the parked hull next to the landing point (D12). */
+  private async parkShip(): Promise<void> {
+    if (!this.planet || !this.physics) return;
+    this.hull?.dispose();
+    const ground = this.planet.ground;
+    const obstacles = this.planetColliders().map((c) => ({ x: c.x, z: c.z, radius: c.radius }));
+    for (const c of this.planet.creatures) obstacles.push({ x: c.position.x, z: c.position.z, radius: 0.6 });
+    const b = ground.bounds;
+    const m = this.physics.edgeMargin;
+    const spot = parkingSpot(this.landing(this.planet.planet), obstacles, { minX: b.minX + m, maxX: b.maxX - m, minZ: b.minZ + m, maxZ: b.maxZ - m });
+    const restored = this.save.events.includes(SHIP_REPAIRED);
+    this.hull = await buildShipExterior(this.scene, this.buzz, this.loader, this.materials, this.world.palette, spot, ground.heightAt(spot.x, spot.z), restored, (id) =>
+      this.hooks.placeholders.push(id),
+    );
+    this.hull.root.parent = this.planet.root;
+    if (this.place === 'planet') this.env.circles = [...this.planetColliders(), this.hull.collider];
+  }
+
+  /** Planet ground, water, edges, glide, jetpack and colliders (with the parked hull). */
+  private planetEnv(): void {
+    const physics = this.physics!;
+    const ground = this.planet!.ground;
+    const b = ground.bounds;
+    const m = physics.edgeMargin;
+    this.env.terrainHeight = (x, z) => ground.heightAt(x, z);
+    this.env.waterLevel = physics.waterLevel;
+    this.env.bounds = { minX: b.minX + m, maxX: b.maxX - m, minZ: b.minZ + m, maxZ: b.maxZ - m };
+    this.env.canGlide = physics.glide;
+    this.env.jetpack = this.engineSettings.jetpack;
+    this.env.circles = this.hull ? [...this.planetColliders(), this.hull.collider] : this.planetColliders();
+    this.setPhysics(physics);
+  }
+
+  private placePlayer(x: number, z: number, yaw?: number): void {
+    if (!this.player) return;
+    const s = this.player.state;
+    s.pos.x = x;
+    s.pos.z = z;
+    s.pos.y = this.env.terrainHeight(x, z);
+    s.vel.x = s.vel.y = s.vel.z = 0;
+    s.mode = 'ground';
+    s.fuel = 0;
+    if (yaw !== undefined) {
+      s.yaw = yaw;
+      this.orbit.yaw = yaw;
+    }
+  }
+
+  /** Streams the planet in, rebuilds the scene, the parked ship and the collision environment. */
+  async enterPlanet(planetId: string): Promise<{ released: number; failed: string[] }> {
+    const result = await this.streamer.enter(planetId);
+    this.hull?.dispose();
+    this.hull = null;
+    this.planet?.dispose();
+    this.planet = await buildPlanetScene(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, {
+      onPlaceholder: (id) => this.hooks.placeholders.push(id),
+    });
+    const physics = this.engineSettings.planets[planetId];
+    if (!physics) throw new Error(`No physics for ${planetId} in buzz-engine.json`);
+    this.physics = physics;
+    this.place = 'planet';
+    this.cabin?.root.setEnabled(false);
+    await this.parkShip();
+    this.planetEnv();
+    const landing = this.landing(planetId);
+    this.placePlayer(landing.x, landing.z);
+    this.hud.setZone(`zoneName.${planetId}`);
+    this.hooks.events.push(`enter:${planetId}`);
+    return { released: result.released, failed: [...result.failed] };
+  }
+
+  /** Inside the cabin: the planet stays loaded but hidden; flat floor, furniture colliders, no jetpack. */
+  async boardShip(): Promise<void> {
+    if (!this.cabin) {
+      this.cabin = await buildShipInterior(this.scene, this.buzz, this.loader, this.materials, this.world.palette, this.engineSettings.ship.edgeMargin, (id) =>
+        this.hooks.placeholders.push(id),
+      );
+    }
+    const cabin = this.cabin;
+    this.planet?.root.setEnabled(false);
+    cabin.root.setEnabled(true);
+    this.place = 'ship';
+    const floor = cabin.floorY;
+    const c = this.world.engine.collision;
+    this.env.terrainHeight = () => floor;
+    this.env.waterLevel = -10;
+    this.env.bounds = { ...cabin.bounds };
+    this.env.canGlide = false;
+    this.env.jetpack = undefined;
+    // The room shell (at height 0) is the walls: only the furniture collides.
+    this.env.circles = cabin.parts
+      .filter((p) => p.position.y > 0)
+      .map((p) => circleFor(p, c.radiusScale, c.minPropRadius))
+      .filter((x): x is CircleCollider => !!x);
+    this.setPhysics({ gravity: this.engineSettings.ship.gravity, jumpScale: 1 });
+    this.useCamera('ship');
+    this.placePlayer(cabin.spawn.x, cabin.spawn.z, cabin.spawn.yaw);
+    this.hud.setZone('zoneName.ship');
+    this.hooks.events.push('board');
+    await this.persist({ aboard: true });
+  }
+
+  /** Steps out next to the hull, on the planet the ship is parked on. */
+  async leaveShip(): Promise<void> {
+    if (!this.planet) return;
+    this.cabin?.root.setEnabled(false);
+    this.planet.root.setEnabled(true);
+    this.place = 'planet';
+    this.planetEnv();
+    this.useCamera('planet');
+    const landing = this.landing(this.planet.planet);
+    const spot = this.hull?.spot;
+    if (spot) {
+      // Between the hull and the landing point, facing away from the ship.
+      const dx = landing.x - spot.x;
+      const dz = landing.z - spot.z;
+      const d = Math.hypot(dx, dz) || 1;
+      const out = Math.min(d, BOARD_DISTANCE - 0.3);
+      this.placePlayer(spot.x + (dx / d) * out, spot.z + (dz / d) * out, Math.atan2(dx, dz));
+    } else this.placePlayer(landing.x, landing.z);
+    this.hud.setZone(`zoneName.${this.planet.planet}`);
+    this.hooks.events.push('leave');
+    await this.persist({ aboard: false });
+  }
+
+  async openStarMap(): Promise<void> {
+    const entries = starMap(this.buzz.universe, new Set(this.save.events));
+    const maps = new Map<string, string>();
+    for (const e of entries) {
+      const zone = this.buzz.zones.get(e.planet);
+      const ext = this.buzz.extensions.find((x) => x.zone === zone?.id);
+      const map = zone?.map ?? ext?.map;
+      if (map) maps.set(e.planet, map);
+    }
+    // Thumbnails live in each planet's pack: index the open ones (verified manifests) first.
+    const packs = new Set(entries.filter((e) => e.status === 'open').flatMap((e) => this.buzz.universe.planets.find((p) => p.id === e.planet)?.packs ?? []));
+    await Promise.allSettled([...packs].map((p) => this.streamer.ensurePack(p)));
+    this.map.open(entries, this.planet?.planet ?? this.save.planet, maps);
+    this.hooks.events.push('starmap');
+  }
+
+  /**
+   * From the cockpit: the current planet lands at once; another open planet goes through hyperspace
+   * while it streams in, and the previous planet is released.
+   */
+  async travelTo(planetId: string): Promise<TripReport | null> {
+    if (this.busy) return null;
+    const from = this.planet?.planet ?? this.save.planet;
+    if (!canTravel(this.buzz.universe, new Set(this.save.events), planetId)) return null;
+    if (planetId === from) {
+      await this.leaveShip();
+      return null;
+    }
+    this.busy = true;
+    const started = performance.now();
+    const cacheBefore = this.loader.size;
+    try {
+      const result = await this.hyperspace.run(
+        this.camera,
+        async () => {
+          this.cabin?.root.setEnabled(false);
+          this.planet?.root.setEnabled(false);
+          this.hooks.events.push(`warp:${planetId}`);
+          this.hud.hideHint();
+          return this.enterPlanet(planetId);
+        },
+        { reducedMotion: this.reducedMotion, minMs: 2600, label: t('warp.to', { zone: t(`zone.${planetId}`) }) },
+      );
+      this.useCamera('planet');
+      const visited = this.save.visited.includes(planetId) ? this.save.visited : [...this.save.visited, planetId];
+      await this.persist({ planet: planetId, aboard: false, visited });
+      return { from, to: planetId, ms: performance.now() - started, released: result.released, failed: result.failed, cacheBefore, cacheAfter: this.loader.size };
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** What the interact button does here: board the parked ship, or open the star map at the console. */
+  private updateFocus(): string | null {
+    const s = this.player.state;
+    if (this.place === 'planet' && this.hull) {
+      const h = this.hull.spot;
+      return Math.hypot(s.pos.x - h.x, s.pos.z - h.z) < BOARD_DISTANCE ? 'prompt.board' : null;
+    }
+    if (this.place === 'ship' && this.cabin) {
+      const c = this.cabin.console;
+      return Math.hypot(s.pos.x - c.x, s.pos.z - c.z) < CONSOLE_DISTANCE ? 'prompt.starmap' : null;
+    }
+    return null;
+  }
+
+  private interact(): void {
+    if (this.busy) return;
+    if (this.focus === 'prompt.board') void this.boardShip();
+    else if (this.focus === 'prompt.starmap') void this.openStarMap();
   }
 
   private tick(dt: number): void {
     if (!this.player) return;
     const frame = this.input.frame(dt);
+    if (this.hyperspace.active) return;
     if (frame.device === 'touch') this.touch.visible = true;
     applyLook(this.orbit, this.cameraSettings, frame.lookYaw, frame.lookPitch, frame.zoom);
     const move = cameraRelative(this.orbit.yaw, frame.stickX, frame.stickY);
@@ -217,16 +458,21 @@ export class BuzzGame {
     );
     for (const e of events) for (const l of this.listeners) l(e);
     const s = this.player.state;
+    const focus = this.updateFocus();
+    if (focus !== this.focus) {
+      this.focus = focus;
+      if (!this.touch.visible) {
+        if (focus) this.hud.showHint(focus === 'prompt.board' ? 'hint.buzz.board' : 'hint.buzz.starmap', 4000);
+        else this.hud.hideHint();
+      }
+    }
+    if (frame.interactPressed && this.focus) this.interact();
     this.hud.setMode(s.mode);
     const airborne = s.mode === 'air' || s.mode === 'glide';
-    this.touch.setContext({ verb: null, inWater: s.mode === 'swim' || s.mode === 'dive', airborne, canGlide: this.env.canGlide !== false && airborne, toolIcon: null });
+    this.touch.setContext({ verb: this.focus, inWater: s.mode === 'swim' || s.mode === 'dive', airborne, canGlide: this.env.canGlide !== false && airborne, toolIcon: null });
     const target = { x: s.pos.x, y: s.pos.y + this.cameraSettings.targetHeight, z: s.pos.z };
     const cp = updateOrbit(target, this.orbit, this.cameraSettings, { terrainHeight: this.env.terrainHeight, boxes: this.env.boxes }, dt);
     this.camera.position.set(cp.x, cp.y, cp.z);
     this.camera.setTarget(new Vector3(target.x, target.y, target.z));
-  }
-
-  label(key: string): string {
-    return t(key);
   }
 }
