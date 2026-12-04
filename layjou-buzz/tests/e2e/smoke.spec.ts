@@ -48,7 +48,28 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
   expect(walked.mode).toBe('ground');
 
   /** Samples the peak height of one jump (key tapped, not held: no jetpack). */
-  const jumpPeak = async () => {
+  const jumpPeak = async (): Promise<number> => {
+    // Slow CI runners: start from a player standing still on the ground, and try again if a key was missed.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await page.waitForFunction(
+        () =>
+          new Promise<boolean>((resolve) => {
+            const a = window.__buzz!.player!();
+            setTimeout(() => {
+              const b = window.__buzz!.player!();
+              resolve(a.mode === 'ground' && b.mode === 'ground' && Math.abs(a.y - b.y) < 0.01);
+            }, 300);
+          }),
+        null,
+        { timeout: 20_000 },
+      );
+      const rise = await jumpOnce();
+      if (rise > 0.05) return rise;
+      console.log('jump missed', attempt, JSON.stringify(await page.evaluate(() => window.__buzz!.player!())));
+    }
+    return 0;
+  };
+  const jumpOnce = async () => {
     const base = (await page.evaluate(() => window.__buzz!.player!())).y;
     const peak = page.evaluate(
       () =>
