@@ -36,6 +36,10 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.14.2 : brasse sous l'eau
+
+- **Plongée** : sous l'eau, le personnage ne « marche » plus. Il s'allonge (corps penché de 72°, la tête un peu relevée pour qu'on voie son visage) et nage la brasse : les bras partent devant, s'écartent, reviennent sous la poitrine, et les jambes font le mouvement de grenouille. Le corps s'incline quand on descend ou remonte. Le rythme suit la vitesse, plus calme quand on reste sur place. Les personnages n'ont pas d'animation de plongée : le mouvement est calculé dans `src/game/player/swimPose.ts` (angle réglable avec `DIVE_PITCH`). En surface, la nage ne change pas.
+
 ## 0.14.1 : palmiers et joystick
 
 - **Plage** : bien plus de palmiers sur le sable (29 sur l'île au lieu de 4), en bosquets le long du rivage, de tailles variées (de 0,55 à 1,6 fois la taille normale). Réglage : `engine.json > vegetation.zones.beach` (règle « sand »).

@@ -2,6 +2,7 @@ import type { AnimationKey, EngineSettings } from '../../data/schemas';
 import type { CharacterRig } from './rig';
 import { createPlayer, stepPlayer, type PlayerEnv, type PlayerEvent, type PlayerInput, type PlayerState, type Vec3 } from './controller';
 import { animationKey, playbackSpeed, resolveClips } from './animation';
+import { DIVE_PITCH, breaststroke, strokeRate } from './swimPose';
 
 const FIXED_DT = 1 / 60;
 const MAX_STEPS = 5;
@@ -13,6 +14,9 @@ export class PlayerAvatar {
   private clips: Map<AnimationKey, string>;
   private accumulator = 0;
   key: AnimationKey = 'idle';
+  /** Underwater: 0 standing → 1 lying flat doing the breaststroke (eased in and out). */
+  diveBlend = 0;
+  private strokePhase = 0;
 
   constructor(
     public rig: CharacterRig,
@@ -29,6 +33,7 @@ export class PlayerAvatar {
 
   /** Swaps the character model (wardrobe): same position, pose and current animation. */
   setRig(rig: CharacterRig): void {
+    this.rig.standUp();
     this.rig = rig;
     const resolved = resolveClips(this.settings.player.animationMap, new Set(rig.animations.keys()));
     this.clips = resolved.clips;
@@ -48,16 +53,33 @@ export class PlayerAvatar {
       first = false;
     }
     if (first && input.jumpPressed) this.state.jumpBuffer = this.settings.movement.jumpBuffer; // keep the tap for next step
-    this.sync();
+    this.sync(dt);
     return events;
   }
 
-  private sync(): void {
+  private sync(dt = 0): void {
     const { pos, yaw } = this.state;
     this.rig.root.position.set(pos.x, pos.y, pos.z);
     this.rig.root.rotationQuaternion = null;
     this.rig.root.rotation.y = yaw;
     this.key = animationKey(this.state, this.settings.movement);
+    const diving = this.key === 'dive';
+    const was = this.diveBlend;
+    this.diveBlend = Math.min(1, Math.max(0, this.diveBlend + (diving ? dt : -dt) / 0.35));
+    if (diving) {
+      // Underwater: no walking clip. The body lies flat (tilting with the climb or descent)
+      // and the limbs do a breaststroke paced by the swimming speed.
+      const v = this.state.vel;
+      const speed = Math.hypot(v.x, v.y, v.z);
+      this.strokePhase = (this.strokePhase + dt * strokeRate(speed, this.settings.movement.swim.diveSpeed)) % 1;
+      const pose = breaststroke(this.strokePhase);
+      const climb = Math.max(-0.5, Math.min(0.5, -v.y * 0.35));
+      this.rig.stopClip();
+      this.rig.lean((DIVE_PITCH + climb) * this.diveBlend, (0.12 + pose.bob) * this.diveBlend, pose, this.diveBlend);
+      return;
+    }
+    if (this.diveBlend > 0) this.rig.lean(DIVE_PITCH * this.diveBlend, 0.12 * this.diveBlend, null, 0);
+    else if (was > 0) this.rig.standUp();
     const clip = this.clips.get(this.key) ?? this.clips.get('idle');
     if (clip) this.rig.play(clip, this.key !== 'jump', playbackSpeed(this.key, this.state, this.settings.movement));
   }

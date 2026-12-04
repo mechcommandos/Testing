@@ -53,6 +53,8 @@ test.describe('archipelago & sea life', () => {
     await waitPlayer(page, `p.mode === 'swim'`);
     await page.keyboard.down('KeyC');
     await waitPlayer(page, `p.mode === 'dive'`);
+    // Underwater the character lies flat and does the breaststroke (no walking).
+    await waitPlayer(page, `p.diveBlend === 1 && p.anim === 'dive'`);
     await page.waitForFunction(() => window.__layjou!.underwater!().view && window.__layjou!.underwater!().fish >= 8 && window.__layjou!.underwater!().species.length >= 2, null, { timeout: 20_000 });
     const uw = await page.evaluate(() => window.__layjou!.underwater!());
     expect(uw.fish).toBeGreaterThanOrEqual(8);

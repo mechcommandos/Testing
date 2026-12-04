@@ -101,7 +101,7 @@ declare global {
       gardens?: () => Array<{ x: number; z: number; radius: number; rot: number; crop: string }>;
       missing: string[];
       dataIssues: number;
-      player?: () => { mode: string; x: number; y: number; z: number; anim: string; yaw: number };
+      player?: () => { mode: string; x: number; y: number; z: number; anim: string; yaw: number; diveBlend: number };
       teleport?: (x: number, z: number) => void;
       boxes?: () => Array<{ id: string; minX: number; maxX: number; minZ: number; maxZ: number; maxY: number; climbable: boolean }>;
       world?: () => { zone: string; hour: number; day: number; daylight: number; weather: string; vegetation: number; vegetationDrawCalls: number; raining: boolean };
@@ -1558,7 +1558,7 @@ async function boot(): Promise<void> {
   state.sky = () => ({ horizon: env3d.sky.horizon.asArray(), moon: env3d.sky.moon.asArray() });
   state.showMesh = (name, on) => scene.meshes.filter((m) => m.name === name).forEach((m) => m.setEnabled(on));
   state.stats = () => ({ ...stats(), loadMs, cachedAssets: loader.size, colliders: circles.length + boxes.length });
-  state.player = () => ({ mode: player.state.mode, x: player.state.pos.x, y: player.state.pos.y, z: player.state.pos.z, anim: player.key, yaw: player.state.yaw });
+  state.player = () => ({ mode: player.state.mode, x: player.state.pos.x, y: player.state.pos.y, z: player.state.pos.z, anim: player.key, yaw: player.state.yaw, diveBlend: player.diveBlend });
   state.teleport = (x, z) => {
     player.state.pos = { x, y: Math.max(ground(x, z), Math.min(waterLevel, ground(x, z) + 50)), z };
     player.state.vel = { x: 0, y: 0, z: 0 };
