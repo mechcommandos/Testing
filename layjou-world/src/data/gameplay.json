@@ -368,13 +368,18 @@
   },
   "home": {
     "zone": "beach",
-    "cabin": "cloud-lodge",
+    "cabin": "layjou-home",
     "position": [
-      -5,
-      0
+      -12,
+      -2
     ],
     "gridStep": 0.5,
     "wallMargin": 0.12,
+    "roof": {
+      "rise": 1.5,
+      "overhang": 0.4,
+      "thickness": 0.14
+    },
     "sounds": {
       "enter": "audio.door.ogg",
       "rotate": "audio.creak.ogg",

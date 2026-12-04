@@ -144,6 +144,7 @@ export class TouchControls {
         this.input.touch[key] = v;
         b.setAttribute('aria-pressed', String(v));
         if (v) {
+          if (key !== 'dive') this.input.press(key);
           impact('light');
           capture(b, e.pointerId);
         }

@@ -126,3 +126,7 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 ### 0.9.3 : parcelles, poissons
 - [ ] Parcelles de légumes : dessinées par un shader du jeu (`gardenBeds.ts`), faute de modèle de potager ou de pousses dans la pipeline. Des modèles de plants (`model.crop-*`) pourront les remplacer.
 - [ ] `fish.json` ne définit des poissons que pour la plage. Provisoire : sur les autres îles, la canne pêche parmi toutes les espèces. Il faudrait des poissons de rivière et de lac de montagne.
+
+### 0.9.4 : cabane
+- [ ] `cabins.json` : la cabane `layjou-home` (3 × 3 cases, 6 × 6 m) a été ajoutée à la main. La pipeline devra la reprendre.
+- [ ] `model.cabin-roof` n'est qu'un pan incliné : posé par case, il fait des dents de scie. Provisoire : toit à deux pentes construit par le jeu (`buildGableRoof`), avec les couleurs des atlas du toit et du mur. Il faudrait un toit à deux pentes à la bonne taille, ou des modules faîtage, pan et pignon.

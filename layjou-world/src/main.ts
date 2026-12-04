@@ -326,7 +326,7 @@ async function boot(): Promise<void> {
   if (homeRules.zone === zone.id) {
     const [hx, hz] = homeRules.position;
     const walls = interiorOf(homeCabin, 0);
-    const built = await buildCabin(loader, materials, homeCabin, { x: hx, y: field.heightAt(hx + (walls.minX + walls.maxX) / 2, hz + (walls.minZ + walls.maxZ) / 2), z: hz });
+    const built = await buildCabin(loader, materials, homeCabin, { x: hx, y: field.heightAt(hx + (walls.minX + walls.maxX) / 2, hz + (walls.minZ + walls.maxZ) / 2), z: hz }, homeRules.roof);
     built.root.parent = placed.root;
     home = { ...built, interior: interiorOf(homeCabin, homeRules.wallMargin) };
     boxes.push({ id: 'home', minX: hx + walls.minX, maxX: hx + walls.maxX, minZ: hz + walls.minZ, maxZ: hz + walls.maxZ, minY: built.root.position.y - 1, maxY: built.root.position.y + 2.6, climbable: false });
@@ -870,7 +870,7 @@ async function boot(): Promise<void> {
   const furnitureMap = new Map(data.furniture.map((f) => [f.id, f]));
   const decorUi = new DecorUi(uiHost, data.furniture, manifest);
   const view = home ? new FurnitureView(loader, materials, furnitureMap, home, homeRules.gridStep) : null;
-  const layout = home && view ? new CabinLayout(home.interior, homeRules.gridStep, view.size, saved?.layout?.cabin === homeCabin.id ? structuredClone(saved.layout) : { cabin: homeCabin.id, items: [], nextUid: 1 }) : null;
+  const layout = home && view ? new CabinLayout(home.interior, homeRules.gridStep, view.size, saved?.layout ? { ...structuredClone(saved.layout), cabin: homeCabin.id } : { cabin: homeCabin.id, items: [], nextUid: 1 }) : null;
   if (layout && view && layout.state.items.length) {
     for (const id of new Set(layout.state.items.map((i) => i.furniture))) await view.measure(id);
     await view.sync(layout);
@@ -1381,7 +1381,7 @@ async function boot(): Promise<void> {
       else panel.isOpen ? panel.close() : panel.open();
     }
     if (frame.inventoryPressed) openBag();
-    if (frame.device === 'touch') touch.visible = true;
+    if (frame.device === 'touch' && !decor.active) touch.visible = true;
     applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
 
     const move = cameraRelative(orbit.yaw, frame.stickX, frame.stickY);
@@ -1472,8 +1472,9 @@ async function boot(): Promise<void> {
       const cx = c.x + (i.minX + i.maxX) / 2;
       const cz = c.z + (i.minZ + i.maxZ) / 2;
       const span = Math.max(i.maxX - i.minX, i.maxZ - i.minZ);
-      camera.position.set(cx, c.y + span * 1.7, cz - span * 1.15);
-      camera.setTarget(new Vector3(cx, c.y + 0.3, cz));
+      // Aimed a little in front of the middle, so the floor sits above the decoration bar.
+      camera.position.set(cx, c.y + span * 1.55, cz - span * 1.05);
+      camera.setTarget(new Vector3(cx, c.y + 0.3, cz - span * 0.18));
     } else if (freeCam) {
       const [cx, cy, cz, tx, ty, tz] = freeCam as [number, number, number, number, number, number];
       camera.position.set(cx, cy, cz);

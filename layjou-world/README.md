@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (0.9.3)** : [`release/LayjouWorld-0.9.3-debug.apk`](release/LayjouWorld-0.9.3-debug.apk)
+- **APK de test (0.9.4)** : [`release/LayjouWorld-0.9.4-debug.apk`](release/LayjouWorld-0.9.4-debug.apk)
 - **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
@@ -32,6 +32,27 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 0.9.4 : la cabane de Layjou
+
+### Ce qui marche
+- **Bug corrigé : impossible de décorer la cabane sur téléphone.** Deux causes :
+  - Un tapotement rapide sur une bulle (main, outil, saut) était perdu quand l'appui et le relâchement tombaient entre deux images. On n'entrait donc pas dans la cabane. Les bulles enregistrent maintenant chaque appui (`InputManager.press`).
+  - Pendant la déco, les commandes tactiles réapparaissaient à chaque image et captaient les tapotements destinés au sol. Elles restent maintenant cachées jusqu'à « Terminé ».
+  - Poser, tourner, changer la couleur, déplacer et ranger un meuble marchent au doigt comme à la souris.
+- **Cabane plus grande** : 6 × 6 m au lieu de 4 × 4 m (cabane `layjou-home` dans `cabins.json`). Elle a trois fenêtres, la porte au milieu de la façade et la cheminée sur le toit. Les meubles d'une ancienne sauvegarde sont gardés.
+- **Toit réparé** : l'ancien toit était fait de 4 pans inclinés côte à côte (des dents de scie avec des fentes). C'est maintenant un vrai toit à deux pentes, avec débord et pignons, aux couleurs des autres pièces de la cabane (`buildGableRoof` dans `cabin.ts`, réglages dans `gameplay.json > home.roof`). Il se cache comme avant en mode déco.
+- **Cabane déplacée** de 7 m vers la gauche (vers le rivage, vu depuis le départ) : elle ne cache plus la vue au départ, et le banc de la plage n'est plus coincé dedans.
+- La vue de déco vise un peu plus bas, pour que tout le sol de la cabane reste au-dessus de la barre des meubles.
+
+### Critères d'acceptation
+- Sur téléphone : un tapotement rapide sur la bulle main devant la porte ouvre la déco. On pose un meuble, on le tourne, on le déplace et on le range au doigt.
+- La cabane a un toit à deux pentes propre, sans fente ni marche.
+- La cabane fait 6 × 6 m et se trouve à gauche du point de départ, sans objet de la plage à l'intérieur.
+
+### Comment tester
+- `npm run e2e` : 28 scénarios. Nouveau dans `home.spec`, « on a phone » : tapotement rapide, déco au doigt (poser, tourner, déplacer).
+- En jeu sur téléphone : marcher jusqu'à la porte de la cabane, toucher la bulle main, choisir un meuble, toucher le sol.
 
 ## 0.9.3 : pêche débloquée, parcelles de légumes, barre d'outils
 

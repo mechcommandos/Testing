@@ -581,6 +581,11 @@ export const Gameplay = z.strictObject({
     position: z.tuple([z.number(), z.number()]),
     gridStep: Positive,
     wallMargin: z.number().min(0),
+    /**
+     * Two-sided roof built over the whole cabin (ridge from the door side to the back), replacing the
+     * one-sided cabin-roof modules: rise of the ridge above the wall tops, eave overhang, thickness (m).
+     */
+    roof: z.strictObject({ rise: Positive, overhang: z.number().min(0), thickness: Positive }).optional(),
     sounds: z.strictObject({ enter: AudioId, rotate: AudioId, store: AudioId, fail: AudioId }),
   }),
   /** Step 8: travel between biomes from a trail sign (one per zone; spawned where the zone has none). */

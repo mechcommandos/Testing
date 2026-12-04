@@ -1,5 +1,8 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import type { AssetLoader } from '../../core/loader';
 import type { Cabin, Furniture } from '../../data/schemas';
 import type { WorldMaterials } from '../world/materials';
@@ -28,8 +31,111 @@ export interface BuiltCabin {
   floorTop: number;
 }
 
+export interface GableRoof {
+  rise: number;
+  overhang: number;
+  thickness: number;
+}
+
+/** UV of the vertex whose normal best matches `dir`: where a model's atlas holds that face's color. */
+async function faceUv(loader: AssetLoader, materials: WorldMaterials, model: string, dir: [number, number, number]): Promise<{ uv: [number, number]; material: Awaited<ReturnType<typeof toonForModel>> }> {
+  const node = await instance(loader, materials, model, `uv-${model}`);
+  let best = -Infinity;
+  let uv: [number, number] = [0.5, 0.5];
+  for (const m of node.getChildMeshes()) {
+    const n = m.getVerticesData(VertexBuffer.NormalKind);
+    const t = m.getVerticesData(VertexBuffer.UVKind);
+    if (!n || !t) continue;
+    for (let i = 0; i < n.length / 3; i++) {
+      const d = n[i * 3]! * dir[0] + n[i * 3 + 1]! * dir[1] + n[i * 3 + 2]! * dir[2];
+      if (d > best + 1e-4) {
+        best = d;
+        uv = [t[i * 2]!, t[i * 2 + 1]!];
+      }
+    }
+  }
+  node.dispose(false, false);
+  return { uv, material: await toonForModel(loader, materials, model) };
+}
+
+/**
+ * Two-sided roof over the cabin floor rectangle: two sloped slabs meeting at a ridge that runs from
+ * the door side to the back, with the gable ends filled in the wall color. Colors come from the
+ * cabin-roof and cabin-wall atlases, so it matches the other cabin parts.
+ */
+async function buildGableRoof(loader: AssetLoader, materials: WorldMaterials, rect: { minX: number; maxX: number; minZ: number; maxZ: number }, baseY: number, roof: GableRoof, parent: TransformNode): Promise<TransformNode> {
+  const node = new TransformNode('cabin-gable-roof', loader.scene);
+  node.parent = parent;
+  const top = await faceUv(loader, materials, 'model.cabin-roof', [0, 1, 0]);
+  const wall = await faceUv(loader, materials, 'model.cabin-wall', [0, 0, 1]);
+  const cx = (rect.minX + rect.maxX) / 2;
+  const half = (rect.maxX - rect.minX) / 2;
+  const ridgeY = baseY + roof.rise;
+  const slope = roof.rise / half;
+  const z0 = rect.minZ - roof.overhang;
+  const z1 = rect.maxZ + roof.overhang;
+  const eaveX = half + roof.overhang;
+  const eaveY = ridgeY - slope * eaveX;
+
+  const mesh = (name: string, uv: [number, number], quads: number[][][]): Mesh => {
+    const positions: number[] = [];
+    const indices: number[] = [];
+    const uvs: number[] = [];
+    // Every face both ways (a few dozen triangles): no winding to get wrong, seen from inside too.
+    for (const q of quads.flatMap((f) => [f, [...f].reverse()])) {
+      const b = positions.length / 3;
+      for (const v of q) {
+        positions.push(...v);
+        uvs.push(...uv);
+      }
+      if (q.length === 4) indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      else indices.push(b, b + 1, b + 2);
+    }
+    const normals: number[] = [];
+    VertexData.ComputeNormals(positions, indices, normals);
+    const vd = new VertexData();
+    Object.assign(vd, { positions, indices, uvs, normals });
+    const m = new Mesh(name, loader.scene);
+    vd.applyToMesh(m);
+    m.parent = node;
+    m.isPickable = false;
+    return m;
+  };
+
+  // Each slab: top, underside, eave edge and the two gable-side edges (counter-clockwise from outside).
+  const quads: number[][][] = [];
+  const t = roof.thickness;
+  for (const side of [-1, 1]) {
+    const ex = cx + side * eaveX;
+    const topRidge = [cx, ridgeY + t, 0];
+    const topEave = [ex, eaveY + t, 0];
+    const lowRidge = [cx, ridgeY, 0];
+    const lowEave = [ex, eaveY, 0];
+    const at = (p: number[], z: number) => [p[0]!, p[1]!, z];
+    quads.push(
+      [at(topRidge, z0), at(topEave, z0), at(topEave, z1), at(topRidge, z1)],
+      [at(lowRidge, z1), at(lowEave, z1), at(lowEave, z0), at(lowRidge, z0)],
+      [at(topEave, z0), at(lowEave, z0), at(lowEave, z1), at(topEave, z1)],
+      [at(topRidge, z0), at(lowRidge, z0), at(lowEave, z0), at(topEave, z0)],
+      [at(topEave, z1), at(lowEave, z1), at(lowRidge, z1), at(topRidge, z1)],
+    );
+  }
+  mesh('cabin-roof-slopes', top.uv, quads).material = top.material;
+
+  // Gable triangles above the front and back walls, both faces.
+  const tri: number[][][] = [];
+  for (const z of [rect.minZ, rect.maxZ]) {
+    const a = [rect.minX, baseY, z];
+    const b = [rect.maxX, baseY, z];
+    const c = [cx, ridgeY - slope * 0.02, z];
+    tri.push([a, c, b]);
+  }
+  mesh('cabin-roof-gables', wall.uv, tri).material = wall.material;
+  return node;
+}
+
 /** Builds a cabin from its cabins.json parts (positions are relative to the first floor cell). */
-export async function buildCabin(loader: AssetLoader, materials: WorldMaterials, cabin: Cabin, origin: { x: number; y: number; z: number }): Promise<BuiltCabin> {
+export async function buildCabin(loader: AssetLoader, materials: WorldMaterials, cabin: Cabin, origin: { x: number; y: number; z: number }, roof?: GableRoof): Promise<BuiltCabin> {
   const root = new TransformNode(`cabin-${cabin.id}`, loader.scene);
   root.position.set(origin.x, origin.y, origin.z);
   const out: BuiltCabin = { root, roof: [], floors: [], floorTop: 0 };
@@ -51,6 +157,18 @@ export async function buildCabin(loader: AssetLoader, materials: WorldMaterials,
       }
     }),
   );
+  if (roof) {
+    const floors = cabin.parts.filter((p) => p.model.endsWith('cabin-floor'));
+    const h = cabin.gridMeters / 2;
+    const rect = {
+      minX: Math.min(...floors.map((f) => f.position[0])) - h,
+      maxX: Math.max(...floors.map((f) => f.position[0])) + h,
+      minZ: Math.min(...floors.map((f) => f.position[2])) - h,
+      maxZ: Math.max(...floors.map((f) => f.position[2])) + h,
+    };
+    // Wall tops: the walls stand on the floor (0.15 m) and are 2 m tall.
+    out.roof.push(await buildGableRoof(loader, materials, rect, 2.15, roof, root));
+  }
   root.computeWorldMatrix(true);
   for (const f of out.floors) {
     f.computeWorldMatrix(true);

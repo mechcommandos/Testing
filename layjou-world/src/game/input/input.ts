@@ -160,6 +160,14 @@ export class InputManager {
     this.device = 'touch';
   }
 
+  /**
+   * Latches a press from an on-screen button. A quick tap (down and up between two frames)
+   * would otherwise be missed by the held-state edge check in frame().
+   */
+  press(action: 'jump' | 'interact' | 'useTool'): void {
+    this.latched.add(action);
+  }
+
   private held(action: Action): boolean {
     return this.bindings.keysFor(action).some((c) => this.down.has(c));
   }
