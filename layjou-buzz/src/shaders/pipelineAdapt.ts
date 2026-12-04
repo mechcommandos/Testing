@@ -11,7 +11,7 @@
  *    meters from the archipelago center, so its edge is never seen (no square corners on the horizon).
  * Every patch must apply exactly once; a pipeline change that breaks one fails loudly (and in tests).
  */
-export const ADAPTED_UNIFORMS = ['viewProjection', 'sunDir', 'nightTint', 'weatherLight', 'wind', 'horizonColor', 'seaFade'] as const;
+export const ADAPTED_UNIFORMS = ['viewProjection', 'sunDir', 'nightTint', 'weatherLight', 'wind', 'horizonColor', 'seaFade', 'eyePos'] as const;
 
 interface Patch {
   find: string;
@@ -39,8 +39,14 @@ const FRAGMENT_PATCHES: Patch[] = [
   // terrain shader instead. The wave glints stay, softer.
   { find: 'float edge=smoothstep(.72,.93,texture2D(atlas,vUV).r);', replace: 'float edge=0.0;' },
   { find: 'c=mix(lagoon,foam,clamp(.17*w+', replace: 'c=mix(lagoon,foam,clamp(.06*w+' },
-  { find: 'uniform float time, daylight;', replace: 'uniform float time, daylight, weatherLight;\nuniform vec3 sunDir, nightTint, horizonColor;\nuniform vec2 seaFade;' },
+  { find: 'uniform float time, daylight;', replace: 'uniform float time, daylight, weatherLight;\nuniform vec3 sunDir, nightTint, horizonColor, eyePos;\nuniform vec2 seaFade;' },
   { find: 'normalize(vec3(-.4,.85,.35))', replace: 'normalize(sunDir)' },
+  // Toon: deeper shade bands and a soft rim of light facing the camera, so shapes read against the ground.
+  {
+    find: 'c=texture2D(atlas,vUV).rgb*mix(vec3(1.0),tone,.36);',
+    replace:
+      'c=texture2D(atlas,vUV).rgb*mix(vec3(1.0),tone,.5);\n  float rim=pow(1.0-max(dot(normalize(vNormal),normalize(eyePos-vWorld)),0.0),3.0);\n  c+=rim*.22*smoothstep(-.3,.5,normalize(vNormal).y)*mix(vec3(1.0),foam,.5);',
+  },
   {
     find: 'gl_FragColor=vec4(c,alpha);',
     replace:

@@ -32,11 +32,29 @@ export function splatTexture(scene: Scene, bytes: ArrayBuffer, name: string): Ra
   const pixels = new Uint8Array(png.data.buffer, png.data.byteOffset, png.data.byteLength);
   const texture = RawTexture.CreateRGBATexture(pixels, png.width, png.height, scene, false, false);
   texture.name = name;
+  texture.metadata = { edge: edgeWeights(pixels, png.width, png.height) };
   return texture;
+}
+
+/** Pure: the mean weight of each splat channel along the border of the map (RGBA rows), normalised to 1. */
+export function edgeWeights(pixels: ArrayLike<number>, width: number, height: number): [number, number, number, number] {
+  const sum: [number, number, number, number] = [0, 0, 0, 0];
+  const band = Math.max(1, Math.round(Math.min(width, height) * 0.06));
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      if (x >= band && x < width - band && y >= band && y < height - band) continue;
+      const i = (y * width + x) * 4;
+      for (let c = 0; c < 4; c++) sum[c as 0] += pixels[i + c] ?? 0;
+    }
+  }
+  const total = sum[0] + sum[1] + sum[2] + sum[3] || 1;
+  return [sum[0] / total, sum[1] / total, sum[2] / total, sum[3] / total];
 }
 
 export interface PlanetGround {
   material: ShaderMaterial;
+  /** Looks and their weights along the terrain border: the colour of the planet's body beyond it. */
+  edge: { look: TerrainLook; weight: number }[];
   update(l: { sunDir: { x: number; y: number; z: number }; daylight: number; nightTint: Color3; weatherLight: number; time: number; eye: Vector3 }): void;
   dispose(): void;
 }
@@ -69,8 +87,11 @@ export async function buildGround(
   const previous = meshes.map((m) => m.material);
   for (const m of meshes) m.material = material;
   const sun = new Vector3();
+  const weights = (splat.metadata as { edge: number[] }).edge;
+  const edge = looks.map((look, i) => ({ look, weight: weights[i] ?? 0 }));
   return {
     material,
+    edge,
     update(l) {
       sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
       material.setVector3('lightDir', sun);

@@ -26,6 +26,8 @@ export interface Lighting {
   wind: number;
   /** Sky horizon color: the far sea fades into it. */
   horizon: Color3;
+  /** Camera position, for the rim light of the toon shading. */
+  eye?: { x: number; y: number; z: number };
 }
 
 /**
@@ -36,6 +38,7 @@ export class WorldMaterials {
   private readonly toon = new Map<string, ShaderMaterial>();
   private readonly all = new Set<ShaderMaterial>();
   private readonly sun = new Vector3(-0.4, 0.85, 0.35);
+  private readonly eye = new Vector3(0, 4, -6);
 
   constructor(
     private readonly scene: Scene,
@@ -51,6 +54,7 @@ export class WorldMaterials {
     m.setFloat('wind', 1);
     m.setColor3('horizonColor', Color3.White());
     m.setVector2('seaFade', new Vector2(1e5, 2e5));
+    m.setVector3('eyePos', this.eye);
     this.all.add(m);
     return m;
   }
@@ -88,7 +92,9 @@ export class WorldMaterials {
   /** Per-frame uniforms shared by every pipeline shader. */
   update(l: Lighting): void {
     this.sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
+    if (l.eye) this.eye.set(l.eye.x, l.eye.y, l.eye.z);
     for (const m of this.all) {
+      m.setVector3('eyePos', this.eye);
       m.setFloat('time', l.time);
       m.setFloat('daylight', l.daylight);
       m.setVector3('sunDir', this.sun);
