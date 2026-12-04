@@ -32,6 +32,7 @@ Point de départ : la version 0.9.5. Les étapes 1 à 8 de l'ancien plan sont fa
 >   - 0.11.0 : cycle de vie de l'app, plafond de 30 i/s, aide aux couleurs, bus d'ambiance avec fondu jour et nuit, accessoires teintables ;
 >   - 0.12.0 : routines des PNJ (balades sur points de passage, retour au coin la nuit), visiteurs de cabane (choisis par la couleur des meubles et l'amitié), saisons (calculées sur le jour sauvegardé).
 > - Les événements saisonniers avec du contenu (objets, décors, musiques) attendent un format de Codex (`MISSING_ASSETS.md`).
+> - L'étape 10 est faite en partie (0.13.0) : dossier de soumission, textes et captures des fiches, privacy manifest iOS, contrôle `release:check`, rapport technique pour les tests sur appareils. Reste à faire : les builds signés, TestFlight, le test fermé Google Play, les mesures sur appareils réels et la soumission. Ces étapes demandent tes comptes, ta clé de signature et un Mac (`docs/STORE_SUBMISSION.md`).
 
 - **Étape 9 : boutique et achats** (prochaine, après ton « go »)
   - `src/core/store/` : `PurchaseService` (interface), `NativePurchaseService` (RevenueCat), `MockPurchaseService` (dev et tests), `EntitlementService` (droits, cache local, resynchro au démarrage).

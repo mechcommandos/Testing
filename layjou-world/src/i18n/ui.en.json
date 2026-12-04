@@ -241,5 +241,8 @@
   "season.summer": "summer",
   "season.autumn": "autumn",
   "season.winter": "winter",
-  "weather.snow": "Snow"
+  "weather.snow": "Snow",
+  "perf.report": "Technical report",
+  "perf.copied": "Report copied: paste it in a message to the Layjou team.",
+  "perf.failed": "Could not copy the report."
 }

@@ -10,7 +10,7 @@ import { ManifestIndex } from './core/manifest';
 import { AssetLoader, configureDraco } from './core/loader';
 import { createEngine } from './core/engine';
 import { detectLang, getLang, setLang, t } from './core/i18n';
-import { initPlatform } from './core/platform';
+import { initPlatform, shareTextFile } from './core/platform';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from './core/settings';
 import { impact, setHaptics } from './core/haptics';
 import { decodeHeightmap, createTerrain, createSplatTexture, tintTerrain } from './game/world/terrain';
@@ -32,6 +32,8 @@ import type { MockBehavior } from './core/store/mockPurchases';
 import { ParentalGate, StorePanel } from './ui/storeUi';
 import { buildUnderwaterSound } from './core/underwaterSound';
 import { LazyLoop, SOUND_MIX, soundMix } from './core/soundMix';
+import { PerfRecorder, deviceInfo as reportDevice, type PerfSnapshot, type DeviceInfo } from './core/perfReport';
+import { version as appVersion } from '../package.json';
 import { FishSchools, UnderwaterView } from './game/world/underwater';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { createEnvironment } from './game/world/environment';
@@ -82,6 +84,8 @@ import { RidePanel, TravelPanel } from './ui/worldUi';
 import { BiomeId, type Zone } from './data/schemas';
 import { SAVE_VERSION, SaveStore, exportName, parseSave, preferencesStore, pruneSave, type SaveData } from './core/save';
 
+type PerfReport = PerfSnapshot & { version: string; zone: string; quality: string; level: string; resolution: number; fpsCap: number; drawCalls: number; loadMs: number; device: DeviceInfo };
+
 declare global {
   interface Window {
     __layjou?: {
@@ -120,6 +124,8 @@ declare global {
       npcs?: () => Array<{ id: string; x: number; z: number }>;
       life?: () => { season: string; visitor: string | null; visitorShown: boolean; snowing: boolean; walkable: (x: number, z: number) => boolean; talking: string | null; npcs: Array<{ id: string; x: number; z: number; moving: boolean; home: { x: number; z: number } }> };
       setDay?: (day: number) => void;
+      perf?: () => PerfReport;
+      perfClear?: () => void;
       skipEncounters?: () => void;
       fishing?: () => { phase: string };
       /** Test hook: speeds up the wait before a bite (slow headless renderers). */
@@ -1615,12 +1621,19 @@ async function boot(): Promise<void> {
   };
   const exportSave = () => {
     const snap = snapshot();
-    const url = URL.createObjectURL(new Blob([JSON.stringify(snap, null, 1)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = exportName(snap);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const text = JSON.stringify(snap, null, 1);
+    // On a phone: the share sheet (the WebView cannot download); on the web: a file download.
+    void shareTextFile(exportName(snap), text)
+      .catch(() => false)
+      .then((shared) => {
+        if (shared || Capacitor.isNativePlatform()) return;
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = exportName(snap);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
     return snap;
   };
   /** Validates (and migrates) an imported file; on success it becomes the save and the game reloads. */
@@ -1644,7 +1657,18 @@ async function boot(): Promise<void> {
       if (action === 'export') exportSave();
       else if (action === 'import' && text !== undefined) void importSave(text);
       else if (action === 'new') void newGame();
+      else if (action === 'perf') void copyPerfReport();
     });
+  /** The report is copied (Android WebView cannot download a file); a grown-up pastes it in a message. */
+  const copyPerfReport = async () => {
+    const text = JSON.stringify(state.perf?.() ?? {}, null, 1);
+    try {
+      await navigator.clipboard.writeText(text);
+      itemsHud.toast(t('perf.copied'));
+    } catch {
+      itemsHud.toast(t('perf.failed'));
+    }
+  };
   state.snapshot = snapshot;
   state.save = () => saveNow('manual');
   state.exportSave = () => JSON.stringify(exportSave());
@@ -1879,6 +1903,22 @@ async function boot(): Promise<void> {
   // Frame-rate cap (settings: 30 i/s saves heat and battery) and the rate actually drawn.
   let lastDrawn = 0;
   let renderedFps = 60;
+  // Step 10: frame timings for the technical report (settings, behind the parental gate).
+  const perf = new PerfRecorder();
+  const perfReport = (): PerfReport => ({
+    ...perf.snapshot(),
+    version: appVersion,
+    zone: zone.id,
+    quality: settings.quality,
+    level: qualityLevel,
+    resolution: Math.round(adaptive.ratio * 100) / 100,
+    fpsCap: settings.fpsCap,
+    drawCalls: stats().drawCalls,
+    loadMs: Math.round(loadMs),
+    device: reportDevice(),
+  });
+  state.perf = perfReport;
+  state.perfClear = () => perf.clear();
   const loop = () => {
     const now = performance.now();
     if (!frameDue(now, lastDrawn, settings.fpsCap)) return;
@@ -1886,6 +1926,7 @@ async function boot(): Promise<void> {
     lastDrawn = now;
     try {
       frame();
+      perf.record(now, performance.now() - now);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (!reported.has(msg)) {
@@ -1909,6 +1950,7 @@ async function boot(): Promise<void> {
       pauses++;
       void saveNow('hidden');
       engine.stopRenderLoop(loop);
+      perf.reset();
     } else {
       last = performance.now();
       lastDrawn = 0;

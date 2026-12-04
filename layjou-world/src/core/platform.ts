@@ -18,3 +18,20 @@ export async function initPlatform(onActive: (active: boolean) => void = () => u
   });
   await App.addListener('appStateChange', ({ isActive }) => onActive(isActive));
 }
+
+/**
+ * Hands a text file to the system share sheet (Files, Drive, mail…). The app WebViews cannot
+ * download a blob, so on a phone this is the only way out for an exported save. Returns false on
+ * the web (the caller downloads the file instead) or when the share sheet is closed.
+ */
+export async function shareTextFile(name: string, text: string): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+  const { uri } = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+  try {
+    await Share.share({ title: name, files: [uri] });
+    return true;
+  } catch {
+    return false;
+  }
+}

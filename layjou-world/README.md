@@ -2,7 +2,8 @@
 
 Jeu d'aventure cosy en 3D pour enfants (4 ans et plus), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (0.12.0, boutique de test)** : [`release/LayjouWorld-0.12.0-debug.apk`](release/LayjouWorld-0.12.0-debug.apk)
+- **APK de test (0.13.0, boutique de test)** : [`release/LayjouWorld-0.13.0-debug.apk`](release/LayjouWorld-0.13.0-debug.apk)
+- **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
 - **Plan technique (cahier v2)** : [`docs/PLAN.md`](docs/PLAN.md)
@@ -34,6 +35,23 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 0.13.0 : préparation des stores (étape 10, première partie)
+
+- **Dossier de soumission** (`docs/STORE_SUBMISSION.md`) : réponses pour la catégorie Kids d'Apple, la politique Familles de Google, App Privacy, Data safety, les classifications d'âge et les notes pour la revue Apple. Les décisions D6 à D8 sont à prendre.
+- **Textes des fiches** en français et en anglais (`docs/store-listing.md`), avec les longueurs vérifiées automatiquement.
+- **Captures des stores** générées par `npm run store:screenshots` : Google Play 1920×1080, iPhone 2622×1206 et 2868×1320, iPad 2752×2064, en français et en anglais. S'y ajoute l'image de présentation Google Play 1024×500 (`python3 scripts/feature-graphic.py`).
+- **iOS** :
+  - `PrivacyInfo.xcprivacy` : pas de suivi, historique d'achats seulement, UserDefaults avec le motif CA92.1 ;
+  - déclaration de chiffrement (exemptée) ;
+  - plein écran sur iPad ;
+  - arm64 et Metal ;
+  - langues française et anglaise ;
+  - versions alignées sur Android.
+- **Android** : la permission AD_ID est retirée explicitement (politique Familles).
+- **`npm run release:check`**, aussi lancé en CI : versions, permissions, absence d'AD_ID, API cible 36, privacy manifest, absence de SDK de pub ou d'analytics, traductions complètes, textes des fiches.
+- **Rapport technique** (Réglages → Sauvegarde, derrière le contrôle parental) : images par seconde, temps de calcul par image, saccades, palier de qualité, appareil. Il se copie pour être envoyé, sans aucun envoi réseau. La checklist appareils et ses objectifs sont dans `docs/DEVICE_CHECKLIST.md`.
+- **Correction sur téléphone** : « Exporter la sauvegarde » ne faisait rien dans l'app, car les WebViews ne savent pas télécharger un fichier. L'export ouvre maintenant la feuille de partage du système (Fichiers, Drive, e-mail).
 
 ## 0.12.0 : la vie des îles (routines, visiteurs, saisons)
 

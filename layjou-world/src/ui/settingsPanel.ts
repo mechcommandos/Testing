@@ -27,7 +27,7 @@ export class SettingsPanel {
   private layout: Map<string, string> | undefined;
   onClose: () => void = () => undefined;
   /** Step 8: save buttons. 'import' carries the chosen file's text. */
-  onSaveAction: (action: 'export' | 'import' | 'new', text?: string) => void = () => undefined;
+  onSaveAction: (action: 'export' | 'import' | 'new' | 'perf', text?: string) => void = () => undefined;
 
   constructor(
     host: HTMLElement,
@@ -192,6 +192,8 @@ export class SettingsPanel {
       fresh.textContent = t('save.confirmNew');
       setTimeout(() => (fresh.textContent = t('save.new')), 4000);
     });
+    // Step 10: technical report for testers (frame timings and device, no personal data).
+    btn(t('perf.report'), 'perf').addEventListener('click', () => this.onSaveAction('perf'));
     const note = document.createElement('p');
     note.className = 'lw-small';
     note.textContent = t('save.auto');

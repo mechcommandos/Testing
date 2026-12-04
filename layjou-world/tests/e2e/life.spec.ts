@@ -4,7 +4,7 @@ import { boot } from './helpers';
 const life = (page: Page) => page.evaluate(() => window.__layjou!.life!());
 
 test.describe('v2 step 8b: NPC routines, cabin visitors, seasons', () => {
-  test('LayJou strolls around her spot by day and goes back to it at night', async ({ page }) => {
+  test('LayJou strolls around the spot by day and goes back to it at night', async ({ page }) => {
     const errors = await boot(page);
     const melo = (await life(page)).npcs.find((n) => n.id === 'melo')!;
     // Far from the player (who would make her stop), at mid-morning.
