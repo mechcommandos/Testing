@@ -78,6 +78,12 @@ export class PuzzleWorld {
     this.carried?.setEnabled(this.run.carrying);
   }
 
+  /** Where the carried bubble or pompom floats (null when there is none or it is hidden). */
+  get carriedAt(): { x: number; y: number; z: number } | null {
+    const c = this.carried;
+    return c?.isEnabled() ? { x: c.position.x, y: c.position.y, z: c.position.z } : null;
+  }
+
   /** Whether the result prop is shown (null for the mirrors). */
   get resultShown(): boolean | null {
     const result = puzzleResult(this.run.puzzle);
@@ -138,7 +144,7 @@ export class PuzzleWorld {
     }
     if (this.carried?.isEnabled()) {
       this.bob += dt * 3;
-      this.carried.position.set(player.x, player.y + 1.9 + Math.sin(this.bob) * 0.08, player.z);
+      this.carried.position.set(player.x, player.y + 1.6 + Math.sin(this.bob) * 0.08, player.z);
       this.carried.rotation.y += dt;
     }
   }

@@ -516,3 +516,124 @@ test('step 8: Playora rides repaired with a ticket, a real star-shower game, kee
   expect(saved.cosmetics).toEqual(['cosmetic_star_pin']);
   expect(errors).toEqual([]);
 });
+
+test('step 9: the four planet puzzles in the world; a quest gesture waits for its puzzle; saved', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  const travel = async (planet: string) => {
+    await page.evaluate((p) => window.__buzz!.travel!(p), planet);
+    await page.waitForFunction((p) => window.__buzz!.planet!() === p && !!window.__buzz!.puzzle!(), planet, { timeout: 30_000 });
+  };
+  /** Walks up to a target from the first side that is free (props have colliders). */
+  const reach = async (id: string, spot: { x: number; z: number }) => {
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      await page.evaluate(({ x, z, a }) => {
+        window.__buzz!.teleport!(x + Math.sin(a) * 1.25, z + Math.cos(a) * 1.25);
+        window.__buzz!.face!(x, z);
+      }, { ...spot, a });
+      try {
+        await page.waitForFunction((t) => window.__buzz!.target!() === t, id, { timeout: 600 });
+        return;
+      } catch {
+        /* next side */
+      }
+    }
+    throw new Error(`cannot reach ${id}`);
+  };
+  const press = async (model: string) => {
+    const t = (await page.evaluate(() => window.__buzz!.puzzle!()))!.targets.find((x) => x.id === `puzzle:${model}`);
+    expect(t, model).toBeDefined();
+    await reach(t!.id, t!);
+    await page.keyboard.press('KeyE');
+    await page.waitForTimeout(120);
+  };
+  const talk = async (npc: string) => {
+    const p = (await page.evaluate((id) => window.__buzz!.alien!(id), npc))!;
+    await reach(`npc:${npc}`, p);
+    await page.keyboard.press('KeyE');
+    await expect(page.locator('.lw-dialogue')).toBeVisible();
+  };
+
+  // Aquarion: Ondélie's quest stops at its middle gesture until three bubbles reach the bell.
+  await travel('planet_aquarion');
+  expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ kind: 'carry', solved: false, result: false });
+  await talk('npc_ondelie');
+  await page.locator('.lw-dialogue [data-choice=bye]').click();
+  await page.evaluate(() => window.__buzz!.give!('item_aquarion_pearl', 1));
+  await talk('npc_ondelie');
+  await page.locator('.lw-dialogue [data-choice=give]').click();
+  await page.locator('.lw-dialogue [data-choice=gesture]').click();
+  await expect(page.locator('.lw-dialogue [data-choice=gesture]')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/step9-wait.png' });
+  await page.keyboard.press('Escape');
+  for (const pearl of ['prop_space_aquarion_pearl_1', 'prop_space_aquarion_pearl_2', 'prop_space_aquarion_pearl_3']) {
+    await press(pearl);
+    expect((await page.evaluate(() => window.__buzz!.puzzle!()))!.carrying).toBe(true);
+    if (pearl.endsWith('_1')) await page.screenshot({ path: 'test-results/step9-bubble.png' });
+    await press('prop_space_aquarion_bell_1');
+  }
+  expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ solved: true, result: true, carrying: false });
+  await page.screenshot({ path: 'test-results/step9-garden.png' });
+  await talk('npc_ondelie');
+  await page.locator('.lw-dialogue [data-choice=gesture]').click();
+  await page.locator('.lw-dialogue [data-choice=gesture]').click();
+  await page.keyboard.press('Escape');
+  expect(((await page.evaluate(() => window.__buzz!.social!())).quests as { done: string[] }).done).toContain('quest_ondelie');
+
+  // Cristallis: two mirrors to turn (rotor once, dial twice); the first solve gives a star-seed.
+  await travel('planet_cristallis');
+  const seeds = (await page.evaluate(() => window.__buzz!.bag!())).item_cristallis_seed ?? 0;
+  await press('prop_space_cristallis_rotor');
+  await press('prop_space_cristallis_dial');
+  expect((await page.evaluate(() => window.__buzz!.puzzle!()))!.solved).toBe(false);
+  await press('prop_space_cristallis_dial');
+  expect((await page.evaluate(() => window.__buzz!.puzzle!()))!.solved).toBe(true);
+  expect((await page.evaluate(() => window.__buzz!.bag!())).item_cristallis_seed).toBe(seeds + 1);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/step9-mirrors.png' });
+
+  // Ferraille: three washers, then each on its outline at the crank.
+  await travel('planet_ferraille');
+  await press('prop_space_ferraille_crank_1');
+  expect(await page.evaluate(() => window.__buzz!.events.includes('puzzle:need:puzzle_ferraille_engrenages'))).toBe(true);
+  for (const w of ['prop_space_ferraille_washer_1', 'prop_space_ferraille_washer_3', 'prop_space_ferraille_washer_5']) await press(w);
+  await press('prop_space_ferraille_crank_1');
+  await expect(page.locator('.lb-gears')).toBeVisible();
+  await page.locator('.lb-gears [data-washer="0"]').click();
+  await page.locator('.lb-gears [data-slot="1"]').click();
+  expect(await page.evaluate(() => window.__buzz!.events.includes('puzzle:wrong:puzzle_ferraille_engrenages'))).toBe(true);
+  await page.screenshot({ path: 'test-results/step9-gears.png' });
+  for (const i of [0, 1, 2]) {
+    await page.locator(`.lb-gears [data-washer="${i}"]`).click();
+    await page.locator(`.lb-gears [data-slot="${i}"]`).click();
+  }
+  await expect(page.locator('.lb-gears')).toBeHidden();
+  expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ solved: true, result: true });
+
+  // Nébuleuse: the vanes in order (a skipped one sends you back), then the perch.
+  await travel('planet_nebuleuse');
+  await press('prop_space_nebuleuse_vane_1');
+  await press('prop_space_nebuleuse_vane_5');
+  expect((await page.evaluate(() => window.__buzz!.puzzle!()))!.state).toEqual([1]);
+  await press('prop_space_nebuleuse_vane_3');
+  await press('prop_space_nebuleuse_vane_5');
+  await press('prop_space_nebuleuse_perch_1');
+  expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ solved: true, result: true });
+  await page.screenshot({ path: 'test-results/step9-sail.png' });
+
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  // Nébuleuse is still locked in this save (the test travels directly): the game starts back on Pastelia.
+  await travel('planet_nebuleuse');
+  expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ solved: true, result: true });
+  await travel('planet_aquarion');
+  expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ solved: true, result: true });
+  expect(errors).toEqual([]);
+});

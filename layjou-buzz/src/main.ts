@@ -44,7 +44,7 @@ declare global {
       ground?: () => string | null;
       park?: () => { rides: Array<{ id: string; x: number; z: number; restored: boolean }>; restored: string[]; scores: Record<string, { best: number; plays: number }>; cosmetics: string[]; panorama: boolean };
       minigame?: () => { minigame: string; tier: number; progress: number; mistakes: number; done: boolean } | null;
-      puzzle?: () => { id: string; kind: string; solved: boolean; state: number[]; progress: { done: number; total: number }; carrying: boolean; result: boolean | null; targets: Array<{ id: string; x: number; z: number }> } | null;
+      puzzle?: () => { id: string; kind: string; solved: boolean; state: number[]; progress: { done: number; total: number }; carrying: boolean; carried: { x: number; y: number; z: number } | null; result: boolean | null; targets: Array<{ id: string; x: number; z: number }> } | null;
       pickups?: () => { key: string; item: string; x: number; z: number; available: boolean }[];
       target?: () => string | null;
       face?: (x: number, z: number) => void;
@@ -147,6 +147,7 @@ async function boot(): Promise<void> {
       state: [...r.state],
       progress: r.progress,
       carrying: r.carrying,
+      carried: w.carriedAt,
       result: w.resultShown,
       targets: w.targets().map((x) => ({ id: x.id, x: x.x, z: x.z })),
     };

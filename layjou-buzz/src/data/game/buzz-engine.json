@@ -85,7 +85,7 @@
   },
   "puzzles": {
     "puzzle_cristallis_light": {"step": "audio_cristallis_turn", "solved": "audio_cristallis_align"},
-    "puzzle_aquarion_bulles": {"step": "audio_aquarion_bubble", "solved": "audio_aquarion_garden", "carry": {"model": "prop_space_aquarion_pearl_1", "scale": 0.45}},
+    "puzzle_aquarion_bulles": {"step": "audio_aquarion_bubble", "solved": "audio_aquarion_garden", "carry": {"model": "prop_space_aquarion_pearl_1", "scale": 0.6}},
     "puzzle_ferraille_engrenages": {"step": "audio_ferraille_windup", "solved": "audio_ferraille_sprinkle"},
     "puzzle_nebuleuse_courants": {"step": "audio_nebuleuse_glide", "solved": "audio_nebuleuse_land", "carry": {"model": "prop_space_nebuleuse_sugar_1", "scale": 0.4}}
   }
