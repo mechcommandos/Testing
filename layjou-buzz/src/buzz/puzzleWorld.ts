@@ -10,6 +10,10 @@ import type { BuzzData } from './data';
 import type { PlanetScene } from './planetScene';
 import { t } from '../core/i18n';
 import { Modal } from '../ui/itemsUi';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { Color3 } from '@babylonjs/core/Maths/math.color';
+import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { placeModel } from './planetScene';
 import { PuzzleRun, puzzleProps, puzzleResult, type Outcome } from './puzzles';
 
@@ -20,6 +24,9 @@ export class PuzzleWorld {
   private readonly nodes = new Map<string, TransformNode>();
   private carried: TransformNode | null = null;
   private bob = 0;
+  /** Light beams of the mirrors (D25, M-16): one per mirror, to its receiver once it is aligned. */
+  private readonly beams = new Map<string, Mesh>();
+  private beamMaterial: StandardMaterial | null = null;
 
   private constructor(readonly run: PuzzleRun) {}
 
@@ -35,7 +42,8 @@ export class PuzzleWorld {
   ): Promise<PuzzleWorld> {
     const w = new PuzzleWorld(run);
     const zone = data.zones.get(planet.planet);
-    const wanted = new Set([...puzzleProps(run.puzzle), puzzleResult(run.puzzle) ?? '']);
+    const receivers = 'mirrors' in run.puzzle ? run.puzzle.mirrors.map((m) => m.receiver) : [];
+    const wanted = new Set([...puzzleProps(run.puzzle), puzzleResult(run.puzzle) ?? '', ...receivers]);
     zone?.props.forEach((p, i) => {
       const node = planet.props[i];
       if (node && wanted.has(p.model) && !w.nodes.has(p.model)) w.nodes.set(p.model, node);
@@ -46,6 +54,21 @@ export class PuzzleWorld {
         const node = w.nodes.get(m.model);
         node?.unfreezeWorldMatrix();
         for (const c of node?.getChildMeshes() ?? []) c.unfreezeWorldMatrix();
+        if (!node) continue;
+        if (!w.beamMaterial) {
+          const mat = new StandardMaterial(`beam-${run.puzzle.id}`, scene);
+          mat.diffuseColor = Color3.Black();
+          mat.specularColor = Color3.Black();
+          mat.emissiveColor = Color3.FromHexString(palette.butter ?? '#ffe08a');
+          mat.disableLighting = true;
+          mat.alpha = 0.7;
+          w.beamMaterial = mat;
+        }
+        const beam = CreateBox(`beam-${m.model}`, { width: 0.09, height: 0.09, depth: 1 }, scene);
+        beam.material = w.beamMaterial;
+        beam.isPickable = false;
+        beam.parent = node.parent;
+        w.beams.set(m.model, beam);
       }
     }
     if (carry) {
@@ -82,6 +105,11 @@ export class PuzzleWorld {
   get carriedAt(): { x: number; y: number; z: number } | null {
     const c = this.carried;
     return c?.isEnabled() ? { x: c.position.x, y: c.position.y, z: c.position.z } : null;
+  }
+
+  /** Mirrors whose beam reaches its receiver (tests). */
+  get litBeams(): number {
+    return [...this.beams.values()].filter((b) => b.scaling.x > 1).length;
   }
 
   /** Whether the result prop is shown (null for the mirrors). */
@@ -140,6 +168,23 @@ export class PuzzleWorld {
         if (!node) continue;
         const goal = this.mirrorYaw(m.model);
         node.rotation.y += (goal - node.rotation.y) * Math.min(1, dt * TURN_SPEED);
+        const beam = this.beams.get(m.model);
+        if (!beam) continue;
+        // From the mirror to its receiver when it faces it; a short ray along the mirror otherwise.
+        const from = { x: node.position.x, y: node.position.y + 0.75, z: node.position.z };
+        const receiver = this.nodes.get(m.receiver);
+        const lit = this.run.aligned(m.model) && Math.abs(goal - node.rotation.y) < 0.12 && receiver;
+        const to = lit
+          ? { x: receiver.position.x, y: receiver.position.y + 0.6, z: receiver.position.z }
+          : { x: from.x + Math.sin(node.rotation.y) * 1.6, y: from.y + 0.5, z: from.z + Math.cos(node.rotation.y) * 1.6 };
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const dz = to.z - from.z;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        beam.position.set((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
+        beam.scaling.set(lit ? 1.6 : 1, lit ? 1.6 : 1, len);
+        beam.rotation.set(-Math.asin(dy / len), Math.atan2(dx, dz), 0);
+        beam.visibility = lit ? 1 : 0.55;
       }
     }
     if (this.carried?.isEnabled()) {
@@ -152,6 +197,9 @@ export class PuzzleWorld {
   dispose(): void {
     this.carried?.dispose(false, false);
     this.carried = null;
+    for (const b of this.beams.values()) b.dispose();
+    this.beams.clear();
+    this.beamMaterial?.dispose();
     // Props belong to the planet scene; restore what the puzzle hid.
     for (const n of this.nodes.values()) n.setEnabled(true);
     this.nodes.clear();

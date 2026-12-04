@@ -29,6 +29,8 @@ export function inaugurated(data: BuzzData, planetId: string, restored: readonly
 
 /** Footprint of a ride for the player and the camera. */
 export const RIDE_RADIUS = 1.5;
+/** Rides are drawn larger than their model: they are the landmarks of the park (D25). */
+export const RIDE_SCALE = 1.3;
 
 /** The rides of the current planet, dormant or restored. */
 export class Park {
@@ -71,13 +73,51 @@ export class Park {
     node.position.set(x, this.groundAt(x, z), z);
     // Facing the centre of the ring, where the friends stand.
     node.rotation.y = Math.atan2(-x, -z);
+    node.scaling.setAll(RIDE_SCALE);
     node.metadata = { ride: r.id, restored };
     this.nodes.set(r.id, node);
   }
 
   async restore(id: string): Promise<void> {
     const r = this.rides.find((x) => x.id === id);
-    if (r) await this.show(r, true);
+    if (!r) return;
+    await this.show(r, true);
+    this.pop.set(id, 0);
+  }
+
+  /** Seconds since a ride was restored (it pops up), by ride. */
+  private readonly pop = new Map<string, number>();
+  private time = 0;
+
+  /**
+   * Restored rides are alive (D25): they pop up when repaired, then sway and breathe; the carousel
+   * turns slowly. Dormant rides stay still.
+   */
+  update(dt: number, calm = false): void {
+    this.time += dt;
+    let i = 0;
+    for (const [id, node] of this.nodes) {
+      i++;
+      if (!(node.metadata as { restored?: boolean } | null)?.restored) continue;
+      const since = this.pop.get(id);
+      let scale = RIDE_SCALE;
+      if (since !== undefined) {
+        const t = since + dt;
+        if (t >= 0.7) this.pop.delete(id);
+        else this.pop.set(id, t);
+        // Overshoot then settle.
+        const k = Math.min(1, t / 0.7);
+        scale *= (0.55 + 0.45 * k) * (1 + 0.25 * Math.sin(k * Math.PI));
+      }
+      if (calm) {
+        node.scaling.setAll(scale);
+        continue;
+      }
+      const breath = 1 + 0.02 * Math.sin(this.time * 2 + i);
+      node.scaling.set(scale / breath, scale * breath, scale / breath);
+      if (/carousel/.test(id)) node.rotation.y += dt * 0.35;
+      else node.rotation.z = 0.025 * Math.sin(this.time * 1.3 + i * 2);
+    }
   }
 
   colliders(): CircleCollider[] {
