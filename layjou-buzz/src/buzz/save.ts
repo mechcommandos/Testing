@@ -14,6 +14,8 @@ export const BuzzSaveV1 = z.strictObject({
   /** Story events that happened (they unlock planets on the star map). */
   events: z.array(z.string()),
   visited: z.array(z.string()),
+  /** In-game day and hour (optional: absent in the first saves of V1). */
+  clock: z.strictObject({ day: z.number().int().positive(), hour: z.number().min(0).max(24) }).optional(),
 });
 export type BuzzSave = z.infer<typeof BuzzSaveV1>;
 export const BUZZ_SAVE_VERSION = 1;

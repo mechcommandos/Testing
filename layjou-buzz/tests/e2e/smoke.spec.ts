@@ -171,3 +171,46 @@ test.describe('reduced motion', () => {
     expect(await page.evaluate(() => !!document.querySelector('.lb-warp.tunnel'))).toBe(false);
   });
 });
+
+test('step 4: Pastelia day and night, wildlife by period, weather particles, music cross-fade, Bulbine present', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  expect(await page.evaluate(() => window.__buzz!.aliens!())).toContain('npc_bulbine');
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  const morning = await page.evaluate(() => window.__buzz!.clock!());
+  expect(morning.period).toBe('morning');
+  expect(morning.daylight).toBeGreaterThan(0.9);
+  const dayCreatures = await page.evaluate(() => window.__buzz!.creatures!());
+  expect(dayCreatures.length).toBe(8);
+  expect(dayCreatures.filter((c) => c.visible).length).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.__buzz!.music!())).toContain('audio_space_prairie');
+  await page.evaluate(() => window.__buzz!.setWeather!('petals'));
+  await page.waitForFunction(() => window.__buzz!.particles!() > 5, null, { timeout: 15_000 });
+  await page.waitForTimeout(1500);
+  const dayStats = await page.evaluate(() => window.__buzz!.stats!());
+  await page.screenshot({ path: 'test-results/step4-pastelia-petals.png' });
+
+  await page.evaluate(() => window.__buzz!.setHour!(22.5));
+  await page.waitForFunction(() => window.__buzz!.clock!().period === 'night');
+  await page.waitForTimeout(800);
+  const night = await page.evaluate(() => window.__buzz!.clock!());
+  expect(night.daylight).toBeLessThan(0.05);
+  const nightCreatures = await page.evaluate(() => window.__buzz!.creatures!());
+  const visibleNight = nightCreatures.filter((c) => c.visible).map((c) => c.species).sort();
+  const visibleDay = dayCreatures.filter((c) => c.visible).map((c) => c.species).sort();
+  expect(visibleNight.length).toBeGreaterThan(0);
+  expect(visibleNight).not.toEqual(visibleDay);
+  await page.waitForFunction(() => window.__buzz!.music!().includes('audio_prairie_night'), null, { timeout: 15_000 });
+  await page.evaluate(() => window.__buzz!.setWeather!('dew'));
+  await page.waitForTimeout(2500);
+  const nightStats = await page.evaluate(() => window.__buzz!.stats!());
+  console.log('step4 day', JSON.stringify(dayStats), 'night', JSON.stringify(nightStats), 'music', JSON.stringify(await page.evaluate(() => window.__buzz!.music!())));
+  expect(dayStats.drawCalls).toBeLessThanOrEqual(150);
+  expect(nightStats.drawCalls).toBeLessThanOrEqual(150);
+  await page.screenshot({ path: 'test-results/step4-pastelia-night.png' });
+  expect(errors).toEqual([]);
+});

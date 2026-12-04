@@ -279,5 +279,13 @@
   "prompt.starmap": "Carte des étoiles",
   "hint.buzz.board": "E : monter à bord du Nuage-Fusée",
   "hint.buzz.starmap": "E : ouvrir la carte des étoiles",
-  "warp.to": "Cap sur {zone} !"
+  "warp.to": "Cap sur {zone} !",
+  "weather.dew": "Rosée",
+  "weather.petals": "Pluie de pétales",
+  "weather.glints": "Scintillements",
+  "weather.bubbles": "Bulles",
+  "weather.breeze": "Brise sucrée",
+  "weather.mist": "Brume",
+  "weather.sparks": "Étincelles",
+  "weather.confetti": "Confettis"
 }

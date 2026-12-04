@@ -279,5 +279,13 @@
   "prompt.starmap": "Star map",
   "hint.buzz.board": "E: go aboard the Cloud Rocket",
   "hint.buzz.starmap": "E: open the star map",
-  "warp.to": "Off to {zone}!"
+  "warp.to": "Off to {zone}!",
+  "weather.dew": "Dew",
+  "weather.petals": "Petal shower",
+  "weather.glints": "Glints",
+  "weather.bubbles": "Bubbles",
+  "weather.breeze": "Sweet breeze",
+  "weather.mist": "Mist",
+  "weather.sparks": "Sparks",
+  "weather.confetti": "Confetti"
 }

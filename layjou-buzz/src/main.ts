@@ -23,6 +23,13 @@ declare global {
       starmap?: () => { planet: string; status: string }[];
       save?: () => unknown;
       memory?: () => number | null;
+      clock?: () => { hour: number; day: number; daylight: number; period: string | null; weather: string };
+      setHour?: (hour: number) => void;
+      setWeather?: (state: string) => void;
+      creatures?: () => { species: string; visible: boolean }[];
+      aliens?: () => string[];
+      music?: () => string[];
+      particles?: () => number;
     };
   }
 }
@@ -60,6 +67,15 @@ async function boot(): Promise<void> {
   hooks.trip = (planet) => game.travelTo(planet);
   hooks.starmap = () => [...document.querySelectorAll<HTMLElement>('.lb-starmap:not([hidden]) .planet')].map((b) => ({ planet: b.dataset.planet ?? '', status: b.dataset.status ?? '' }));
   hooks.save = () => game.save;
+  hooks.clock = () => ({ hour: game.clock.hour, day: game.clock.day, daylight: game.clock.daylight, period: game.period, weather: game.weather.state });
+  hooks.setHour = (hour) => {
+    game.clock.hour = hour;
+  };
+  hooks.setWeather = (state) => game.setWeather(state);
+  hooks.creatures = () => (game.planet?.creatures ?? []).map((n) => ({ species: String((n.metadata as { species: string }).species), visible: n.isEnabled() }));
+  hooks.aliens = () => [...(game.planet?.aliens.keys() ?? [])];
+  hooks.music = () => game.soundscape.active;
+  hooks.particles = () => game.weatherFxRate;
   // Chromium only (performance.memory): JS heap in MB, for the trip measurements.
   hooks.memory = () => {
     const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;

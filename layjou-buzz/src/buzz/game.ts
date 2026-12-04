@@ -35,6 +35,12 @@ import { Hyperspace } from './hyperspace';
 import { StarMapPanel } from './starMapUi';
 import { canTravel, starMap } from './progress';
 import { BuzzSaveStore, newBuzzSave, type BuzzSave } from './save';
+import { GameClock } from '../game/world/clock';
+import { WeatherSystem } from '../game/world/weather';
+import { AudioSystem } from '../core/audio';
+import { periodOf, planetTime, planetWeather, type DayPeriod } from './ambience';
+import { PlanetWeatherFx } from './planetWeather';
+import { Soundscape } from './soundscape';
 
 export interface GameHooks {
   placeholders: string[];
@@ -99,6 +105,13 @@ export class BuzzGame {
   private readonly hyperspace: Hyperspace;
   private readonly map: StarMapPanel;
   private readonly saves = new BuzzSaveStore(preferencesStore);
+  clock!: GameClock;
+  weather!: WeatherSystem;
+  private weatherFx: PlanetWeatherFx | null = null;
+  period: DayPeriod | null = null;
+  readonly audio: AudioSystem;
+  readonly soundscape: Soundscape;
+  private readonly nightTint: Color3;
 
   private constructor(
     readonly engine: Engine,
@@ -121,6 +134,12 @@ export class BuzzGame {
     this.engineSettings = data.engine;
     this.save = data.save;
     this.settings = { ...data.world.engine, movement: { ...data.world.engine.movement } };
+    const time = data.world.engine.time;
+    this.nightTint = Color3.Lerp(Color3.White(), Color3.FromHexString(data.world.palette[time.nightTint] ?? '#000000'), time.nightStrength);
+    this.audio = new AudioSystem(index);
+    this.soundscape = new Soundscape(this.audio);
+    const shipMusic = data.buzz.interface.shipMusic;
+    this.soundscape.setShipMusic(index.has(shipMusic) ? shipMusic : null);
     this.hyperspace = new Hyperspace(scene, materials, uiHost, data.ramp);
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
     this.map.onChoose = (planet) => {
@@ -179,6 +198,7 @@ export class BuzzGame {
     let last = performance.now();
     const start = last;
     const horizon = Color3.FromHexString(this.world.palette.sky ?? '#9fd8f2');
+    const white = Color3.White();
     this.engine.runRenderLoop(() => {
       const now = performance.now();
       const dt = Math.min(0.1, (now - last) / 1000);
@@ -186,7 +206,16 @@ export class BuzzGame {
       const t0 = performance.now();
       this.tick(dt);
       this.tickMs += (performance.now() - t0 - this.tickMs) * 0.05;
-      this.materials.update({ time: (now - start) / 1000, daylight: 1, sunDir: { x: -0.4, y: 0.85, z: 0.35 }, nightTint: Color3.White(), weatherLight: 1, wind: 1, horizon });
+      const inside = this.place === 'ship';
+      this.materials.update({
+        time: (now - start) / 1000,
+        daylight: inside ? 1 : this.clock.daylight,
+        sunDir: inside ? { x: -0.4, y: 0.85, z: 0.35 } : this.clock.sunDirection,
+        nightTint: inside ? white : this.nightTint,
+        weatherLight: inside ? 1 : this.weather.mix.light,
+        wind: this.weather.mix.wind,
+        horizon,
+      });
       this.scene.render();
     });
   }
@@ -220,7 +249,8 @@ export class BuzzGame {
   }
 
   private async persist(patch: Partial<BuzzSave>): Promise<void> {
-    this.save = { ...this.save, ...patch, savedAt: new Date().toISOString() };
+    const clock = this.clock ? { day: this.clock.day, hour: Math.round(this.clock.hour * 100) / 100 } : this.save.clock;
+    this.save = { ...this.save, ...(clock ? { clock } : {}), ...patch, savedAt: new Date().toISOString() };
     await this.saves.write(this.save);
   }
 
@@ -308,14 +338,61 @@ export class BuzzGame {
     if (!physics) throw new Error(`No physics for ${planetId} in buzz-engine.json`);
     this.physics = physics;
     this.place = 'planet';
+    this.soundscape.aboard = false;
     this.cabin?.root.setEnabled(false);
     await this.parkShip();
+    await this.setupAmbience(planetId);
     this.planetEnv();
     const landing = this.landing(planetId);
     this.placePlayer(landing.x, landing.z);
     this.hud.setZone(`zoneName.${planetId}`);
     this.hooks.events.push(`enter:${planetId}`);
     return { released: result.released, failed: [...result.failed] };
+  }
+
+  /** Clock (planet day length, same hour), weather moods, particle drift, music and visible wildlife. */
+  private async setupAmbience(planetId: string): Promise<void> {
+    const hour = this.clock?.hour ?? this.save.clock?.hour;
+    const day = this.clock?.day ?? this.save.clock?.day ?? 1;
+    this.clock = new GameClock(planetTime(this.world.engine.time, this.engineSettings, planetId), hour);
+    this.clock.day = day;
+    this.weather = new WeatherSystem(planetWeather(this.engineSettings, planetId, day));
+    this.weatherFx?.dispose();
+    this.weatherFx = null;
+    const zone = this.buzz.zones.get(planetId)!;
+    const ext = this.buzz.extensions.find((e) => e.zone === zone.id);
+    const particle = await this.loader.texture(zone.particle).catch(() => null);
+    this.weatherFx = new PlanetWeatherFx(this.scene, particle, this.world.palette);
+    this.weatherFx.set(this.engineSettings.weather.states[this.weather.state]!);
+    const has = (id: string | undefined | null) => (id && this.index.has(id) ? id : null);
+    this.soundscape.setPlanet({ day: zone.music, night: has(zone.nightMusic ?? ext?.nightMusic), ambience: has(zone.ambience ?? ext?.ambience) });
+    this.period = null;
+    this.updateWildlife();
+  }
+
+  /** Forces a weather mood (scripted scenes, tests). */
+  setWeather(state: string): void {
+    this.weather.set(state);
+    this.weatherFx?.set(this.engineSettings.weather.states[state]!);
+    this.hooks.events.push(`weather:${state}`);
+  }
+
+  /** Current particle emission (tests). */
+  get weatherFxRate(): number {
+    return this.weatherFx?.emitRate ?? 0;
+  }
+
+  /** Shows the species of the current period only (creatures.json `time`). */
+  private updateWildlife(): void {
+    const period = periodOf(this.clock.hour, this.engineSettings.time.periods);
+    if (period === this.period || !this.planet) return;
+    this.period = period;
+    for (const node of this.planet.creatures) {
+      const species = (node.metadata as { species?: string } | null)?.species;
+      const time = this.buzz.creatures.find((c) => c.id === species)?.time;
+      node.setEnabled(time === period);
+    }
+    this.hooks.events.push(`period:${period}`);
   }
 
   /** Inside the cabin: the planet stays loaded but hidden; flat floor, furniture colliders, no jetpack. */
@@ -329,6 +406,7 @@ export class BuzzGame {
     this.planet?.root.setEnabled(false);
     cabin.root.setEnabled(true);
     this.place = 'ship';
+    this.soundscape.aboard = true;
     const floor = cabin.floorY;
     const c = this.world.engine.collision;
     this.env.terrainHeight = () => floor;
@@ -355,6 +433,7 @@ export class BuzzGame {
     this.cabin?.root.setEnabled(false);
     this.planet.root.setEnabled(true);
     this.place = 'planet';
+    this.soundscape.aboard = false;
     this.planetEnv();
     this.useCamera('planet');
     const landing = this.landing(this.planet.planet);
@@ -444,9 +523,25 @@ export class BuzzGame {
     else if (this.focus === 'prompt.starmap') void this.openStarMap();
   }
 
+  /** Time, weather, wildlife, particles, music and the HUD clock. */
+  private tickWorld(dt: number): void {
+    this.clock.advance(dt);
+    const changed = this.weather.update(dt);
+    if (changed) {
+      this.weatherFx?.set(this.engineSettings.weather.states[changed]!);
+      this.hooks.events.push(`weather:${changed}`);
+    }
+    this.updateWildlife();
+    const s = this.player.state;
+    this.weatherFx?.update(dt, { x: s.pos.x, y: s.pos.y, z: s.pos.z }, this.place === 'planet' && !this.hyperspace.active);
+    this.soundscape.update(dt, this.clock.daylight);
+    this.hud.setClock(this.clock.label, this.place === 'ship' ? 'zoneName.ship' : `weather.${this.weather.state}`);
+  }
+
   private tick(dt: number): void {
     if (!this.player) return;
     const frame = this.input.frame(dt);
+    this.tickWorld(dt);
     if (this.hyperspace.active) return;
     if (frame.device === 'touch') this.touch.visible = true;
     applyLook(this.orbit, this.cameraSettings, frame.lookYaw, frame.lookPitch, frame.zoom);
