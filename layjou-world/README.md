@@ -1,6 +1,6 @@
 # Layjou World
 
-Jeu d'aventure cosy en 3D pour enfants (4 ans et plus), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
+Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
 - **APK de test (0.13.0, boutique de test)** : [`release/LayjouWorld-0.13.0-debug.apk`](release/LayjouWorld-0.13.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
@@ -36,6 +36,15 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.14.0 : voix audibles, parties multiples, réglages mobiles
+
+- **Voix des personnages** : la musique et l'ambiance baissent à 20 % pendant qu'un personnage parle (`gameplay.json > voice.duck`), puis remontent en douceur. La voix du téléphone n'est plus couverte par la musique.
+- **Mes parties** : jusqu'à 6 parties enregistrées dans l'app (Capacitor Preferences, aucun fichier qui sort de l'appareil). Chaque carte montre une image de l'endroit où l'on s'est arrêté, l'île, le jour, la saison et la date. Au lancement, s'il y a au moins 2 parties, l'écran « Choisis une partie » s'affiche ; on y revient par Réglages → Parties → « Mes parties ». « Nouvelle partie » crée une partie de plus, sans effacer les autres. Effacer une partie passe par le contrôle parental. La sauvegarde d'avant la 0.14 devient « Partie 1 », sans rien perdre.
+- **Export et import de fichiers retirés**, avec les plugins Filesystem et Share : la sauvegarde reste dans l'app.
+- **Boutons fermer ronds** dans tous les panneaux (sac, fabrication, cuisine, album, boutique, vestiaire, voyage, manèges, réglages), dans le style des boutons ronds du jeu.
+- **Réglages au format mobile** : plein écran sur téléphone, cartes groupées (Jeu, Son, Parties, Image, Commandes), choix segmentés, interrupteurs, grands curseurs, lignes d'au moins 52 px. Les touches du clavier ne s'affichent qu'avec une souris.
+- **Âge** : fiches des stores pour les enfants dès 3 ans (tranche « 5 ans et moins » chez Apple et Google, classification Apple 4+, PEGI 3).
+
 ## 0.13.0 : préparation des stores (étape 10, première partie)
 
 - **Dossier de soumission** (`docs/STORE_SUBMISSION.md`) : réponses pour la catégorie Kids d'Apple, la politique Familles de Google, App Privacy, Data safety, les classifications d'âge et les notes pour la revue Apple. Les décisions D6 à D8 sont à prendre.
@@ -50,7 +59,7 @@ L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prére
   - versions alignées sur Android.
 - **Android** : la permission AD_ID est retirée explicitement (politique Familles).
 - **`npm run release:check`**, aussi lancé en CI : versions, permissions, absence d'AD_ID, API cible 36, privacy manifest, absence de SDK de pub ou d'analytics, traductions complètes, textes des fiches.
-- **Rapport technique** (Réglages → Sauvegarde, derrière le contrôle parental) : images par seconde, temps de calcul par image, saccades, palier de qualité, appareil. Il se copie pour être envoyé, sans aucun envoi réseau. La checklist appareils et ses objectifs sont dans `docs/DEVICE_CHECKLIST.md`.
+- **Rapport technique** (Réglages → Parties, derrière le contrôle parental) : images par seconde, temps de calcul par image, saccades, palier de qualité, appareil. Il se copie pour être envoyé, sans aucun envoi réseau. La checklist appareils et ses objectifs sont dans `docs/DEVICE_CHECKLIST.md`.
 - **Correction sur téléphone** : « Exporter la sauvegarde » ne faisait rien dans l'app, car les WebViews ne savent pas télécharger un fichier. L'export ouvre maintenant la feuille de partage du système (Fichiers, Drive, e-mail).
 
 ## 0.12.0 : la vie des îles (routines, visiteurs, saisons)

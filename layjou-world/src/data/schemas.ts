@@ -668,6 +668,8 @@ export const Gameplay = z.strictObject({
     maleHints: z.array(z.string()),
     profiles: z.record(z.string(), z.strictObject({ pitch: z.number().min(0.5).max(2), rate: z.number().min(0.5).max(2) })),
     fallback: z.strictObject({ pitch: z.number().min(0.5).max(2), rate: z.number().min(0.5).max(2) }),
+    /** Music and ambience level (×) while an NPC speaks, so the voice stays clear. */
+    duck: z.number().min(0).max(1),
   }),
   /** Step 8: automatic save (debounced after these events, plus a periodic save). */
   save: z.strictObject({ autosaveSeconds: Positive, debounceSeconds: Positive, triggers: z.array(z.string()) }),

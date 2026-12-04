@@ -30,9 +30,9 @@ test.describe('step 8b: comfort and accessibility', () => {
     await boot(page);
     await page.keyboard.press('Escape');
     const dialog = page.getByRole('dialog');
-    await dialog.locator('select').first().selectOption('en');
-    await dialog.getByLabel('Frames per second').selectOption('30');
-    await dialog.getByLabel('Colour aid').selectOption('deuteranopia');
+    await dialog.getByRole('radio', { name: 'English' }).click();
+    await dialog.getByRole('radiogroup', { name: 'Frames per second' }).getByRole('radio', { name: /^30/ }).click();
+    await dialog.getByRole('radiogroup', { name: 'Colour aid' }).getByRole('radio', { name: /Deuteranopia/ }).click();
     await dialog.getByLabel(/Ambience/).fill('0.3');
     await expect.poll(() => L(page, () => window.__layjou!.colorVision!())).toBe('deuteranopia');
     await expect.poll(() => L(page, () => window.__layjou!.music!().buses.ambience)).toBe(0.3);

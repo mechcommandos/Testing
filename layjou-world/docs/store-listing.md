@@ -17,7 +17,7 @@ Nouveau : les saisons arrivent sur les îles ! Pétales au printemps, feuilles e
 enfant,cosy,île,exploration,pêche,jardin,cabane,amis,doux,maternelle,calme,aventure,habiller
 
 ### Description courte (Google Play)
-Une aventure douce sur des îles à explorer, pour les enfants dès 4 ans.
+Une aventure douce sur des îles à explorer, pour les enfants dès 3 ans.
 
 ### Description complète
 Bienvenue dans Layjou World, un petit monde d'îles à explorer à son rythme.
@@ -53,7 +53,7 @@ New: seasons come to the islands! Petals in spring, falling leaves in autumn, sn
 kids,cozy,island,explore,fishing,garden,cabin,friends,gentle,preschool,calm,adventure,dress up
 
 ### Short description (Google Play)
-A gentle adventure on islands to explore, for children aged 4 and up.
+A gentle adventure on islands to explore, for children aged 3 and up.
 
 ### Full description
 Welcome to Layjou World, a small world of islands to explore at your own pace.

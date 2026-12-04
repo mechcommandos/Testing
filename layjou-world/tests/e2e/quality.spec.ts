@@ -6,8 +6,8 @@ test('graphics quality: choose a preset in the settings, kept after reload', asy
   expect((await page.evaluate(() => window.__layjou!.quality!())).setting).toBe('auto');
   await page.keyboard.press('Escape');
   const dialog = page.getByRole('dialog');
-  await dialog.locator('select').first().selectOption('en');
-  await dialog.getByLabel('Graphics quality').selectOption('low');
+  await dialog.getByRole('radio', { name: 'English' }).click();
+  await dialog.getByRole('radiogroup', { name: 'Graphics quality' }).getByRole('radio', { name: 'Battery saver' }).click();
   await expect.poll(() => page.evaluate(() => window.__layjou!.quality!())).toMatchObject({ setting: 'low', level: 'low', ratio: 1 });
   // Settings are written asynchronously: wait until they are stored before reloading.
   await expect.poll(() => page.evaluate(() => localStorage.getItem('CapacitorStorage.layjou.settings') ?? '')).toContain('"quality":"low"');

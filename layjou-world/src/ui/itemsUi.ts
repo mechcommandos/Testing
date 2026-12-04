@@ -4,7 +4,7 @@ import type { InputManager } from '../game/input/input';
 import type { Inventory } from '../game/items/inventory';
 import { checkRecipe } from '../game/items/crafting';
 import { t } from '../core/i18n';
-import { nineSlice } from './hud';
+import { nineSlice, roundClose } from './hud';
 
 const css = `
 .lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 38px);transform:translateX(-50%);z-index:9;padding:0 10px;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.8 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
@@ -201,12 +201,7 @@ export abstract class Modal {
   protected header(titleKey: string): void {
     const h = document.createElement('h2');
     h.append(t(titleKey));
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'lw-btn';
-    close.textContent = `✕ ${t('button.close')}`;
-    close.addEventListener('click', () => this.close());
-    h.append(close);
+    h.append(roundClose(() => this.close()));
     this.panel.append(h);
   }
 

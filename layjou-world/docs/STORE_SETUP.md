@@ -27,7 +27,7 @@ Ils viennent de `src/data/store.json` (`storeProductIds`, `entitlement`). Pour e
 2. Téléverser au moins un AAB sur une piste de test (test interne ou fermé). Sinon, les produits ne peuvent pas être créés.
 3. Monétiser → Produits → Produits intégrés : créer `com.layjou.world.pack_star`, en le rendant actif. Prix : 1,99 € ; la console propose les prix locaux.
 4. Règlement → Contenu de l'application :
-   - public cible : moins de 5 ans et 6-8 ans, donc programme Familles ;
+   - public cible : 5 ans et moins (et 6-8 ans en option), donc programme Familles ;
    - Data safety, voir `PRIVACY_CHECKLIST.md` ;
    - annonces : **Non**.
 5. Compte de service pour RevenueCat : suivre le guide RevenueCat « Google Play service credentials ». Le JSON va **dans RevenueCat** uniquement.
@@ -63,4 +63,4 @@ Sans clé, une build de store affiche « La boutique n'est pas disponible sur ce
 - [ ] Désinstaller, réinstaller, puis « Restaurer mes achats » : tout revient.
 - [ ] Remboursement de test (Play : commandes → rembourser) : les accessoires du pack se reverrouillent au lancement suivant et la sauvegarde reste intacte.
 - [ ] Mode avion après achat : le jeu reste débloqué.
-- [ ] Le contrôle parental apparaît avant chaque achat, chaque restauration, le lien de confidentialité et l'export, l'import ou l'effacement de la sauvegarde.
+- [ ] Le contrôle parental apparaît avant chaque achat, chaque restauration, le lien de confidentialité, l'effacement d'une partie et le rapport technique.

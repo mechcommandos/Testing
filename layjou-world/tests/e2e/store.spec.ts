@@ -66,7 +66,7 @@ test.describe('v2 step 9: free game, accessory shop and parental gate', () => {
     await expect.poll(async () => (await store(page)).active).toEqual(['pack_star']);
     await expect(shop.locator('[data-buy="pack_star"]')).toBeDisabled();
     await expect(page.locator('.lw-toast').last()).toBeVisible();
-    await shop.locator('h2 .lw-btn').click();
+    await shop.locator('h2 .lw-close').click();
 
     await openAccessories(page, 'head');
     await expect(star).not.toHaveAttribute('data-locked', 'true');
@@ -84,6 +84,8 @@ test.describe('v2 step 9: free game, accessory shop and parental gate', () => {
     await page.locator('.lw-wardrobe [data-dye="#9bd77f"]').click();
     await expect.poll(async () => (await acc(page)).meshes).toBe(4);
     await expect.poll(() => page.evaluate(() => window.__layjou!.events.some((e) => e.startsWith('save:wardrobe')))).toBe(true);
+    // The dye is written by a later save than the garment: wait for it before reloading.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('CapacitorStorage.layjou.save') ?? '')).toContain('#9bd77f');
     await page.reload();
     await ready(page);
     await expect.poll(async () => (await acc(page)).outfit.feet).toEqual({ id: 'slipper-2', dye: '#9bd77f' });
@@ -131,13 +133,12 @@ test.describe('v2 step 9: free game, accessory shop and parental gate', () => {
     expect((await store(page)).active).toEqual([]);
   });
 
-  test('data settings (export, import, new game) wait for the parental gate', async ({ page }) => {
+  test('the technical report waits for the parental gate', async ({ page }) => {
     await boot(page);
     await page.keyboard.press('Escape');
-    const download = page.waitForEvent('download', { timeout: 3000 }).catch(() => null);
-    await page.getByRole('button', { name: /Exporter|Export/ }).click();
+    await page.locator('[data-save="perf"]').click();
     await expect(page.locator('.lw-gate')).toBeVisible();
     await page.locator('[data-gate="cancel"]').click();
-    expect(await download).toBeNull();
+    await expect(page.locator('.lw-gate')).toBeHidden();
   });
 });

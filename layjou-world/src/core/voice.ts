@@ -81,6 +81,10 @@ export class SpeechVoice {
   /** Last spoken line (tests and debugging). */
   last: { npc: string; text: string; voice: number | undefined; pitch: number; rate: number } | null = null;
 
+  /** Called with true when a line starts and false when it ends (music ducking). */
+  onSpeaking: (speaking: boolean) => void = () => undefined;
+  private turn = 0;
+
   constructor(
     private readonly rules: VoiceRules,
     private readonly npcs: readonly string[],
@@ -130,15 +134,22 @@ export class SpeechVoice {
     const voice = this.assigned[npc];
     this.last = { npc, text: line, voice, pitch: p.pitch, rate: p.rate };
     if (!ready || !tts) return;
+    const turn = ++this.turn;
+    this.onSpeaking(true);
     try {
       await tts.stop();
       await tts.speak({ text: line, lang: lang === 'fr' ? 'fr-FR' : 'en-US', pitch: p.pitch, rate: p.rate, volume: 1, voice, category: 'playback' });
     } catch {
       /* no speech engine, or interrupted by the next line */
+    } finally {
+      // A newer line keeps the ducking on; the last one to finish lifts it.
+      if (turn === this.turn) this.onSpeaking(false);
     }
   }
 
   stop(): void {
+    this.turn++;
+    this.onSpeaking(false);
     void this.tts?.stop().catch(() => undefined);
   }
 }

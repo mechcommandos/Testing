@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { assignVoices, genderScore, speakable, type VoiceRules } from '../../src/core/voice';
+import { describe, expect, it, vi } from 'vitest';
+import { SpeechVoice, assignVoices, genderScore, speakable, type VoiceRules } from '../../src/core/voice';
 import gameplay from '../../src/data/gameplay.json';
 import npcs from '../../src/data/npcs.json';
 
@@ -53,5 +53,36 @@ describe('dialogue voices', () => {
   });
   it('reads item counts naturally', () => {
     expect(speakable('Shell × 3.')).toBe('Shell 3.');
+  });
+});
+
+describe('music ducking while an NPC speaks', () => {
+  it('ducks during a line, keeps it across an interrupting line, and lifts it at the end', async () => {
+    let finish: (() => void)[] = [];
+    vi.doMock('@capacitor-community/text-to-speech', () => ({
+      TextToSpeech: {
+        stop: async () => undefined,
+        getSupportedVoices: async () => ({ voices: [] }),
+        speak: () => new Promise<void>((resolve) => finish.push(resolve)),
+      },
+    }));
+    const v = new SpeechVoice(rules, ['layjou']);
+    const states: boolean[] = [];
+    v.onSpeaking = (on) => states.push(on);
+    const first = v.speak('layjou', 'Bonjour !', 'fr');
+    await vi.waitFor(() => expect(finish.length).toBe(1));
+    expect(states).toEqual([true]);
+    const second = v.speak('layjou', 'Encore !', 'fr');
+    await vi.waitFor(() => expect(finish.length).toBe(2));
+    finish[0]!();
+    await first;
+    expect(states).toEqual([true, true]); // the first line ending does not lift the ducking
+    finish[1]!();
+    await second;
+    expect(states).toEqual([true, true, false]);
+    v.stop();
+    expect(states.at(-1)).toBe(false);
+    finish = [];
+    vi.doUnmock('@capacitor-community/text-to-speech');
   });
 });

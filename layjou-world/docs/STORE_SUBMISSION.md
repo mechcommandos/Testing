@@ -1,6 +1,6 @@
 # Soumission aux stores (étape 10)
 
-Ce document donne les réponses à saisir dans App Store Connect et la Play Console pour Layjou World 0.12.0. Il complète `STORE_SETUP.md` (produits et RevenueCat), `PRIVACY_CHECKLIST.md`, `DEPLOY.md` (signature et builds), `DEVICE_CHECKLIST.md` (tests sur appareils) et `store-listing.md` (textes).
+Ce document donne les réponses à saisir dans App Store Connect et la Play Console pour Layjou World 0.14.0. Il complète `STORE_SETUP.md` (produits et RevenueCat), `PRIVACY_CHECKLIST.md`, `DEPLOY.md` (signature et builds), `DEVICE_CHECKLIST.md` (tests sur appareils) et `store-listing.md` (textes).
 
 Les règles citées ont été vérifiées le 4 décembre 2026 sur developer.apple.com et developer.android.com. Les pages d'aide Google Play (support.google.com) et RevenueCat n'étaient pas accessibles depuis l'environnement de travail. Les points qui en dépendent sont marqués **à vérifier**.
 
@@ -43,7 +43,7 @@ Le contrôle `release:check` vérifie :
 
 ### Fiche
 - **Catégorie principale** : Jeux, avec les sous-catégories Famille et Aventure.
-- **Catégorie Kids** : oui, avec une tranche d'âge à choisir (décision D6 plus bas). Les tranches proposées sont 5 ans et moins, 6–8 ans et 9–11 ans.
+- **Catégorie Kids** : oui, tranche **5 ans et moins** (décision D6 prise : le jeu doit être accessible dès 3–4 ans). Les tranches proposées par Apple sont 5 ans et moins, 6–8 ans et 9–11 ans.
 - **Textes** : `docs/store-listing.md`. Limites : nom et sous-titre 30 caractères, mots-clés 100 octets, texte promotionnel 170, description 4000.
 - **Captures** (jusqu'à 10 par taille, JPEG accepté) :
   - iPhone, Dynamic Island écran moyen, 2622×1206 (**exigé**) : `release/store/<langue>/iphone-6.3/` ;
@@ -51,7 +51,7 @@ Le contrôle `release:check` vérifie :
   - iPad 13 pouces, 2752×2064 (exigé, car le jeu tourne sur iPad) : `release/store/<langue>/ipad-13/`.
 
 ### Classification d'âge (nouveau questionnaire)
-Réponses : aucune violence, aucune peur, aucun contenu sexuel, aucun langage grossier, aucun jeu d'argent, aucun contenu généré par les joueurs, aucune discussion entre joueurs, aucun navigateur web. Il y a des achats intégrés. Résultat attendu : **4+**.
+Réponses : aucune violence, aucune peur, aucun contenu sexuel, aucun langage grossier, aucun jeu d'argent, aucun contenu généré par les joueurs, aucune discussion entre joueurs, aucun navigateur web. Il y a des achats intégrés. Résultat attendu : **4+**, la classe la plus basse d'Apple (il n'existe pas de « 3+ » sur l'App Store ; 4+ veut dire « pas de contenu gênant », pas « interdit avant 4 ans »).
 
 ### Confidentialité (App Privacy)
 - Suivi (tracking) : **non**.
@@ -63,7 +63,7 @@ Réponses : aucune violence, aucune peur, aucun contenu sexuel, aucun langage gr
 - Aucune autre donnée : pas de contact, de localisation, d'identifiant, d'usage ni de diagnostic.
 
 ### Règles Kids (Guidelines 1.3 et 5.1.4)
-- Aucun lien sortant, achat ou distraction hors d'une zone protégée par un contrôle parental. Chez nous, le contrôle parental précède l'achat, la restauration, le lien de confidentialité, l'export, l'import, l'effacement et le rapport technique.
+- Aucun lien sortant, achat ou distraction hors d'une zone protégée par un contrôle parental. Chez nous, le contrôle parental précède l'achat, la restauration, le lien de confidentialité, l'effacement d'une partie et le rapport technique. Les sauvegardes restent dans l'app (aucun fichier exporté).
 - Pas d'analytics ni de publicité tiers, et aucune information sur l'enfant ou l'appareil envoyée à un tiers. RevenueCat est configuré sans diagnostics et sans collecte d'identifiants d'appareil.
 - Politique de confidentialité obligatoire.
 
@@ -90,7 +90,7 @@ Réponses : aucune violence, aucune peur, aucun contenu sexuel, aucun langage gr
 - API cible : 36 (exigée depuis le 31 août 2026), ce qui est déjà le cas.
 
 ### Public cible et contenu (programme Familles)
-- Tranches d'âge cibles : décision D6, soit « 5 ans et moins », soit « 6 à 8 ans », soit les deux.
+- Tranches d'âge cibles : **« 5 ans et moins »** (décision D6). Cocher aussi « 6 à 8 ans » est possible si l'on veut toucher les plus grands, sans changer l'âge minimum.
 - Le jeu est uniquement destiné aux enfants, donc la **politique Familles** s'applique :
   - pas d'identifiant publicitaire : la permission AD_ID est retirée dans le manifeste et vérifiée par `release:check` ;
   - pas de publicité ;
@@ -116,8 +116,9 @@ Réponses : aucune violence, aucune peur, aucun contenu sexuel, aucun langage gr
 ## 4. Décisions à prendre (étape 10)
 
 **D6. Tranche d'âge**
-- Option A (recommandée) : **6–8 ans** chez Apple, et « 5 ans et moins » plus « 6–8 ans » chez Google. Le jeu demande de lire un peu (dialogues, boutique). La lecture à voix haute aide les plus petits, et Google permet de cocher deux tranches.
-- Option B : **5 ans et moins** partout. Cela colle mieux à « dès 4 ans », mais Apple attend alors une app quasi sans texte, et la revue est plus stricte.
+- **Décidé : 5 ans et moins** chez Apple (Kids) et chez Google (Familles), pour que le jeu soit proposé aux enfants dès 3–4 ans. Classifications : Apple 4+, PEGI 3, ESRB Everyone.
+- Ce que cela implique pour la revue : tout ce qui sort du jeu ou touche aux données est derrière le contrôle parental (déjà le cas), et le jeu se joue sans savoir lire : dialogues lus à voix haute, icônes sur tous les boutons d'action, cartes de parties avec une image.
+- Google permet d'ajouter la tranche « 6 à 8 ans » en plus, sans changer l'âge minimum.
 
 **D7. Type de compte Google Play**
 - Option A (recommandée si tu as une structure) : compte **organisation**. La production est ouverte sans test fermé imposé, et ton adresse personnelle n'est pas affichée.

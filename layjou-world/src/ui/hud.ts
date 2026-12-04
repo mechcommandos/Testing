@@ -18,6 +18,22 @@ const HANGER =
   '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M20 12.5a4.5 4.5 0 1 1 6 4.2c-1.3.5-2 1.4-2 2.8v1.8"/><path d="M24 21.3L6.8 32.6c-1.8 1.2-1 4 1.2 4h32c2.2 0 3-2.8 1.2-4L24 21.3z"/></svg>';
 
+// Close: a soft cross, same family as the round buttons of the top bar.
+const CROSS =
+  '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M14 14l20 20M34 14L14 34"/></svg>';
+
+/** The round close button used by every panel (accessible name: "Fermer" / "Close"). */
+export function roundClose(onClick: () => void, labelKey = 'button.close'): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'lw-round lw-close';
+  b.innerHTML = CROSS;
+  b.setAttribute('aria-label', t(labelKey));
+  b.title = t(labelKey);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
 /** 9-slice CSS from interface.json (border-image keeps the pipeline sprite corners crisp at any size). */
 export function nineSlice(ui: Interface['panel'], manifest: ManifestIndex): string {
   const [top, right, bottom, left] = ui.slices;
@@ -40,6 +56,8 @@ const css = `
 .lw-gear{color:#2b8e86;background:radial-gradient(circle at 32% 26%,#d8fbef 0,#7fdcc6 38%,#38ab9d 78%,#2b8e86);box-shadow:0 4px 0 #23766f,0 7px 14px rgba(18,60,97,.32)}
 .lw-gift{color:#d98a1c;background:radial-gradient(circle at 32% 26%,#fff6d6 0,#ffd76e 38%,#f5a93a 78%,#de8d22);box-shadow:0 4px 0 #b9701a,0 7px 14px rgba(18,60,97,.32)}
 .lw-hanger{color:#d4588f;background:radial-gradient(circle at 32% 26%,#ffe3ef 0,#f7a3c6 38%,#e66fa3 78%,#cf5b8f);box-shadow:0 4px 0 #ad4676,0 7px 14px rgba(18,60,97,.32)}
+.lw-close{flex:none;width:calc(44px*var(--lw-scale));height:calc(44px*var(--lw-scale));min-width:44px;min-height:44px;color:#fff;background:radial-gradient(circle at 32% 26%,#ffe1d9 0,#ffa08f 38%,#f2736b 78%,#da5a5a);box-shadow:0 4px 0 #b84848,0 7px 14px rgba(18,60,97,.28)}
+.lw-close svg{width:46%;height:46%}
 .lw-debug{font:calc(12px*var(--lw-scale))/1.5 ui-monospace,monospace;color:#123c61;padding:0 6px}
 .lw-spacer{flex:1}
 .lw-top button{pointer-events:auto}
@@ -47,16 +65,6 @@ const css = `
 .lw-btn{min-width:64px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;background:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .lw-btn[aria-pressed=true]{color:#f268ac}
 .lw-btn:focus-visible{outline:3px solid #f268ac;outline-offset:2px}
-.lw-settings{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#123c6155}
-.lw-settings[hidden]{display:none}
-.lw-settings .lw-panel{max-height:86vh;overflow:auto;text-align:left;width:min(92vw,560px)}
-.lw-settings h2{margin:2px 0 8px;font-size:calc(20px*var(--lw-scale));color:#16c3c6}
-.lw-settings label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
-.lw-settings input[type=range]{width:45%}
-.lw-settings input[type=checkbox]{width:22px;height:22px}
-.lw-keys{width:100%;border-collapse:collapse;margin:6px 0}
-.lw-keys td{padding:3px 4px}
-.lw-keys kbd{font:700 calc(13px*var(--lw-scale)) ui-monospace,monospace;background:#e4f7f5;border-radius:6px;padding:2px 6px}
 .lw-small{font-size:calc(13px*var(--lw-scale));font-weight:500;opacity:.85}
 `;
 

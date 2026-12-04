@@ -10,7 +10,7 @@ import { ManifestIndex } from './core/manifest';
 import { AssetLoader, configureDraco } from './core/loader';
 import { createEngine } from './core/engine';
 import { detectLang, getLang, setLang, t } from './core/i18n';
-import { initPlatform, shareTextFile } from './core/platform';
+import { initPlatform } from './core/platform';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from './core/settings';
 import { impact, setHaptics } from './core/haptics';
 import { decodeHeightmap, createTerrain, createSplatTexture, tintTerrain } from './game/world/terrain';
@@ -82,7 +82,8 @@ import { TouchControls } from './ui/touchControls';
 import { SettingsPanel, keyLabel } from './ui/settingsPanel';
 import { RidePanel, TravelPanel } from './ui/worldUi';
 import { BiomeId, type Zone } from './data/schemas';
-import { SAVE_VERSION, SaveStore, exportName, parseSave, preferencesStore, pruneSave, type SaveData } from './core/save';
+import { SAVE_VERSION, SaveStore, parseSave, preferencesStore, pruneSave, type SaveData, type SlotIndex } from './core/save';
+import { SavesScreen } from './ui/savesUi';
 
 type PerfReport = PerfSnapshot & { version: string; zone: string; quality: string; level: string; resolution: number; fpsCap: number; drawCalls: number; loadMs: number; device: DeviceInfo };
 
@@ -125,6 +126,7 @@ declare global {
       life?: () => { season: string; visitor: string | null; visitorShown: boolean; snowing: boolean; walkable: (x: number, z: number) => boolean; talking: string | null; npcs: Array<{ id: string; x: number; z: number; moving: boolean; home: { x: number; z: number } }> };
       setDay?: (day: number) => void;
       perf?: () => PerfReport;
+      ducking?: () => number | null;
       perfClear?: () => void;
       skipEncounters?: () => void;
       fishing?: () => { phase: string };
@@ -147,7 +149,9 @@ declare global {
       saveInfo?: { loaded: boolean; migratedFrom: number | null; fromBackup: boolean };
       snapshot?: () => SaveData;
       save?: () => Promise<boolean>;
-      exportSave?: () => string;
+      slots?: () => Promise<SlotIndex>;
+      slot?: () => string;
+      openSaves?: () => Promise<void>;
       importSave?: (text: string) => Promise<boolean>;
       newGame?: () => Promise<void>;
       ground?: (x: number, z: number) => number;
@@ -198,6 +202,8 @@ async function boot(): Promise<void> {
 
   const uiHost = document.getElementById('ui') ?? document.body;
   const hud = new Hud(uiHost, data.ui, manifest);
+  // The parental gate exists from the start: erasing a game on the launch screen asks it too.
+  const gate = new ParentalGate(uiHost);
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const clearHex = data.palette[data.engine.render.clearColor] ?? '#b4deef';
   const { engine, scene, stats } = createEngine(canvas, data.engine, clearHex);
@@ -232,8 +238,44 @@ async function boot(): Promise<void> {
   const loader = new AssetLoader(manifest, scene, bus);
   // ----- step 8: the save picks the zone and restores progress -----
   const params = new URLSearchParams(location.search);
+  // 0.14: several games live inside the app (slots). With two or more, the launch asks which one,
+  // unless this load is the game reloading itself (travel, switching game, new game).
   const saves = new SaveStore(preferencesStore);
-  const loaded = params.has('newgame') ? ({ ok: false, reason: 'empty' } as const) : await saves.load();
+  const savesUi = new SavesScreen(uiHost);
+  const seasonIcon = (day: number) => SEASON_ICON[seasonOf(day, data.gameplay.seasons.daysPerSeason)];
+  const RESUME_FLAG = 'layjou.resume';
+  let resuming = false;
+  try {
+    resuming = sessionStorage.getItem(RESUME_FLAG) === '1';
+    sessionStorage.removeItem(RESUME_FLAG);
+  } catch {
+    /* no session storage: always offer the choice */
+  }
+  /** Reloads the page into the selected slot without showing the picker again. */
+  const reloadIntoGame = (query = '') => {
+    try {
+      sessionStorage.setItem(RESUME_FLAG, '1');
+    } catch {
+      /* the picker will show, which is harmless */
+    }
+    location.replace(location.pathname + query);
+  };
+  const deleteSlot = async (id: string): Promise<SlotIndex | null> => {
+    if (!(await gate.ask())) return null;
+    await saves.remove(id);
+    return saves.slots();
+  };
+  savesUi.onDelete = deleteSlot;
+  const slotIndex = await saves.slots();
+  saves.slot = slotIndex.current;
+  let freshGame = params.has('newgame');
+  if (!freshGame && !resuming && slotIndex.slots.length >= 2) {
+    const choice = await savesUi.choose(slotIndex, seasonIcon);
+    if (choice === 'new') freshGame = true;
+    else await saves.select(choice);
+  }
+  if (freshGame && (await saves.create()) === null) await saves.clear();
+  const loaded = freshGame ? ({ ok: false, reason: 'empty' } as const) : await saves.load();
   if (params.has('newgame')) {
     // One-shot: a later refresh must load the save again.
     params.delete('newgame');
@@ -867,7 +909,6 @@ async function boot(): Promise<void> {
   albumUi.onClose = () => audio!.play(sfx.menuClose);
   const bite = new BiteIndicator(uiHost);
   // ----- step 9 (v2): shop and parental gate -----
-  const gate = new ParentalGate(uiHost);
   const openLink = (url: string) => void window.open(url, '_blank', 'noopener');
   const shop = new StorePanel(uiHost, data.ui, manifest, input, ent, gate, openLink);
   shop.onMessage = (text) => itemsHud.toast(text);
@@ -910,7 +951,7 @@ async function boot(): Promise<void> {
     }
     bus.emit('zone:released', { zone: zone.id });
     if (document.visibilityState === 'visible') await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-    location.replace(location.pathname);
+    reloadIntoGame();
   };
   const ridePanel = new RidePanel(uiHost, data.ui, manifest, input, itemMap);
   ridePanel.onClose = () => audio!.play(sfx.menuClose);
@@ -1236,6 +1277,9 @@ async function boot(): Promise<void> {
   };
   // Spoken dialogues: each NPC reads its lines with its own voice (platform text-to-speech).
   const speech = new SpeechVoice(data.gameplay.voice, data.npcs.map((n) => n.id));
+  // NPC voices are spoken by the device: music and ambience step down while a line is read.
+  speech.onSpeaking = (on) => audio!.duck(on ? data.gameplay.voice.duck : null, on ? 0.3 : 0.8);
+  state.ducking = () => audio!.ducking;
   dialogue.onSpeak = (npc, text) => {
     speech.enabled = settings.readDialogues;
     if (speech.enabled) void speech.speak(npc, text, getLang());
@@ -1592,6 +1636,28 @@ async function boot(): Promise<void> {
     skin: skinId,
     accessories: structuredClone(outfit),
   });
+  // Thumbnail for the "Mes parties" card: a small JPEG of the last frame, taken at most every 30 s
+  // (one small read-back of the canvas, right after a render while the frame is still there).
+  let thumb: string | null = null;
+  let thumbWanted = false;
+  const thumbCanvas = document.createElement('canvas');
+  thumbCanvas.width = 192;
+  thumbCanvas.height = 108;
+  const captureThumb = () => {
+    const ctx = thumbCanvas.getContext('2d');
+    if (!ctx || !canvas.width || !canvas.height) return;
+    // Centre crop to 16:9.
+    const w = Math.min(canvas.width, (canvas.height * 16) / 9);
+    const h = (w * 9) / 16;
+    try {
+      ctx.drawImage(canvas, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h, 0, 0, thumbCanvas.width, thumbCanvas.height);
+      thumb = thumbCanvas.toDataURL('image/jpeg', 0.72);
+    } catch {
+      /* canvas not readable: the card shows a plain picture */
+    }
+  };
+  window.setTimeout(() => (thumbWanted = true), 2500);
+  window.setInterval(() => (thumbWanted = true), 30_000);
   let saveTimer: number | null = null;
   let saving: Promise<boolean> = Promise.resolve(true);
   let wiping = false;
@@ -1600,7 +1666,7 @@ async function boot(): Promise<void> {
     if (wiping) return Promise.resolve(false);
     data_ ??= snapshot();
     saveTimer = null;
-    saving = saving.then(() => saves.write(data_)).then((ok) => {
+    saving = saving.then(() => saves.write(data_, thumb ?? undefined)).then((ok) => {
       state.events.push(`save:${reason}:${ok ? 'ok' : 'failed'}`);
       return ok;
     });
@@ -1612,53 +1678,55 @@ async function boot(): Promise<void> {
   for (const ev of saveRules.triggers) bus.on(ev, saveSoon);
   window.setInterval(() => void saveNow('timer'), saveRules.autosaveSeconds * 1000);
   window.addEventListener('pagehide', () => void saveNow('hidden'));
-  /** Starts over: the save is erased (the previous one too), then the game reloads on the first zone. */
+  /** A new game goes in a new slot (the others stay); the game reloads on the first zone. */
   const newGame = async () => {
+    await saveNow('switch');
     wiping = true;
     await saving;
-    await saves.clear();
-    location.replace(location.pathname + '?newgame');
+    if ((await saves.create()) === null) await saves.clear();
+    reloadIntoGame();
   };
-  const exportSave = () => {
-    const snap = snapshot();
-    const text = JSON.stringify(snap, null, 1);
-    // On a phone: the share sheet (the WebView cannot download); on the web: a file download.
-    void shareTextFile(exportName(snap), text)
-      .catch(() => false)
-      .then((shared) => {
-        if (shared || Capacitor.isNativePlatform()) return;
-        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = exportName(snap);
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      });
-    return snap;
+  /** Plays another saved game: this one is saved first, then the page reloads into the other. */
+  const switchSlot = async (id: string) => {
+    if (id === saves.slot) return closeSaves();
+    await saveNow('switch');
+    wiping = true;
+    await saving;
+    await saves.select(id);
+    reloadIntoGame();
   };
-  /** Validates (and migrates) an imported file; on success it becomes the save and the game reloads. */
+  /** Tests and tools: validates (and migrates) a save; on success it replaces the current slot and the game reloads. */
   const importSave = async (text: string): Promise<boolean> => {
     const res = parseSave(text);
-    if (!res.ok) {
-      itemsHud.toast(t('save.importFailed'));
-      audio!.play(data.gameplay.home.sounds.fail);
-      return false;
-    }
+    if (!res.ok) return false;
     wiping = true;
     await saving;
     await saves.write(res.save);
-    location.replace(location.pathname);
+    reloadIntoGame();
     return true;
   };
-  // Data settings (export, import, erase) are for grown-ups: behind the parental gate.
-  panel.onSaveAction = (action, text) =>
-    void gate.ask().then((ok) => {
-      if (!ok) return;
-      if (action === 'export') exportSave();
-      else if (action === 'import' && text !== undefined) void importSave(text);
-      else if (action === 'new') void newGame();
-      else if (action === 'perf') void copyPerfReport();
-    });
+  const closeSaves = () => {
+    savesUi.close();
+  };
+  const openSaves = async () => {
+    panel.close();
+    input.releasePointer();
+    input.enabled = false;
+    await saveNow('slots');
+    savesUi.open(await saves.slots(), { launch: false, playing: saves.slot, seasonIcon });
+    audio!.play(sfx.menuOpen);
+  };
+  savesUi.onPick = (id) => void switchSlot(id);
+  savesUi.onNew = () => void newGame();
+  savesUi.onClose = () => {
+    input.enabled = true;
+    audio!.play(sfx.menuClose);
+  };
+  // The technical report is for grown-ups: behind the parental gate. The saved games are not.
+  panel.onSaveAction = (action) => {
+    if (action === 'slots') void openSaves();
+    else void gate.ask().then((ok) => ok && void copyPerfReport());
+  };
   /** The report is copied (Android WebView cannot download a file); a grown-up pastes it in a message. */
   const copyPerfReport = async () => {
     const text = JSON.stringify(state.perf?.() ?? {}, null, 1);
@@ -1671,7 +1739,9 @@ async function boot(): Promise<void> {
   };
   state.snapshot = snapshot;
   state.save = () => saveNow('manual');
-  state.exportSave = () => JSON.stringify(exportSave());
+  state.slots = () => saves.slots();
+  state.slot = () => saves.slot;
+  state.openSaves = openSaves;
   state.importSave = importSave;
   state.newGame = newGame;
   if (saved && loaded.ok && (loaded.migratedFrom !== null || ('fromBackup' in loaded && loaded.fromBackup))) void saveNow('migrated');
@@ -1726,7 +1796,8 @@ async function boot(): Promise<void> {
     if (frame.menuPressed) {
       if (gate.isOpen) {
         // The parental gate answers Escape itself (cancel).
-      } else if (dialogue.isOpen) dialogue.close();
+      } else if (savesUi.isOpen) closeSaves();
+      else if (dialogue.isOpen) dialogue.close();
       else if (shop.isOpen) shop.close();
       else if (travelUi.isOpen) travelUi.close();
       else if (cookingUi.isOpen) cookingUi.close();
@@ -1889,6 +1960,10 @@ async function boot(): Promise<void> {
     dayMusic?.update(nightMusic ? mix.dayMusic : 1, dt);
     nightMusic?.update(mix.nightMusic, dt);
     scene.render();
+    if (thumbWanted) {
+      thumbWanted = false;
+      captureThumb();
+    }
 
     hud.setMode(player.state.mode);
     if (settings.showDebug && now - lastHud > 500) {

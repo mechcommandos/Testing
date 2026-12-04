@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIGRATIONS, SAVE_BACKUP_KEY, SAVE_KEY, SAVE_VERSION, SaveStore, exportName, parseSave, pruneSave, type KeyValueStore, type SaveData } from '../../src/core/save';
+import { MIGRATIONS, SAVE_BACKUP_KEY, SAVE_KEY, SAVE_VERSION, SLOTS_KEY, SaveStore, parseSave, pruneSave, type KeyValueStore, type SaveData } from '../../src/core/save';
 
 const v1 = {
   version: 1,
@@ -79,11 +79,6 @@ describe('save: parse and migrate', () => {
     expect(pruneSave({ ...r.save, skin: 'skin-berry' }, { items: new Set(), quests: new Set(), furniture: new Set(), zones: new Set(['beach']), fallbackZone: 'beach', skins: new Set(['skin-berry']) }).skin).toBe('skin-berry');
   });
 
-  it('names exports after the save date', () => {
-    const r = parseSave(v1);
-    if (!r.ok) throw new Error();
-    expect(exportName(r.save)).toBe('layjou-world-2026-12-03.json');
-  });
 });
 
 describe('save: store with backup', () => {
@@ -101,7 +96,8 @@ describe('save: store with backup', () => {
     kv.data.set(SAVE_KEY, '{"version": 2, "broken"');
     expect(await store.load()).toMatchObject({ ok: true, fromBackup: true, save: { clock: { day: 3 } } });
     await store.clear();
-    expect(kv.data.size).toBe(0);
+    expect(kv.data.has(SAVE_KEY)).toBe(false);
+    expect(kv.data.has(SAVE_BACKUP_KEY)).toBe(false);
   });
 
   it('reports a failure instead of throwing when storage is unavailable', async () => {
@@ -112,5 +108,53 @@ describe('save: store with backup', () => {
     if (!r.ok) throw new Error();
     expect(await store.write(r.save)).toBe(false);
     expect((await store.load()).ok).toBe(false);
+  });
+});
+
+describe('save: slots', () => {
+  it('turns a save from before 0.14 into slot 1, then keeps games side by side', async () => {
+    const kv = memory();
+    const r = parseSave(v1);
+    if (!r.ok) throw new Error();
+    kv.data.set(SAVE_KEY, JSON.stringify(r.save));
+    const store = new SaveStore(async () => kv);
+    const first = await store.slots();
+    expect(first.current).toBe('1');
+    expect(first.slots).toMatchObject([{ id: '1', day: 3, zone: r.save.zone }]);
+    // A new game is slot 2, with its own keys; slot 1 is untouched.
+    expect(await store.create()).toBe('2');
+    expect(await store.load()).toMatchObject({ ok: false, reason: 'empty' });
+    await store.write({ ...r.save, clock: { day: 1, hour: 9 } }, 'data:image/jpeg;base64,AAAA');
+    expect(JSON.parse(kv.data.get('layjou.save.2')!).clock.day).toBe(1);
+    expect(JSON.parse(kv.data.get(SAVE_KEY)!).clock.day).toBe(3);
+    const index = await store.slots();
+    expect(index.current).toBe('2');
+    expect(index.slots.map((s) => [s.id, s.day, !!s.thumb])).toEqual([['1', 3, false], ['2', 1, true]]);
+    // Picking slot 1 again loads its game.
+    await store.select('1');
+    expect(await store.load()).toMatchObject({ ok: true, save: { clock: { day: 3 } } });
+    // Erasing slot 2 removes its keys and its card.
+    await store.remove('2');
+    expect(kv.data.has('layjou.save.2')).toBe(false);
+    expect((await store.slots()).slots.map((s) => s.id)).toEqual(['1']);
+    // A thumbnail survives the next write without one.
+    await store.write(r.save, 'data:image/jpeg;base64,BBBB');
+    await store.write(r.save);
+    expect((await store.slots()).slots[0]!.thumb).toBe('data:image/jpeg;base64,BBBB');
+  });
+
+  it('stops at six games and rebuilds a broken index from the saves', async () => {
+    const kv = memory();
+    const store = new SaveStore(async () => kv);
+    const r = parseSave(v1);
+    if (!r.ok) throw new Error();
+    await store.write(r.save);
+    for (let i = 2; i <= 6; i++) {
+      expect(await store.create()).toBe(String(i));
+      await store.write(r.save);
+    }
+    expect(await store.create()).toBeNull();
+    kv.data.set(SLOTS_KEY, '{"current":"3","slots":[{"id":"3"},{"id":"5"}]}');
+    expect((await store.slots()).slots.map((s) => s.id)).toEqual(['1', '3', '5']);
   });
 });

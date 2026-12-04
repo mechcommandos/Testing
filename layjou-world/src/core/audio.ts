@@ -53,14 +53,34 @@ export class AudioSystem {
   /** Bus volumes (0–1); changes glide over a short time instead of clicking. */
   setVolumes(music: number, sfx: number, ambience = this.volumes.ambience): void {
     this.volumes = { music, sfx, ambience };
+    this.applyBuses(0.05);
+  }
+
+  /**
+   * Voice ducking: while an NPC speaks (device text-to-speech, outside Web Audio), music and
+   * ambience step back so the words stay clear for a young child; they come back after the line.
+   */
+  duck(level: number | null, seconds = 0.25): void {
+    this.ducked = level;
+    this.applyBuses(seconds);
+  }
+
+  get ducking(): number | null {
+    return this.ducked;
+  }
+
+  private ducked: number | null = null;
+
+  private applyBuses(seconds: number): void {
+    const k = this.ducked ?? 1;
     const set = (g: GainNode | null, v: number) => {
       if (!g || !this.ctx) return;
       g.gain.cancelScheduledValues(this.ctx.currentTime);
-      g.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+      g.gain.setTargetAtTime(v, this.ctx.currentTime, seconds / 3);
     };
-    set(this.musicGain, music);
-    set(this.sfxGain, sfx);
-    set(this.ambienceGain, ambience);
+    set(this.musicGain, this.volumes.music * k);
+    set(this.sfxGain, this.volumes.sfx);
+    set(this.ambienceGain, this.volumes.ambience * k);
   }
 
   get busVolumes(): { music: number; sfx: number; ambience: number } {

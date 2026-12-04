@@ -11,7 +11,7 @@ Point de départ : la version 0.9.5. Les étapes 1 à 8 de l'ancien plan sont fa
 | RevenueCat, entitlements, restauration, parental gate | Rien (ni dépendance ni code) | Étape 9 |
 | Aucune pub ni analytics avec identifiant | Respecté : aucun SDK de ce type dans `package.json` | Garder une vérification en CI |
 | ECS léger, machines à états | Bus d'événements typé (`core/events.ts`) et systèmes data-driven. Pas d'ECS ; `main.ts` fait 1 602 lignes | Décision D6 |
-| Sauvegarde Preferences + export JSON, versionnée | Fait : Capacitor Preferences, copie de secours, v3 avec migrations, export et import JSON | Ajouter les droits d'achat au cache (pas à la sauvegarde) |
+| Sauvegarde Preferences + export JSON, versionnée | Fait : Capacitor Preferences, copie de secours, migrations, jusqu'à 6 parties dans l'app (0.14, sans export de fichier) | Ajouter les droits d'achat au cache (pas à la sauvegarde) |
 | Pause et reprise en arrière-plan | Sauvegarde et coupure du son sur `visibilitychange`. Pas d'écoute `appStateChange`, pas d'arrêt explicite de la boucle de rendu | Étape 8b |
 | Option 30 FPS (chauffe, batterie) | Presets de qualité et résolution adaptative (cible 30 FPS), mais pas de plafond de FPS | Étape 8b |
 | Texte réglable, remappage | Faits (taille du texte de 0,8 à 1,6, remappage clavier et manette) | — |

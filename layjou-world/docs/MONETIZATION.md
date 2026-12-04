@@ -53,7 +53,7 @@ Choix du service (`createEntitlements`) :
 
 ## Contrôle parental
 
-Avant tout achat, toute restauration, tout lien externe ou tout réglage de données (export, import, effacement de la sauvegarde), le jeu pose une multiplication écrite en lettres, avec des facteurs de 3 à 9 (« Combien font sept fois huit ? »). La réponse se tape en chiffres.
+Avant tout achat, toute restauration, tout lien externe ou toute action sur les données (effacement d'une partie, rapport technique), le jeu pose une multiplication écrite en lettres, avec des facteurs de 3 à 9 (« Combien font sept fois huit ? »). La réponse se tape en chiffres.
 - Une erreur fait tirer une nouvelle question.
 - Après trois erreurs, le contrôle se ferme 30 s.
 

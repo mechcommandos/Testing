@@ -1,6 +1,6 @@
 # Checklist de test sur appareils (étape 10)
 
-À faire sur chaque version candidate : l'APK ou l'AAB du test fermé Google Play, et le build TestFlight. Pour chaque appareil, noter le modèle, la version du système et le **rapport technique** (Réglages → Sauvegarde → « Rapport technique », derrière le contrôle parental). Ce rapport donne les images par seconde, le temps de calcul par image, les saccades, le palier de qualité, la résolution et la mémoire. Il se copie : il suffit de le coller dans un message.
+À faire sur chaque version candidate : l'APK ou l'AAB du test fermé Google Play, et le build TestFlight. Pour chaque appareil, noter le modèle, la version du système et le **rapport technique** (Réglages → Parties → « Rapport technique », derrière le contrôle parental). Ce rapport donne les images par seconde, le temps de calcul par image, les saccades, le palier de qualité, la résolution et la mémoire. Il se copie : il suffit de le coller dans un message.
 
 ## Appareils conseillés
 
@@ -40,6 +40,8 @@ Si un appareil est sous l'objectif, envoie le rapport. Les leviers déjà prêts
 11. **Hors ligne** : mode avion, puis relancer. Le jeu marche, et la boutique dit qu'elle est indisponible sans planter.
 12. **Rotation** : le jeu reste en paysage, dans les deux sens.
 13. **Réglages** : taille du texte au maximum, aide aux couleurs, 30 i/s et volumes. Tout est gardé après relance.
+14. **Voix** : parler à LayJou avec la musique au maximum. La musique baisse pendant que la voix parle, puis remonte.
+15. **Mes parties** : Réglages → Parties → « Mes parties » → « Nouvelle partie ». Tuer l'app, la relancer : l'écran « Choisis une partie » montre les deux, avec une image. Effacer une partie demande le contrôle parental.
 
 ## Vérifications propres aux stores
 

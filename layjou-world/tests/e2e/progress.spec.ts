@@ -50,7 +50,6 @@ test.describe('step 8: save, travel, park puzzle', () => {
 
     // A broken import is refused without touching the save.
     expect(await page.evaluate(() => window.__layjou!.importSave!('{"version": 2, "nope": true}'))).toBe(false);
-    await expect(page.locator('.lw-toast').last()).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -92,7 +91,7 @@ test.describe('step 8: save, travel, park puzzle', () => {
     expect(errors).toEqual([]);
   });
 
-  test('new game erases the save', async ({ page }) => {
+  test('new game starts in a new slot and keeps the old game', async ({ page }) => {
     await boot(page);
     await page.evaluate(() => window.__layjou!.give!('starfish', 5));
     await page.evaluate(() => window.__layjou!.save!());
@@ -101,6 +100,9 @@ test.describe('step 8: save, travel, park puzzle', () => {
     expect(page.url()).not.toContain('newgame');
     const inv = await page.evaluate(() => window.__layjou!.inventory!());
     expect(inv.slots.some((s) => s?.item === 'starfish' && s.count >= 5)).toBe(false);
-    expect(await page.evaluate(() => localStorage.getItem('CapacitorStorage.layjou.save'))).toBeNull();
+    // The first game is still there, in slot 1; the new one plays in slot 2 (no picker: it is a reload).
+    expect(await page.evaluate(() => localStorage.getItem('CapacitorStorage.layjou.save'))).toContain('starfish');
+    expect(await page.evaluate(() => window.__layjou!.slot!())).toBe('2');
+    await expect(page.locator('.lw-saves')).toBeHidden();
   });
 });
