@@ -343,4 +343,20 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Sons : +3,1 Mo d'AAC.
 - Le fps réel reste à mesurer sur téléphone ; le palier bas retire les rochers du bord et les planètes du ciel.
 
-**Non fait** : cuisine (M-11), habitats (M-13), mode photo, voix et tutoriel (priorité 1). Raisons dans D25.
+**Non fait** : cuisine (M-11), habitats (M-13), mode photo. Raisons dans D25. La voix et le tutoriel sont faits dans la section suivante.
+
+## Jouer sans savoir lire : priorité 1 de l'audit (D26)
+
+**Fait**
+- Voix : les dialogues des amis sont lus à voix haute (une hauteur de voix par ami), un narrateur lit les consignes, les indices d'énigme, les messages du parc et le cadeau du jour. La musique baisse pendant la lecture. Réglage « Lire les dialogues à voix haute » affiché.
+- Guide sans texte : repère au-dessus du prochain but, flèche autour du joueur quand le but est loin ou hors champ, but dit une fois par la voix. Le but suit les quêtes, l'énigme de la planète, puis le vaisseau et la console.
+- Premiers pas : une main montre le joystick sur écran tactile.
+- Dialogues : l'objet demandé est dessiné (grisé tant qu'il manque), pictogramme sur chaque choix.
+- Bouton d'action : un dessin par geste.
+
+**Testé**
+- typecheck, lint, tests unitaires (6 nouveaux, `buzzGuide.test.ts`), build, `npx cap sync`, `release:check`.
+- e2e : nouveau test « guide and voice » (repère, flèche, voix de l'ami et du narrateur, image de l'objet, réglage coupé, main sur téléphone).
+- Le test de saut de l'étape 2 mesurait pendant une durée fixe : sur la machine de CI, plus lente depuis D25, le saut de Nébuleuse était coupé avant son sommet. Il mesure maintenant jusqu'à l'atterrissage. Son seuil (saut 1,2 fois plus haut sur Nébuleuse) était aussi la valeur exacte donnée par la physique, donc sans marge : il passe à 1,1. C'est ce test qui a fait échouer le build de D25 en CI, sans APK.
+
+**À vérifier sur téléphone** : la voix elle-même. Le navigateur de test n'a pas de moteur vocal : les tests vérifient ce qui est envoyé à la synthèse, pas le son.

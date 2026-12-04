@@ -23,3 +23,4 @@ Chaque ligne indique l'ID attendu, l'usage, le placeholder prévu et son caract�
 | M-16 | Faisceau de lumière des miroirs de Cristallis | Énigme de Cristallis | **Levé (D25)** : rayon procédural du miroir à son récepteur | Non |
 | M-17 | Ids des stores et entitlement RevenueCat du pack « Collection Comète » (`pack_comet`) | Boutique | Comme M-08 : le pack s'affiche, sans prix tant que les ids manquent (D25) | **Oui pour vendre ce pack**, à fournir par Hamza |
 | M-18 | Carte de titre et logo au nom « Layjou Galaxy » (`ui/title.png`, `ui/logo.png` du pack prairie portent « Layjou Buzz ») | Écran titre, icône, splash | Le jeu n'affiche pas ces images ; l'icône et le splash en sont découpés sans le texte | Non |
+| M-19 | Voix enregistrées des amis et du narrateur (français et anglais) | Dialogues, consignes du guide | Synthèse vocale de l'appareil, une hauteur de voix par ami (D26) ; la qualité dépend du téléphone | Non |

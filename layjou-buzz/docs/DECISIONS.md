@@ -171,4 +171,13 @@ Demande de Hamza (4 décembre) : traiter les priorités 2 à 5 de l'audit sans a
   - cuisine (M-11) : les seuls ingrédients de Buzz sont des objets de quête (rosée, perles, rondelles). En faire de la soupe casserait les quêtes et n'aurait pas de sens. Il faut des ingrédients de la pipeline ;
   - habitats des amis (M-13) : aucune donnée ni meuble par planète ;
   - mode photo : enregistrer ou partager une image demande deux plugins natifs, une permission et un contrôle parental sur le partage, impossibles à tester ici ;
-  - voix et tutoriel (priorité 1 de l'audit) : hors de cette demande.
+  - voix et tutoriel (priorité 1 de l'audit) : hors de cette demande ; faits ensuite, voir D26.
+
+## D26. Jouer sans savoir lire (priorité 1 de l'audit)
+Demande de Hamza (4 décembre) : lancer la priorité 1. Le public a 4 ans et plus : rien d'essentiel ne doit passer par un texte.
+- **Voix.** Options : (A) des voix enregistrées, qui demandent un studio ou un service de synthèse en ligne, donc des fichiers à produire pour chaque ligne et chaque langue ; (B) la synthèse vocale de l'appareil, déjà dans World (`@capacitor-community/text-to-speech`, licence MIT, déjà une dépendance, hors ligne, aucune donnée envoyée). **Choix : B.** Chaque ami a sa hauteur et son débit, un narrateur lit les consignes, les indices d'énigme et les messages du parc. La musique baisse pendant la lecture. Le réglage « Lire les dialogues à voix haute » est de nouveau affiché. Limite : la qualité de la voix dépend du téléphone ; de vraies voix enregistrées restent à fournir (M-19).
+- **Guide sans texte** (`guide.ts`). Options : (A) un tutoriel en écrans successifs, à lire ou à écouter avant de jouer ; (B) un guide permanent dans le monde : un repère qui danse au-dessus du prochain but, une flèche autour du joueur quand le but est loin ou hors champ, et la voix qui dit le but une fois. **Choix : B**, parce qu'un enfant de 4 ans ne retient pas une consigne donnée à l'avance. Le but vient des quêtes : aller voir l'ami, trouver l'objet le plus proche, revenir, faire l'énigme de la planète, puis monter à bord quand une planète jamais visitée est ouverte, et toucher la console.
+- **Premiers pas** : sur écran tactile, une main montre le joystick jusqu'à ce que l'enfant ait marché 1,5 m. Le long texte d'aide n'est plus affiché sur téléphone.
+- **Images dans les dialogues** : l'objet demandé par un ami est dessiné, une icône par exemplaire, grisée tant qu'il manque. Chaque choix porte un pictogramme (donner, cadeau, au revoir, geste).
+- **Boutons** : le bouton d'action change de dessin selon le geste (parler, ramasser, monter à bord, observer, planter, tourner un miroir, réparer).
+- Le guide n'a pas de réglage pour le couper : il ne montre que le prochain pas d'une quête et disparaît quand la planète est finie. À revoir si les tests avec des enfants plus grands le demandent.
