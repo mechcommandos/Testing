@@ -431,5 +431,6 @@
   "puzzle.shape.round": "rond",
   "puzzle.shape.oval": "ovale",
   "puzzle.shape.hexagonal": "hexagone",
-  "puzzle.puzzle_playora_inauguration.hint": "Répare d’abord les six attractions avec un ticket, pour rouvrir le parc."
+  "puzzle.puzzle_playora_inauguration.hint": "Répare d’abord les six attractions avec un ticket, pour rouvrir le parc.",
+  "gift.daily": "Cadeau du jour : {item} !"
 }

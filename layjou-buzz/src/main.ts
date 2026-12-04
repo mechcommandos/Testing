@@ -49,6 +49,10 @@ declare global {
       target?: () => string | null;
       face?: (x: number, z: number) => void;
       craft?: (result: string) => boolean;
+      beams?: () => number;
+      party?: () => number;
+      quality?: () => string;
+      dressing?: () => { rim: number; bodies: number; shadows: number; edgeY: number } | null;
     };
   }
 }
@@ -79,6 +83,11 @@ async function boot(): Promise<void> {
   };
   hooks.gravity = () => ({ gravity: game.settings.movement.gravity, jumpSpeed: game.settings.movement.jumpSpeed });
   hooks.place = () => game.place;
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debugScene')) (window as unknown as { __scene: unknown }).__scene = game.scene;
+  hooks.beams = () => game.puzzle?.litBeams ?? 0;
+  hooks.party = () => game.party.count;
+  hooks.quality = () => game.quality;
+  hooks.dressing = () => (game.dressing ? { rim: game.dressing.rim, bodies: game.dressing.bodies, shadows: game.dressing.shadowCount, edgeY: game.dressing.edgeY } : null);
   hooks.focus = () => game.focus;
   hooks.hull = () => (game.hull ? { x: game.hull.spot.x, z: game.hull.spot.z, model: String((game.hull.root.metadata as { restored: boolean }).restored ? 'restored' : 'dormant') } : null);
   hooks.console = () => (game.cabin && game.place === 'ship' ? { ...game.cabin.console } : null);

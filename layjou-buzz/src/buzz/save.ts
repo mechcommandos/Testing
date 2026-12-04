@@ -59,6 +59,8 @@ export const BuzzSaveV1 = z.strictObject({
   /** Step 9 (D21): world puzzles solved, and the state of those in progress. */
   puzzles: z.strictObject({ solved: z.array(z.string()), progress: z.record(z.string(), z.array(z.number().int())) }).optional(),
   outfit: z.strictObject({ head: Worn.nullable(), body: Worn.nullable(), feet: Worn.nullable() }).optional(),
+  /** The local date (YYYY-MM-DD) of the last daily present (D25). */
+  lastGift: z.string().optional(),
 });
 export type BuzzSave = z.infer<typeof BuzzSaveV1>;
 export const BUZZ_SAVE_VERSION = 1;

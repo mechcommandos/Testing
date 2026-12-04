@@ -431,5 +431,6 @@
   "puzzle.shape.round": "round",
   "puzzle.shape.oval": "oval",
   "puzzle.shape.hexagonal": "hexagon",
-  "puzzle.puzzle_playora_inauguration.hint": "First repair the six rides with a ticket, to reopen the park."
+  "puzzle.puzzle_playora_inauguration.hint": "First repair the six rides with a ticket, to reopen the park.",
+  "gift.daily": "Today's present: {item}!"
 }

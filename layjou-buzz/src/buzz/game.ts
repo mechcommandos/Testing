@@ -61,6 +61,13 @@ import { MinigamePanel, type MiniResult } from './minigames/panel';
 import { PuzzleRun, planetPuzzle, puzzleKind, type Outcome } from './puzzles';
 import { GearPanel, PuzzleWorld } from './puzzleWorld';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
+import { PlanetDressing, skyBodies } from './dressing';
+import { Celebration, type Party } from './celebrate';
+import { dayIndex, localDay } from './daily';
+import { AdaptiveResolution, cappedFps, resolveLevel, type QualityLevel } from '../core/quality';
+import { ColorVisionFilter } from '../game/world/colorVision';
+import { impact } from '../core/haptics';
+import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
 import type { PickupSpot } from './items';
@@ -83,7 +90,16 @@ export type Place = 'planet' | 'ship';
 const SHIP_REPAIRED = 'event_space_first_seed';
 
 /** Interface sounds of the prairie pack (manifest ids; skipped when absent). */
-const SOUNDS = { door: 'audio_prairie_door', hyperspace: 'audio_prairie_hyperspace', scan: 'audio_prairie_scan' } as const;
+const SOUNDS = {
+  door: 'audio_prairie_door',
+  hyperspace: 'audio_prairie_hyperspace',
+  scan: 'audio_prairie_scan',
+  ignition: 'audio_space_ignition',
+  // World's interface sounds (OGG and AAC): rewards and button taps.
+  success: 'audio.success.ogg',
+  solved: 'audio.puzzle-solved.ogg',
+  tap: 'audio.menu-focus.ogg',
+} as const;
 
 export interface TripReport {
   from: string;
@@ -145,6 +161,9 @@ export class BuzzGame {
   decor: ShipDecor | null = null;
   ground: PlanetGround | null = null;
   park: Park | null = null;
+  dressing: PlanetDressing | null = null;
+  readonly party: Celebration;
+  private readonly bodyToon: ShaderMaterial;
   readonly minigames: MinigamePanel;
   /** Rides restored, best stars per mini-game, keepsakes won (D20). */
   readonly playora: { rides: string[]; scores: Record<string, { best: number; plays: number }>; cosmetics: string[] };
@@ -164,6 +183,10 @@ export class BuzzGame {
   readonly shop: StorePanel;
   readonly settingsPanel: SettingsPanel;
   prefs!: Settings;
+  /** Graphics level in use (settings: auto picks it from the device) and the adaptive resolution on phones. */
+  quality: QualityLevel = 'high';
+  private adaptive: AdaptiveResolution | null = null;
+  private readonly colorVision: ColorVisionFilter;
   /** Last rendered frame (the 30 fps cap skips frames in between). */
   private lastFrame = 0;
   private debugAt = 0;
@@ -200,6 +223,19 @@ export class BuzzGame {
     const shipMusic = data.buzz.interface.shipMusic;
     this.soundscape.setShipMusic(index.has(shipMusic) ? shipMusic : null);
     this.ramp = data.ramp as Texture;
+    const hex = (k: string) => data.world.palette[k] ?? '#ffffff';
+    this.party = new Celebration(uiHost, [hex('candy'), hex('butter'), hex('lagoon'), hex('lavender'), hex('sky')], this.reducedMotion);
+    // Every button answers the finger: a soft tick and a light tap (D25).
+    uiHost.addEventListener(
+      'click',
+      (e) => {
+        if (!(e.target as HTMLElement | null)?.closest?.('button')) return;
+        impact('light');
+        if (this.index.has(SOUNDS.tap)) this.audio.play(SOUNDS.tap, 0.45);
+      },
+      true,
+    );
+    this.bodyToon = materials.register(createVertexToon(scene, data.ramp as Texture));
     this.hyperspace = new Hyperspace(scene, materials, uiHost, data.ramp);
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
     this.collection = new Collection(uiHost, data.world, data.buzz, index, input, this.audio, data.save, data.engine.pickups.respawnHours);
@@ -207,6 +243,7 @@ export class BuzzGame {
     this.friends = new Friends(uiHost, data.world, data.buzz, index, input, this.audio, this.collection.inventory, this.collection.hud, data.save);
     this.friends.onChange = () => void this.persist({});
     this.friends.onEvent = (e) => void this.recordEvent(e);
+    this.friends.onParty = (kind, badge) => this.celebrate(kind, badge);
     this.wardrobe = new SpaceWardrobe(uiHost, data.world.ui, index, input, data.buzz, loader, materials.register(createVertexToon(scene, data.ramp as Texture)), data.engine.wardrobe.dyes, this.audio, {
       skin: data.save.skin,
       outfit: data.save.outfit,
@@ -236,7 +273,8 @@ export class BuzzGame {
     hud.storeButton.addEventListener('click', () => this.openShop());
     // ----- Step 11: World's settings, with the options Buzz applies (D23) -----
     this.settingsPanel = new SettingsPanel(uiHost, data.world.ui, index, input, data.settings, (s) => this.applySettings(s, true));
-    this.settingsPanel.hidden = new Set(['readDialogues', 'saves', 'quality', 'colorVision']);
+    this.settingsPanel.hidden = new Set(['readDialogues', 'saves']);
+    this.colorVision = new ColorVisionFilter(camera);
     hud.settingsButton.addEventListener('click', () => {
       if (this.settingsPanel.isOpen) return this.settingsPanel.close();
       if (this.modalOpen || this.decor?.active) return;
@@ -386,6 +424,7 @@ export class BuzzGame {
     if (this.save.aboard) await this.boardShip();
     this.hud.showHint(this.touch.visible ? 'hint.buzz.touch' : 'hint.buzz.keyboard');
     this.hud.hideLoading();
+    this.dailyGift();
 
     let last = performance.now();
     const start = last;
@@ -398,6 +437,9 @@ export class BuzzGame {
       this.lastFrame = now;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      const fps = this.engine.getFps();
+      const ratio = this.adaptive?.sample(this.prefs.fpsCap === 30 ? cappedFps(fps, 30, this.world.engine.render.quality.adaptive) : fps, dt);
+      if (ratio) this.engine.setHardwareScalingLevel(1 / ratio);
       const t0 = performance.now();
       this.tick(dt);
       this.tickMs += (performance.now() - t0 - this.tickMs) * 0.05;
@@ -416,6 +458,7 @@ export class BuzzGame {
         weatherLight: inside ? 1 : this.weather.mix.light,
         wind: this.weather.mix.wind,
         horizon,
+        eye: this.camera.position,
       });
       this.ground?.update({
         time: (now - start) / 1000,
@@ -476,6 +519,8 @@ export class BuzzGame {
     if (this.save.events.includes(eventId)) return;
     await this.persist({ events: [...this.save.events, eventId] });
     this.hooks.events.push(`event:${eventId}`);
+    // A story event that opens a planet (or repairs the ship) is a big moment.
+    if (eventId === SHIP_REPAIRED || this.buzz.universe.planets.some((p) => p.requiresEvent === eventId)) this.celebrate('big', '🚀');
     if (eventId === SHIP_REPAIRED && this.planet) await this.parkShip();
   }
 
@@ -552,6 +597,8 @@ export class BuzzGame {
     this.ground = null;
     this.park?.dispose();
     this.park = null;
+    this.dressing?.dispose();
+    this.dressing = null;
     this.puzzle?.dispose();
     this.puzzle = null;
     this.planet?.dispose();
@@ -564,6 +611,9 @@ export class BuzzGame {
       this.hooks.placeholders.push(id),
     );
     await this.setupPuzzle(planetId);
+    await this.setupDressing(planetId);
+    this.alienYaw.clear();
+    this.greeted.clear();
     const physics = this.engineSettings.planets[planetId];
     if (!physics) throw new Error(`No physics for ${planetId} in buzz-engine.json`);
     this.physics = physics;
@@ -593,7 +643,7 @@ export class BuzzGame {
     const zone = this.buzz.zones.get(planetId)!;
     const ext = this.buzz.extensions.find((e) => e.zone === zone.id);
     const particle = await this.loader.texture(zone.particle).catch(() => null);
-    this.weatherFx = new PlanetWeatherFx(this.scene, particle, this.world.palette);
+    this.weatherFx = new PlanetWeatherFx(this.scene, particle, this.world.palette, this.quality === 'low' ? 0.5 : 1);
     this.weatherFx.set(this.engineSettings.weather.states[this.weather.state]!);
     const has = (id: string | undefined | null) => (id && this.index.has(id) ? id : null);
     this.soundscape.setPlanet({ day: zone.music, night: has(zone.nightMusic ?? ext?.nightMusic), ambience: has(zone.ambience ?? ext?.ambience) });
@@ -663,10 +713,12 @@ export class BuzzGame {
       this.sfx(this.engineSettings.park.sounds.restore);
       hud.toast(t('park.restored', { ride: t(`ride.${id}`) }), ride.repairItem);
       this.hooks.events.push(`ride:${id}`);
+      this.celebrate('big', '🎟');
       if (this.planet && inaugurated(this.buzz, this.planet.planet, this.playora.rides)) {
         hud.toast(t('park.inaugurated'));
         this.sfx(this.engineSettings.park.sounds.done);
         this.hooks.events.push('park:inaugurated');
+        this.celebrate('big', '🎉');
       }
       await this.persist({});
       return;
@@ -696,6 +748,7 @@ export class BuzzGame {
       this.hooks.events.push(`keepsake:${game.reward}`);
     }
     this.hooks.events.push(`minigame:result:${r.minigame}:${r.stars}`);
+    this.celebrate('big', '★'.repeat(Math.max(1, r.stars)));
     void this.persist({});
   }
 
@@ -712,6 +765,64 @@ export class BuzzGame {
     }
   }
 
+  /** The planet's round body, rim rocks, neighbour planets in the sky and soft shadows (D25). */
+  private async setupDressing(planetId: string): Promise<void> {
+    const zone = this.buzz.zones.get(planetId);
+    if (!zone || !this.planet) return;
+    const pal = (k: string | undefined, fallback: string) => this.world.palette[k ?? ''] ?? fallback;
+    const looks = (id: string) => this.engineSettings.ground.planets[id];
+    const jelly = zone.surfaceEffect === 'jelly';
+    const blend = (key: 'base' | 'shade'): string => {
+      const edge = this.ground?.edge ?? (looks(planetId) ?? []).slice(0, 1).map((look) => ({ look, weight: 1 }));
+      const c = new Color3(0, 0, 0);
+      for (const e of edge) c.addInPlace(Color3.FromHexString(pal(e.look[key], '#9fd8b4')).scale(e.weight));
+      return edge.length ? c.toHexString() : '#9fd8b4';
+    };
+    const planets = this.buzz.universe.planets.map((p) => ({ id: p.id, color: pal(looks(p.id)?.[0]?.base, '#b9a7e8'), band: pal(looks(p.id)?.[1]?.base ?? looks(p.id)?.[0]?.shade, '#ffffff') }));
+    const p = planetPuzzle(this.buzz, planetId);
+    try {
+      this.dressing = await PlanetDressing.build(this.scene, this.planet, this.loader, this.materials, this.world.palette, this.bodyToon, zone.props, {
+        // A jelly ground (Aquarion) has no splat: its body is the lagoon seen through it.
+        ground: jelly ? pal('lagoon', '#3fc4c4') : blend('base'),
+        shade: jelly ? pal('lagoon', '#3fc4c4') : blend('shade'),
+        horizon: pal('lavender', '#b9a7e8'),
+        bodies: skyBodies(planets, planetId),
+        exclude: new Set(p ? [...('mirrors' in p ? p.mirrors.flatMap((m) => [m.model, m.receiver]) : [...p.items, p.target, p.result])] : []),
+        rich: this.richScene,
+        skyTexture: await this.loader.texture(zone.sky).catch(() => null),
+      });
+      for (const r of this.park?.rides ?? []) this.dressing.addShadow(r.position[0], r.position[2], RIDE_RADIUS * 0.85);
+    } catch (e) {
+      console.warn('dressing', e);
+      this.hooks.events.push(`dressing:error:${planetId}`);
+    }
+  }
+
+  /** Rim rocks and sky planets: skipped on the low quality preset. */
+  private get richScene(): boolean {
+    return this.quality !== 'low';
+  }
+
+  /** Quality preset: render resolution now, scenery richness at the next landing; colour aid filter. */
+  private applyQuality(s: Settings): void {
+    const q = this.world.engine.render.quality;
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const level = resolveLevel(s.quality, { memoryGb: (navigator as { deviceMemory?: number }).deviceMemory, cores: navigator.hardwareConcurrency, coarse });
+    const max = Math.min(globalThis.devicePixelRatio || 1, q.presets[level].pixelRatio);
+    if (level !== this.quality || !this.qualityApplied) {
+      this.engine.setHardwareScalingLevel(1 / max);
+      this.qualityApplied = true;
+    }
+    this.quality = level;
+    // Adaptive resolution is for phones in automatic mode (never under automated tests: software rendering).
+    const adapt = s.quality === 'auto' && coarse && !navigator.webdriver;
+    if (adapt && !this.adaptive) this.adaptive = new AdaptiveResolution(q.adaptive, max);
+    else if (!adapt) this.adaptive = null;
+    this.colorVision?.set(s.colorVision);
+  }
+
+  private qualityApplied = false;
+
   /** Language, text size, volumes, frame cap and controls; saved when changed in the panel. */
   private applySettings(s: Settings, save: boolean): void {
     this.prefs = s;
@@ -721,6 +832,7 @@ export class BuzzGame {
     setHaptics(s.haptics);
     this.audio.setVolumes(s.musicVolume, s.sfxVolume, s.ambienceVolume);
     this.input.look = { sensitivity: s.lookSensitivity, invertY: s.invertY };
+    this.applyQuality(s);
     this.hud.setDebugVisible(s.showDebug);
     this.hud.relabel();
     this.collection.hud.relabel();
@@ -780,11 +892,14 @@ export class BuzzGame {
       this.puzzles.solved.add(p.id);
       this.sfx(sounds?.solved ?? SOUNDS.scan);
       hud.toast(t(`puzzle.${p.id}.solved`));
+      this.celebrate('big', '★');
+      this.sfx(SOUNDS.solved);
       if ('reward' in p && this.collection.inventory.add(p.reward, 1)) hud.toast(t('puzzle.reward', { item: t(`item.${p.reward}`) }), p.reward);
     } else {
       this.sfx(out === 'match' || out === 'deliver' ? (sounds?.solved ?? SOUNDS.scan) : (sounds?.step ?? SOUNDS.scan));
       const { done, total } = w.run.progress;
       hud.toast(t(`puzzle.${w.run.kind}.${out}`, { done, total }));
+      if (out === 'match' || out === 'deliver' || out === 'take') this.celebrate('small');
     }
     void this.persist({});
   }
@@ -968,6 +1083,7 @@ export class BuzzGame {
     const started = performance.now();
     const cacheBefore = this.loader.size;
     try {
+      await this.flyHull(true);
       const result = await this.hyperspace.run(
         this.camera,
         async () => {
@@ -981,8 +1097,10 @@ export class BuzzGame {
         { reducedMotion: this.reducedMotion, minMs: 2600, label: t('warp.to', { zone: t(`zone.${planetId}`) }) },
       );
       this.useCamera('planet');
+      // Saved before the landing is shown: closing the app during it keeps the trip.
       const visited = this.save.visited.includes(planetId) ? this.save.visited : [...this.save.visited, planetId];
       await this.persist({ planet: planetId, aboard: false, visited });
+      await this.flyHull(false);
       return { from, to: planetId, ms: performance.now() - started, released: result.released, failed: result.failed, cacheBefore, cacheAfter: this.loader.size };
     } finally {
       this.busy = false;
@@ -1008,7 +1126,10 @@ export class BuzzGame {
     }
     else if (target.id.startsWith('pickup:')) {
       const entry = this.pickupNodes.get(target.id.slice('pickup:'.length));
-      if (entry && this.collection.pickUp(entry.spot, this.nowHours)) entry.node.setEnabled(false);
+      if (entry && this.collection.pickUp(entry.spot, this.nowHours)) {
+        entry.node.setEnabled(false);
+        this.celebrate('small');
+      }
     } else if (target.id.startsWith('creature:')) {
       this.collection.observe(target.id.slice('creature:'.length), this.clock.day);
       this.sfx(SOUNDS.scan);
@@ -1036,6 +1157,108 @@ export class BuzzGame {
     }
   }
 
+  /**
+   * One present a day (D25): the first launch of a day gives an item found on the planets already
+   * visited. No streak, no countdown, nothing lost by skipping a day.
+   */
+  private dailyGift(now = new Date()): void {
+    const today = localDay(now);
+    if (this.save.lastGift === today) return;
+    const first = this.save.lastGift === undefined;
+    const items = [...new Set([this.save.planet, ...this.save.visited].flatMap((p) => this.collection.pickups(p).map((s) => s.item)))];
+    const item = items.length ? items[dayIndex(today, items.length)]! : null;
+    // The very first day starts with the story, not with a present.
+    if (!first && item && this.collection.inventory.add(item, 1)) {
+      this.collection.hud.toast(t('gift.daily', { item: t(`item.${item}`) }), item);
+      this.celebrate('big', '🎁');
+      this.hooks.events.push(`gift:${item}`);
+    }
+    void this.persist({ lastGift: today });
+  }
+
+  /** Confetti, a happy sound and a tap in the hand (D25). */
+  celebrate(kind: Party, badge = '★'): void {
+    this.party.burst(kind, badge);
+    if (kind === 'big') this.sfx(SOUNDS.success);
+    this.hooks.events.push(`party:${kind}`);
+  }
+
+  /** The hull taking off or landing: its height above the ground, eased; the camera watches. */
+  private cine: { t: number; dur: number; up: boolean; baseY: number; done: () => void } | null = null;
+
+  private async flyHull(up: boolean): Promise<void> {
+    if (this.reducedMotion || !this.hull || !this.planet || !this.player) return;
+    this.cabin?.root.setEnabled(false);
+    this.planet.root.setEnabled(true);
+    this.player.rig.root.setEnabled(false);
+    this.sfx(up ? SOUNDS.ignition : SOUNDS.door);
+    const hull = this.hull;
+    await new Promise<void>((done) => {
+      this.cine = { t: 0, dur: 1.5, up, baseY: hull.root.position.y, done };
+    });
+    this.player.rig.root.setEnabled(true);
+    this.hooks.events.push(up ? 'takeoff' : 'landing');
+  }
+
+  private tickCine(dt: number): boolean {
+    const c = this.cine;
+    if (!c) return false;
+    const hull = this.hull;
+    c.t += dt;
+    const k = Math.min(1, c.t / c.dur);
+    if (hull) {
+      const h = (c.up ? k * k : (1 - k) * (1 - k)) * 16;
+      hull.root.position.y = c.baseY + h;
+      hull.root.rotation.z = Math.sin(c.t * 9) * 0.02 * (c.up ? k : 1 - k);
+      const s = hull.spot;
+      this.camera.position.set(s.x + Math.sin(s.yaw + 0.6) * 8, c.baseY + 2.4, s.z + Math.cos(s.yaw + 0.6) * 8);
+      this.camera.setTarget(new Vector3(s.x, c.baseY + 1.4 + h * 0.6, s.z));
+    }
+    if (k >= 1 || !hull) {
+      if (hull) {
+        hull.root.position.y = c.baseY;
+        hull.root.rotation.z = 0;
+      }
+      this.cine = null;
+      c.done();
+    }
+    return true;
+  }
+
+  /** Side of the conversation camera (kept while the talk lasts). */
+  private talkSide = 0;
+  private readonly alienYaw = new Map<string, number>();
+
+  /** Friends turn to the player when close, and back to their place when the player leaves. */
+  private tickAliens(dt: number): void {
+    if (this.place !== 'planet' || !this.planet) return;
+    const s = this.player.state;
+    for (const [id, rig] of this.planet.aliens) {
+      const p = rig.root.position;
+      if (!this.alienYaw.has(id)) this.alienYaw.set(id, rig.root.rotation.y);
+      const dx = s.pos.x - p.x;
+      const dz = s.pos.z - p.z;
+      const near = dx * dx + dz * dz < 16;
+      const goal = near ? Math.atan2(dx, dz) : this.alienYaw.get(id)!;
+      let diff = (goal - rig.root.rotation.y) % (Math.PI * 2);
+      if (diff > Math.PI) diff -= Math.PI * 2;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      rig.root.rotation.y += diff * Math.min(1, dt * 5);
+      // A hello the first time the player comes close (once per visit).
+      if (near && !this.greeted.has(id)) {
+        this.greeted.add(id);
+        if (!this.friends.isOpen && (rig.play('wave', false) || rig.play('happy', false))) {
+          const voice = this.buzz.aliens.find((a) => a.id === id)?.sound;
+          if (voice) this.sfx(voice);
+          setTimeout(() => !this.friends.isOpen && rig.play('idle'), 1600);
+        }
+        this.hooks.events.push(`greet:${id}`);
+      }
+    }
+  }
+
+  private readonly greeted = new Set<string>();
+
   private tick(dt: number): void {
     if (!this.player) return;
     const frame = this.input.frame(dt);
@@ -1061,6 +1284,10 @@ export class BuzzGame {
     const airborne = s.mode === 'air' || s.mode === 'glide';
     this.touch.setContext({ verb: this.focus, inWater: s.mode === 'swim' || s.mode === 'dive', airborne, canGlide: this.env.canGlide !== false && airborne, toolIcon: null });
     this.puzzle?.update(dt, s.pos);
+    this.dressing?.update(dt, this.camera.position, s.pos, this.place === 'planet');
+    this.tickAliens(dt);
+    this.park?.update(dt, this.reducedMotion);
+    if (this.tickCine(dt)) return;
     const target = { x: s.pos.x, y: s.pos.y + this.cameraSettings.targetHeight, z: s.pos.z };
     if (this.panorama > 0) {
       // The coaster's panoramic ride: one slow turn above the park.
@@ -1078,6 +1305,30 @@ export class BuzzGame {
       this.camera.setTarget(new Vector3(0, f, 0.25));
       return;
     }
+    const talk = this.place === 'planet' ? this.friends.speaking?.rig : null;
+    if (talk) {
+      // Conversation: a side view of both faces, above the dialogue box.
+      const n = talk.root.position;
+      const dx = n.x - s.pos.x;
+      const dz = n.z - s.pos.z;
+      const d = Math.hypot(dx, dz) || 1;
+      s.yaw = Math.atan2(dx, dz);
+      const mx = (n.x + s.pos.x) / 2;
+      const mz = (n.z + s.pos.z) / 2;
+      const px = -dz / d;
+      const pz = dx / d;
+      if (!this.talkSide) this.talkSide = (this.camera.position.x - mx) * px + (this.camera.position.z - mz) * pz >= 0 ? 1 : -1;
+      const dist = Math.max(2.8, d * 0.9 + 1.9);
+      const gx = mx + px * this.talkSide * dist;
+      const gz = mz + pz * this.talkSide * dist;
+      const gy = Math.max(this.env.terrainHeight(gx, gz) + 0.5, Math.max(n.y, s.pos.y) + 1.25);
+      const k = this.reducedMotion ? 1 : Math.min(1, dt * 4);
+      const c = this.camera.position;
+      c.set(c.x + (gx - c.x) * k, c.y + (gy - c.y) * k, c.z + (gz - c.z) * k);
+      this.camera.setTarget(new Vector3(mx, (n.y + s.pos.y) / 2 + 0.25, mz));
+      return;
+    }
+    this.talkSide = 0;
     const cp = updateOrbit(target, this.orbit, this.cameraSettings, { terrainHeight: this.env.terrainHeight, boxes: this.env.boxes }, dt);
     if (this.place === 'ship' && this.cabin) {
       // Stay inside the cabin walls: the room is smaller than the orbit radius.

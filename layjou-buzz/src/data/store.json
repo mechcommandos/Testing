@@ -30,6 +30,31 @@
           "slipper-5"
         ]
       }
+    },
+    {
+      "id": "pack_comet",
+      "kind": "cosmetic_pack",
+      "entitlement": "pack_comet",
+      "storeProductIds": {},
+      "title": {
+        "fr": "Collection Comète",
+        "en": "Comet collection"
+      },
+      "description": {
+        "fr": "Six accessoires d'explorateur à teindre : casquette, nœud, sac, tablier, écharpe et chaussons.",
+        "en": "Six explorer accessories to dye: cap, bow, bag, apron, scarf and slippers."
+      },
+      "icon": "icon.cap-4",
+      "unlocks": {
+        "clothes": [
+          "cap-4",
+          "bow-4",
+          "bag-4",
+          "apron-4",
+          "scarf-4",
+          "slipper-4"
+        ]
+      }
     }
   ]
 }

@@ -30,6 +30,8 @@ export class Friends {
   onChange: () => void = () => undefined;
   /** Story events to record (planet unlocks, ship repair). */
   onEvent: (event: string) => void = () => undefined;
+  /** Something to celebrate: a new heart, a quest done, a present loved (D25). */
+  onParty: (kind: 'small' | 'big', badge: string) => void = () => undefined;
   day = 1;
 
   constructor(
@@ -71,6 +73,11 @@ export class Friends {
     return this.box.isOpen;
   }
 
+  /** The alien being talked to (the camera frames both faces). */
+  get speaking(): { npc: string; rig: CharacterRig | null } | null {
+    return this.box.isOpen ? this.current : null;
+  }
+
   snapshot(): Pick<BuzzSave, 'friendship' | 'quests' | 'talks' | 'wardrobe'> {
     return { friendship: structuredClone(this.friendship.state), quests: structuredClone(this.quests.state), talks: { ...this.talks }, wardrobe: [...this.wardrobe] };
   }
@@ -95,7 +102,10 @@ export class Friends {
     this.talks[npc] = (this.talks[npc] ?? 0) + 1;
     if (rig && !rig.play('happy')) rig.play('idle');
     this.voice(npc);
-    if (up > 0) this.hud.toast(t('friend.up', { name: this.npc(npc).name }));
+    if (up > 0) {
+      this.hud.toast(t('friend.up', { name: this.npc(npc).name }));
+      this.onParty('big', '♥');
+    }
     this.onChange();
     this.show();
   }
@@ -152,6 +162,7 @@ export class Friends {
       this.inventory.remove(q.item, q.quantity);
       this.quests.handIn(quest);
       this.hud.toast(t('quest.handedIn', { item: t(`item.${q.item}`) }), q.item);
+      this.onParty('small', '★');
     } else if (id === 'gesture' && quest) {
       const puzzle = gesturePuzzle(this.quests.get(quest), this.quests.nextGesture(quest) ?? 0);
       if (puzzle && !this.solved(puzzle)) return this.show();
@@ -171,6 +182,7 @@ export class Friends {
     else if (!this.wardrobe.includes(q.reward)) this.wardrobe.push(q.reward);
     const up = this.friendship.questDone(npc);
     this.hud.toast(t('quest.done', { quest: t(`quest.${quest}`) }), isItem ? q.reward : undefined);
+    this.onParty('big', '★');
     if (up > 0) this.hud.toast(t('friend.up', { name: this.npc(npc).name }));
     for (const e of eventsOnQuests(this.buzz, this.quests.state.done)) this.onEvent(e);
   }
@@ -181,7 +193,10 @@ export class Friends {
     const r = this.friendship.gift(cur.npc, item, this.day);
     if (r.reaction !== 'already') this.inventory.remove(item, 1);
     if (r.reaction === 'favorite') cur.rig?.play('dance');
-    if (r.levelUp > 0) this.hud.toast(t('friend.up', { name: this.npc(cur.npc).name }));
+    if (r.levelUp > 0) {
+      this.hud.toast(t('friend.up', { name: this.npc(cur.npc).name }));
+      this.onParty('big', '♥');
+    } else if (r.reaction !== 'already') this.onParty('small', '♥');
     this.onChange();
     this.box.say(this.npc(cur.npc), this.friendship.level(cur.npc), { key: `talk.gift.${r.reaction}`, params: { item: `item.${item}` } }, () => this.show());
   }
