@@ -153,5 +153,9 @@
   "furniture.mantel-clock": "Mantel clock",
   "furniture.tide-clock": "Tide clock",
   "furniture.kitchen-clock": "Kitchen clock",
-  "furniture.desk-clock": "Desk clock"
+  "furniture.desk-clock": "Desk clock",
+  "item.outfit_space_pilot": "Pilot helmet",
+  "item.outfit_space_suit": "Space suit",
+  "item.outfit_space_pack": "Rocket pack",
+  "item.outfit_space_wings": "Star wings"
 }

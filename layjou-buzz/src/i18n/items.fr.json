@@ -153,5 +153,9 @@
   "furniture.mantel-clock": "Pendule",
   "furniture.tide-clock": "Horloge des marées",
   "furniture.kitchen-clock": "Horloge de cuisine",
-  "furniture.desk-clock": "Horloge de bureau"
+  "furniture.desk-clock": "Horloge de bureau",
+  "item.outfit_space_pilot": "Casque de pilote",
+  "item.outfit_space_suit": "Combinaison spatiale",
+  "item.outfit_space_pack": "Sac fusée",
+  "item.outfit_space_wings": "Ailes d’étoile"
 }
