@@ -254,5 +254,9 @@
   "saves.confirmDelete": "Tap again to erase",
   "saves.full": "6 games at most: erase one to start another.",
   "saves.empty": "No games yet.",
-  "saves.pick": "Pick a game"
+  "saves.pick": "Pick a game",
+  "settings.autoCamera": "Automatic camera",
+  "settings.tapToMove": "Tap to walk",
+  "settings.leftHanded": "Left-handed",
+  "settings.bigButtons": "Big buttons"
 }

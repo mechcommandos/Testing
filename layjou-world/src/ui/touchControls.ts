@@ -49,7 +49,13 @@ const css = `
 .lw-thumb{position:absolute;box-sizing:border-box;left:31px;top:31px;width:54px;height:54px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 36% 30%,#ffffff 0 18%,#f3fbfa 40%,#d4efec 100%);border:2px solid #ffffff;
   box-shadow:0 4px 10px #123c6140,inset 0 -3px 6px #16c3c633;transition:transform .04s linear}
-.lw-pad{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:184px;height:184px;pointer-events:none}
+.lw-pad{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:184px;height:184px;pointer-events:none;
+  transform:scale(calc(var(--lw-pad-flip,1)*var(--lw-pad-scale,1)),var(--lw-pad-scale,1));transform-origin:bottom right}
+body.lw-big-buttons{--lw-pad-scale:1.25}
+body.lw-left-handed{--lw-pad-flip:-1}
+body.lw-left-handed .lw-pad{right:auto;left:max(12px,env(safe-area-inset-left));transform-origin:bottom left}
+body.lw-left-handed .lw-bubble>*{transform:scaleX(-1)}
+body.lw-left-handed .lw-bubble .lbl{transform:translateX(-50%) scaleX(-1)}
 .lw-bubble{position:absolute;pointer-events:auto;border:3px solid #fff8eb;border-radius:50%;padding:0;display:grid;place-items:center;
   color:#fff;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;
   background:radial-gradient(circle at 32% 28%,#ffffffcc 0 9%,#ffffff00 24%),radial-gradient(circle at 50% 60%,var(--c1),var(--c2));
@@ -70,7 +76,8 @@ const css = `
 @keyframes lw-ready{from{transform:scale(.9);opacity:.95}to{transform:scale(1.25);opacity:0}}
 .lw-bubble .pop{animation:lw-pop .25s ease-out}
 @keyframes lw-pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-body.lw-touch-on .lw-hotbar{left:max(8px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 196px);transform:none;justify-content:flex-end;flex-wrap:wrap-reverse}
+body.lw-touch-on .lw-hotbar{left:max(8px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 196px*var(--lw-pad-scale,1));transform:none;justify-content:flex-end;flex-wrap:wrap-reverse}
+body.lw-touch-on.lw-left-handed .lw-hotbar{right:max(8px,env(safe-area-inset-right));left:calc(max(12px,env(safe-area-inset-left)) + 196px*var(--lw-pad-scale,1));justify-content:flex-start}
 @media (prefers-reduced-motion: reduce){.lw-bubble.ready::after{animation:none;opacity:.8}.lw-bubble .pop{animation:none}}
 `;
 
@@ -105,6 +112,10 @@ export class TouchControls {
   private readonly radius = 60;
   private ctx: TouchContext = { verb: null, inWater: false, airborne: false, canGlide: false, toolIcon: null };
   onNextTool: () => void = () => undefined;
+  /** A short tap on the world (not a drag, not a button): screen coordinates. */
+  onTap: (clientX: number, clientY: number) => void = () => undefined;
+  private leftHanded = false;
+  private readonly taps = new Map<number, { x: number; y: number; at: number; moved: boolean }>();
 
   constructor(host: HTMLElement, _ui: Interface, _manifest: ManifestIndex, private readonly input: InputManager) {
     if (!document.getElementById('lw-touch-css')) {
@@ -191,6 +202,13 @@ export class TouchControls {
     return !this.root.hidden;
   }
 
+  /** Comfort options: the buttons under the left thumb (joystick on the right), bigger buttons. */
+  setLayout(o: { leftHanded: boolean; bigButtons: boolean }): void {
+    this.leftHanded = o.leftHanded;
+    document.body.classList.toggle('lw-left-handed', o.leftHanded);
+    document.body.classList.toggle('lw-big-buttons', o.bigButtons);
+  }
+
   /** Call every frame; the DOM is only touched when something changed. */
   setContext(next: TouchContext): void {
     const p = this.ctx;
@@ -235,7 +253,8 @@ export class TouchControls {
     e.preventDefault();
     this.input.markTouch();
     capture(this.root, e.pointerId);
-    const leftSide = e.clientX < window.innerWidth * 0.4;
+    this.taps.set(e.pointerId, { x: e.clientX, y: e.clientY, at: performance.now(), moved: false });
+    const leftSide = this.leftHanded ? e.clientX > window.innerWidth * 0.6 : e.clientX < window.innerWidth * 0.4;
     if (leftSide && this.stickId === null) {
       this.stickId = e.pointerId;
       this.origin = { x: e.clientX, y: e.clientY };
@@ -250,6 +269,8 @@ export class TouchControls {
   }
 
   private move(e: PointerEvent): void {
+    const tap = this.taps.get(e.pointerId);
+    if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap.moved = true;
     if (e.pointerId === this.stickId) this.updateStick(e.clientX, e.clientY);
     else if (e.pointerId === this.lookId) {
       this.input.addLook(e.clientX - this.last.x, e.clientY - this.last.y);
@@ -258,6 +279,9 @@ export class TouchControls {
   }
 
   private up(e: PointerEvent): void {
+    const tap = this.taps.get(e.pointerId);
+    this.taps.delete(e.pointerId);
+    if (tap && e.type === 'pointerup' && !tap.moved && performance.now() - tap.at < 320) this.onTap(tap.x, tap.y);
     if (e.pointerId === this.stickId) {
       this.stickId = null;
       this.input.touch.stickX = 0;

@@ -36,13 +36,21 @@ export const SettingsV5 = SettingsV4.extend({
   fpsCap: z.union([z.literal(30), z.literal(60)]),
   colorVision: ColorVision,
 });
-export type Settings = z.infer<typeof SettingsV5>;
+/** V6 (0.17, comfort for small hands): automatic camera, tap to walk, left-handed and big buttons. */
+export const SettingsV6 = SettingsV5.extend({
+  version: z.literal(6),
+  autoCamera: z.boolean(),
+  tapToMove: z.boolean(),
+  leftHanded: z.boolean(),
+  bigButtons: z.boolean(),
+});
+export type Settings = z.infer<typeof SettingsV6>;
 
 export const SETTINGS_KEY = 'layjou.settings';
 
 export function defaultSettings(lang: 'fr' | 'en', haptics: boolean): Settings {
   return {
-    version: 5,
+    version: 6,
     lang,
     textScale: 1,
     invertY: false,
@@ -57,6 +65,10 @@ export function defaultSettings(lang: 'fr' | 'en', haptics: boolean): Settings {
     ambienceVolume: 0.8,
     fpsCap: 60,
     colorVision: 'off',
+    autoCamera: true,
+    tapToMove: true,
+    leftHanded: false,
+    bigButtons: false,
   };
 }
 
@@ -72,7 +84,9 @@ export function migrateSettings(raw: unknown, fallback: Settings): Settings {
   if (value.version === 3) value = { ...value, version: 4, readDialogues: fallback.readDialogues };
   // v4 -> v5: ambience bus, frame cap and colour vision with their defaults.
   if (value.version === 4) value = { ...value, version: 5, ambienceVolume: fallback.ambienceVolume, fpsCap: fallback.fpsCap, colorVision: fallback.colorVision };
-  const parsed = SettingsV5.safeParse({ ...fallback, ...value });
+  // v5 -> v6: comfort options with their defaults.
+  if (value.version === 5) value = { ...value, version: 6, autoCamera: fallback.autoCamera, tapToMove: fallback.tapToMove, leftHanded: fallback.leftHanded, bigButtons: fallback.bigButtons };
+  const parsed = SettingsV6.safeParse({ ...fallback, ...value });
   return parsed.success ? parsed.data : fallback;
 }
 

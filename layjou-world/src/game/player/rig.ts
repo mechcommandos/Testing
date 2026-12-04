@@ -18,6 +18,7 @@ export class CharacterRig {
   /** Rig parts by role (pipeline names end with -body, -head, -arm-left…), for procedural poses. */
   readonly parts: Partial<Record<PartName, TransformNode>> = {};
   private bodyRest: { y: number; q: Quaternion } | null = null;
+  private readonly baseScale: { x: number; y: number; z: number };
 
   private constructor(readonly root: TransformNode) {
     for (const node of root.getDescendants(false) as TransformNode[]) {
@@ -25,6 +26,7 @@ export class CharacterRig {
     }
     const body = this.parts.body;
     if (body) this.bodyRest = { y: body.position.y, q: body.rotationQuaternion?.clone() ?? Quaternion.Identity() };
+    this.baseScale = { x: root.scaling.x, y: root.scaling.y, z: root.scaling.z };
   }
 
   static instantiate(container: AssetContainer, name: string, material: Material): CharacterRig {
@@ -94,6 +96,20 @@ export class CharacterRig {
     if (!body || !this.bodyRest) return;
     body.position.y = this.bodyRest.y;
     body.rotationQuaternion = this.bodyRest.q.clone();
+  }
+
+  /** Limbs and head back to rest (after a procedural gesture, before a clip takes over again). */
+  resetLimbs(): void {
+    for (const part of ['head', 'armLeft', 'armRight', 'legLeft', 'legRight'] as const) {
+      const node = this.parts[part];
+      if (node) node.rotationQuaternion = Quaternion.Identity();
+    }
+  }
+
+  /** Squash (k > 0: shorter and wider) or stretch (k < 0) of the whole character, volume kept roughly constant. */
+  squash(k: number): void {
+    const side = 1 + k * 0.5;
+    this.root.scaling.set(this.baseScale.x * side, this.baseScale.y * (1 - k), this.baseScale.z * side);
   }
 
   dispose(): void {

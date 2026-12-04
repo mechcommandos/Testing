@@ -27,6 +27,18 @@ export function applyLook(o: OrbitState, c: CameraSettings, dYaw: number, dPitch
   o.distance = Math.max(c.minRadius, Math.min(c.maxRadius, o.distance + dZoom));
 }
 
+/**
+ * Automatic camera: turns the view gently behind the direction the character walks, so a small
+ * child never has to steer the camera. No turn while walking toward the camera (past `dead`
+ * radians), otherwise camera-relative controls would spin the character in circles.
+ */
+export function recenterYaw(yaw: number, heading: number, dt: number, rate = 1.1, dead = 2.2): number {
+  const delta = Math.atan2(Math.sin(heading - yaw), Math.cos(heading - yaw));
+  if (Math.abs(delta) > dead || Math.abs(delta) < 0.02) return yaw;
+  const next = yaw + delta * Math.min(1, rate * dt);
+  return Math.atan2(Math.sin(next), Math.cos(next));
+}
+
 /** Ray/box slab test: entry distance along the unit direction, or Infinity. */
 export function rayBox(o: Vec3, d: Vec3, b: BoxCollider, maxT: number): number {
   let tmin = 0;

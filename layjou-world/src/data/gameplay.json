@@ -693,5 +693,11 @@
       "puzzle:solved",
       "time:period"
     ]
+  },
+  "toys": {
+    "ball": {
+      "colors": ["candy", "cream", "lagoon", "butter", "mint", "coral"],
+      "sounds": { "kick": "audio.jump.ogg", "bounce": "audio.sand-step.ogg", "splash": "audio.splash.ogg" }
+    }
   }
 }

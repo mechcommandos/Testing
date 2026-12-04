@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (0.13.0, boutique de test)** : [`release/LayjouWorld-0.13.0-debug.apk`](release/LayjouWorld-0.13.0-debug.apk)
+- **APK de test (0.17.0, boutique de test)** : [`release/LayjouWorld-0.17.0-debug.apk`](release/LayjouWorld-0.17.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -35,6 +35,19 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 0.17.0 : réponse aux gestes et confort
+
+Première des trois versions de la feuille de route de [`docs/GAME_AUDIT.md`](docs/GAME_AUDIT.md) (0.17, 0.18, 0.19).
+
+- **Ombres rondes** sous le joueur, les personnages et le ballon : un disque doux qui suit la pente et rétrécit pendant un saut. Toutes les ombres tiennent en un seul appel de rendu.
+- **Gestes** : le personnage se penche pour ramasser, lève le bras pour un coup d'outil (pelle, hache, filet, canne) et saute de joie pour un poisson, une quête ou un manège réparé. Il s'écrase un peu à l'atterrissage et s'étire au saut. Ces gestes sont calculés par le code (`src/game/player/actionPose.ts`), en attendant de vrais clips.
+- **Personnages vivants** : ils font signe de la main quand on s'approche et sautent de joie quand l'amitié monte.
+- **Toucher pour marcher** : un appui court sur le décor y envoie le personnage (anneau au sol) ; un appui sur un objet, un personnage ou un atelier y va et l'utilise. Le joystick reprend la main dès qu'on le touche.
+- **Caméra automatique** (tactile) : après une seconde sans la toucher, la vue se replace derrière la marche.
+- **Ballon** : un ballon de plage rayé attend près du départ de chaque île. On le pousse en marchant ou en courant dedans, il rebondit, roule dans les pentes et flotte.
+- **Réglages** : caméra automatique, toucher pour marcher, mode gaucher (boutons à gauche, joystick à droite), grands boutons (+25 %).
+- Non fait dans cette version : brouillard de distance et ombres portées du soleil (à mesurer d'abord sur de vrais téléphones). L'anticrénelage était déjà actif.
 
 ## 0.14.3 : animation « dive » dans les modèles
 

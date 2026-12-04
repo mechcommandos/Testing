@@ -254,5 +254,9 @@
   "saves.confirmDelete": "Touche encore pour effacer",
   "saves.full": "6 parties au maximum : efface-en une pour en commencer une autre.",
   "saves.empty": "Aucune partie pour l'instant.",
-  "saves.pick": "Choisis une partie"
+  "saves.pick": "Choisis une partie",
+  "settings.autoCamera": "Caméra automatique",
+  "settings.tapToMove": "Toucher pour marcher",
+  "settings.leftHanded": "Mode gaucher",
+  "settings.bigButtons": "Grands boutons"
 }

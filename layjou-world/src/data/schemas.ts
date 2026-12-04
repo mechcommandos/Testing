@@ -673,6 +673,10 @@ export const Gameplay = z.strictObject({
   }),
   /** Step 8: automatic save (debounced after these events, plus a periodic save). */
   save: z.strictObject({ autosaveSeconds: Positive, debounceSeconds: Positive, triggers: z.array(z.string()) }),
+  /** 0.17: toys with no goal. The ball is built in code (striped sphere); colours are palette keys. */
+  toys: z.strictObject({
+    ball: z.strictObject({ colors: z.array(z.string()).min(2), sounds: z.strictObject({ kick: AudioId, bounce: AudioId, splash: AudioId }) }),
+  }),
   /** Step 6: cooking mini-game at the cooking stations. */
   cooking: z.strictObject({
     stations: z.array(Slug),

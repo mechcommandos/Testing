@@ -75,7 +75,7 @@ import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
-import { applyLook, cameraRelative, createOrbit, updateOrbit } from './game/camera/followCamera';
+import { applyLook, cameraRelative, createOrbit, recenterYaw, updateOrbit } from './game/camera/followCamera';
 import { InputManager } from './game/input/input';
 import { Hud } from './ui/hud';
 import { TouchControls } from './ui/touchControls';
@@ -84,6 +84,12 @@ import { RidePanel, TravelPanel } from './ui/worldUi';
 import { BiomeId, type Zone } from './data/schemas';
 import { SAVE_VERSION, SaveStore, parseSave, preferencesStore, pruneSave, type SaveData, type SlotIndex } from './core/save';
 import { SavesScreen } from './ui/savesUi';
+import { BlobShadows } from './game/world/blobShadow';
+import { ACTION_SECONDS, actionPose, type ActionKind } from './game/player/actionPose';
+import { createGoal, rayToSurface, steer, tappedTarget, type TapGoal } from './game/input/tapMove';
+import { BALL_RULES, stepBall, type Ball } from './game/toys/ball';
+import { createBallMesh, syncBall } from './game/toys/ballView';
+import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
 
 type PerfReport = PerfSnapshot & { version: string; zone: string; quality: string; level: string; resolution: number; fpsCap: number; drawCalls: number; loadMs: number; device: DeviceInfo };
 
@@ -163,6 +169,14 @@ declare global {
       decorTool?: (tool: 'rotate' | 'color' | 'store' | 'done') => Promise<void>;
       decorPick?: (furniture: string) => void;
       cooking?: () => { cursor: number; zone: { start: number; end: number }; round: number; done: boolean } | null;
+      /** 0.17: tap-to-walk goal, the toy ball, round shadows, gestures. */
+      tap?: (clientX: number, clientY: number) => void;
+      tapGoal?: (x: number, z: number, plain?: boolean) => void;
+      goal?: () => { x: number; z: number; target: string | null } | null;
+      ball?: () => { x: number; y: number; z: number; speed: number } | null;
+      shadows?: () => number;
+      gesture?: () => string | null;
+      camera?: () => { yaw: number; pitch: number };
       events: string[];
     };
   }
@@ -786,10 +800,11 @@ async function boot(): Promise<void> {
   const applyInputSettings = (s: Settings) => {
     input.look = { sensitivity: s.lookSensitivity, invertY: s.invertY };
     hud.setDebugVisible(s.showDebug);
+    touch.setLayout({ leftHanded: s.leftHanded, bigButtons: s.bigButtons });
   };
-  applyInputSettings(settings);
   const coarse = matchMedia('(pointer: coarse)').matches;
   const touch = new TouchControls(uiHost, data.ui, manifest, input);
+  applyInputSettings(settings);
   touch.visible = coarse;
   touch.onNextTool = () => equip(inv.cycleTool());
   const panel = new SettingsPanel(uiHost, data.ui, manifest, input, settings, (s) => {
@@ -986,6 +1001,7 @@ async function boot(): Promise<void> {
     audio!.play(rideDefs.get(id)!.restored.sound);
     impact('medium');
     bursts.emit('pickup', node.position.x, node.position.y + 1.2, node.position.z, 30);
+    player.act('cheer');
     itemsHud.toast(t('ride.repaired', { ride: t(`ride.${id}`), done, total: rideDefs.size }));
     itemsHud.setTools(inv.tools(), inv.state.equipped);
     bus.emit('puzzle:solved', { puzzle: `park:${id}` });
@@ -1027,6 +1043,7 @@ async function boot(): Promise<void> {
       } else {
         audio!.play(fs.catch);
         impact('medium');
+        player.act('cheer');
         const rec = album.record('fish', c.fish, clock.day, { cm: c.lengthCm });
         itemsHud.toast(t('fish.caught', { fish: fishName(c.fish), cm: c.lengthCm }), c.fish);
         if (rec.isNew) itemsHud.toast(t('fish.new'));
@@ -1227,6 +1244,7 @@ async function boot(): Promise<void> {
     if (gained <= 0) return;
     const rig = placed.npcs.get(npcId);
     if (rig) bursts.emit('heart', rig.root.position.x, rig.root.position.y + 1.6, rig.root.position.z, 12);
+    npcAct(npcId, 'cheer');
     itemsHud.toast(`${npcById.get(npcId)?.name ?? npcId} · ${t('friend.level', { level: friendship.level(npcId) + 1 })}`);
   };
   const talkTo = (npcId: string, opening?: string) => {
@@ -1253,6 +1271,7 @@ async function boot(): Promise<void> {
         return;
       }
       audio!.play(social.questSound);
+      celebrate(npc.id);
       itemsHud.toast(t('quest.done', { quest: t(`quest.${questId}`) }), q.reward);
       bus.emit('quest:completed', { quest: questId });
       levelToast(npc.id, friendship.questDone(npc.id));
@@ -1309,6 +1328,35 @@ async function boot(): Promise<void> {
   const routines = new Map(
     [...placed.npcs].map(([id, rig], i) => [id, new NpcRoutine({ x: rig.root.position.x, z: rig.root.position.z }, routineRules, walkable, data.engine.weather.seed * 31 + i * 101)]),
   );
+  // 0.17: NPC gestures (wave when the player comes by, cheer on a new heart or a finished quest).
+  const npcActions = new Map<string, { kind: ActionKind; t: number }>();
+  const lastWave = new Map<string, number>();
+  const npcAct = (id: string, kind: ActionKind) => {
+    if (placed.npcs.has(id)) npcActions.set(id, { kind, t: 0 });
+  };
+  /** Plays the NPC's gesture if one is running; true while it owns the pose. */
+  const npcGesture = (id: string, rig: CharacterRig, dt: number): boolean => {
+    const a = npcActions.get(id);
+    if (!a) return false;
+    a.t += dt;
+    if (a.t >= ACTION_SECONDS[a.kind]) {
+      npcActions.delete(id);
+      rig.resetLimbs();
+      rig.standUp();
+      return false;
+    }
+    const f = actionPose(a.kind, a.t / ACTION_SECONDS[a.kind]);
+    rig.stopClip();
+    rig.lean(f.pitch, f.lift, f.pose, 1);
+    return true;
+  };
+  /** A quest is done, a ride repaired: the player and the friend cheer in a shower of stars. */
+  const celebrate = (npcId?: string) => {
+    player.act('cheer');
+    const p = player.state.pos;
+    bursts.emit('pickup', p.x, p.y + 1.4, p.z, 26);
+    if (npcId) npcAct(npcId, 'cheer');
+  };
   const updateRoutines = (dt: number) => {
     const hour = clock.hour;
     const p = player.state.pos;
@@ -1321,7 +1369,14 @@ async function boot(): Promise<void> {
       rig.root.position.y = ground(r.x, r.z);
       rig.root.rotationQuaternion = null;
       rig.root.rotation.y = r.yaw;
-      if (!rig.play(r.moving ? 'walk' : 'idle')) rig.play('idle');
+      // A friendly wave when the player walks up (not while strolling, not more than twice a minute).
+      const near = Math.hypot(p.x - r.x, p.z - r.z) < 4.5;
+      const nowS = performance.now() / 1000;
+      if (near && !r.moving && !dialogue.isOpen && !npcActions.has(id) && nowS - (lastWave.get(id) ?? -99) > 30) {
+        lastWave.set(id, nowS);
+        npcAct(id, 'wave');
+      }
+      if (!npcGesture(id, rig, dt) && !rig.play(r.moving ? 'walk' : 'idle')) rig.play('idle');
       const c = npcCircles.get(id);
       if (c) {
         c.x = r.x;
@@ -1490,6 +1545,7 @@ async function boot(): Promise<void> {
       case 'got': {
         const y = field.heightAt(o.at.x, o.at.z) + (o.effect === 'shake' ? 2.5 : 0.2);
         bursts.emit(o.effect, o.at.x, y, o.at.z);
+        player.act(o.effect === 'pickup' ? 'pickup' : 'swing');
         if (o.effect === 'pickup') audio!.play(data.gameplay.pickups.sound);
         else audio!.play(data.gameplay.pickups.sound, 0.7);
         itemsHud.toast(t('toast.got', { count: o.count, item: t(`item.${o.item}`) }), o.item);
@@ -1520,6 +1576,7 @@ async function boot(): Promise<void> {
         break;
       case 'cast':
         if (!line.cast()) break;
+        player.act('swing');
         bobber.position.set(o.at.x, waterLevel, o.at.z);
         bobber.setEnabled(true);
         audio!.play(data.gameplay.fishing.sounds.cast);
@@ -1537,11 +1594,91 @@ async function boot(): Promise<void> {
         break;
       case 'net':
         audio!.play(data.gameplay.tools['tool-net']?.sound ?? sfx.equip);
+        player.act('swing');
         swingNet();
         break;
     }
   };
   hud.setZone(`zoneName.${zone.id}`);
+
+  // ----- 0.17: round shadows, tap to walk, a ball to kick -----
+  const shadows = new BlobShadows(scene, ground);
+  const playerShadow = shadows.create('player');
+  const npcShadows = new Map<string, ReturnType<BlobShadows['create']>>();
+  const updateShadows = () => {
+    const ps = player.state;
+    const wet = ps.mode === 'swim' || ps.mode === 'dive' || ground(ps.pos.x, ps.pos.z) < waterLevel - 0.05;
+    shadows.place(playerShadow, ps.pos.x, ps.pos.y, ps.pos.z, 1.2, !wet && !decor.active);
+    for (const [id, rig] of placed.npcs) {
+      let sh = npcShadows.get(id);
+      if (!sh) npcShadows.set(id, (sh = shadows.create(id)));
+      const n = rig.root.position;
+      shadows.place(sh, n.x, n.y, n.z, 1.15, rig.root.isEnabled() && !decor.active && ground(n.x, n.z) > waterLevel - 0.05);
+    }
+    for (const [id, sh] of npcShadows) if (!placed.npcs.has(id)) sh.setEnabled(false);
+  };
+  let goal: TapGoal | null = null;
+  const marker = CreateTorus('tap-marker', { diameter: 0.75, thickness: 0.07, tessellation: 24 }, scene);
+  marker.material = Object.assign(new StandardMaterial('tap-marker', scene), { emissiveColor: Color3.FromHexString(data.palette.cream ?? '#fff8eb'), disableLighting: true, alpha: 0.85 });
+  marker.isPickable = false;
+  marker.setEnabled(false);
+  const clearGoal = () => {
+    goal = null;
+    marker.setEnabled(false);
+  };
+  const panelOpen = () =>
+    dialogue.isOpen || bag.isOpen || crafting.isOpen || panel.isOpen || wardrobe.isOpen || albumUi.isOpen || shop.isOpen || travelUi.isOpen || cookingUi.isOpen || savesUi.isOpen || gate.isOpen || ridePanel.isOpen;
+  const setGoal = (x: number, z: number, plain = false) => {
+    const tg = plain ? null : tappedTarget(gameplay.allTargets(), x, z, 1.1);
+    goal = tg ? createGoal(tg.x, tg.z, tg.id, tg.radius + data.gameplay.interaction.radius * 0.7) : createGoal(x, z, null, 0.35);
+    marker.position.set(goal.x, Math.max(ground(goal.x, goal.z), waterLevel) + 0.1, goal.z);
+    marker.setEnabled(true);
+    impact('light');
+  };
+  const tapAt = (clientX: number, clientY: number) => {
+    if (!settings.tapToMove || decor.active || panelOpen() || !input.enabled) return;
+    const rect = canvas.getBoundingClientRect();
+    const ray = scene.createPickingRay(clientX - rect.left, clientY - rect.top, null, camera);
+    const hit = rayToSurface(ray.origin, ray.direction, (x, z) => Math.max(ground(x, z), waterLevel));
+    if (hit) setGoal(hit.x, hit.z);
+  };
+  touch.onTap = tapAt;
+  state.tap = tapAt;
+  state.tapGoal = setGoal;
+  state.goal = () => (goal ? { x: goal.x, z: goal.z, target: goal.target } : null);
+  state.shadows = () => [playerShadow, ...npcShadows.values()].filter((sh) => sh.isEnabled()).length;
+  state.gesture = () => player.acting;
+  state.camera = () => ({ yaw: orbit.yaw, pitch: orbit.pitch });
+  // The ball: on dry land near where the game starts on this island.
+  const toyRules = data.gameplay.toys.ball;
+  let ball: Ball | null = null;
+  let ballMesh: ReturnType<typeof createBallMesh> | null = null;
+  let ballShadow: ReturnType<BlobShadows['create']> | null = null;
+  for (const [ox, oz] of [[2.5, 1], [-2.5, 1], [1, 3.5], [1, -3], [4, 4], [-4, -4]] as const) {
+    const bx = sx + ox;
+    const bz = sz + oz;
+    if (ground(bx, bz) < waterLevel + 0.3 || boxes.some((b) => bx > b.minX - 0.5 && bx < b.maxX + 0.5 && bz > b.minZ - 0.5 && bz < b.maxZ + 0.5)) continue;
+    ball = { x: bx, y: ground(bx, bz) + BALL_RULES.radius, z: bz, vx: 0, vy: 0, vz: 0, roll: 0, heading: 0 };
+    ballMesh = createBallMesh(scene, vertexToon, BALL_RULES.radius, toyRules.colors.map(pal));
+    ballShadow = shadows.create('ball');
+    break;
+  }
+  const ballWorld = { ground, waterLevel, half: zone.terrainMeters.width / 2 - 1 };
+  const updateBall = (dt: number) => {
+    if (!ball || !ballMesh) return;
+    const ps = player.state;
+    for (const ev of stepBall(ball, dt, ballWorld, { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, speed: Math.hypot(ps.vel.x, ps.vel.z) })) {
+      audio!.play(toyRules.sounds[ev], ev === 'bounce' ? 0.5 : 0.9);
+      if (ev === 'kick') {
+        impact('light');
+        state.events.push('ball:kick');
+      }
+    }
+    syncBall(ballMesh, ball);
+    if (ballShadow) shadows.place(ballShadow, ball.x, ball.y - BALL_RULES.radius, ball.z, 0.7, ground(ball.x, ball.z) > waterLevel);
+  };
+  state.ball = () => (ball ? { x: ball.x, y: ball.y, z: ball.z, speed: Math.hypot(ball.vx, ball.vy, ball.vz) } : null);
+  let lookIdle = 0;
 
   await scene.whenReadyAsync();
   const loadMs = Math.round(performance.now() - t0);
@@ -1811,9 +1948,35 @@ async function boot(): Promise<void> {
     if (frame.device === 'touch' && !decor.active) touch.visible = true;
     applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
 
-    const move = cameraRelative(orbit.yaw, frame.stickX, frame.stickY);
+    let move = cameraRelative(orbit.yaw, frame.stickX, frame.stickY);
+    let run = frame.run;
+    let tapUse: string | null = null;
+    if (goal) {
+      // The joystick, a jump, a wall or a menu takes over from the tapped goal.
+      if (Math.hypot(frame.stickX, frame.stickY) > 0.25 || frame.jumpPressed || player.state.mode === 'climb' || decor.active || !input.enabled) clearGoal();
+      else {
+        const st = steer(goal, player.state.pos, dt);
+        if (st.state === 'moving') {
+          move = { x: st.x, z: st.z };
+          run = st.run;
+          marker.rotation.y += dt * 2;
+          const pulse = 1 + Math.sin(now / 140) * 0.12;
+          marker.scaling.set(pulse, 1, pulse);
+        } else {
+          if (st.state === 'arrived' && goal.target) {
+            tapUse = goal.target;
+            player.state.yaw = Math.atan2(goal.x - player.state.pos.x, goal.z - player.state.pos.z);
+          }
+          clearGoal();
+        }
+      }
+    }
+    // Automatic camera (touch): after a moment without steering it, the view settles behind the walk.
+    lookIdle = frame.lookYaw !== 0 || frame.lookPitch !== 0 ? 0 : lookIdle + dt;
+    if (settings.autoCamera && (frame.device === 'touch' || goal) && lookIdle > 1.2 && Math.hypot(player.state.vel.x, player.state.vel.z) > 0.8 && player.state.mode !== 'climb')
+      orbit.yaw = recenterYaw(orbit.yaw, player.state.yaw, dt);
     const events = player.update(
-      { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run: frame.run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive },
+      { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive },
       env,
       dt,
     );
@@ -1832,7 +1995,13 @@ async function boot(): Promise<void> {
     held.setMode(player.state.mode);
     const ps = player.state;
     const canAct = ps.mode === 'ground';
-    const focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);
+    let focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);
+    if (tapUse && canAct) {
+      // Arrived at the tapped thing: it is the one used, whatever else is around.
+      const tapped = gameplay.allTargets().find((tg) => tg.id === tapUse && tg.enabled);
+      if (tapped) focus = gameplay.focus = tapped;
+      else tapUse = null;
+    }
     const keyFor = (action: 'interact' | 'useTool') => (frame.device === 'keyboard' ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
     const plot = canAct && !focus ? gameplay.gardenAhead({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : null;
     if (plot) itemsHud.setPrompt('prompt.dig', `item.${plot.crop}`, keyFor('useTool'));
@@ -1868,10 +2037,10 @@ async function boot(): Promise<void> {
       if (frame.useToolPressed || frame.interactPressed) {
         pullLine();
         frame.useToolPressed = frame.interactPressed = false;
-      } else if (Math.hypot(frame.stickX, frame.stickY) > 0.3) endLine('moved');
+      } else if (Math.hypot(frame.stickX, frame.stickY) > 0.3 || goal) endLine('moved');
       else if (ps.mode !== 'ground') endLine(`mode-${ps.mode}`);
     }
-    if (frame.interactPressed && canAct) showOutcome(gameplay.interact(nowHours()));
+    if ((frame.interactPressed || tapUse) && canAct) showOutcome(gameplay.interact(nowHours()));
     if (frame.useToolPressed && canAct) showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
     if (frame.nextToolPressed) equip(inv.cycleTool());
     gameplay.tick(nowHours());
@@ -1917,6 +2086,8 @@ async function boot(): Promise<void> {
     // World: clock, weather, lighting, vegetation streaming.
     const period = clock.advance(dt);
     updateLife(dt);
+    updateBall(dt);
+    updateShadows();
     if (period) bus.emit('time:period', { period, day: clock.day });
     const changed = weather.update(dt);
     if (changed) bus.emit('weather:changed', { state: changed });

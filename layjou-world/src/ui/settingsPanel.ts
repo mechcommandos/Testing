@@ -233,7 +233,7 @@ export class SettingsPanel {
       });
       row(labelKey, r, true);
     };
-    const check = (key: 'invertY' | 'haptics' | 'showDebug' | 'readDialogues', labelKey: string) => {
+    const check = (key: 'invertY' | 'haptics' | 'showDebug' | 'readDialogues' | 'autoCamera' | 'tapToMove' | 'leftHanded' | 'bigButtons', labelKey: string) => {
       const c = document.createElement('input');
       c.type = 'checkbox';
       c.className = 'lw-switch';
@@ -277,6 +277,10 @@ export class SettingsPanel {
     segment('settings.colorVision', (['off', 'protanopia', 'deuteranopia', 'tritanopia'] as const).map((v) => [v, t(`colorVision.${v}`)] as const), s.colorVision, (v) => this.update({ colorVision: v }), true);
 
     group('settings.group.controls');
+    check('autoCamera', 'settings.autoCamera');
+    check('tapToMove', 'settings.tapToMove');
+    check('leftHanded', 'settings.leftHanded');
+    check('bigButtons', 'settings.bigButtons');
     range('lookSensitivity', 0.3, 2.5, 0.1, 'settings.sensitivity');
     check('invertY', 'settings.invertY');
     check('haptics', 'settings.haptics');
