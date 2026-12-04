@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (0.9.2)** : [`release/LayjouWorld-0.9.2-debug.apk`](release/LayjouWorld-0.9.2-debug.apk)
+- **APK de test (0.9.3)** : [`release/LayjouWorld-0.9.3-debug.apk`](release/LayjouWorld-0.9.3-debug.apk)
 - **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
@@ -32,6 +32,34 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 0.9.3 : pêche débloquée, parcelles de légumes, barre d'outils
+
+### Ce qui marche
+- **Bug corrigé : la pêche bloquait le jeu.** Dès qu'un poisson mordait (le « ! » au-dessus du personnage), plus rien ne répondait.
+  - Cause : seule la plage a des poissons dans les données. Sur les autres îles, la canne tirait un poisson dans une liste vide, ce qui faisait planter la boucle de jeu.
+  - Correctif : là où l'île n'a pas de poissons à elle, la canne pêche parmi toutes les espèces. Lancer dans une liste vide est refusé.
+  - Filet de sécurité : une erreur dans une image n'arrête plus la boucle de jeu. La ligne de pêche est alors fermée proprement.
+- **Parcelles de légumes** (`src/game/interaction/gardens.ts`, `src/game/world/gardenBeds.ts`, réglages dans `gameplay.json > gardens`) :
+  - Chaque île a ses parcelles : 7 dans la forêt, 6 dans la montagne, 4 sur la plage et quelques-unes au parc. Elles sont placées toujours au même endroit, sur un sol sec et plat, à l'écart des maisons, des rochers, des ponts et des PNJ.
+  - Chaque parcelle fait pousser un légume : carotte, navet, radis, betterave, igname, courge, poivron, poireau, oignon ou ail.
+  - Aspect : un voile très léger sur le sol de l'île, qui garde sa couleur et son style, avec des sillons à peine marqués et de petites pousses de la couleur du légume. Toutes les parcelles d'une île tiennent en 1 draw call.
+  - Devant une parcelle, l'invite indique le légume (« Creuser · Carotte »). La pelle y donne 1 ou 2 légumes : celui de la parcelle 85 % du temps, un autre sinon. Chaque coin de parcelle repousse au bout de 12 h de jeu.
+  - Ailleurs, la pelle ne donne plus de légumes : sur le sable, on trouve des coquillages, des cailloux et des étoiles de mer.
+- **Barre d'outils** : la liste des outils est tout en bas, et le texte d'aide au-dessus.
+  - Sac et Album sont des boutons ronds, avec une icône, comme les boutons du haut : le Sac en rose indigo, l'Album en bleu ciel. Leur nom reste lu par les lecteurs d'écran.
+
+### Critères d'acceptation
+- La pêche ne bloque plus le jeu, sur aucune île : après la touche, le personnage bouge normalement.
+- Dans la forêt et la montagne, on trouve au moins 5 parcelles. On les reconnaît à leurs pousses, et l'invite nomme le légume.
+- La pelle dans une parcelle donne un légume, jamais un coquillage.
+- En bas de l'écran : le texte d'aide, puis la liste des outils en dessous. Sac et Album sont des icônes rondes.
+- Draw calls ≤ 150 : 71 sur la plage, 70 dans la forêt, 54 dans la montagne.
+
+### Comment tester
+- `npm test` : 136 tests unitaires, dont `tests/unit/gardens.test.ts` (nombre de parcelles par île, placement toujours identique, espacement, sol sec, légumes obtenus) et la pêche avec une liste de poissons vide.
+- `npm run e2e` : 27 scénarios, dont « forest vegetable plot » dans `items.spec` (invite, pelle, légume reçu).
+- En jeu : `?zone=forest`, prendre la pelle (outil 1), marcher sur les petites pousses et appuyer sur F.
 
 ## 0.9.2 : ciel peint, mer ronde, vestiaire de Layjou
 

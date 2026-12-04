@@ -37,37 +37,36 @@ uniform float daylight, weatherLight;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main(){
   float r = length(vLocal) / vR;
-  // Soft, slightly irregular edge: the plot blends into the island ground.
-  float edge = (hash(floor(vLocal * 3.0)) - 0.5) * 0.08;
-  float alpha = 1.0 - smoothstep(0.86 + edge, 1.0, r);
-  if (alpha < 0.01) discard;
-  // Furrows every 0.5 m (ridges lighter), crumbly soil.
-  float row = vLocal.y / 0.5;
-  float ridge = 0.5 + 0.5 * cos(row * 6.2831853);
-  vec3 c = mix(vec3(0.34, 0.22, 0.15), vec3(0.56, 0.40, 0.27), ridge);
-  c *= 0.9 + 0.2 * hash(floor(vLocal * 14.0));
-  // One plant every 0.42 m on each ridge: a star of leaves around the colored top of the crop.
-  vec2 cell = vec2(floor(vLocal.x / 0.42), floor(row + 0.5));
-  vec2 center = vec2((cell.x + 0.5) * 0.42 + (hash(cell) - 0.5) * 0.12, cell.y * 0.5);
+  // A light veil over the island ground (which shows through and keeps its own color and style):
+  // soft edges, faint furrows and a few small sprouts hint at the plot.
+  float edge = (hash(floor(vLocal * 3.0)) - 0.5) * 0.1;
+  float fade = 1.0 - smoothstep(0.55 + edge, 1.0, r);
+  if (fade < 0.01) discard;
+  float row = vLocal.y / 0.55;
+  float furrow = 0.5 + 0.5 * cos(row * 6.2831853);
+  vec3 c = vec3(0.30, 0.22, 0.14);
+  float a = fade * (0.05 + 0.07 * furrow);
+  // Small sprouts on the ridges, in the crop's leaf color, with a tiny touch of its color at the heart.
+  vec2 cell = vec2(floor(vLocal.x / 0.6), floor(row + 0.5));
+  vec2 center = vec2((cell.x + 0.5) * 0.6 + (hash(cell) - 0.5) * 0.2, cell.y * 0.55);
   vec2 d = vLocal - center;
-  float on = step(0.12, hash(cell + 3.1)) * (1.0 - smoothstep(0.62, 0.78, r));
+  float on = step(0.35, hash(cell + 3.1)) * (1.0 - smoothstep(0.5, 0.7, r));
   float ang = atan(d.y, d.x) + hash(cell) * 6.2831853;
   float rr = length(d);
-  float lobe = 0.12 + 0.06 * cos(ang * 3.0);
-  float leaf = (1.0 - smoothstep(lobe - 0.015, lobe, rr)) * on;
-  float top = (1.0 - smoothstep(0.038, 0.052, rr)) * on;
-  c = mix(c, vLeaf * (0.8 + 0.4 * (1.0 - rr / 0.18)), leaf);
-  c = mix(c, vTop, top);
-  // Darker rim of freshly turned soil.
-  c *= mix(1.0, 0.82, smoothstep(0.8, 0.92, r));
+  float lobe = 0.065 + 0.03 * cos(ang * 3.0);
+  float leaf = (1.0 - smoothstep(lobe - 0.012, lobe, rr)) * on;
+  float top = (1.0 - smoothstep(0.018, 0.028, rr)) * on;
+  c = mix(c, vLeaf, leaf);
+  a = mix(a, 0.55 * fade, leaf);
+  c = mix(c, vTop, top * 0.6);
   float light = clamp(dot(normalize(vNormal), normalize(sunDir)) * 0.5 + 0.6, 0.45, 1.0);
   c *= light * mix(nightTint, vec3(1.0), daylight) * weatherLight;
-  gl_FragColor = vec4(c, alpha);
+  gl_FragColor = vec4(c, a);
 }`;
 
 /**
- * Tilled vegetable plots drawn on the ground (one draw call for every plot of the island):
- * furrows, soft edges, and the leaves and colored tops of the crop that grows there.
+ * Vegetable plots as a light veil over the ground (one draw call for every plot of the island):
+ * the island texture shows through, with faint furrows and small sprouts of the crop.
  */
 export function createGardenBeds(scene: Scene, materials: WorldMaterials, gardens: readonly Garden[], rules: GardenRules, heightAt: (x: number, z: number) => number): Mesh | null {
   if (!gardens.length) return null;

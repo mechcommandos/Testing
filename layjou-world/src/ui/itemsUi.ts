@@ -7,14 +7,18 @@ import { t } from '../core/i18n';
 import { nineSlice } from './hud';
 
 const css = `
-.lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 120px);transform:translateX(-50%);z-index:9;padding:0 10px;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.8 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 38px);transform:translateX(-50%);z-index:9;padding:0 10px;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.8 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .lw-prompt kbd{font:700 calc(13px*var(--lw-scale)) ui-monospace,monospace;background:#e4f7f5;border-radius:6px;padding:1px 6px;margin-right:6px}
-.lw-hotbar{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 34px);transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center}
+.lw-hotbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center}
 .lw-slot{position:relative;width:calc(52px*var(--lw-scale));height:calc(52px*var(--lw-scale));padding:0;background:#fff8ebd9;border:3px solid #ffffff00;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .lw-slot img{width:78%;height:78%;object-fit:contain;image-rendering:auto;pointer-events:none}
 .lw-slot[aria-pressed=true]{border-color:#f268ac;background:#fff}
 .lw-slot .n{position:absolute;right:3px;bottom:1px;font:800 calc(12px*var(--lw-scale)) system-ui,sans-serif;color:#123c61}
 .lw-slot:focus-visible{outline:3px solid #16c3c6}
+.lw-hotbar .lw-round{width:calc(54px*var(--lw-scale));height:calc(54px*var(--lw-scale));margin-left:2px;flex:none}
+.lw-hotbar .lw-round svg{width:62%;height:62%}
+.lw-bag{color:#7a4fc0;background:radial-gradient(circle at 32% 26%,#fbe2f6 0,#e59bd8 34%,#a46ad6 70%,#6a4fc4);box-shadow:0 4px 0 #563fa6,0 7px 14px rgba(18,60,97,.32)}
+.lw-album-btn{color:#3c9fd8;background:radial-gradient(circle at 32% 26%,#eaf8ff 0,#a9defa 38%,#6fc3ef 78%,#4aaee3);box-shadow:0 4px 0 #3792c6,0 7px 14px rgba(18,60,97,.32)}
 .lw-toasts{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 52px);z-index:11;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
 .lw-toast{display:flex;gap:6px;align-items:center;padding:3px 10px;border-radius:12px;background:#fff8ebee;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;animation:lw-toast 2.6s forwards}
 .lw-toast img{width:28px;height:28px}
@@ -52,6 +56,16 @@ function icon(manifest: ManifestIndex, item: Item | undefined): HTMLImageElement
 }
 
 /** Prompt above the player, tool hotbar, bag button and pickup toasts. */
+/** Round bag button icon (white satchel with a flap and a buckle). */
+const BAG_ICON =
+  '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"><path d="M17 15v-2.5a7 7 0 0 1 14 0V15"/></g>' +
+  '<rect x="9" y="15" width="30" height="24" rx="7" fill="#fff"/><path d="M9 22c5 4 25 4 30 0" fill="none" stroke="currentColor" stroke-width="2.6"/>' +
+  '<rect x="20.5" y="23.5" width="7" height="7" rx="2" fill="currentColor"/></svg>';
+/** Round album button icon (open book). */
+const ALBUM_ICON =
+  '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 14c-4-3-10-4-16-3v24c6-1 12 0 16 3 4-3 10-4 16-3V11c-6-1-12 0-16 3z" fill="#fff"/>' +
+  '<path d="M24 14v24" stroke="currentColor" stroke-width="2.6"/><path d="M12.5 18c3-.4 5.8 0 8 1M12.5 23c3-.4 5.8 0 8 1M27.5 19c2.2-1 5-1.4 8-1M27.5 24c2.2-1 5-1.4 8-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>';
+
 export class ItemsHud {
   private readonly prompt = document.createElement('div');
   private readonly hotbar = document.createElement('div');
@@ -116,9 +130,10 @@ export class ItemsHud {
     }
     const bag = document.createElement('button');
     bag.type = 'button';
-    bag.className = 'lw-btn lw-bag';
-    bag.textContent = `🎒 ${t('button.bag')}`;
-    bag.setAttribute('style', 'background:#fff8ebd9;border-radius:12px');
+    bag.className = 'lw-round lw-bag';
+    bag.innerHTML = BAG_ICON;
+    bag.setAttribute('aria-label', t('button.bag'));
+    bag.title = t('button.bag');
     bag.addEventListener('click', (e) => {
       e.stopPropagation();
       this.onBag();
@@ -126,9 +141,10 @@ export class ItemsHud {
     bag.addEventListener('pointerdown', (e) => e.stopPropagation());
     const album = document.createElement('button');
     album.type = 'button';
-    album.className = 'lw-btn lw-album-btn';
-    album.textContent = `📖 ${t('button.album')}`;
-    album.setAttribute('style', 'background:#fff8ebd9;border-radius:12px');
+    album.className = 'lw-round lw-album-btn';
+    album.innerHTML = ALBUM_ICON;
+    album.setAttribute('aria-label', t('button.album'));
+    album.title = t('button.album');
     album.addEventListener('click', (e) => {
       e.stopPropagation();
       this.onAlbum();

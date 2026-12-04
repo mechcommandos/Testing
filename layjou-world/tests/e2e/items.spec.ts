@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boot } from './helpers';
+import { readFileSync } from 'node:fs';
+
+const crops = Object.keys(JSON.parse(readFileSync('src/data/gameplay.json', 'utf8')).gardens.crops as object);
 
 const L = (page: Page) => page.evaluate(() => window.__layjou!);
 const inv = (page: Page) => page.evaluate(() => window.__layjou!.inventory!());
@@ -100,5 +103,26 @@ test.describe('step 4: interactions, inventory, tools, crafting', () => {
     expect((await inv(page)).equipped).toBe('tool-net');
     await page.keyboard.press('Escape');
     await expect(page.locator('.lw-inventory')).toBeHidden();
+  });
+
+  test('forest vegetable plot: the prompt names its crop and the shovel digs it up', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/?zone=forest');
+    await page.waitForFunction(() => window.__layjou?.ready, null, { timeout: 80_000 });
+    const gardens = await page.evaluate(() => window.__layjou!.gardens!());
+    expect(gardens.length).toBeGreaterThanOrEqual(5);
+    const g = gardens[0]!;
+    await page.locator('canvas').click();
+    await page.evaluate(() => window.__layjou!.equip!('tool-shovel'));
+    await stand(page, g.x, g.z, -(g.radius - 0.3), 0);
+    await expect(page.locator('.lw-prompt')).toContainText(/Creuser|Dig/);
+    await page.keyboard.press('KeyF');
+    await page.waitForFunction(() => window.__layjou!.events.some((e) => e.startsWith('collected:')));
+    // A vegetable (mostly the plot's own crop), never a beach shell.
+    const got = (await L(page)).events.find((e) => e.startsWith('collected:'))!.slice('collected:'.length);
+    expect(crops).toContain(got);
+    expect(await count(page, got)).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
   });
 });

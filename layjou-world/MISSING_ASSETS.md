@@ -122,3 +122,7 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 - [ ] Les tenues n'ont pas d'animation `climb`, `dive` ni `fall` : ce sont les mêmes remplacements que pour l'ancien modèle de base.
 - [ ] Ciel : dessiné par un shader du jeu (`skyDome.ts`), à la place de l'effet `sky` de la pipeline. Une texture de ciel ou de lune de la pipeline pourra le remplacer.
 - [ ] `npcs.json` et `design/characters.json` : le nom « LayJou » a été changé à la main. La pipeline devra le reprendre.
+
+### 0.9.3 : parcelles, poissons
+- [ ] Parcelles de légumes : dessinées par un shader du jeu (`gardenBeds.ts`), faute de modèle de potager ou de pousses dans la pipeline. Des modèles de plants (`model.crop-*`) pourront les remplacer.
+- [ ] `fish.json` ne définit des poissons que pour la plage. Provisoire : sur les autres îles, la canne pêche parmi toutes les espèces. Il faudrait des poissons de rivière et de lac de montagne.

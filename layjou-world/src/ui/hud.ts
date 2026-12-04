@@ -42,7 +42,7 @@ const css = `
 .lw-debug{font:calc(12px*var(--lw-scale))/1.5 ui-monospace,monospace;color:#123c61;padding:0 6px}
 .lw-spacer{flex:1}
 .lw-top button{pointer-events:auto}
-.lw-hint{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;max-width:min(90vw,720px);text-align:center;font:600 calc(13px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;background:#fff8ebcc;border-radius:10px;padding:4px 10px;pointer-events:none;transition:opacity 1s}
+.lw-hint{position:fixed;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 4px);left:50%;transform:translateX(-50%);z-index:9;max-width:min(90vw,720px);text-align:center;font:600 calc(13px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;background:#fff8ebcc;border-radius:10px;padding:4px 10px;pointer-events:none;transition:opacity 1s}
 .lw-btn{min-width:64px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;background:none;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .lw-btn[aria-pressed=true]{color:#f268ac}
 .lw-btn:focus-visible{outline:3px solid #f268ac;outline-offset:2px}
