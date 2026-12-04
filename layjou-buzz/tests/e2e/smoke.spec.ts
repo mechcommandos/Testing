@@ -439,3 +439,80 @@ test('step 7: decorate the cabin (place, rotate, colour, store, tap the floor), 
   expect(after.worn).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+test('step 8: Playora rides repaired with a ticket, a real star-shower game, keepsake in the wardrobe, panoramic coaster, saved', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+  await page.evaluate(() => window.__buzz!.travel!('planet_playora'));
+  await page.waitForFunction(() => window.__buzz!.planet!() === 'planet_playora', null, { timeout: 30_000 });
+  const park = await page.evaluate(() => window.__buzz!.park!());
+  expect(park.rides).toHaveLength(6);
+  expect(park.rides.every((r) => !r.restored)).toBe(true);
+  const placeholders = await page.evaluate(() => window.__buzz!.placeholders);
+  expect(placeholders.filter((p) => p.startsWith('ride_playora'))).toEqual([]);
+
+  const goTo = async (id: string) => {
+    const r = (await page.evaluate(() => window.__buzz!.park!())).rides.find((x) => x.id === id)!;
+    await page.evaluate(({ x, z }) => {
+      const len = Math.hypot(x, z);
+      window.__buzz!.teleport!(x - (x / len) * 2.3, z - (z / len) * 2.3);
+      window.__buzz!.face!(x, z);
+    }, r);
+    await page.waitForFunction((t) => window.__buzz!.target!() === t, `ride:${id}`);
+  };
+
+  // No ticket: the wheel stays dormant. With one: it is repaired and the ticket is kept (D20).
+  await goTo('attraction_wheel');
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(300);
+  expect((await page.evaluate(() => window.__buzz!.park!())).restored).toEqual([]);
+  await page.evaluate(() => window.__buzz!.give!('item_playora_token', 1));
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.park!().restored.includes('attraction_wheel'));
+  expect(await page.evaluate(() => window.__buzz!.bag!())).toMatchObject({ item_playora_token: 1 });
+  await page.screenshot({ path: 'test-results/step8-wheel.png' });
+
+  // The wheel's mini-game, played with the mouse: follow the single lane (tier 1 of 3).
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('.lb-mini')).toBeVisible();
+  await expect(page.locator('.lb-mini [data-tier]')).toHaveCount(3);
+  await page.locator('.lb-mini [data-tier="0"]').click();
+  const canvas = page.locator('.lb-mini canvas');
+  await expect(canvas).toBeVisible();
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.9);
+  await page.waitForFunction(() => (window.__buzz!.minigame!()?.progress ?? 0) > 0, null, { timeout: 15_000 });
+  await page.screenshot({ path: 'test-results/step8-game.png' });
+  await expect(page.locator('.lb-mini .stars')).toBeVisible({ timeout: 20_000 });
+  expect(await page.locator('.lb-mini .stars').getAttribute('data-stars')).toBe('3');
+  await page.screenshot({ path: 'test-results/step8-stars.png' });
+  await page.locator('.lb-mini [data-action=done]').click();
+  const after = await page.evaluate(() => window.__buzz!.park!());
+  expect(after.cosmetics).toEqual(['cosmetic_star_pin']);
+  expect(after.scores.minigame_stars).toEqual({ best: 3, plays: 1 });
+  expect((await page.evaluate(() => window.__buzz!.look!())).available).toMatchObject({ cosmetic_star_pin: true, cosmetic_kart_flag: false });
+
+  // Every ride repaired: the park reopens; the coaster gives a panoramic ride.
+  for (const r of park.rides.filter((x) => x.id !== 'attraction_wheel')) {
+    await goTo(r.id);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction((id) => window.__buzz!.park!().restored.includes(id), r.id);
+  }
+  await page.waitForFunction(() => window.__buzz!.events.includes('park:inaugurated'));
+  await goTo('attraction_coaster');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.park!().panorama);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/step8-panorama.png' });
+
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  const saved = await page.evaluate(() => window.__buzz!.park!());
+  expect(saved.restored).toHaveLength(6);
+  expect(saved.cosmetics).toEqual(['cosmetic_star_pin']);
+  expect(errors).toEqual([]);
+});
