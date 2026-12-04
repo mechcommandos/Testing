@@ -115,3 +115,11 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Souvenirs : ce sont des accessoires de garde-robe (socket `body`), verrouillés jusqu'à leur gain. Ils sont gagnés en jouant et ne sont jamais vendus : la boutique de l'Étape 10 ne les reprendra pas.
 - Montagnes russes : la bible prévoit une « promenade panoramique ». C'est un tour de caméra de 9 s, désactivé en mouvement réduit.
 - L'événement `event_playora_seed` reste lié aux quêtes de Pomplin et Cléodie, puis à la plantation (D17). Le `result` de l'énigme d'inauguration n'est pas utilisé pour ne pas compter cet événement deux fois.
+
+## D21. Énigmes des planètes dans le monde, et gestes de quête liés
+- La pipeline décrit quatre énigmes : contrôle, objets, cible, résultat. Options : (A) des mini-jeux sur canvas, comme à Playora, ou (B) des énigmes jouées dans le monde, avec les props des zones. **Choix : B.** C'est l'esprit de la bible : on explore la planète, et les props existent déjà aux bonnes positions. Seul l'appariement des rondelles de Ferraille (`tap_matching_outline`) passe par un petit panneau, parce que c'est un geste de toucher.
+- Gestes bloqués : la quête de Cristallis lie son étape `align` à l'énigme. Les autres quêtes donnent l'énigme au niveau de la quête, sans dire quelle étape. Par analogie, c'est le geste du milieu qui attend l'énigme (`catch_bubbles`, `assemble_hub`, `open_wings`). À Playora, l'énigme est l'inauguration du parc (D20).
+- Le jeu n'échoue jamais. Une bulle se porte une à la fois. Une forme fausse invite à réessayer. Une hélice sautée ramène à la dernière hélice, sans rien perdre.
+- La récompense de Cristallis (`reward` de l'énigme) n'est donnée qu'à la première résolution. L'énigme reste rejouable (`repeatable`) sans nouvelle récompense.
+- Le fanion de Playora (`item_playora_pennant`) se fabrique à l'établi avec 2 pièces (`recipes.json`). Aucune règle spéciale n'est nécessaire.
+

@@ -224,3 +224,39 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - L'inauguration ne déclenche pas l'événement de la graine de Playora : `events.json` le lie aux quêtes de Pomplin et Cléodie, et la graine se plante dans la serre (D17).
 
 **Prochaines tâches (Étape 9)** : planètes restantes et énigmes.
+
+## Étape 9 : planètes restantes et énigmes (terminée)
+
+**Fait**
+- Les quatre énigmes de la pipeline se jouent dans le monde (`puzzles.ts` pour l'état pur, `puzzleWorld.ts` pour la scène), avec les props des zones :
+  - Cristallis, miroirs de lumière : chaque toucher tourne un miroir d'un quart de tour, avec une rotation douce. C'est résolu quand le rotor et le cadran visent la lune et la feuille. La première résolution donne la graine-étoile prévue (`reward`). L'énigme reste rejouable.
+  - Aquarion, bulles de la cloche : une bulle à la fois, prise à une perle et portée à la cloche. Elle flotte au-dessus du héros. Après trois bulles, le jardin remonte.
+  - Ferraille, arroseur : on ramasse les trois rondelles, puis un panneau à la manivelle propose d'associer chaque rondelle à sa forme en creux (rond, ovale, hexagone). Ce sont des pictogrammes, sans lecture nécessaire. Ensuite, l'abreuvoir apparaît.
+  - Nébuleuse, courants : le pompon passe d'hélice en hélice dans l'ordre. Une hélice sautée ramène à la dernière (courant ascendant, `fallRecovery`). Ensuite, le perchoir ouvre la voile.
+- Le prop « résultat » de chaque énigme reste caché jusqu'à la résolution.
+- Chaque étape donne un son de la pipeline et un message d'aide avec un compteur (`2/3`).
+- Quêtes (D21) : le geste lié à l'énigme attend qu'elle soit résolue. Avant cela, l'alien dit quoi faire. À Playora, ce geste attend la réouverture du parc (6 attractions réparées).
+- Toutes les quêtes restent faisables : chaque objet de quête se ramasse ou se fabrique. Le fanion de Playora se fabrique à l'établi avec 2 pièces.
+- La sauvegarde garde les énigmes résolues et l'état de celles en cours.
+
+**Testé**
+- typecheck, lint, **250/250** tests unitaires (+8 : les quatre énigmes, l'état sauvegardé, les gestes bloqués, les sons du moteur), build, `npx cap sync`.
+- e2e « étape 9 » : la quête d'Ondélie bloquée au geste du milieu, trois bulles portées, le jardin, la fin de la quête ; les miroirs de Cristallis et sa graine ; les rondelles et le panneau de Ferraille, avec une erreur ; les hélices de Nébuleuse, avec un retour en arrière ; le rechargement. **10/10** e2e. Captures : `test-results/step9-*.png`.
+
+**Métriques** (Chromium logiciel, comme aux étapes précédentes)
+
+| Planète | Draw calls | Triangles | Logique par image |
+|---|---|---|---|
+| Cristallis | 31 | 11 700 | 0,35 ms |
+| Aquarion | 34 | 17 100 | 0,24 ms |
+| Ferraille | 35 | 16 500 | 0,24 ms |
+| Nébuleuse | 34 | 16 800 | 0,61 ms |
+
+- Bundle : 589 ko (157 ko gzip), soit +16 ko.
+
+**Limites connues**
+- Aucun rayon de lumière n'est dessiné entre les miroirs et leurs cibles : le miroir tourne, puis un message confirme. Aucun asset de faisceau n'existe, donc à ajouter en M-16 si on le veut.
+- Le « vol plané » de Nébuleuse se fait en touchant les hélices dans l'ordre : il n'y a pas de physique de courant.
+
+**Prochaines tâches (Étape 10)** : boutique d'accessoires, droits d'achat, contrôle parental, restauration des achats.
+
