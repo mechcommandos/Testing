@@ -13,6 +13,11 @@ import { AssetLoader, configureDraco } from '../core/loader';
 import { createEngine } from '../core/engine';
 import { detectLang, setLang, t } from '../core/i18n';
 import { preferencesStore } from '../core/save';
+import { Capacitor } from '@capacitor/core';
+import { createEntitlements, MockPurchaseService, type EntitlementService } from '../core/store';
+import type { MockBehavior } from '../core/store/mockPurchases';
+import { ParentalGate, StorePanel } from '../ui/storeUi';
+import { getLang } from '../core/i18n';
 import { WorldMaterials } from '../game/world/materials';
 import { CharacterRig } from '../game/player/rig';
 import { PlayerAvatar } from '../game/player/player';
@@ -151,6 +156,9 @@ export class BuzzGame {
   private readonly puzzles: { solved: Set<string>; runs: Map<string, PuzzleRun> };
   puzzle: PuzzleWorld | null = null;
   readonly gears: GearPanel;
+  readonly ent: EntitlementService;
+  readonly gate: ParentalGate;
+  readonly shop: StorePanel;
   /** Pickup props of the current planet, by key (hidden while taken). */
   private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
   private target: Target | null = null;
@@ -170,7 +178,7 @@ export class BuzzGame {
     readonly camera: TargetCamera,
     readonly hooks: GameHooks,
     private readonly uiHost: HTMLElement,
-    data: { world: GameData; buzz: BuzzData; engine: BuzzEngine; save: BuzzSave; ramp: BaseTexture },
+    data: { world: GameData; buzz: BuzzData; engine: BuzzEngine; save: BuzzSave; ramp: BaseTexture; ent: EntitlementService },
   ) {
     this.world = data.world;
     this.buzz = data.buzz;
@@ -194,8 +202,32 @@ export class BuzzGame {
     this.wardrobe = new SpaceWardrobe(uiHost, data.world.ui, index, input, data.buzz, loader, materials.register(createVertexToon(scene, data.ramp as Texture)), data.engine.wardrobe.dyes, this.audio, {
       skin: data.save.skin,
       outfit: data.save.outfit,
-    });
+    }, data.world.clothes);
     this.wardrobe.unlocked = () => this.friends.wardrobe;
+    // ----- Step 10 (D22): the shop sells accessory packs only, behind the parental gate -----
+    this.ent = data.ent;
+    this.gate = new ParentalGate(uiHost);
+    this.shop = new StorePanel(uiHost, data.world.ui, index, input, data.ent, this.gate, (url) => void window.open(url, '_blank', 'noopener'));
+    this.shop.onMessage = (text) => this.collection.hud.toast(text);
+    const garments = new Map(data.world.clothes.map((g) => [g.id, g]));
+    this.shop.contents = (p) =>
+      (p.unlocks.clothes ?? []).flatMap((id) => {
+        const g = garments.get(id);
+        return g && index.has(g.icon) ? [{ id, icon: index.get(g.icon).url, label: t(`item.${id}`) }] : [];
+      });
+    this.wardrobe.shop = (id) => data.ent.unlocked('clothes', id);
+    this.wardrobe.onLocked = (id) => {
+      if (!data.ent.productsFor('clothes', id).length) return;
+      this.wardrobe.panel.close();
+      this.openShop();
+    };
+    data.ent.onChange(() => {
+      this.wardrobe.recheck();
+      this.hooks.events.push(`entitlements:${[...data.ent.catalog.products].filter((p) => data.ent.ownsProduct(p)).map((p) => p.id).join(',')}`);
+    });
+    hud.storeButton.addEventListener('click', () => this.openShop());
+    // Back from the background (a purchase approved by a parent, a refund): ask the store again.
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void data.ent.refresh());
     this.playora = { rides: [...(data.save.rides ?? [])], scores: structuredClone(data.save.minigames ?? {}), cosmetics: [...(data.save.cosmetics ?? [])] };
     this.wardrobe.earned = () => this.playora.cosmetics;
     if (data.save.outfit) this.wardrobe.setOutfit(data.save.outfit);
@@ -262,6 +294,7 @@ export class BuzzGame {
 
   static async start(canvas: HTMLCanvasElement, uiHost: HTMLElement, hooks: GameHooks): Promise<BuzzGame> {
     setLang(detectLang());
+    document.documentElement.lang = getLang();
     const world = loadGameData();
     const buzz = loadBuzzData();
     const engineSettings = parseData('game/buzz-engine.json', BuzzEngine, buzzEngineJson);
@@ -293,7 +326,30 @@ export class BuzzGame {
     let save = (await new BuzzSaveStore(preferencesStore).load()) ?? newBuzzSave(buzz.universe.initialPlanet);
     // A save may name a planet that is unknown or locked in this data set: start from the first one.
     if (!canTravel(buzz.universe, new Set(save.events), save.planet)) save = { ...save, planet: buzz.universe.initialPlanet, aboard: false };
-    const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, uiHost, { world, buzz, engine: engineSettings, save, ramp });
+    const ent = createEntitlements(
+      world.store,
+      {
+        platform: Capacitor.getPlatform(),
+        forced: import.meta.env.VITE_STORE as string | undefined,
+        keys: { ios: import.meta.env.VITE_REVENUECAT_IOS_KEY as string | undefined, android: import.meta.env.VITE_REVENUECAT_ANDROID_KEY as string | undefined },
+      },
+      preferencesStore,
+      () => navigator.language || getLang(),
+    );
+    if (ent.service instanceof MockPurchaseService) {
+      // Test store controls: `?owned=pack_star` (an account that already owns it), `?store=pending|cancel|fail|offline`.
+      const params = new URLSearchParams(location.search);
+      const owned = params.get('owned');
+      if (owned) {
+        await ent.service.init();
+        await ent.service.grant(owned.split(',').filter(Boolean));
+      }
+      const behavior = params.get('store');
+      if (behavior) ent.service.behavior = behavior as MockBehavior;
+    }
+    // The store answers within a few seconds, or the cached entitlements decide (offline start).
+    await Promise.race([ent.start(), new Promise((r) => setTimeout(r, 4000))]);
+    const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, uiHost, { world, buzz, engine: engineSettings, save, ramp, ent });
     await game.init(skinModel);
     return game;
   }
@@ -628,8 +684,16 @@ export class BuzzGame {
     }
   }
 
+  /** Opens (or closes) the shop; not over another panel. */
+  openShop(): void {
+    if (this.shop.isOpen) return this.shop.close();
+    if (this.modalOpen || this.decor?.active || this.gate.isOpen) return;
+    this.shop.open();
+    this.hooks.events.push('shop:open');
+  }
+
   get modalOpen(): boolean {
-    return this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen || this.gears.isOpen;
+    return this.shop.isOpen || this.gate.isOpen || this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen || this.gears.isOpen;
   }
 
   /** The planet puzzle in the world (D21), with its saved state. */

@@ -637,3 +637,82 @@ test('step 9: the four planet puzzles in the world; a quest gesture waits for it
   expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ solved: true, result: true });
   expect(errors).toEqual([]);
 });
+
+/** Reads the gate question in words, as an adult would, and answers it in digits. */
+const GATE_WORDS: Record<string, number> = { three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, trois: 3, quatre: 4, cinq: 5, sept: 7, huit: 8, neuf: 9 };
+async function answerGate(page: import('@playwright/test').Page, right = true) {
+  const gate = page.locator('.lw-gate');
+  await expect(gate).toBeVisible();
+  const q = (await gate.locator('.lw-gate-q').textContent())!.toLowerCase();
+  const [a, b] = q.split(/[^a-zé]+/).filter((w) => w in GATE_WORDS).map((w) => GATE_WORDS[w]!);
+  expect(a && b, q).toBeTruthy();
+  expect(q).not.toMatch(/\d/);
+  await gate.locator('input').fill(String(right ? a! * b! : a! * b! + 1));
+  await gate.locator('[data-gate="ok"]').click();
+}
+
+test('step 10: accessory shop behind the parental gate, purchase, restore, saved; keepsakes never sold', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  const look = () => page.evaluate(() => window.__buzz!.look!());
+  // World's accessories join the space wear: free ones are wearable, the pack's are locked.
+  expect((await look()).available).toMatchObject({ 'cap-1': true, 'cap-5': false, 'bow-5': false });
+
+  // A locked accessory leads to the shop.
+  await page.locator('.lw-hanger').click();
+  await page.locator('.lw-wardrobe [data-tab="accessories"]').click();
+  await page.locator('.lw-wardrobe [data-slot="head"]').click();
+  await page.locator('.lw-wardrobe [data-garment="cap-5"]').click();
+  const shop = page.locator('.lw-store');
+  await expect(shop).toBeVisible();
+  await expect(shop.locator('.lw-test')).toBeVisible(); // test store: no real payment
+  await expect(shop.locator('[data-product=pack_star] .lw-offer-items img')).toHaveCount(6);
+  await expect(shop.locator('[data-buy=pack_star]')).toBeEnabled();
+  await page.screenshot({ path: 'test-results/step10-shop.png' });
+
+  // The gate first: a wrong answer, then cancel, buys nothing.
+  await shop.locator('[data-buy=pack_star]').click();
+  await answerGate(page, false);
+  await expect(page.locator('.lw-gate-msg')).not.toBeEmpty();
+  await page.screenshot({ path: 'test-results/step10-gate.png' });
+  await page.locator('[data-gate="cancel"]').click();
+  await expect(page.locator('.lw-gate')).toBeHidden();
+  expect((await look()).available['cap-5']).toBe(false);
+
+  // The right answer: bought, wearable.
+  await shop.locator('[data-buy=pack_star]').click();
+  await answerGate(page, true);
+  await page.waitForFunction(() => window.__buzz!.events.some((e) => e === 'entitlements:pack_star'));
+  await expect(shop.locator('[data-product=pack_star] .lw-owned')).toBeVisible();
+  expect((await look()).available).toMatchObject({ 'cap-5': true, 'bow-5': true });
+  // Keepsakes stay earned by playing, never sold.
+  expect((await look()).available.cosmetic_star_pin).toBe(false);
+
+  // Restore purchases is behind the gate too.
+  await shop.locator('[data-store=restore]').click();
+  await answerGate(page, true);
+  await expect(page.locator('.lw-gate')).toBeHidden();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/step10-restored.png' });
+  await page.keyboard.press('Escape');
+  await expect(shop).toBeHidden();
+
+  // Saved: the cache and the test store keep it after a reload.
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect((await look()).available['cap-5']).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('step 10: a cancelled purchase unlocks nothing', async ({ page }) => {
+  await page.goto('/?store=cancel');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  await page.locator('.lw-gift').click();
+  await page.locator('.lw-store [data-buy=pack_star]').click();
+  await answerGate(page, true);
+  await expect(page.locator('.lw-store [data-buy=pack_star]')).toBeEnabled();
+  expect((await page.evaluate(() => window.__buzz!.look!())).available['cap-5']).toBe(false);
+});

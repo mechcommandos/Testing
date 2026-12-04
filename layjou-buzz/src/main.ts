@@ -121,7 +121,7 @@ async function boot(): Promise<void> {
     skin: game.wardrobe.skin,
     outfit: game.wardrobe.accessories.current,
     worn: game.scene.meshes.filter((m) => m.name.includes('-worn-')).length,
-    available: Object.fromEntries([...game.buzz.clothes, ...game.buzz.cosmetics].map((c) => [c.id, game.wardrobe.available(c.id)])),
+    available: Object.fromEntries([...game.buzz.clothes, ...game.buzz.cosmetics, ...game.world.clothes].map((c) => [c.id, game.wardrobe.available(c.id)])),
   });
   hooks.wear = (skin) => game.wardrobe.wear(skin);
   hooks.ground = () => game.ground?.material.name ?? null;

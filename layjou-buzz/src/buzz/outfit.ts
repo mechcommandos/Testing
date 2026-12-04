@@ -60,6 +60,10 @@ export class SpaceWardrobe {
   /** Swaps the player model; the game owns the rig. */
   onSkin: (skin: string, model: string) => Promise<CharacterRig | null> = async () => null;
   onChange: () => void = () => undefined;
+  /** Whether the shop lets this accessory be worn (true when no pack sells it); set by the game. */
+  shop: (garment: string) => boolean = () => true;
+  /** A locked accessory was touched: the game opens the shop for sold ones. */
+  onLocked: (garment: string) => void = () => undefined;
 
   constructor(
     host: HTMLElement,
@@ -72,12 +76,14 @@ export class SpaceWardrobe {
     dyes: readonly string[],
     private readonly audio: AudioSystem,
     saved: { skin?: string; outfit?: Outfit },
+    /** World's accessories (caps, bows, bags...): free, except those a shop pack sells (D22). */
+    shared: readonly Garment[] = [],
   ) {
     this.skins = data.wardrobe.filter((s) => manifest.has(s.model) && manifest.has(s.icon)).map((s) => ({ ...s }));
     const fallback = data.quests[0]?.icon ?? '';
     const keepsakes = keepsakeGarments(data, (id) => manifest.has(id), fallback);
     this.keepsakes = new Set(keepsakes.map((g) => g.id));
-    const garments = [...spaceGarments(data, (id) => manifest.has(id), fallback), ...keepsakes];
+    const garments = [...spaceGarments(data, (id) => manifest.has(id), fallback), ...keepsakes, ...shared];
     this.rewards = questGarments(data);
     this.accessories = new Accessories(new Map(garments.map((g) => [g.id, g])), (m) => loader.model(m), material);
     this.panel = new WardrobePanel(host, ui, manifest, input, this.skins, garments.filter((g) => manifest.has(g.model)), dyes);
@@ -92,7 +98,7 @@ export class SpaceWardrobe {
       this.sound();
       void this.accessories.apply(this.outfit).then(() => this.onChange());
     };
-    this.panel.onLocked = () => undefined;
+    this.panel.onLocked = (id) => this.onLocked(id);
     this.panel.onWear = (id) => {
       this.sound();
       void this.wear(id);
@@ -105,7 +111,19 @@ export class SpaceWardrobe {
     this.panel.outfit = this.outfit;
   }
 
+  /** Purchases changed (bought, restored, refunded): drop what may no longer be worn, redraw. */
+  recheck(): void {
+    const kept = this.allowed(this.outfit);
+    if (JSON.stringify(kept) !== JSON.stringify(this.outfit)) {
+      this.outfit = kept;
+      this.panel.outfit = kept;
+      void this.accessories.apply(kept).then(() => this.onChange());
+    }
+    if (this.panel.isOpen) this.panel.render();
+  }
+
   available(garment: string): boolean {
+    if (!this.shop(garment)) return false;
     if (this.keepsakes.has(garment)) return this.earned().includes(garment);
     const reward = this.rewards.get(garment);
     return !reward || this.unlocked().includes(reward);
