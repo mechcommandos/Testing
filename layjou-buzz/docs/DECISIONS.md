@@ -130,3 +130,15 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Cache « signé » : on garde le cache de World, un JSON avec une somme de contrôle. Il détecte un cache abîmé ou modifié à la main, mais une vraie signature demanderait un serveur, car une clé cachée dans l'app ne protège rien. Le store reste l'autorité et remplace le cache à chaque vérification. Une vraie signature reste possible via un serveur ou les receipts RevenueCat côté serveur, si on le veut un jour.
 - `core/store` est partagé avec World (D1) : les changements de schéma, d'ids optionnels et de langue de la boutique sont à reporter dans World s'il en a besoin.
 
+## D23. Préparation de la sortie (étape 11)
+- Outils repris de World et adaptés :
+  - signature Android par `android/keystore.properties`, ignoré par git ;
+  - `Info.plist`, manifeste Android (paysage, retrait d'AD_ID), `PrivacyInfo.xcprivacy` ajouté au projet Xcode ;
+  - `npm run release:check` et `release:sync` ;
+  - captures des stores (6 scènes Buzz × 4 formats) ;
+  - workflow CI `layjou-buzz`.
+- La CI utilise des noms de variables et de secrets préfixés `BUZZ_`. Options : (A) partager les noms de World, ce qui ferait signer Buzz avec la clé de World et utiliser les clés RevenueCat de World, ou (B) des noms séparés. **Choix : B.**
+- Réglages : le bouton du HUD ne faisait rien. Options : (A) cacher le bouton ; (B) brancher le panneau de World en masquant ce que Buzz n'a pas (lecture à voix haute, écran des parties, aide aux couleurs, palier de qualité). **Choix : B.** Les parents ont besoin des volumes et de la langue, et aucun bouton ne doit rester mort pendant la revue. Le panneau garde la langue, la taille du texte, les trois volumes, le plafond de 30 i/s, la sensibilité, l'axe inversé, les vibrations, les touches et l'affichage des performances. Ce dernier est maintenant rempli dans Buzz (fps, appels de rendu, ms de logique) pour les mesures sur appareil.
+- Hors de portée de ce conteneur, à faire par Hamza : le build Android signé (pas de SDK Android ici), l'archive iOS (Xcode sur Mac), TestFlight, le test interne Play et la soumission, qui demandent tes comptes, certificats et clés.
+- Le `store-listing.md` de Buzz est un brouillon, qui ne cite que des fonctions présentes dans le jeu. La politique de confidentialité (`docs/legal/`) est le modèle de World, avec ses champs `[raison sociale]` à remplir.
+
