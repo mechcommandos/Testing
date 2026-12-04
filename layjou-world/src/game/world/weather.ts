@@ -28,6 +28,8 @@ export class WeatherSystem {
   private remaining: number;
   private readonly random: () => number;
   readonly mix: WeatherMix;
+  /** Seasonal weight multipliers (seasons.ts), applied to the next picks. */
+  scale: Record<string, number> = {};
 
   constructor(
     private readonly w: WeatherSettings,
@@ -53,12 +55,13 @@ export class WeatherSystem {
 
   /** Weighted pick, never repeating the previous state when another one is possible. */
   private pick(previous: string | null): string {
-    const entries = Object.entries(this.w.states).filter(([k, v]) => v.weight > 0 && k !== previous);
+    const weight = (k: string, w: number) => w * (this.scale?.[k] ?? 1);
+    const entries = Object.entries(this.w.states).filter(([k, v]) => weight(k, v.weight) > 0 && k !== previous);
     const pool = entries.length ? entries : Object.entries(this.w.states);
-    const total = pool.reduce((s, [, v]) => s + v.weight, 0);
+    const total = pool.reduce((s, [k, v]) => s + weight(k, v.weight), 0);
     let r = this.random() * total;
     for (const [k, v] of pool) {
-      r -= v.weight;
+      r -= weight(k, v.weight);
       if (r <= 0) return k;
     }
     return pool[pool.length - 1]![0];

@@ -74,9 +74,11 @@ export function createTerrain(
   };
   const ripple: number[] = [];
   const speckle: number[] = [];
+  const looks: ChannelLook[] = [];
   zone.splatChannels.forEach((name, i) => {
     const look = t.zoneChannels?.[zone.id]?.[name] ?? t.channels[name];
     if (!look) throw new Error(`No terrain look for splat channel ${name}`);
+    looks.push({ index: i, name, base: color(look.base), shade: color(look.shade), accent: color(look.accent) });
     material.setColor3(`base${i}`, color(look.base));
     material.setColor3(`shade${i}`, color(look.shade));
     material.setColor3(`accent${i}`, color(look.accent));
@@ -119,5 +121,25 @@ export function createTerrain(
   material.setColor3('nightTint', Color3.White());
   material.backFaceCulling = false;
   mesh.material = material;
+  channelLooks.set(material, looks);
   return { mesh, material };
+}
+
+interface ChannelLook {
+  index: number;
+  name: string;
+  base: Color3;
+  shade: Color3;
+  accent: Color3;
+}
+const channelLooks = new WeakMap<ShaderMaterial, ChannelLook[]>();
+
+/** Seasons: the named splat channels (grass) lean toward `tint` by `amount`; others keep their look. */
+export function tintTerrain(material: ShaderMaterial, channels: readonly string[], tint: Color3, amount: number): void {
+  for (const l of channelLooks.get(material) ?? []) {
+    const k = channels.includes(l.name) ? amount : 0;
+    material.setColor3(`base${l.index}`, Color3.Lerp(l.base, tint, k));
+    material.setColor3(`shade${l.index}`, Color3.Lerp(l.shade, tint, k * 0.8));
+    material.setColor3(`accent${l.index}`, Color3.Lerp(l.accent, tint, k * 0.5));
+  }
 }

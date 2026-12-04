@@ -13,7 +13,10 @@ import { detectLang, getLang, setLang, t } from './core/i18n';
 import { initPlatform } from './core/platform';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from './core/settings';
 import { impact, setHaptics } from './core/haptics';
-import { decodeHeightmap, createTerrain, createSplatTexture } from './game/world/terrain';
+import { decodeHeightmap, createTerrain, createSplatTexture, tintTerrain } from './game/world/terrain';
+import { NpcRoutine } from './game/social/routine';
+import { pickVisitor, visiting } from './game/home/visitors';
+import { SEASONS, SEASON_ICON, seasonOf, type Season } from './game/world/seasons';
 import { HeightField, withSeabed } from './game/world/heightfield';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
@@ -115,6 +118,8 @@ declare global {
       quests?: () => { active: string[]; done: string[]; seen: string[] };
       friendship?: (npc: string) => { points: number; level: number };
       npcs?: () => Array<{ id: string; x: number; z: number }>;
+      life?: () => { season: string; visitor: string | null; visitorShown: boolean; snowing: boolean; walkable: (x: number, z: number) => boolean; talking: string | null; npcs: Array<{ id: string; x: number; z: number; moving: boolean; home: { x: number; z: number } }> };
+      setDay?: (day: number) => void;
       skipEncounters?: () => void;
       fishing?: () => { phase: string };
       /** Test hook: speeds up the wait before a bite (slow headless renderers). */
@@ -594,7 +599,8 @@ async function boot(): Promise<void> {
   if (saved) clock.day = saved.clock.day;
   const weather = new WeatherSystem(data.engine.weather, params.get('weather') ?? undefined);
   const rainTexture = await loader.texture(data.engine.weather.rainTexture).catch(() => null);
-  const sky = new SkyWeather(scene, data.engine.weather, rainTexture);
+  const leafTexture = manifest.has('texture.leaf') ? await loader.texture('texture.leaf').catch(() => null) : null;
+  const sky = new SkyWeather(scene, data.engine.weather, rainTexture, leafTexture);
   const white = Color3.White();
   const nightTint = Color3.Lerp(white, Color3.FromHexString(data.palette[data.engine.time.nightTint] ?? '#000000'), data.engine.time.nightStrength);
 
@@ -1234,6 +1240,174 @@ async function boot(): Promise<void> {
   };
   state.voice = () => speech.last;
   bus.on('npc:talk', (e) => talkTo(e.npc));
+
+  // ----- step 8b: NPC daily routines, cabin visitors, seasons -----
+  const npcCircles = new Map<string, CircleCollider>();
+  for (const [id, rig] of placed.npcs) {
+    const c = obstacles.get(rig.root);
+    if (c) npcCircles.set(id, c);
+  }
+  const otherNpcCircles = new Set(npcCircles.values());
+  /** Dry land, inside the island, out of buildings and props (other NPCs do not block a stroll). */
+  const walkable = (x: number, z: number) =>
+    Math.abs(x) < zone.terrainMeters.width / 2 - 2 &&
+    Math.abs(z) < zone.terrainMeters.depth / 2 - 2 &&
+    ground(x, z) > waterLevel + 0.25 &&
+    !boxes.some((b) => x > b.minX - 0.5 && x < b.maxX + 0.5 && z > b.minZ - 0.5 && z < b.maxZ + 0.5) &&
+    !circles.some((c) => !otherNpcCircles.has(c) && Math.hypot(c.x - x, c.z - z) < c.radius + 0.4);
+  const routineRules = data.gameplay.npcRoutine;
+  const routines = new Map(
+    [...placed.npcs].map(([id, rig], i) => [id, new NpcRoutine({ x: rig.root.position.x, z: rig.root.position.z }, routineRules, walkable, data.engine.weather.seed * 31 + i * 101)]),
+  );
+  const updateRoutines = (dt: number) => {
+    const hour = clock.hour;
+    const p = player.state.pos;
+    for (const [id, r] of routines) {
+      const rig = placed.npcs.get(id);
+      if (!rig) continue;
+      r.update(dt, hour, decor.active ? null : p, dialogue.isOpen && dialogue.current === id);
+      rig.root.position.x = r.x;
+      rig.root.position.z = r.z;
+      rig.root.position.y = ground(r.x, r.z);
+      rig.root.rotationQuaternion = null;
+      rig.root.rotation.y = r.yaw;
+      if (!rig.play(r.moving ? 'walk' : 'idle')) rig.play('idle');
+      const c = npcCircles.get(id);
+      if (c) {
+        c.x = r.x;
+        c.z = r.z;
+      }
+      gameplay.moveNpc(id, r.x, r.z);
+    }
+  };
+
+  // Visitor: today's friend waits by the cabin door; in decoration mode it looks at the furniture inside.
+  const visitorRules = data.gameplay.visitors;
+  const visitor = { day: 0, id: null as string | null, rig: null as CharacterRig | null, loading: false, greeted: false, circle: null as CircleCollider | null };
+  const furnitureColors = () =>
+    (layout?.state.items ?? []).map((i) => furnitureMap.get(i.furniture)?.variants[i.variant]?.color).filter((c): c is string => !!c);
+  const doorSpot = () => {
+    const door = homeCabin.parts.find((p) => p.model.endsWith('cabin-stairs')) ?? homeCabin.parts.find((p) => p.model.endsWith('cabin-door'));
+    if (!home || !door) return null;
+    const x = home.root.position.x + door.position[0] + 1.1;
+    const z = home.root.position.z + door.position[2] - 1.3;
+    return { x, z, y: ground(x, z), yaw: Math.PI };
+  };
+  /** A free floor cell inside, near the middle, facing the room. */
+  const insideSpot = () => {
+    if (!home || !layout) return null;
+    const r = home.interior;
+    const cx = (r.minX + r.maxX) / 2;
+    const cz = (r.minZ + r.maxZ) / 2;
+    const step = homeRules.gridStep;
+    const cells: Array<{ x: number; z: number }> = [];
+    for (let x = r.minX + 0.4; x <= r.maxX - 0.4; x += step) for (let z = r.minZ + 0.4; z <= r.maxZ - 0.4; z += step) cells.push({ x, z });
+    cells.sort((a, b) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz));
+    const free = cells.find((c) => !layout.at(c.x, c.z) && !layout.at(c.x + 0.3, c.z) && !layout.at(c.x - 0.3, c.z) && !layout.at(c.x, c.z + 0.3) && !layout.at(c.x, c.z - 0.3));
+    if (!free) return null;
+    return { x: home.root.position.x + free.x, z: home.root.position.z + free.z, y: home.root.position.y + home.floorTop, yaw: Math.atan2(cx - free.x, cz - free.z) + Math.PI };
+  };
+  const updateVisitor = () => {
+    if (!home || !layout) return;
+    if (visitor.day !== clock.day) {
+      visitor.day = clock.day;
+      visitor.greeted = false;
+      const candidates = data.npcs
+        .filter((n) => !routines.has(n.id))
+        .map((n) => ({ id: n.id, colors: n.colors, hearts: friendship.level(n.id) }));
+      const next = pickVisitor(clock.day, furnitureColors(), candidates, visitorRules);
+      if (next !== visitor.id) {
+        visitor.rig?.dispose();
+        if (visitor.id) placed.npcs.delete(visitor.id);
+        visitor.rig = null;
+        visitor.id = next;
+      }
+    }
+    const here = !!visitor.id && visiting(clock.hour, visitorRules);
+    if (here && !visitor.rig && !visitor.loading && visitor.id) {
+      const npc = npcById.get(visitor.id);
+      if (!npc) return;
+      visitor.loading = true;
+      const id = visitor.id;
+      void (async () => {
+        try {
+          const rig = CharacterRig.instantiate(await loader.model(npc.model), `visitor-${id}`, await toonForModel(loader, materials, npc.model));
+          if (visitor.id !== id) return rig.dispose();
+          rig.root.parent = placed.root;
+          rig.play('idle');
+          visitor.rig = rig;
+          placed.npcs.set(id, rig);
+          gameplay.addNpc(id, npc.name, 0, 0);
+          if (!visitor.circle) {
+            visitor.circle = { x: 0, z: 0, radius: 0.45, top: 1.2 };
+            circles.push(visitor.circle);
+          }
+        } catch {
+          state.missing.push(npc.model);
+        } finally {
+          visitor.loading = false;
+        }
+      })();
+      return;
+    }
+    if (!visitor.rig || !visitor.id) return;
+    const spot = here ? (decor.active ? insideSpot() : doorSpot()) : null;
+    visitor.rig.root.setEnabled(!!spot);
+    if (!spot) {
+      gameplay.moveNpc(visitor.id, 0, 0, false);
+      if (visitor.circle) visitor.circle.radius = 0;
+      return;
+    }
+    const talking = dialogue.isOpen && dialogue.current === visitor.id;
+    visitor.rig.root.position.set(spot.x, spot.y, spot.z);
+    if (!talking) {
+      visitor.rig.root.rotationQuaternion = null;
+      visitor.rig.root.rotation.y = spot.yaw;
+    }
+    gameplay.moveNpc(visitor.id, spot.x, spot.z, !decor.active);
+    if (visitor.circle) Object.assign(visitor.circle, { x: spot.x, z: spot.z, radius: decor.active ? 0 : 0.45 });
+    if (!visitor.greeted && !decor.active && Math.hypot(player.state.pos.x - spot.x, player.state.pos.z - spot.z) < 14) {
+      visitor.greeted = true;
+      itemsHud.toast(t('visitor.came', { name: npcById.get(visitor.id)?.name ?? visitor.id }), undefined);
+    }
+  };
+
+  // Seasons: grass, land plants, weather odds and drifting petals, leaves or snow follow the saved day.
+  const seasonRules = data.gameplay.seasons;
+  let season: Season | null = null;
+  const applySeason = (next: Season, announce: boolean) => {
+    if (next === season) return;
+    const first = season === null;
+    season = next;
+    const look = seasonRules.looks[next];
+    const tint = Color3.FromHexString(look.grass);
+    for (const tm of [terrain.material, ...impostorTerrains]) tintTerrain(tm, ['grass'], tint, look.amount);
+    floraLand.setColor3('seasonTint', tint);
+    floraLand.setFloat('seasonAmount', look.amount);
+    weather.scale = look.weather;
+    sky.setSeason(look.drift, look.snow);
+    if (announce && !first) itemsHud.toast(t('season.new', { season: t(`season.${next}`) }), undefined);
+  };
+  const forcedSeason = params.get('season');
+  const currentSeason = (): Season => (forcedSeason && (SEASONS as readonly string[]).includes(forcedSeason) ? (forcedSeason as Season) : seasonOf(clock.day, seasonRules.daysPerSeason));
+  applySeason(currentSeason(), false);
+  const updateLife = (dt: number) => {
+    updateRoutines(dt);
+    updateVisitor();
+    applySeason(currentSeason(), true);
+  };
+  state.life = () => ({
+    season: season!,
+    visitor: visitor.id,
+    visitorShown: !!visitor.rig?.root.isEnabled(),
+    snowing: sky.snowing,
+    walkable: (x: number, z: number) => walkable(x, z),
+    talking: dialogue.isOpen ? dialogue.current : null,
+    npcs: [...routines].map(([id, r]) => ({ id, x: r.x, z: r.z, moving: r.moving, home: r.home })),
+  });
+  state.setDay = (d: number) => {
+    clock.day = d;
+  };
   // Encounter triggers (zones/*.json > triggers, events.json): once per save, start the quest and play the dialogue.
   const encounters = new Map(data.events.map((e) => [e.id, e]));
   const checkTriggers = () => {
@@ -1647,6 +1821,7 @@ async function boot(): Promise<void> {
 
     // World: clock, weather, lighting, vegetation streaming.
     const period = clock.advance(dt);
+    updateLife(dt);
     if (period) bus.emit('time:period', { period, day: clock.day });
     const changed = weather.update(dt);
     if (changed) bus.emit('weather:changed', { state: changed });
@@ -1683,7 +1858,7 @@ async function boot(): Promise<void> {
     vegetation.update(camera.position.x, camera.position.z);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
     sky.update(weather.mix, camera.position);
-    hud.setClock(clock.label, `weather.${weather.state}`);
+    hud.setClock(season ? `${SEASON_ICON[season]} ${clock.label}` : clock.label, sky.snowing ? 'weather.snow' : `weather.${weather.state}`);
     const mix = soundMix({ daylight: clock.daylight, underwater: underwaterNow, rain: weather.mix.rain });
     rainLoop.update(mix.rain, dt, 1.5);
     if (zone.ambience !== nightLayer.id) nightLayer.update(mix.night, dt);

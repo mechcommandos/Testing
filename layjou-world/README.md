@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (4 ans et plus), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (0.11.0, boutique de test)** : [`release/LayjouWorld-0.11.0-debug.apk`](release/LayjouWorld-0.11.0-debug.apk)
+- **APK de test (0.12.0, boutique de test)** : [`release/LayjouWorld-0.12.0-debug.apk`](release/LayjouWorld-0.12.0-debug.apk)
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
 - **Plan technique (cahier v2)** : [`docs/PLAN.md`](docs/PLAN.md)
@@ -34,6 +34,22 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 0.12.0 : la vie des îles (routines, visiteurs, saisons)
+
+- **Les habitants se promènent** : le jour, chacun fait de petites balades autour de son coin, avec des pauses. La nuit, il rentre à son coin. Il s'arrête et se tourne vers l'enfant qui approche, pour qu'on puisse toujours lui parler.
+- **Visiteurs de la cabane** : quand la cabane a au moins 3 meubles, un ami (au moins 1 cœur) vient la voir entre 9 h et 18 h.
+  - Le choix dépend des couleurs des meubles et de l'amitié. C'est le même visiteur toute la journée.
+  - Il attend devant la porte, on peut lui parler, et un petit mot dit qui est venu.
+  - En mode décoration, il est dans la cabane et regarde les meubles.
+- **Saisons** : printemps, été, automne et hiver durent chacune 3 jours de jeu. Elles se calculent à partir du jour sauvegardé.
+  - L'herbe et les plantes changent de teinte.
+  - La météo change : plus de soleil en été, plus de pluie à l'automne.
+  - Des pétales, des feuilles ou des flocons tombent, et la pluie devient de la neige en hiver.
+  - Un petit mot annonce chaque nouvelle saison.
+
+![Automne](release/apercu-automne.png)
+![Hiver](release/apercu-hiver.png)
 
 ## 0.11.0 : jeu gratuit, boutique d'accessoires, confort et accessibilité
 

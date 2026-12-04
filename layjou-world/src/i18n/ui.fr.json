@@ -234,5 +234,12 @@
   "colorVision.off": "Désactivée",
   "colorVision.protanopia": "Protanopie (rouge)",
   "colorVision.deuteranopia": "Deutéranopie (vert)",
-  "colorVision.tritanopia": "Tritanopie (bleu)"
+  "colorVision.tritanopia": "Tritanopie (bleu)",
+  "visitor.came": "{name} te rend visite à la cabane !",
+  "season.new": "C'est {season} !",
+  "season.spring": "le printemps",
+  "season.summer": "l'été",
+  "season.autumn": "l'automne",
+  "season.winter": "l'hiver",
+  "weather.snow": "Neige"
 }

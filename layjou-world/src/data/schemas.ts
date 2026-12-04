@@ -515,10 +515,39 @@ export const ToolSettings = z.strictObject({
   sound: AudioId.optional(),
 });
 export type ToolSettings = z.infer<typeof ToolSettings>;
+const SeasonLook = z.strictObject({
+  grass: z.string().regex(/^#[0-9a-f]{6}$/i),
+  amount: z.number().min(0).max(1),
+  weather: z.record(z.string(), z.number().min(0)),
+  drift: z.strictObject({ color: z.string().regex(/^#[0-9a-f]{6}$/i), rate: z.number().min(0) }).nullable(),
+  snow: z.boolean(),
+});
+
 export const Gameplay = z.strictObject({
   $comment: z.string().optional(),
   /** Accessories (clothes.json): the dye colours offered in the wardrobe (multiply COLOR_0). */
   wardrobe: z.strictObject({ dyes: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(2) }),
+  /** Step 8b: NPC daily strolls on waypoints around their spot. */
+  npcRoutine: z.strictObject({
+    radius: Positive,
+    speed: Positive,
+    pause: z.tuple([z.number().min(0), z.number().min(0)]),
+    wakeHour: z.number().min(0).max(24),
+    sleepHour: z.number().min(0).max(24),
+    stopRadius: Positive,
+  }),
+  /** Step 8b: a friend visits the cabin, chosen by the furniture colours and friendship. */
+  visitors: z.strictObject({
+    minFurniture: z.number().int().min(0),
+    minHearts: z.number().int().min(0),
+    fromHour: z.number().min(0).max(24),
+    toHour: z.number().min(0).max(24),
+  }),
+  /** Step 8b: seasons follow the saved day (day 1 = first day of spring). */
+  seasons: z.strictObject({
+    daysPerSeason: z.number().int().positive(),
+    looks: z.strictObject({ spring: SeasonLook, summer: SeasonLook, autumn: SeasonLook, winter: SeasonLook }),
+  }),
   inventory: z.strictObject({
     slots: z.number().int().positive(),
     stackSize: z.number().int().positive(),

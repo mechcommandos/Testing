@@ -112,6 +112,15 @@ export class ZoneGameplay {
     this.targets.set(`npc:${npc}`, { id: `npc:${npc}`, kind: 'npc', x, z, radius: 0.3, verb: 'prompt.npc', label: name, enabled: true });
   }
 
+  /** Step 8b: NPCs walk (routines) and visitors come and go; their talk target follows them. */
+  moveNpc(npc: string, x: number, z: number, enabled = true): void {
+    const t = this.targets.get(`npc:${npc}`);
+    if (!t) return;
+    t.x = x;
+    t.z = z;
+    t.enabled = enabled;
+  }
+
   /** Updates the focused target; call every frame. */
   updateFocus(player: { x: number; z: number; yaw: number }): Target | null {
     const it = this.data.gameplay.interaction;

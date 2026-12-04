@@ -26,10 +26,12 @@ Point de départ : la version 0.9.5. Les étapes 1 à 8 de l'ancien plan sont fa
 
 ## 2. Étapes proposées
 
-> **État (0.11.0)** :
+> **État (0.12.0)** :
 > - L'étape 9 est faite (0.10.0). Elle a été révisée en 0.11.0 : **le jeu est entièrement gratuit**, et la boutique ne vend que des packs d'accessoires. Il n'y a plus ni démo ni jeu complet payant.
-> - L'étape 8b est faite en partie : cycle de vie de l'app, plafond de 30 i/s, aide aux couleurs, bus d'ambiance avec fondu jour et nuit, accessoires teintables.
-> - Reste à faire dans l'étape 8b : routines des PNJ, visiteurs de cabane, saisons.
+> - L'étape 8b est faite :
+>   - 0.11.0 : cycle de vie de l'app, plafond de 30 i/s, aide aux couleurs, bus d'ambiance avec fondu jour et nuit, accessoires teintables ;
+>   - 0.12.0 : routines des PNJ (balades sur points de passage, retour au coin la nuit), visiteurs de cabane (choisis par la couleur des meubles et l'amitié), saisons (calculées sur le jour sauvegardé).
+> - Les événements saisonniers avec du contenu (objets, décors, musiques) attendent un format de Codex (`MISSING_ASSETS.md`).
 
 - **Étape 9 : boutique et achats** (prochaine, après ton « go »)
   - `src/core/store/` : `PurchaseService` (interface), `NativePurchaseService` (RevenueCat), `MockPurchaseService` (dev et tests), `EntitlementService` (droits, cache local, resynchro au démarrage).

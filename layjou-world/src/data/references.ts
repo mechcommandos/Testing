@@ -130,6 +130,11 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     }
   }
   if (!data.cabins.some((c) => c.id === g.home.cabin)) err('gameplay.json', `home cabin ${g.home.cabin} does not exist`);
+  // Step 8b: seasonal weather odds only name real weather states.
+  for (const [season, look] of Object.entries(g.seasons.looks))
+    for (const w of Object.keys(look.weather)) if (!data.engine.weather.states[w]) err('gameplay.json', `season ${season}: unknown weather ${w}`);
+  if (g.npcRoutine.wakeHour >= g.npcRoutine.sleepHour) err('gameplay.json', 'npcRoutine: wakeHour must come before sleepHour');
+  if (g.visitors.fromHour >= g.visitors.toHour) err('gameplay.json', 'visitors: fromHour must come before toHour');
   if (!assets.has(g.travel.sign)) err('gameplay.json', `unknown travel sign model ${g.travel.sign}`);
   for (const z of g.travel.order) {
     const hasSign = data.zones[z].props.some((p) => p.model === g.travel.sign);

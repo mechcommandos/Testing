@@ -46,13 +46,17 @@ precision highp float;
 varying vec3 vNormal, vColor, vWorld;
 uniform sampler2D ramp;
 uniform vec3 sunDir, nightTint, eye, underwaterColor;
-uniform float daylight, weatherLight, underwater, toneAmount;
+uniform float daylight, weatherLight, underwater, toneAmount, seasonAmount;
+uniform vec3 seasonTint;
 void main(){
   vec3 n = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
   float l = clamp(dot(n, normalize(sunDir)) * 0.5 + 0.5, 0.0, 0.999);
   vec3 tone = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
   vec3 lit = mix(nightTint, vec3(1.0), daylight) * weatherLight;
-  vec3 c = vColor * mix(vec3(1.0), tone, toneAmount) * lit;
+  // Seasons: only green parts (leaves, grass) turn; flowers keep their colour.
+  float green = clamp((vColor.g - max(vColor.r, vColor.b)) * 5.0, 0.0, 1.0);
+  vec3 base = mix(vColor, seasonTint, seasonAmount * green);
+  vec3 c = base * mix(vec3(1.0), tone, toneAmount) * lit;
   float k = underwater * (1.0 - exp(-length(vWorld - eye) * 0.045));
   gl_FragColor = vec4(mix(c, underwaterColor * lit, k), 1.0);
 }`;
@@ -61,7 +65,7 @@ void main(){
 export function createFloraMaterial(scene: Scene, ramp: Texture, underwaterPlants: boolean, swayAmp: number): ShaderMaterial {
   const m = new ShaderMaterial(underwaterPlants ? 'flora-sea' : 'flora-land', scene, { vertexSource: vertex, fragmentSource: fragment }, {
     attributes: ['position', 'normal', 'color'],
-    uniforms: ['world', 'viewProjection', 'time', 'wind', 'swayAmp', 'windScale', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'eye', 'underwater', 'underwaterColor', 'hueSwap', 'toneAmount'],
+    uniforms: ['world', 'viewProjection', 'time', 'wind', 'swayAmp', 'windScale', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'eye', 'underwater', 'underwaterColor', 'hueSwap', 'toneAmount', 'seasonTint', 'seasonAmount'],
     samplers: ['ramp'],
   });
   m.backFaceCulling = false;
@@ -69,6 +73,8 @@ export function createFloraMaterial(scene: Scene, ramp: Texture, underwaterPlant
   m.setFloat('swayAmp', swayAmp);
   m.setFloat('windScale', underwaterPlants ? 0 : 1);
   m.setFloat('hueSwap', underwaterPlants ? 1 : 0);
+  m.setColor3('seasonTint', Color3.White());
+  m.setFloat('seasonAmount', 0);
   // Under water the toon ramp is softer, so the reef keeps its bright colors.
   m.setFloat('toneAmount', underwaterPlants ? 0.18 : 0.4);
   m.setFloat('wind', 1);

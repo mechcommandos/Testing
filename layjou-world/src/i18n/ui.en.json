@@ -234,5 +234,12 @@
   "colorVision.off": "Off",
   "colorVision.protanopia": "Protanopia (red)",
   "colorVision.deuteranopia": "Deuteranopia (green)",
-  "colorVision.tritanopia": "Tritanopia (blue)"
+  "colorVision.tritanopia": "Tritanopia (blue)",
+  "visitor.came": "{name} came to visit your cabin!",
+  "season.new": "It's {season}!",
+  "season.spring": "spring",
+  "season.summer": "summer",
+  "season.autumn": "autumn",
+  "season.winter": "winter",
+  "weather.snow": "Snow"
 }

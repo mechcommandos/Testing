@@ -142,11 +142,11 @@ Assets et données que le nouveau plan demande et que la pipeline ne fournit pas
 - [ ] Contenu DLC (vêtements, mobilier, cabanes, saisons, biomes) : aucun pack défini. Le catalogue l'accepte dès qu'il existe (`kind: dlc` ou `cosmetic_pack`).
 
 **Monde et PNJ**
-- [ ] Événements saisonniers : `events.json` ne contient que des rencontres. Il manque un format de saison (dates, décor, objets, musique).
+- [ ] Événements saisonniers : `events.json` ne contient que des rencontres. Il manque un format de saison (dates, décor, objets, musique). Provisoire (0.12.0) : quatre saisons de 3 jours de jeu (`gameplay.json > seasons`). Elles teintent l'herbe du sol et les plantes procédurales, changent les chances de météo, font tomber pétales, feuilles ou neige. Les arbres et touffes d'herbe du pipeline gardent leurs couleurs : il faudrait des variantes saisonnières, ou un uniform de teinte dans `src/shaders/materials.js`.
 - [ ] Routines horaires des PNJ (lieux selon l'heure) et points de navigation. Provisoire : PNJ fixes.
 - [ ] Poissons de forêt, de montagne et du parc ; insectes de plage, de montagne et du parc.
 - [ ] Musiques de nuit : `nightMusic` est dans les zones, mais le jeu ne l'utilise pas encore. Ce n'est pas un manque d'asset.
-- [ ] Visiteurs de cabane selon le style : il manque des tags de style sur les meubles (`furniture.json`) et une table de visiteurs.
+- [ ] Visiteurs de cabane selon le style : il manque des tags de style sur les meubles (`furniture.json`) et une table de visiteurs. Provisoire (0.12.0) : le visiteur est choisi par les couleurs des meubles (`variants[].color`), les couleurs du PNJ (`npcs.json > colors`) et l'amitié. Seule la couleur `mint` correspond aujourd'hui à un PNJ (Orlune).
 
 **Accessibilité**
 - [ ] Mode daltonien : palettes alternatives pour les repères colorés (parcelles, poissons rares, états des boutons). Données à définir côté jeu ; aucun asset nécessaire.
