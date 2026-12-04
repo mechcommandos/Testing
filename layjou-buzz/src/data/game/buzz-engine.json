@@ -8,7 +8,7 @@
     "planet_ferraille": { "gravity": 1.0, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "sparks"], "edgeMargin": 0.6 },
     "planet_playora": { "gravity": 0.85, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "confetti"], "edgeMargin": 0.6 }
   },
-  "ship": { "gravity": 1.0, "edgeMargin": 0.35 },
+  "ship": { "gravity": 1.0, "edgeMargin": 0.35, "cameraRadius": 2.6, "cameraMaxRadius": 3.2 },
   "camera": { "radius": 4.2, "minRadius": 2.2, "maxRadius": 7.5 },
   "jetpack": { "lift": 9.0, "fuelSeconds": 1.2, "rechargePerSecond": 0.8 }
 }

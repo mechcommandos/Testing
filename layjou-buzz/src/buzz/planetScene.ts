@@ -66,6 +66,26 @@ async function instantiate(scene: Scene, loader: AssetLoader, material: Material
   return node;
 }
 
+/** A model as clones with its atlas material; a lavender placeholder box when it is missing or fails. */
+export async function placeModel(
+  scene: Scene,
+  loader: AssetLoader,
+  materials: WorldMaterials,
+  palette: Record<string, string>,
+  modelId: string,
+  name: string,
+  effect: WorldEffect = 'toon',
+  onPlaceholder?: (modelId: string) => void,
+): Promise<TransformNode> {
+  try {
+    const material = await materialFor(loader, materials, modelId, effect);
+    return await instantiate(scene, loader, material, modelId, name);
+  } catch {
+    onPlaceholder?.(modelId);
+    return placeholder(scene, name, palette);
+  }
+}
+
 export interface BuildOptions {
   /** Called for each model drawn as a placeholder. */
   onPlaceholder?: (modelId: string) => void;
@@ -88,16 +108,11 @@ export async function buildPlanetScene(
   const placeholders: string[] = [];
   const overrides = new Map((zone.materialOverrides ?? []).map((o) => [o.model, o.effect as WorldEffect]));
 
-  const place = async (modelId: string, name: string, effect?: WorldEffect): Promise<TransformNode> => {
-    try {
-      const material = await materialFor(loader, materials, modelId, effect ?? overrides.get(modelId) ?? 'toon');
-      return await instantiate(scene, loader, material, modelId, name);
-    } catch {
-      placeholders.push(modelId);
-      options.onPlaceholder?.(modelId);
-      return placeholder(scene, name, palette);
-    }
-  };
+  const place = (modelId: string, name: string, effect?: WorldEffect): Promise<TransformNode> =>
+    placeModel(scene, loader, materials, palette, modelId, name, effect ?? overrides.get(modelId) ?? 'toon', (id) => {
+      placeholders.push(id);
+      options.onPlaceholder?.(id);
+    });
 
   // Terrain: rendered from the pipeline mesh; its vertices also give the ground height.
   const terrain = await place(zone.terrain, `terrain-${planetId}`, (zone.surfaceEffect as WorldEffect | undefined) === 'jelly' ? 'jelly' : 'toon');

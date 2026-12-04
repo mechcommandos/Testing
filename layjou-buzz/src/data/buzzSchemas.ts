@@ -445,7 +445,8 @@ export type PlanetPhysics = z.infer<typeof PlanetPhysics>;
 export const BuzzEngine = z.strictObject({
   version: z.literal(1),
   planets: z.record(PlanetId, PlanetPhysics),
-  ship: z.strictObject({ gravity: z.number().positive(), edgeMargin: z.number().nonnegative() }),
+  /** Inside the cabin: gravity, edge margin and a closer camera (the room is 4 m wide). */
+  ship: z.strictObject({ gravity: z.number().positive(), edgeMargin: z.number().nonnegative(), cameraRadius: z.number().positive(), cameraMaxRadius: z.number().positive() }),
   camera: z.strictObject({ radius: z.number().positive(), minRadius: z.number().positive(), maxRadius: z.number().positive() }),
   jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
 });

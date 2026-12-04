@@ -1,5 +1,13 @@
 import type { BuzzData } from './data';
 
+/** The player's ship: the cabin named by the first planet's zone (Nuage-Fusée). */
+export function shipCabin(data: BuzzData): BuzzData['cabins'][number] {
+  const id = data.zones.get(data.universe.initialPlanet)?.ship;
+  const cabin = data.cabins.find((c) => c.id === id);
+  if (!cabin) throw new Error(`No ship cabin on ${data.universe.initialPlanet}`);
+  return cabin;
+}
+
 export interface PlanetAssets {
   planet: string;
   zone: string;
@@ -16,7 +24,7 @@ export interface PlanetAssets {
 
 /**
  * Pure: the asset list of one planet, from its zone (terrain, surfaces, sky, props, characters, wildlife),
- * the Pastelia extension (map, night music, ambience, wildlife) and the ship / ride preview on Pastelia.
+ * the Pastelia extension (map, night music, ambience, wildlife), the ship (every planet) and the ride preview on Pastelia.
  */
 export function planetAssets(data: BuzzData, planetId: string): PlanetAssets {
   const zone = data.zones.get(planetId);
@@ -39,14 +47,11 @@ export function planetAssets(data: BuzzData, planetId: string): PlanetAssets {
     const creature = data.creatures.find((c) => c.id === s);
     if (creature) models.add(creature.model);
   }
-  if (zone.ship) {
-    const cabin = data.cabins.find((c) => c.id === zone.ship);
-    if (cabin) {
-      models.add(cabin.dormant);
-      models.add(cabin.restored);
-      for (const part of cabin.parts) models.add(part.model);
-    }
-  }
+  // The ship lands on every planet (D12): its hull and cabin stay loaded from one planet to the next.
+  const cabin = shipCabin(data);
+  models.add(cabin.dormant);
+  models.add(cabin.restored);
+  for (const part of cabin.parts) models.add(part.model);
   if (zone.preview) {
     const ride = data.rides.find((r) => r.id === zone.preview);
     if (ride) {
@@ -56,5 +61,5 @@ export function planetAssets(data: BuzzData, planetId: string): PlanetAssets {
   }
   const bytes = [zone.heightmap];
   const ids = [...models, ...textures, ...bytes, ...audio];
-  return { planet: planetId, zone: zone.id, ids: [...new Set(ids)], models: [...models], textures: [...textures], audio: [...audio], bytes, packs: entry.packs };
+  return { planet: planetId, zone: zone.id, ids: [...new Set(ids)], models: [...models], textures: [...textures], audio: [...audio], bytes, packs: [...new Set([...data.universe.initialPacks, ...entry.packs])] };
 }
