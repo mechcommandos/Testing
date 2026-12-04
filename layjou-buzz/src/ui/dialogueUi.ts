@@ -16,7 +16,11 @@ const css = `
 .lw-dialogue .body{flex:1;min-width:0}
 .lw-dialogue .text{font:600 calc(17px*var(--lw-scale))/1.4 system-ui,sans-serif;color:#123c61;margin:4px 0 8px}
 .lw-dialogue .text p{margin:0 0 6px}
+.lw-dialogue .want{display:flex;gap:6px;margin:0 0 8px}
+.lw-dialogue .want img{width:calc(46px*var(--lw-scale));height:calc(46px*var(--lw-scale));object-fit:contain;background:#fff;border-radius:12px;padding:3px;box-shadow:0 2px 0 #123c6122}
+.lw-dialogue .want img.missing{filter:grayscale(1);opacity:.4}
 .lw-dialogue .choices{display:flex;flex-wrap:wrap;gap:6px}
+.lw-dialogue .choices button:active{transform:scale(.95)}
 .lw-dialogue .choices button{background:#fff;border-radius:10px}
 .lw-dialogue .gifts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .lw-dialogue .gifts button{width:52px;height:52px;padding:2px;border-radius:10px;background:#e4f7f5;border:0;cursor:pointer;position:relative}
@@ -129,8 +133,25 @@ export class DialogueBox {
     }
     const choices = document.createElement('div');
     choices.className = 'choices';
-    for (const c of screen.choices) choices.append(this.button(tr({ key: c.key, params: c.params }), () => this.onChoice(c.id, c.quest), c.id));
-    body.append(text, choices);
+    for (const c of screen.choices) choices.append(this.button(`${CHOICE_PICTURE[c.id] ?? ''}${tr({ key: c.key, params: c.params })}`, () => this.onChoice(c.id, c.quest), c.id));
+    body.append(text);
+    // The wanted item as a picture: one icon per piece, the ones already in the bag in full colour.
+    const want = screen.want;
+    const it = want ? this.items.get(want.item) : undefined;
+    if (want && it && this.manifest.has(it.icon)) {
+      const row = document.createElement('div');
+      row.className = 'want';
+      row.setAttribute('aria-label', `${t(`item.${want.item}`)} × ${want.count}`);
+      for (let i = 0; i < Math.min(want.count, 6); i++) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = this.manifest.get(it.icon).url;
+        if (i >= want.have) img.className = 'missing';
+        row.append(img);
+      }
+      body.append(row);
+    }
+    body.append(choices);
     this.open();
     this.onSpeak(npc.id, said.join(' '));
   }
@@ -188,6 +209,9 @@ export class DialogueBox {
     this.onClose();
   }
 }
+
+/** A picture in front of each choice (D26): the meaning without reading. */
+const CHOICE_PICTURE: Record<string, string> = { give: '🤲 ', gift: '🎁 ', bye: '👋 ', gesture: '✨ ', next: '▶ ', back: '◀ ' };
 
 /** Active quests under the top bar. */
 export class QuestTracker {

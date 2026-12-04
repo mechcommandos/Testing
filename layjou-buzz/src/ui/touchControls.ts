@@ -22,6 +22,7 @@ const ICONS: Record<string, string> = {
   shovel: '<path d="M30 18l-14 14"/><path d="M12 30l6 6-4 6c-2 2-6 0-8-2s-4-6-2-8z"/><path d="M28 10l10 10M33 15l5-5"/>',
   hand: '<circle cx="24" cy="24" r="12"/><path d="M24 18v6l4 3"/>',
   pull: '<path d="M30 6v24a8 8 0 0 1-16 0v-4"/><path d="M10 30l4-5 4 5"/><circle cx="30" cy="6" r="2" fill="currentColor"/>',
+  look: '<path d="M4 24c6-10 13-14 20-14s14 4 20 14c-6 10-13 14-20 14S10 34 4 24z"/><circle cx="24" cy="24" r="6"/>',
   cycle: '<path d="M36 20a13 13 0 0 0-23-4M12 28a13 13 0 0 0 23 4"/><path d="M13 9v7h7M35 39v-7h-7"/>',
 };
 const VERB_ICON: Record<string, string> = {
@@ -33,6 +34,20 @@ const VERB_ICON: Record<string, string> = {
   'prompt.ride': 'repair',
   'prompt.rideDone': 'sparkle',
   'prompt.pull': 'pull',
+  // Layjou Galaxy (D26): each gesture has its own picture.
+  'prompt.board': 'travel',
+  'prompt.starmap': 'travel',
+  'prompt.play': 'sparkle',
+  'prompt.observe': 'look',
+  'prompt.plant': 'shovel',
+  'decor.enter': 'home',
+  'puzzle.verb.mirrors.mirror': 'cycle',
+  'puzzle.verb.carry.item': 'pickup',
+  'puzzle.verb.carry.target': 'pull',
+  'puzzle.verb.assemble.item': 'pickup',
+  'puzzle.verb.assemble.target': 'repair',
+  'puzzle.verb.route.item': 'glide',
+  'puzzle.verb.route.target': 'pull',
 };
 
 function svg(name: string): string {

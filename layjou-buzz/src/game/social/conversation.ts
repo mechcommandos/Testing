@@ -13,6 +13,8 @@ export interface Line {
 export interface Screen {
   lines: Line[];
   choices: Array<{ id: ChoiceId; key: string; params?: Record<string, string | number>; quest?: string }>;
+  /** The item the friend asks for, shown as a picture for children who do not read yet. */
+  want?: { item: string; count: number; have: number };
 }
 
 /**

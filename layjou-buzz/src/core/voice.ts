@@ -84,6 +84,14 @@ export class SpeechVoice {
   /** Called with true when a line starts and false when it ends (music ducking). */
   onSpeaking: (speaking: boolean) => void = () => undefined;
   private turn = 0;
+  private speaking = 0;
+  /** Some engines never report the end of a line: a line is not counted as running for ever. */
+  private until = 0;
+
+  /** A line is being read. */
+  get busy(): boolean {
+    return this.speaking > 0 && performance.now() < this.until;
+  }
 
   constructor(
     private readonly rules: VoiceRules,
@@ -136,12 +144,15 @@ export class SpeechVoice {
     if (!ready || !tts) return;
     const turn = ++this.turn;
     this.onSpeaking(true);
+    this.speaking++;
+    this.until = performance.now() + 2000 + line.length * 90;
     try {
       await tts.stop();
       await tts.speak({ text: line, lang: lang === 'fr' ? 'fr-FR' : 'en-US', pitch: p.pitch, rate: p.rate, volume: 1, voice, category: 'playback' });
     } catch {
       /* no speech engine, or interrupted by the next line */
     } finally {
+      this.speaking--;
       // A newer line keeps the ducking on; the last one to finish lifts it.
       if (turn === this.turn) this.onSpeaking(false);
     }

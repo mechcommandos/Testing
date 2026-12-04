@@ -32,6 +32,9 @@ export class Friends {
   onEvent: (event: string) => void = () => undefined;
   /** Something to celebrate: a new heart, a quest done, a present loved (D25). */
   onParty: (kind: 'small' | 'big', badge: string) => void = () => undefined;
+  /** A line to read aloud, and the end of the talk (D26). */
+  onSpeak: (npc: string, text: string) => void = () => undefined;
+  onQuiet: () => void = () => undefined;
   day = 1;
 
   constructor(
@@ -60,7 +63,9 @@ export class Friends {
     this.box = new DialogueBox(host, world.ui, index, input, worldItems(buzz));
     this.box.onChoice = (id) => this.choose(id);
     this.box.onGift = (item) => this.gift(item);
+    this.box.onSpeak = (npc, text) => this.onSpeak(npc, text);
     this.box.onClose = () => {
+      this.onQuiet();
       this.current?.rig?.play('idle');
       this.current = null;
     };
@@ -120,6 +125,7 @@ export class Friends {
       const q = this.quests.get(quest);
       const status = this.quests.status(quest, (item, count) => this.inventory.has(item, count));
       const item = `item.${q.item}`;
+      if (status === 'active' || status === 'ready') screen.want = { item: q.item, count: q.quantity, have: Math.min(q.quantity, this.inventory.count(q.item)) };
       if (status === 'active') screen.lines.push({ key: 'talk.questProgress', params: { count: q.quantity - this.inventory.count(q.item), item } });
       else if (status === 'ready') {
         screen.lines.push({ key: 'talk.questReady', params: { count: q.quantity, item } });
