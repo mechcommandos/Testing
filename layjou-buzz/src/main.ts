@@ -44,6 +44,7 @@ declare global {
       ground?: () => string | null;
       park?: () => { rides: Array<{ id: string; x: number; z: number; restored: boolean }>; restored: string[]; scores: Record<string, { best: number; plays: number }>; cosmetics: string[]; panorama: boolean };
       minigame?: () => { minigame: string; tier: number; progress: number; mistakes: number; done: boolean } | null;
+      puzzle?: () => { id: string; kind: string; solved: boolean; state: number[]; progress: { done: number; total: number }; carrying: boolean; result: boolean | null; targets: Array<{ id: string; x: number; z: number }> } | null;
       pickups?: () => { key: string; item: string; x: number; z: number; available: boolean }[];
       target?: () => string | null;
       face?: (x: number, z: number) => void;
@@ -134,6 +135,21 @@ async function boot(): Promise<void> {
   hooks.minigame = () => {
     const c = game.minigames.current;
     return c ? { minigame: c.minigame, tier: c.tier, progress: c.game.progress, mistakes: c.game.mistakes, done: c.game.done } : null;
+  };
+  hooks.puzzle = () => {
+    const w = game.puzzle;
+    if (!w) return null;
+    const r = w.run;
+    return {
+      id: r.puzzle.id,
+      kind: r.kind,
+      solved: r.solved,
+      state: [...r.state],
+      progress: r.progress,
+      carrying: r.carrying,
+      result: w.resultShown,
+      targets: w.targets().map((x) => ({ id: x.id, x: x.x, z: x.z })),
+    };
   };
   hooks.alien = (id) => {
     const p = game.planet?.aliens.get(id)?.root.position;

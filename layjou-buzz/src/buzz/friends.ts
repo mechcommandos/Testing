@@ -13,6 +13,7 @@ import type { ItemsHud } from '../ui/itemsUi';
 import type { BuzzData } from './data';
 import { worldItems } from './items';
 import type { BuzzSave } from './save';
+import { gesturePuzzle } from './puzzles';
 import { BuzzQuestLog, alienLine, eventsOnQuests, plantEvent, stepKey } from './social';
 
 /**
@@ -63,6 +64,9 @@ export class Friends {
     };
   }
 
+  /** Whether a planet puzzle is solved (D21); set by the game. */
+  solved: (puzzle: string) => boolean = () => true;
+
   get isOpen(): boolean {
     return this.box.isOpen;
   }
@@ -111,9 +115,14 @@ export class Friends {
         screen.lines.push({ key: 'talk.questReady', params: { count: q.quantity, item } });
         screen.choices.push({ id: 'give', key: 'choice.give', params: { count: q.quantity, item }, quest });
       } else if (status === 'gestures') {
-        const step = q.steps[this.quests.nextGesture(quest) ?? 0]!;
-        screen.lines.push({ key: 'talk.buzz.together', params: { n: (this.quests.nextGesture(quest) ?? 0) + 1 } });
-        screen.choices.push({ id: 'gesture', key: stepKey(step), quest });
+        const n = this.quests.nextGesture(quest) ?? 0;
+        const puzzle = gesturePuzzle(q, n);
+        // D21: the gesture of a planet puzzle waits until it is solved in the world.
+        if (puzzle && !this.solved(puzzle)) screen.lines.push({ key: `puzzle.${puzzle}.hint` });
+        else {
+          screen.lines.push({ key: 'talk.buzz.together', params: { n: n + 1 } });
+          screen.choices.push({ id: 'gesture', key: stepKey(q.steps[n]!), quest });
+        }
       } else if (status === 'done') screen.lines.push({ key: 'talk.questDone' });
     }
     screen.choices.push({ id: 'gift', key: 'choice.gift' }, { id: 'bye', key: 'choice.bye' });
@@ -144,6 +153,8 @@ export class Friends {
       this.quests.handIn(quest);
       this.hud.toast(t('quest.handedIn', { item: t(`item.${q.item}`) }), q.item);
     } else if (id === 'gesture' && quest) {
+      const puzzle = gesturePuzzle(this.quests.get(quest), this.quests.nextGesture(quest) ?? 0);
+      if (puzzle && !this.solved(puzzle)) return this.show();
       if (cur.rig && !cur.rig.play('dance')) cur.rig.play('happy');
       this.voice(cur.npc);
       if (this.quests.gesture(quest)) this.finish(quest, cur.npc);

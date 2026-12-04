@@ -50,6 +50,8 @@ import { shipCabin } from './planetAssets';
 import { buildGround, type PlanetGround } from './planetGround';
 import { Park, RIDE_RADIUS, inaugurated, minigameOf } from './park';
 import { MinigamePanel, type MiniResult } from './minigames/panel';
+import { PuzzleRun, planetPuzzle, puzzleKind, type Outcome } from './puzzles';
+import { GearPanel, PuzzleWorld } from './puzzleWorld';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
@@ -145,6 +147,10 @@ export class BuzzGame {
     return this.panorama > 0;
   }
   private readonly ramp: Texture;
+  /** World puzzles (D21): solved ids, the runs started, the one of the current planet and Ferraille's panel. */
+  private readonly puzzles: { solved: Set<string>; runs: Map<string, PuzzleRun> };
+  puzzle: PuzzleWorld | null = null;
+  readonly gears: GearPanel;
   /** Pickup props of the current planet, by key (hidden while taken). */
   private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
   private target: Target | null = null;
@@ -216,6 +222,21 @@ export class BuzzGame {
       return !!reward && this.playora.cosmetics.includes(reward);
     };
     this.minigames.onResult = (r) => this.minigameDone(r);
+    const saved = data.save.puzzles;
+    this.puzzles = { solved: new Set(saved?.solved ?? []), runs: new Map() };
+    for (const [id, state] of Object.entries(saved?.progress ?? {})) {
+      const p = data.buzz.puzzles.find((x) => x.id === id);
+      if (p) this.puzzles.runs.set(id, new PuzzleRun(p, state, this.puzzles.solved.has(id)));
+    }
+    // Playora's puzzle is the park (D20): its gesture waits for the six rides restored.
+    this.friends.solved = (id) => {
+      const zone = [...data.buzz.zones.values()].find((z) => z.puzzle === id);
+      const p = data.buzz.puzzles.find((x) => x.id === id);
+      if (zone && p && !puzzleKind(p)) return inaugurated(data.buzz, zone.planet, this.playora.rides);
+      return this.puzzles.solved.has(id);
+    };
+    this.gears = new GearPanel(uiHost, data.world.ui, index, input);
+    this.gears.onOutcome = (o) => this.puzzleOutcome(o);
     this.wardrobe.onChange = () => void this.persist({});
     this.wardrobe.onSkin = async (skin, model) => {
       const next = CharacterRig.instantiate(await this.loader.model(model), 'player', await materialFor(this.loader, this.materials, model));
@@ -356,10 +377,13 @@ export class BuzzGame {
     const clock = this.clock ? { day: this.clock.day, hour: Math.round(this.clock.hour * 100) / 100 } : this.save.clock;
     const bag = this.collection ? this.collection.snapshot() : {};
     const social = this.friends ? this.friends.snapshot() : {};
+    const puzzles = this.puzzles
+      ? { puzzles: { solved: [...this.puzzles.solved], progress: Object.fromEntries([...this.puzzles.runs].map(([id, r]) => [id, [...r.state]])) } }
+      : {};
     const park = this.playora ? { rides: [...this.playora.rides], minigames: structuredClone(this.playora.scores), cosmetics: [...this.playora.cosmetics] } : {};
     const look = this.wardrobe ? { skin: this.wardrobe.skin, outfit: this.wardrobe.accessories.current } : {};
     const layout = this.decor ? { layout: structuredClone(this.decor.layout.state) } : {};
-    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...social, ...look, ...layout, ...park, ...patch, savedAt: new Date().toISOString() };
+    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...social, ...look, ...layout, ...park, ...puzzles, ...patch, savedAt: new Date().toISOString() };
     await this.saves.write(this.save);
   }
 
@@ -444,6 +468,8 @@ export class BuzzGame {
     this.ground = null;
     this.park?.dispose();
     this.park = null;
+    this.puzzle?.dispose();
+    this.puzzle = null;
     this.planet?.dispose();
     this.planet = await buildPlanetScene(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, {
       onPlaceholder: (id) => this.hooks.placeholders.push(id),
@@ -453,6 +479,7 @@ export class BuzzGame {
     this.park = await Park.build(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, this.playora.rides, (x, z) => planet.ground.heightAt(x, z), planet.root, (id) =>
       this.hooks.placeholders.push(id),
     );
+    await this.setupPuzzle(planetId);
     const physics = this.engineSettings.planets[planetId];
     if (!physics) throw new Error(`No physics for ${planetId} in buzz-engine.json`);
     this.physics = physics;
@@ -602,7 +629,54 @@ export class BuzzGame {
   }
 
   get modalOpen(): boolean {
-    return this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen;
+    return this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen || this.gears.isOpen;
+  }
+
+  /** The planet puzzle in the world (D21), with its saved state. */
+  private async setupPuzzle(planetId: string): Promise<void> {
+    const p = planetPuzzle(this.buzz, planetId);
+    if (!p || !this.planet) return;
+    let run = this.puzzles.runs.get(p.id);
+    if (!run) {
+      run = new PuzzleRun(p, undefined, this.puzzles.solved.has(p.id));
+      this.puzzles.runs.set(p.id, run);
+    }
+    const carry = this.engineSettings.puzzles[p.id]?.carry;
+    const has = carry && this.index.has(carry.model) ? carry : undefined;
+    this.puzzle = await PuzzleWorld.build(this.scene, this.buzz, run, this.planet, this.loader, this.materials, this.world.palette, has);
+  }
+
+  /** A gesture on a puzzle prop: sound, hint, and the first solve (Cristallis gives its reward item). */
+  private puzzleTouch(model: string): void {
+    const w = this.puzzle;
+    if (!w) return;
+    const out = w.touch(model);
+    if (out === 'panel') {
+      this.gears.open(w);
+      this.hooks.events.push(`puzzle:panel:${w.run.puzzle.id}`);
+      return;
+    }
+    this.puzzleOutcome(out);
+  }
+
+  private puzzleOutcome(out: Outcome): void {
+    const w = this.puzzle;
+    if (!w || out === 'none') return;
+    const p = w.run.puzzle;
+    const sounds = this.engineSettings.puzzles[p.id];
+    const hud = this.collection.hud;
+    this.hooks.events.push(`puzzle:${out}:${p.id}`);
+    if (out === 'solved' && !this.puzzles.solved.has(p.id)) {
+      this.puzzles.solved.add(p.id);
+      this.sfx(sounds?.solved ?? SOUNDS.scan);
+      hud.toast(t(`puzzle.${p.id}.solved`));
+      if ('reward' in p && this.collection.inventory.add(p.reward, 1)) hud.toast(t('puzzle.reward', { item: t(`item.${p.reward}`) }), p.reward);
+    } else {
+      this.sfx(out === 'match' || out === 'deliver' ? (sounds?.solved ?? SOUNDS.scan) : (sounds?.step ?? SOUNDS.scan));
+      const { done, total } = w.run.progress;
+      hud.toast(t(`puzzle.${w.run.kind}.${out}`, { done, total }));
+    }
+    void this.persist({});
   }
 
   /** The cabin decoration (D18), created with the cabin, with the saved furniture. */
@@ -661,6 +735,7 @@ export class BuzzGame {
         else if (game) out.push({ ...base, verb: 'prompt.play', label: `minigame.${game.id}` });
         else out.push({ ...base, verb: 'prompt.rideDone', label: `ride.${r.id}` });
       }
+      out.push(...(this.puzzle?.targets() ?? []));
       for (const [id, rig] of this.planet?.aliens ?? []) {
         const name = this.buzz.aliens.find((a) => a.id === id)?.name ?? '';
         out.push({ id: `npc:${id}`, kind: 'npc', x: rig.root.position.x, z: rig.root.position.z, radius: 0.45, verb: 'prompt.npc', label: name, enabled: true });
@@ -811,6 +886,7 @@ export class BuzzGame {
     else if (target.id === 'console') void this.openStarMap();
     else if (target.id === 'workbench') void this.collection.openWorkshop();
     else if (target.id === 'decor') this.decor?.enter();
+    else if (target.id.startsWith('puzzle:')) this.puzzleTouch(target.id.slice('puzzle:'.length));
     else if (target.id.startsWith('ride:')) void this.useRide(target.id.slice('ride:'.length));
     else if (target.id === 'pot') {
       const event = this.friends.plant(this.save.events);
@@ -874,6 +950,7 @@ export class BuzzGame {
     this.hud.setMode(s.mode);
     const airborne = s.mode === 'air' || s.mode === 'glide';
     this.touch.setContext({ verb: this.focus, inWater: s.mode === 'swim' || s.mode === 'dive', airborne, canGlide: this.env.canGlide !== false && airborne, toolIcon: null });
+    this.puzzle?.update(dt, s.pos);
     const target = { x: s.pos.x, y: s.pos.y + this.cameraSettings.targetHeight, z: s.pos.z };
     if (this.panorama > 0) {
       // The coaster's panoramic ride: one slow turn above the park.
