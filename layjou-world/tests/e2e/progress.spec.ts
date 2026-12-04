@@ -60,8 +60,8 @@ test.describe('step 8: save, travel, park puzzle', () => {
     await page.keyboard.press('KeyE');
     await expect(page.locator('.lw-travel')).toBeVisible();
     await expect(page.locator('.lw-travel [data-zone="beach"]')).toBeDisabled();
-    await page.locator('.lw-travel [data-zone="park"]').click();
-    await page.waitForURL((u) => !u.search.includes('zone'));
+    // Travelling saves, then reloads the page: wait for the new page, not the old one.
+    await Promise.all([page.waitForEvent('load', { timeout: 60_000 }), page.locator('.lw-travel [data-zone="park"]').click()]);
     await ready(page);
     expect((await page.evaluate(() => window.__layjou!.world!())).zone).toBe('park');
     expect((await page.evaluate(() => window.__layjou!.npcs!())).map((n) => n.id)).toEqual(['pibou']);
