@@ -1,0 +1,187 @@
+import type { Scene } from '@babylonjs/core/scene';
+import type { Material } from '@babylonjs/core/Materials/material';
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { Color3 } from '@babylonjs/core/Maths/math.color';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+import type { AssetLoader } from '../core/loader';
+import type { WorldMaterials } from '../game/world/materials';
+import type { WorldEffect } from '../shaders/materials.js';
+import { CharacterRig } from '../game/player/rig';
+import type { BuzzData } from './data';
+import { GroundSampler } from './groundSampler';
+
+export interface PlanetScene {
+  planet: string;
+  root: TransformNode;
+  ground: GroundSampler;
+  terrain: TransformNode;
+  sky: Mesh;
+  props: TransformNode[];
+  aliens: Map<string, CharacterRig>;
+  creatures: TransformNode[];
+  /** Model ids drawn as placeholder boxes (missing or failed assets, see MISSING_ASSETS.md). */
+  placeholders: string[];
+  dispose(): void;
+}
+
+/** First texture dependency of a model: its atlas (World ids `texture.x`, Buzz ids `texture_x`). */
+export async function materialFor(loader: AssetLoader, materials: WorldMaterials, modelId: string, effect: WorldEffect = 'toon'): Promise<Material> {
+  const deps = loader.manifest.get(modelId).dependencies;
+  const atlasId = deps.find((d) => loader.manifest.has(d) && loader.manifest.get(d).type === 'texture');
+  if (!atlasId) throw new Error(`${modelId} has no atlas dependency`);
+  const atlas = await loader.texture(atlasId);
+  if (effect === 'toon') return materials.toonFor(atlasId, atlas);
+  return materials.sharedEffect(effect, atlasId, atlas);
+}
+
+let placeholderMaterial: StandardMaterial | null = null;
+function placeholder(scene: Scene, name: string, palette: Record<string, string>): TransformNode {
+  if (!placeholderMaterial || placeholderMaterial.getScene() !== scene) {
+    placeholderMaterial = new StandardMaterial('buzz-placeholder', scene);
+    placeholderMaterial.diffuseColor = Color3.FromHexString(palette.lavender ?? '#b9a7e8');
+    placeholderMaterial.emissiveColor = Color3.FromHexString(palette.plum ?? '#6b4a8a').scale(0.4);
+  }
+  const node = new TransformNode(`placeholder-${name}`, scene);
+  const box = CreateBox(`placeholder-box-${name}`, { size: 0.5 }, scene);
+  box.material = placeholderMaterial;
+  box.position.y = 0.25;
+  box.parent = node;
+  return node;
+}
+
+/** Instantiates a model as clones: geometry is shared with the cached container, one draw call per mesh. */
+async function instantiate(scene: Scene, loader: AssetLoader, material: Material, modelId: string, name: string): Promise<TransformNode> {
+  const container = await loader.model(modelId);
+  const entries = container.instantiateModelsToScene((n) => `${name}:${n}`, false, { doNotInstantiate: true });
+  const node = new TransformNode(name, scene);
+  for (const r of entries.rootNodes) r.parent = node;
+  for (const m of node.getChildMeshes()) {
+    m.material = material;
+    m.isPickable = false;
+  }
+  return node;
+}
+
+export interface BuildOptions {
+  /** Called for each model drawn as a placeholder. */
+  onPlaceholder?: (modelId: string) => void;
+  /** Creatures shown at the current time of day (`morning`...); all of them when omitted. */
+  timeOfDay?: string;
+}
+
+export async function buildPlanetScene(
+  scene: Scene,
+  data: BuzzData,
+  planetId: string,
+  loader: AssetLoader,
+  materials: WorldMaterials,
+  palette: Record<string, string>,
+  options: BuildOptions = {},
+): Promise<PlanetScene> {
+  const zone = data.zones.get(planetId);
+  if (!zone) throw new Error(`Unknown planet ${planetId}`);
+  const root = new TransformNode(`planet-${planetId}`, scene);
+  const placeholders: string[] = [];
+  const overrides = new Map((zone.materialOverrides ?? []).map((o) => [o.model, o.effect as WorldEffect]));
+
+  const place = async (modelId: string, name: string, effect?: WorldEffect): Promise<TransformNode> => {
+    try {
+      const material = await materialFor(loader, materials, modelId, effect ?? overrides.get(modelId) ?? 'toon');
+      return await instantiate(scene, loader, material, modelId, name);
+    } catch {
+      placeholders.push(modelId);
+      options.onPlaceholder?.(modelId);
+      return placeholder(scene, name, palette);
+    }
+  };
+
+  // Terrain: rendered from the pipeline mesh; its vertices also give the ground height.
+  const terrain = await place(zone.terrain, `terrain-${planetId}`, (zone.surfaceEffect as WorldEffect | undefined) === 'jelly' ? 'jelly' : 'toon');
+  terrain.parent = root;
+  const terrainMesh = terrain.getChildMeshes().find((m) => m.getTotalVertices() > 0);
+  const positions = terrainMesh?.getVerticesData(VertexBuffer.PositionKind);
+  const ground = positions ? GroundSampler.fromPositions(positions) : GroundSampler.fromPositions([-12, 0, -12, 12, 0, -12, -12, 0, 12, 12, 0, 12]);
+  for (const m of terrain.getChildMeshes()) m.freezeWorldMatrix();
+
+  // Sky: a large inverted sphere with the planet's starry gradient.
+  const sky = CreateSphere(`sky-${planetId}`, { diameter: 160, segments: 16, sideOrientation: 1 }, scene);
+  sky.parent = root;
+  sky.isPickable = false;
+  sky.infiniteDistance = true;
+  try {
+    const skyTexture = await loader.texture(zone.sky);
+    sky.material = materials.sharedEffect('planet_sky', zone.sky, skyTexture);
+  } catch {
+    placeholders.push(zone.sky);
+  }
+
+  const props = await Promise.all(zone.props.map(async (p, i) => {
+    const node = await place(p.model, `prop-${i}-${p.model}`);
+    node.parent = root;
+    node.position.set(p.position[0], p.position[1], p.position[2]);
+    node.rotation.y = p.yaw;
+    if (p.scale) node.scaling.set(p.scale[0], p.scale[1], p.scale[2]);
+    node.freezeWorldMatrix();
+    for (const m of node.getChildMeshes()) m.freezeWorldMatrix();
+    return node;
+  }));
+
+  const aliens = new Map<string, CharacterRig>();
+  await Promise.all(zone.characters.map(async (c) => {
+    const alien = data.aliens.find((a) => a.id === c.speaker);
+    const modelId = c.model ?? alien?.model;
+    if (!modelId) return;
+    try {
+      const rig = CharacterRig.instantiate(await loader.model(modelId), `alien-${c.speaker}`, await materialFor(loader, materials, modelId));
+      rig.root.parent = root;
+      rig.root.position.set(c.position[0], c.position[1], c.position[2]);
+      rig.root.rotation.y = c.yaw ?? 0;
+      rig.play('idle');
+      aliens.set(c.speaker, rig);
+    } catch {
+      placeholders.push(modelId);
+      options.onPlaceholder?.(modelId);
+      const node = placeholder(scene, c.speaker, palette);
+      node.parent = root;
+      node.position.set(c.position[0], c.position[1], c.position[2]);
+    }
+  }));
+
+  // Wildlife: one specimen per species visible now, spread on a ring around the landing point.
+  const ext = data.extensions.find((e) => e.zone === zone.id);
+  const species = [...new Set([...(zone.wildlife ?? []), ...(ext?.wildlife ?? [])])]
+    .map((id) => data.creatures.find((c) => c.id === id))
+    .filter((c): c is NonNullable<typeof c> => !!c && (!options.timeOfDay || c.time === options.timeOfDay));
+  const creatures = await Promise.all(species.map(async (c, i) => {
+    const node = await place(c.model, `creature-${c.id}`);
+    const angle = (i / Math.max(1, species.length)) * Math.PI * 2 + 0.4;
+    const radius = 4.5 + (i % 3) * 1.6;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    node.parent = root;
+    node.position.set(x, ground.heightAt(x, z), z);
+    node.rotation.y = -angle;
+    node.metadata = { species: c.id };
+    return node;
+  }));
+
+  return {
+    planet: planetId,
+    root,
+    ground,
+    terrain,
+    sky,
+    props,
+    aliens,
+    creatures,
+    placeholders,
+    dispose() {
+      for (const rig of aliens.values()) rig.dispose();
+      root.dispose(false, false);
+    },
+  };
+}
