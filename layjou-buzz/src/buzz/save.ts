@@ -1,0 +1,81 @@
+import { z } from 'zod';
+import type { KeyValueStore } from '../core/save';
+
+/**
+ * The Layjou Buzz save: plain JSON, versioned like World's (later versions add an upgrade step in
+ * BUZZ_MIGRATIONS). Kept under its own keys so it never touches a Layjou World save on the same device.
+ */
+export const BuzzSaveV1 = z.strictObject({
+  version: z.literal(1),
+  savedAt: z.string(),
+  /** Planet the ship is parked on (or orbiting while aboard). */
+  planet: z.string().regex(/^planet_[a-z0-9_]+$/),
+  aboard: z.boolean(),
+  /** Story events that happened (they unlock planets on the star map). */
+  events: z.array(z.string()),
+  visited: z.array(z.string()),
+});
+export type BuzzSave = z.infer<typeof BuzzSaveV1>;
+export const BUZZ_SAVE_VERSION = 1;
+export const BUZZ_SAVE_KEY = 'layjou-buzz.save';
+export const BUZZ_SAVE_BACKUP_KEY = 'layjou-buzz.save.previous';
+
+type Raw = Record<string, unknown>;
+export const BUZZ_MIGRATIONS: Record<number, (s: Raw) => Raw> = {};
+
+export function newBuzzSave(initialPlanet: string, now = new Date()): BuzzSave {
+  return { version: 1, savedAt: now.toISOString(), planet: initialPlanet, aboard: false, events: [], visited: [initialPlanet] };
+}
+
+export type BuzzLoad = { ok: true; save: BuzzSave } | { ok: false; reason: 'empty' | 'json' | 'version' | 'invalid' };
+
+export function parseBuzzSave(text: string | null): BuzzLoad {
+  if (!text) return { ok: false, reason: 'empty' };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: 'json' };
+  }
+  if (!raw || typeof raw !== 'object') return { ok: false, reason: 'invalid' };
+  let s = raw as Raw;
+  let v = typeof s.version === 'number' ? s.version : NaN;
+  if (!Number.isInteger(v) || v < 1 || v > BUZZ_SAVE_VERSION) return { ok: false, reason: 'version' };
+  while (v < BUZZ_SAVE_VERSION) {
+    const step = BUZZ_MIGRATIONS[v];
+    if (!step) return { ok: false, reason: 'version' };
+    s = step(s);
+    v += 1;
+  }
+  const parsed = BuzzSaveV1.safeParse(s);
+  return parsed.success ? { ok: true, save: parsed.data } : { ok: false, reason: 'invalid' };
+}
+
+/** Reads and writes the save in the app's storage only; the previous write is the fallback. */
+export class BuzzSaveStore {
+  constructor(private readonly store: () => Promise<KeyValueStore>) {}
+
+  async load(): Promise<BuzzSave | null> {
+    try {
+      const kv = await this.store();
+      const main = parseBuzzSave((await kv.get({ key: BUZZ_SAVE_KEY })).value);
+      if (main.ok) return main.save;
+      const backup = parseBuzzSave((await kv.get({ key: BUZZ_SAVE_BACKUP_KEY })).value);
+      return backup.ok ? backup.save : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async write(save: BuzzSave): Promise<boolean> {
+    try {
+      const kv = await this.store();
+      const previous = (await kv.get({ key: BUZZ_SAVE_KEY })).value;
+      if (previous && parseBuzzSave(previous).ok) await kv.set({ key: BUZZ_SAVE_BACKUP_KEY, value: previous });
+      await kv.set({ key: BUZZ_SAVE_KEY, value: JSON.stringify(BuzzSaveV1.parse(save)) });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
