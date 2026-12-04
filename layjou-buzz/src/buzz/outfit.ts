@@ -20,6 +20,20 @@ export function spaceGarments(data: BuzzData, has: (id: string) => boolean, fall
   });
 }
 
+/**
+ * Pure: Playora keepsakes (cosmetics.json) as garments. They have no icon of their own: the icon of
+ * the ride whose mini-game gives them stands in (`icon_<pack>_<restored ride model>`), else the fallback.
+ */
+export function keepsakeGarments(data: BuzzData, has: (id: string) => boolean, fallbackIcon: string): Garment[] {
+  return data.cosmetics.map((c) => {
+    const game = data.minigames.find((m) => m.reward === c.id);
+    const ride = data.rides.find((r) => r.id === game?.ride);
+    const restored = ride ? ride.restored : null;
+    const icon = (restored && ['playora', 'space'].map((p) => `icon_${p}_${restored}`).find(has)) || fallbackIcon;
+    return { id: c.id, socket: c.socket, offset: [0, 0, 0], dyeAttribute: 'COLOR_0', model: c.model, icon, sound: 'audio_space_collect' } as Garment;
+  });
+}
+
 /** Garments a quest gives (its reward is the garment's model): locked until the quest is done (D18). */
 export function questGarments(data: BuzzData): Map<string, string> {
   const out = new Map<string, string>();
@@ -40,6 +54,9 @@ export class SpaceWardrobe {
   outfit: Outfit;
   /** Wearables won by quests (models), from the save. */
   unlocked: () => readonly string[] = () => [];
+  /** Keepsakes won in the Playora mini-games (cosmetic ids), from the save. */
+  earned: () => readonly string[] = () => [];
+  private readonly keepsakes: Set<string>;
   /** Swaps the player model; the game owns the rig. */
   onSkin: (skin: string, model: string) => Promise<CharacterRig | null> = async () => null;
   onChange: () => void = () => undefined;
@@ -57,7 +74,10 @@ export class SpaceWardrobe {
     saved: { skin?: string; outfit?: Outfit },
   ) {
     this.skins = data.wardrobe.filter((s) => manifest.has(s.model) && manifest.has(s.icon)).map((s) => ({ ...s }));
-    const garments = spaceGarments(data, (id) => manifest.has(id), data.quests[0]?.icon ?? '');
+    const fallback = data.quests[0]?.icon ?? '';
+    const keepsakes = keepsakeGarments(data, (id) => manifest.has(id), fallback);
+    this.keepsakes = new Set(keepsakes.map((g) => g.id));
+    const garments = [...spaceGarments(data, (id) => manifest.has(id), fallback), ...keepsakes];
     this.rewards = questGarments(data);
     this.accessories = new Accessories(new Map(garments.map((g) => [g.id, g])), (m) => loader.model(m), material);
     this.panel = new WardrobePanel(host, ui, manifest, input, this.skins, garments.filter((g) => manifest.has(g.model)), dyes);
@@ -79,7 +99,14 @@ export class SpaceWardrobe {
     };
   }
 
+  /** Applies a saved outfit once `unlocked` and `earned` are wired (only what may be worn stays). */
+  setOutfit(o: Outfit): void {
+    this.outfit = this.allowed(o);
+    this.panel.outfit = this.outfit;
+  }
+
   available(garment: string): boolean {
+    if (this.keepsakes.has(garment)) return this.earned().includes(garment);
     const reward = this.rewards.get(garment);
     return !reward || this.unlocked().includes(reward);
   }

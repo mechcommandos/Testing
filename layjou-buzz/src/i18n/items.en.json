@@ -157,5 +157,10 @@
   "item.outfit_space_pilot": "Pilot helmet",
   "item.outfit_space_suit": "Space suit",
   "item.outfit_space_pack": "Rocket pack",
-  "item.outfit_space_wings": "Star wings"
+  "item.outfit_space_wings": "Star wings",
+  "item.cosmetic_star_pin": "Star pin",
+  "item.cosmetic_kart_flag": "Kart pennant",
+  "item.cosmetic_pearl_visor": "Pearl visor",
+  "item.cosmetic_chime_band": "Chime bracelet",
+  "item.cosmetic_sky_badge": "Constellation badge"
 }

@@ -157,5 +157,10 @@
   "item.outfit_space_pilot": "Casque de pilote",
   "item.outfit_space_suit": "Combinaison spatiale",
   "item.outfit_space_pack": "Sac fusée",
-  "item.outfit_space_wings": "Ailes d’étoile"
+  "item.outfit_space_wings": "Ailes d’étoile",
+  "item.cosmetic_star_pin": "Broche étoile",
+  "item.cosmetic_kart_flag": "Fanion de kart",
+  "item.cosmetic_pearl_visor": "Visière nacrée",
+  "item.cosmetic_chime_band": "Bracelet clochette",
+  "item.cosmetic_sky_badge": "Écusson constellation"
 }
