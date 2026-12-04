@@ -185,8 +185,9 @@ export abstract class Modal {
     this.panel.setAttribute('style', nineSlice(ui.panel, manifest));
     this.root.append(this.panel);
     this.root.addEventListener('click', (e) => e.target === this.root && this.close());
-    this.root.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
+    // Escape closes even when focus left the panel (a button that became disabled drops focus).
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !this.root.hidden) {
         e.stopPropagation();
         this.close();
       }
