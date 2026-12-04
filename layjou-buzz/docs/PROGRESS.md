@@ -90,4 +90,27 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Pas de sons de voyage (Étape 4, avec l'audio).
 - Seule Pastelia est ouverte en jeu normal. Les autres planètes s'ouvriront avec les quêtes de l'Étape 6 ; pour les tests, le hook `__buzz.grant()` les ouvre.
 
-**Prochaines tâches (Étape 4)** : Pastelia complète (faune selon l'heure, météo, jour et nuit, musique jour/nuit en fondu, Bulbine), dans le budget de 150 draw calls.
+## Étape 4 : Pastelia complète (terminée)
+
+**Fait**
+- Jour et nuit : horloge de World, avec la durée de journée de chaque planète (20 min) et un départ à 9 h. Le soleil se déplace, la teinte de nuit et le ciel `planet_sky` s'assombrissent. L'heure est sauvegardée.
+- Faune selon l'heure (`ambience.ts`) : les 8 espèces de Pastelia sont présentes, et chacune ne se montre qu'à sa période (`time` de creatures.json).
+- Météo spatiale (D15) : machine météo de World avec les humeurs de la planète. Particules de la texture de zone autour du joueur (`planetWeather.ts`, un seul draw call), avec montée et fondu progressifs.
+- Son (`soundscape.ts`) : musique de jour et de nuit en fondu enchaîné selon la lumière, ambiance de Pastelia (extension), thème du vaisseau à bord. Les pistes sont décodées à la demande et libérées après un silence.
+- Bulbine et Tournelle sont présentes sur Pastelia, avec les 50 props, la coque du vaisseau et la faune.
+
+**Testé**
+- typecheck, lint, **202/202** tests unitaires (+7 : périodes, faune présente à chaque période, durée du jour, humeurs par planète, refus d'une humeur inconnue, fondu jour/nuit, libération des pistes), build, `npx cap sync` OK.
+- e2e (5/5) : matin puis nuit, espèces visibles différentes, pluie de pétales, rosée nocturne, musique de nuit déclarée, Bulbine présente. Captures : `test-results/step4-*.png`.
+
+**Métriques**
+- Pastelia de jour avec pétales : **52 draw calls**, 26 262 triangles. De nuit avec rosée : 52 draw calls, 26 406 triangles. Très en dessous du plafond de 150.
+- Logique par image : 0,5 à 0,8 ms sous SwiftShader (horloge, météo, son, HUD compris), contre 0,2 ms à l'Étape 3. FPS réel à mesurer sur appareil.
+- Bundle de jeu : 449 ko (115 ko gzip).
+
+**Limites connues**
+- Audio OGG seulement : muet sous iOS < 18.4 tant que les AAC manquent (M-01, D6).
+- Pas encore de réglage « réduire les animations » ni de volumes dans le jeu : le panneau de réglages de World n'est pas encore branché.
+- Les créatures sont immobiles (idle) : leurs déplacements viendront avec l'album à l'Étape 5.
+
+**Prochaines tâches (Étape 5)** : interactions, inventaire, fabrication, cuisine, collecte et album des espèces.

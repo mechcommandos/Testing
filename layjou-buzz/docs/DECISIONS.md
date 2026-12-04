@@ -67,3 +67,9 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 ## D14. Sauvegarde Buzz séparée
 - Clés `layjou-buzz.save` et `layjou-buzz.save.previous` : on ne touche jamais une sauvegarde Layjou World sur le même appareil. Le schéma est versionné (V1 : planète, à bord ou non, événements, planètes visitées), avec le même moteur de migrations que World.
 - Les 6 emplacements de partie de World seront repris quand la sauvegarde contiendra l'inventaire (Étape 5).
+
+## D15. Météo spatiale, journée et faune
+- Contexte : la pipeline fournit une texture de particules par zone (`particle`), une musique de jour et de nuit, une ambiance, et un `time` par créature. Elle ne fournit ni état météo ni horaire.
+- Choix : on réutilise l'horloge et la machine météo de World. Les humeurs Buzz (rosée, pétales, scintillements, bulles, brise, brume, étincelles, confettis) sont définies dans `buzz-engine.json` : lumière, vent, débit, taille, montée ou chute, teinte de la palette. Pas de pluie ni d'orage : c'est plus doux pour les 4 ans et cohérent avec l'espace. Chaque planète tire seulement les humeurs de sa liste ; zod refuse une humeur inconnue.
+- Périodes de la faune : matin à partir de 5 h, après-midi à partir de 12 h, soir à partir de 17 h, nuit à partir de 20 h 30 (réglables). Les 8 espèces de Pastelia sont toutes créées à l'arrivée ; seules celles de la période en cours sont visibles, ce qui évite tout chargement en cours de journée.
+- Musique : fondu enchaîné jour/nuit selon la lumière (`soundMix` de World). Chaque piste est un `LazyLoop` : elle n'est décodée que lorsqu'elle est audible, puis libérée après 20 s de silence (économie de mémoire). À bord, seul le thème du vaisseau (`shipMusic`) joue.
