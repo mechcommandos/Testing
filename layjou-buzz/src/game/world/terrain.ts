@@ -56,7 +56,43 @@ export function createTerrain(
   mesh.isPickable = true;
   mesh.freezeWorldMatrix();
 
-  const material = new ShaderMaterial(`terrain-${zone.id}`, scene, { vertexSource: terrainVertex, fragmentSource: terrainFragment }, {
+  const t = settings.terrain;
+  const looks = zone.splatChannels.map((name) => {
+    const look = t.zoneChannels?.[zone.id]?.[name] ?? t.channels[name];
+    if (!look) throw new Error(`No terrain look for splat channel ${name}`);
+    return { name, ...look };
+  });
+  const material = createTerrainMaterial(scene, `terrain-${zone.id}`, looks, t, zone.id, textures, palette, waterLevel, zone.terrainMeters.height);
+  mesh.material = material;
+  return { mesh, material };
+}
+
+/** A splat channel's look: palette names for base / shade / accent, and pattern amounts. */
+export interface TerrainLook {
+  name: string;
+  base: string;
+  shade: string;
+  accent: string;
+  ripple: number;
+  speckle: number;
+}
+
+/**
+ * The splat terrain material on its own (Buzz puts it on the pipeline's terrain meshes):
+ * 4 channel looks, macro variation, shoreline and lighting uniforms from `engine.terrain`.
+ */
+export function createTerrainMaterial(
+  scene: Scene,
+  name: string,
+  channels: readonly TerrainLook[],
+  t: EngineSettings['terrain'],
+  realismZone: string,
+  textures: { splat: BaseTexture; ramp: Texture },
+  palette: Record<string, string>,
+  waterLevel: number,
+  terrainHeight: number,
+): ShaderMaterial {
+  const material = new ShaderMaterial(name, scene, { vertexSource: terrainVertex, fragmentSource: terrainFragment }, {
     attributes: ['position', 'normal', 'uv'],
     uniforms: [
       'world', 'worldViewProjection', 'lightDir', 'nightTint', 'weatherLight', 'daylight', 'time', 'waterLevel', 'wetHeight', 'foamWidth', 'sharpness', 'patternScale', 'origin',
@@ -66,7 +102,6 @@ export function createTerrain(
     ],
     samplers: ['splat', 'ramp'],
   });
-  const t = settings.terrain;
   const color = (key: string) => {
     const hex = palette[key];
     if (!hex) throw new Error(`Unknown palette color ${key}`);
@@ -75,10 +110,8 @@ export function createTerrain(
   const ripple: number[] = [];
   const speckle: number[] = [];
   const looks: ChannelLook[] = [];
-  zone.splatChannels.forEach((name, i) => {
-    const look = t.zoneChannels?.[zone.id]?.[name] ?? t.channels[name];
-    if (!look) throw new Error(`No terrain look for splat channel ${name}`);
-    looks.push({ index: i, name, base: color(look.base), shade: color(look.shade), accent: color(look.accent) });
+  channels.forEach((look, i) => {
+    looks.push({ index: i, name: look.name, base: color(look.base), shade: color(look.shade), accent: color(look.accent) });
     material.setColor3(`base${i}`, color(look.base));
     material.setColor3(`shade${i}`, color(look.shade));
     material.setColor3(`accent${i}`, color(look.accent));
@@ -97,7 +130,7 @@ export function createTerrain(
   material.setFloat('time', 0);
   material.setVector2('origin', Vector2.Zero());
   const r = t.realism;
-  const zr = r.zones[zone.id] ?? {};
+  const zr = (r.zones as Record<string, (typeof r.zones)[keyof typeof r.zones]>)[realismZone] ?? {};
   material.setColor3('cliffColor', color(zr.cliff ?? r.cliff));
   material.setColor3('cliffShade', color(zr.cliffShade ?? r.cliffShade));
   material.setColor3('warmColor', color(zr.warm ?? r.warm));
@@ -105,7 +138,7 @@ export function createTerrain(
   material.setFloat('macroStrength', zr.macro ?? r.macro);
   material.setColor3('snowColor', color(r.snow));
   // Snow line as a fraction of the terrain height (the impostor's y offset is added by the caller).
-  material.setFloat('snowLine', zr.snowLine !== undefined ? zr.snowLine * zone.terrainMeters.height : 1e6);
+  material.setFloat('snowLine', zr.snowLine !== undefined ? zr.snowLine * terrainHeight : 1e6);
   material.setColor3('deepColor', color(r.deep));
   material.setFloat('caustics', r.caustics);
   material.setColor3('hazeColor', color(r.haze));
@@ -120,9 +153,8 @@ export function createTerrain(
   material.setFloat('weatherLight', 1);
   material.setColor3('nightTint', Color3.White());
   material.backFaceCulling = false;
-  mesh.material = material;
   channelLooks.set(material, looks);
-  return { mesh, material };
+  return material;
 }
 
 interface ChannelLook {
