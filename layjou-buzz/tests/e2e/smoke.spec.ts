@@ -354,3 +354,86 @@ test('step 6: Bulbine quest in three gestures repairs the ship and opens Cristal
   await page.waitForFunction(() => window.__buzz!.hull!()?.model === 'restored');
   expect(errors).toEqual([]);
 });
+
+test('step 7: decorate the cabin (place, rotate, colour, store, tap the floor), wardrobe skin and space wear, saved on reload', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  const hull = (await page.evaluate(() => window.__buzz!.hull!()))!;
+  await page.evaluate(({ x, z }) => {
+    window.__buzz!.teleport!(x, z + 2.6);
+    window.__buzz!.face!(x, z);
+  }, hull);
+  await page.waitForFunction(() => window.__buzz!.target!() === 'hull');
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__buzz!.place!() === 'ship');
+
+  // The daybed (-1.2, -0.8 in cabins.json) opens the decoration bar.
+  await page.evaluate(() => {
+    window.__buzz!.teleport!(-0.45, -0.3);
+    window.__buzz!.face!(-1.2, -0.8);
+  });
+  await page.waitForFunction(() => window.__buzz!.target!() === 'decor');
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('.lw-decor')).toBeVisible();
+  const catalog = (await page.evaluate(() => window.__buzz!.decor!())).catalog;
+  expect(catalog.length).toBeGreaterThanOrEqual(10);
+
+  // Pick in the bar, then tap the floor in front of the camera (real pointer, floor-plane ray).
+  await page.locator('.lw-decor [data-furniture=fern-pot]').click();
+  const box = (await page.locator('#game').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.8);
+  await page.waitForFunction(() => window.__buzz!.decor!().items.length === 1);
+  // Stations cannot be covered: a pot dropped on the console lands next to it.
+  await page.evaluate(() => window.__buzz!.decorPick!('toy-whale'));
+  expect(await page.evaluate(() => window.__buzz!.decorTap!(0, 1.55))).toBe(true);
+  const items = (await page.evaluate(() => window.__buzz!.decor!())).items;
+  expect(items).toHaveLength(2);
+  const whale = items.find((i) => i.furniture === 'toy-whale')!;
+  expect(Math.hypot(whale.x - 0, whale.z - 1.55)).toBeGreaterThan(0.2);
+  await page.evaluate(() => window.__buzz!.decorTool!('rotate'));
+  await page.evaluate(() => window.__buzz!.decorTool!('color'));
+  const edited = (await page.evaluate(() => window.__buzz!.decor!())).items.find((i) => i.furniture === 'toy-whale')!;
+  expect(edited.rot).toBe(1);
+  expect(edited.variant).toBe(1);
+  await page.screenshot({ path: 'test-results/step7-decor.png' });
+  await page.evaluate(() => window.__buzz!.decorTool!('store'));
+  expect((await page.evaluate(() => window.__buzz!.decor!())).items).toHaveLength(1);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.__buzz!.decor!().active);
+  await expect(page.locator('.lw-decor')).toBeHidden();
+
+  // Wardrobe: another skin and the space suit; the pilot helmet waits for Tournelle's quest.
+  await page.locator('.lw-hanger').click();
+  await expect(page.locator('.lw-wardrobe')).toBeVisible();
+  await page.locator('.lw-wardrobe [data-skin=skin-royal]').click();
+  await page.waitForFunction(() => window.__buzz!.look!().skin === 'skin-royal');
+  await page.locator('.lw-wardrobe [data-tab=accessories]').click();
+  await page.locator('.lw-wardrobe [data-slot=body]').click();
+  await page.locator('.lw-wardrobe [data-garment=outfit_space_suit]').click();
+  await page.waitForFunction(() => window.__buzz!.look!().worn > 0);
+  const look = await page.evaluate(() => window.__buzz!.look!());
+  expect(look.available).toMatchObject({ outfit_space_pilot: false, outfit_space_suit: true });
+  await page.screenshot({ path: 'test-results/step7-wardrobe.png' });
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    window.__buzz!.teleport!(0, -0.9);
+    window.__buzz!.face!(0, 1.55);
+  });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/step7-look.png' });
+
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz!.place!())).toBe('ship');
+  expect((await page.evaluate(() => window.__buzz!.decor!())).items.map((i) => i.furniture)).toEqual(['fern-pot']);
+  const after = await page.evaluate(() => window.__buzz!.look!());
+  expect(after.skin).toBe('skin-royal');
+  expect(after.outfit).toMatchObject({ body: { id: 'outfit_space_suit' } });
+  expect(after.worn).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
