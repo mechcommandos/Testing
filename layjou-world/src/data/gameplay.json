@@ -52,6 +52,70 @@
     "cellSize": 2,
     "respawnHours": 24
   },
+  "gardens": {
+    "seed": 61,
+    "radius": [
+      1.7,
+      2.4
+    ],
+    "minSpacing": 8,
+    "perZone": {
+      "beach": 4,
+      "forest": 7,
+      "mountain": 7,
+      "park": 3
+    },
+    "crops": {
+      "turnip": {
+        "leaf": "#6aa84f",
+        "top": "#d9a7d6"
+      },
+      "carrot": {
+        "leaf": "#4f9e3a",
+        "top": "#f08a2c"
+      },
+      "radish": {
+        "leaf": "#5aa34a",
+        "top": "#e8457a"
+      },
+      "beet": {
+        "leaf": "#3f8d4a",
+        "top": "#9b2448"
+      },
+      "yam": {
+        "leaf": "#6b9a3a",
+        "top": "#b5713f"
+      },
+      "squash": {
+        "leaf": "#4e8f3a",
+        "top": "#f2b23a"
+      },
+      "pepper": {
+        "leaf": "#3f8d3f",
+        "top": "#e8402e"
+      },
+      "leek": {
+        "leaf": "#7dbf6a",
+        "top": "#e8f1d8"
+      },
+      "onion": {
+        "leaf": "#79b85a",
+        "top": "#d9a35a"
+      },
+      "garlic": {
+        "leaf": "#8fc27a",
+        "top": "#f4efe2"
+      }
+    },
+    "cropShare": 0.85,
+    "count": [
+      1,
+      2
+    ],
+    "margin": 6,
+    "maxSlope": 0.35,
+    "minHeight": 0.35
+  },
   "harvest": {
     "respawnHours": 12
   },
@@ -114,66 +178,6 @@
       },
       {
         "item": "starfish",
-        "weight": 1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "turnip",
-        "weight": 2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "carrot",
-        "weight": 2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "radish",
-        "weight": 2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "beet",
-        "weight": 1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "yam",
-        "weight": 1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "squash",
-        "weight": 1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "pepper",
-        "weight": 1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "leek",
-        "weight": 1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "onion",
-        "weight": 1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item": "garlic",
         "weight": 1,
         "min": 1,
         "max": 1

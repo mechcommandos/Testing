@@ -181,5 +181,7 @@
   "skin.skin-snow": "Bonnet givré",
   "skin.skin-pixel": "Pixel minuit",
   "skin.skin-dj": "DJ Corail",
-  "skin.skin-courier": "Courrier du lagon"
+  "skin.skin-courier": "Courrier du lagon",
+  "prompt.dig": "Creuser",
+  "garden.needShovel": "Il faut la pelle pour creuser ici."
 }

@@ -181,5 +181,7 @@
   "skin.skin-snow": "Frosty beanie",
   "skin.skin-pixel": "Midnight pixel",
   "skin.skin-dj": "DJ Coral",
-  "skin.skin-courier": "Lagoon courier"
+  "skin.skin-courier": "Lagoon courier",
+  "prompt.dig": "Dig",
+  "garden.needShovel": "You need the shovel to dig here."
 }

@@ -40,6 +40,8 @@ import { Vegetation } from './game/world/vegetation';
 import { SkyWeather } from './game/world/sky';
 import { Bursts } from './game/world/effects';
 import { ZoneGameplay, type Outcome } from './game/interaction/gameplay';
+import { placeGardens } from './game/interaction/gardens';
+import { createGardenBeds } from './game/world/gardenBeds';
 import { AudioSystem } from './core/audio';
 import { ItemsHud, InventoryPanel, CraftPanel } from './ui/itemsUi';
 import { WardrobePanel } from './ui/wardrobeUi';
@@ -82,6 +84,7 @@ declare global {
       meshes?: () => Array<{ name: string; enabled: boolean; material: string; box: number[] }>;
       showMesh?: (name: string, on: boolean) => void;
       sky?: () => { horizon: number[]; moon: number[] };
+      gardens?: () => Array<{ x: number; z: number; radius: number; rot: number; crop: string }>;
       missing: string[];
       dataIssues: number;
       player?: () => { mode: string; x: number; y: number; z: number; anim: string; yaw: number };
@@ -493,6 +496,19 @@ async function boot(): Promise<void> {
   const sz = spawn[2] + 1.5;
   const vegRules = data.engine.vegetation.zones[zone.id] ?? [];
   const collectibleModels = new Set(data.items.filter((item) => !item.kind || item.kind === 'food').map((item) => item.model));
+  // Vegetable plots first, on clear gentle ground: the vegetation then keeps away from them.
+  const npcClear = zone.npcs.map((n) => ({ x: n.position[0], z: n.position[2], radius: 1.5 }));
+  const gardens = placeGardens(data.gameplay.gardens, zone.id, {
+    width: zone.terrainMeters.width,
+    depth: zone.terrainMeters.depth,
+    waterLevel,
+    heightAt: (x, z) => field.heightAt(x, z),
+    blocked: (x, z, r) =>
+      boxes.some((b) => x > b.minX - r - 1 && x < b.maxX + r + 1 && z > b.minZ - r - 1 && z < b.maxZ + r + 1) ||
+      circles.some((c) => Math.hypot(c.x - x, c.z - z) < c.radius + r + 0.5) ||
+      [{ x: sx, z: sz, radius: 2 }, ...npcClear, ...bridgeKeepClear].some((k) => Math.hypot(k.x - x, k.z - z) < k.radius + r + 0.5),
+  });
+  createGardenBeds(scene, materials, gardens, data.gameplay.gardens, (x, z) => field.heightAt(x, z));
   const placements = scatter(
     vegRules.filter((r) => !r.depth),
     {
@@ -503,7 +519,7 @@ async function boot(): Promise<void> {
       waterLevel,
       circles,
       boxes,
-      keepClear: [{ x: sx, z: sz, radius: 2 }, ...zone.npcs.map((n) => ({ x: n.position[0], z: n.position[2], radius: 1.5 })), ...bridgeKeepClear],
+      keepClear: [{ x: sx, z: sz, radius: 2 }, ...npcClear, ...bridgeKeepClear, ...gardens.map((g) => ({ x: g.x, z: g.z, radius: g.radius + 0.3 }))],
     },
     data.engine.weather.seed,
   );
@@ -545,6 +561,7 @@ async function boot(): Promise<void> {
     heightAt: (x, z) => ground(x, z), // includes the seabed beyond the terrain edge
     channelWeight: (ch, x, z) => splat.map.weight(ch, x, z),
     vegetation: placements,
+    gardens,
   });
   if (saved) {
     Object.assign(gameplay.inventory.state, structuredClone(saved.inventory));
@@ -826,7 +843,9 @@ async function boot(): Promise<void> {
   };
   const fishRandom = rng(data.engine.weather.seed + 101);
   let fishingSpeed = 1;
-  const line = new FishingLine(data.gameplay.fishing, data.fish.filter((f) => f.biome === zone.id), fishRandom);
+  // Island fish first; islands without their own species fish the archipelago's sea (all species).
+  const zoneFish = data.fish.filter((f) => f.biome === zone.id);
+  const line = new FishingLine(data.gameplay.fishing, zoneFish.length ? zoneFish : data.fish, fishRandom);
   const bobber = CreateSphere('bobber', { diameter: 0.18, segments: 8 }, scene);
   bobber.material = Object.assign(new StandardMaterial('bobber', scene), { diffuseColor: Color3.FromHexString(data.palette.candy ?? '#f268ac'), specularColor: Color3.Black() });
   bobber.isPickable = false;
@@ -1173,7 +1192,7 @@ async function boot(): Promise<void> {
         bus.emit('npc:talk', { npc: o.npc });
         break;
       case 'cast':
-        line.cast();
+        if (!line.cast()) break;
         bobber.position.set(o.at.x, waterLevel, o.at.z);
         bobber.setEnabled(true);
         audio!.play(data.gameplay.fishing.sounds.cast);
@@ -1208,6 +1227,7 @@ async function boot(): Promise<void> {
       const { min, max } = m.getHierarchyBoundingVectors(true);
       return { name: m.name, enabled: m.isEnabled() && m.isVisible, material: m.material?.name ?? '', box: [min.x, min.y, min.z, max.x, max.y, max.z].map((v) => Math.round(v)) };
     });
+  state.gardens = () => gardens.map((g) => ({ ...g }));
   state.sky = () => ({ horizon: env3d.sky.horizon.asArray(), moon: env3d.sky.moon.asArray() });
   state.showMesh = (name, on) => scene.meshes.filter((m) => m.name === name).forEach((m) => m.setEnabled(on));
   state.stats = () => ({ ...stats(), loadMs, cachedAssets: loader.size, colliders: circles.length + boxes.length });
@@ -1372,7 +1392,7 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => audio?.setPaused(document.visibilityState === 'hidden'));
   state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))], sound: underwaterSound.level });
   let last = performance.now();
-  engine.runRenderLoop(() => {
+  const frame = () => {
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -1418,8 +1438,10 @@ async function boot(): Promise<void> {
     const ps = player.state;
     const canAct = ps.mode === 'ground';
     const focus = canAct ? gameplay.updateFocus({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : (gameplay.focus = null);
-    const keyFor = (action: 'interact') => (frame.device === 'keyboard' ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
-    itemsHud.setPrompt(focus?.verb ?? null, focus?.label, keyFor('interact'));
+    const keyFor = (action: 'interact' | 'useTool') => (frame.device === 'keyboard' ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
+    const plot = canAct && !focus ? gameplay.gardenAhead({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : null;
+    if (plot) itemsHud.setPrompt('prompt.dig', `item.${plot.crop}`, keyFor('useTool'));
+    else itemsHud.setPrompt(focus?.verb ?? null, focus?.label, keyFor('interact'));
     if (touch.visible) {
       const tool = inv.state.equipped ? itemMap.get(inv.state.equipped) : undefined;
       touch.setContext({
@@ -1543,6 +1565,22 @@ async function boot(): Promise<void> {
       lastHud = now;
       const s = stats();
       hud.debug.textContent = `${t('debug.fps')} ${s.fps} · ${t('debug.drawCalls')} ${s.drawCalls}/${data.engine.render.drawCallBudget} · ${t('debug.missing')} ${state.missing.length} · ${t('debug.dataIssues')} ${state.dataIssues}`;
+    }
+  };
+  // Safety net: a bug in one system must never freeze the whole game (the loop would stop for good).
+  // The frame is still drawn, the fishing line is reset, and each distinct error is reported once.
+  const reported = new Set<string>();
+  engine.runRenderLoop(() => {
+    try {
+      frame();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (!reported.has(msg)) {
+        reported.add(msg);
+        console.error('[frame]', e);
+      }
+      if (line.active || line.phase !== 'idle') endLine('error');
+      scene.render();
     }
   });
 }

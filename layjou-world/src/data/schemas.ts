@@ -531,6 +531,19 @@ export const Gameplay = z.strictObject({
   /** Zone props whose model is an item's model can be picked up; they come back after respawnHours (game time). */
   pickups: z.strictObject({ respawnHours: Positive, sound: AudioId }),
   dig: z.strictObject({ channels: z.array(z.string()).min(1), minWeight: z.number().min(0).max(1), cellSize: Positive, respawnHours: Positive }),
+  /** Vegetable plots (src/game/interaction/gardens.ts): the shovel finds the plot's crop. */
+  gardens: z.strictObject({
+    seed: z.number().int(),
+    radius: z.tuple([Positive, Positive]),
+    minSpacing: Positive,
+    perZone: z.record(BiomeId, z.number().int().min(0)),
+    crops: z.record(Slug, z.strictObject({ leaf: z.string().regex(/^#[0-9a-fA-F]{6}$/), top: z.string().regex(/^#[0-9a-fA-F]{6}$/) })),
+    cropShare: z.number().min(0).max(1),
+    count: z.tuple([z.number().int().positive(), z.number().int().positive()]),
+    margin: z.number().min(0),
+    maxSlope: Positive,
+    minHeight: z.number().min(0),
+  }),
   harvest: z.strictObject({ respawnHours: Positive }),
   tools: z.record(Slug, ToolSettings),
   loot: z.record(Slug, z.array(LootEntry).min(1)),
