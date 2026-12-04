@@ -87,6 +87,11 @@ const en = new Set(Object.keys(JSON.parse(read('src/i18n/ui.en.json'))));
 for (const k of fr) if (!en.has(k)) fail(`i18n: ${k} missing in English`);
 for (const k of en) if (!fr.includes(k)) fail(`i18n: ${k} missing in French`);
 
+// iOS before 18.4 has no Ogg Vorbis: every Buzz sound needs its AAC twin (scripts/make-aac.sh, M-01).
+const oggs = (dir: string): string[] =>
+  readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? oggs(join(dir, e.name)) : e.name.endsWith('.ogg') ? [join(dir, e.name)] : []));
+for (const ogg of oggs('public/assets/buzz')) if (!existsSync(join(root, `${ogg.slice(0, -4)}.aac`))) fail(`${ogg} has no .aac twin: run scripts/make-aac.sh`);
+
 // Public keys only: the client never holds a RevenueCat secret key.
 for (const f of ['.env', '.env.production', '.env.local']) {
   if (existsSync(join(root, f)) && /sk_[A-Za-z0-9]/.test(read(f))) fail(`${f} holds a RevenueCat secret key (sk_…): use the public SDK keys only`);

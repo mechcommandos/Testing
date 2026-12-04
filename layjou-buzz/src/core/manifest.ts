@@ -119,7 +119,13 @@ export class ManifestIndex {
    */
   playableAudio(id: string, canPlay: (mime: string) => boolean): ResolvedAsset {
     const m = /^(audio\.[a-z0-9-]+)\.(ogg|aac)$/.exec(id);
-    if (!m) return this.get(id);
+    if (!m) {
+      // Buzz packs list their sounds as .ogg only; an .aac twin sits next to each file
+      // (scripts/make-aac.sh, checked by release:check) for platforms without Ogg Vorbis (iOS < 18.4).
+      const asset = this.get(id);
+      if (asset.type === 'audio' && asset.url.endsWith('.ogg') && !canPlay('audio/ogg; codecs="vorbis"')) return { ...asset, url: `${asset.url.slice(0, -4)}.aac` };
+      return asset;
+    }
     const base = m[1];
     const order = canPlay('audio/ogg; codecs="vorbis"') ? ['ogg', 'aac'] : ['aac', 'ogg'];
     for (const ext of order) if (this.has(`${base}.${ext}`)) return this.get(`${base}.${ext}`);
