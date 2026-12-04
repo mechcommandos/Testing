@@ -113,4 +113,27 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Pas encore de réglage « réduire les animations » ni de volumes dans le jeu : le panneau de réglages de World n'est pas encore branché.
 - Les créatures sont immobiles (idle) : leurs déplacements viendront avec l'album à l'Étape 5.
 
-**Prochaines tâches (Étape 5)** : interactions, inventaire, fabrication, cuisine, collecte et album des espèces.
+## Étape 5 : interactions, sac, atelier, collecte, album (terminée, sauf la cuisine)
+
+**Fait**
+- Interaction de World (`pickTarget` : portée et orientation) sur toutes les cibles : coque (monter à bord), objets au sol (ramasser), créatures visibles (observer), console (carte), établi de la cabine (atelier). Invite « E · Ramasser · Rosée-lampe » au clavier, bouton Action en tactile.
+- Collecte (`items.ts`, `collection.ts`) : objets au sol liés aux props, sac de World (24 cases, piles de 30), réapparition après 6 h de jeu (D16), notification et son de l'objet.
+- Atelier : les 8 recettes Buzz sur l'établi `model.craft-table-rose`, avec la fabrication atomique de World.
+- Album des 40 espèces (`album.ts`, `albumUi.ts`) : un onglet par planète, silhouettes pour les espèces inconnues, période d'apparition.
+- Sauvegarde : sac, props ramassés, album (champs optionnels de la sauvegarde V1, D14).
+- Correction d'un bug hérité de World : Échap ne fermait plus un panneau quand le bouton cliqué devenait désactivé (`Modal`).
+
+**Testé**
+- typecheck, lint, **210/210** tests unitaires (+8 : objets au sol, recettes toutes faisables, fabrication, réapparition, noms FR/EN des 20 objets, album, sauvegarde), build, `npx cap sync`.
+- e2e « étape 5 » : ramasser la rosée, attendre sa réapparition, la reprendre, observer une créature, fabriquer un coussin, ouvrir l'album, recharger la page (le sac est conservé). Captures : `test-results/step5-*.png`.
+
+**Métriques**
+- Pastelia : draw calls inchangés (les props ramassés sont masqués, pas recréés).
+- Bundle de jeu : 468 ko (121 ko gzip).
+
+**Limites connues**
+- Cuisine : M-11, en attente de données ou d'une décision.
+- Pas de pêche ni de filet : la faune s'observe (D16).
+- Noms provisoires de 8 objets (M-12).
+
+**Prochaines tâches (Étape 6)** : aliens, dialogues FR/EN, amitié à 5 niveaux (D4), quêtes en 3 gestes, événements qui ouvrent les planètes.
