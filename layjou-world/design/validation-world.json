@@ -1,14 +1,14 @@
 {
-  "models": 356,
-  "triangles": 109906,
-  "packBytes": 12306764,
+  "models": 362,
+  "triangles": 148109,
+  "packBytes": 13400313,
   "zoneBytes": {
-    "beach": 4151563,
-    "forest": 3650495,
-    "mountain": 3644622,
-    "park": 3392417
+    "beach": 4310749,
+    "forest": 3942018,
+    "mountain": 3797271,
+    "park": 3544584
   },
-  "assets": 847,
+  "assets": 859,
   "errors": [],
   "results": [
     {
@@ -591,7 +591,7 @@
       "model": "chibi-base",
       "triangles": 3496,
       "budget": 6000,
-      "bytes": 47468,
+      "bytes": 52852,
       "materials": 1,
       "heightM": 1.725
     },
@@ -1429,11 +1429,11 @@
     },
     {
       "model": "melo",
-      "triangles": 3304,
+      "triangles": 5719,
       "budget": 6000,
-      "bytes": 45136,
+      "bytes": 173932,
       "materials": 1,
-      "heightM": 1.725
+      "heightM": 1.797
     },
     {
       "model": "melon",
@@ -1549,11 +1549,11 @@
     },
     {
       "model": "nuvin",
-      "triangles": 3296,
+      "triangles": 5719,
       "budget": 6000,
-      "bytes": 46408,
+      "bytes": 173948,
       "materials": 1,
-      "heightM": 1.81
+      "heightM": 1.797
     },
     {
       "model": "oat-cookie",
@@ -1573,11 +1573,11 @@
     },
     {
       "model": "orlune",
-      "triangles": 3016,
+      "triangles": 5719,
       "budget": 6000,
-      "bytes": 46604,
+      "bytes": 173948,
       "materials": 1,
-      "heightM": 1.725
+      "heightM": 1.797
     },
     {
       "model": "palm-pot-butter",
@@ -1829,11 +1829,11 @@
     },
     {
       "model": "pibou",
-      "triangles": 3492,
+      "triangles": 5719,
       "budget": 6000,
-      "bytes": 47308,
+      "bytes": 173936,
       "materials": 1,
-      "heightM": 1.725
+      "heightM": 1.797
     },
     {
       "model": "picnic-rug-butter",
@@ -2365,11 +2365,59 @@
     },
     {
       "model": "sivelle",
-      "triangles": 3120,
+      "triangles": 5719,
       "budget": 6000,
-      "bytes": 46128,
+      "bytes": 173956,
       "materials": 1,
-      "heightM": 1.725
+      "heightM": 1.797
+    },
+    {
+      "model": "skin-berry",
+      "triangles": 4244,
+      "budget": 6000,
+      "bytes": 55284,
+      "materials": 1,
+      "heightM": 1.681
+    },
+    {
+      "model": "skin-courier",
+      "triangles": 4448,
+      "budget": 6000,
+      "bytes": 59504,
+      "materials": 1,
+      "heightM": 1.734
+    },
+    {
+      "model": "skin-dj",
+      "triangles": 4700,
+      "budget": 6000,
+      "bytes": 60736,
+      "materials": 1,
+      "heightM": 1.741
+    },
+    {
+      "model": "skin-pixel",
+      "triangles": 4192,
+      "budget": 6000,
+      "bytes": 56292,
+      "materials": 1,
+      "heightM": 1.715
+    },
+    {
+      "model": "skin-royal",
+      "triangles": 3992,
+      "budget": 6000,
+      "bytes": 55816,
+      "materials": 1,
+      "heightM": 1.745
+    },
+    {
+      "model": "skin-snow",
+      "triangles": 4260,
+      "budget": 6000,
+      "bytes": 55432,
+      "materials": 1,
+      "heightM": 1.726
     },
     {
       "model": "slipper-1",

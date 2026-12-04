@@ -1,0 +1,91 @@
+[
+  {
+    "id": "skin-berry",
+    "category": "character",
+    "biome": "shared",
+    "kind": "skin",
+    "source": "imported",
+    "atlas": "beach",
+    "preload": false
+  },
+  {
+    "id": "skin-royal",
+    "category": "character",
+    "biome": "shared",
+    "kind": "skin",
+    "source": "imported",
+    "atlas": "beach",
+    "preload": false
+  },
+  {
+    "id": "skin-snow",
+    "category": "character",
+    "biome": "shared",
+    "kind": "skin",
+    "source": "imported",
+    "atlas": "beach",
+    "preload": false
+  },
+  {
+    "id": "skin-pixel",
+    "category": "character",
+    "biome": "shared",
+    "kind": "skin",
+    "source": "imported",
+    "atlas": "beach",
+    "preload": false
+  },
+  {
+    "id": "skin-dj",
+    "category": "character",
+    "biome": "shared",
+    "kind": "skin",
+    "source": "imported",
+    "atlas": "beach",
+    "preload": false
+  },
+  {
+    "id": "skin-courier",
+    "category": "character",
+    "biome": "shared",
+    "kind": "skin",
+    "source": "imported",
+    "atlas": "beach",
+    "preload": false
+  },
+  {
+    "id": "melo",
+    "category": "character",
+    "biome": "beach",
+    "kind": "prop",
+    "source": "imported"
+  },
+  {
+    "id": "nuvin",
+    "category": "character",
+    "biome": "mountain",
+    "kind": "npc",
+    "source": "imported"
+  },
+  {
+    "id": "orlune",
+    "category": "character",
+    "biome": "forest",
+    "kind": "npc",
+    "source": "imported"
+  },
+  {
+    "id": "pibou",
+    "category": "character",
+    "biome": "park",
+    "kind": "npc",
+    "source": "imported"
+  },
+  {
+    "id": "sivelle",
+    "category": "character",
+    "biome": "forest",
+    "kind": "npc",
+    "source": "imported"
+  }
+]

@@ -1,7 +1,7 @@
 import {zoneIndex} from './world-data.ts';
 import fs from 'node:fs';
 import path from 'node:path';
-import { entries, read, write } from './data.ts';
+import { entries, modelCatalog, read, write } from './data.ts';
 import { readGLB } from './glb.ts';
 
 const errors: string[]=[];
@@ -10,10 +10,14 @@ const manifest=read('public/assets/manifest.json');
 const assets=entries();
 const ids=new Set(assets.map(a=>a.id));
 check(ids.size===assets.length,'Duplicate asset IDs');
-check(JSON.stringify(assets)===JSON.stringify(manifest.assets),'Manifest differs from disk');
-check(JSON.stringify(manifest.zones)===JSON.stringify(zoneIndex(assets)),'Zone index differs from disk');
+// Compared by id: hand-added entries may sit at the end of the manifest, the order carries no meaning.
+const byId=(list)=>JSON.stringify([...list].sort((a,b)=>a.id.localeCompare(b.id)));
+check(byId(assets)===byId(manifest.assets),'Manifest differs from disk');
+const sortedZones=(z)=>JSON.stringify(Object.fromEntries(Object.entries(z).map(([k,v])=>[k,[...v].sort()])));
+check(sortedZones(manifest.zones)===sortedZones(zoneIndex(assets)),'Zone index differs from disk');
 const assetsById=new Map(assets.map(a=>[a.id,a]));
-const catalog=read('design/world-models.json');
+// Pipeline models (rebuilt by Blender) plus imported ones (the player outfits), kept by hand.
+const catalog=modelCatalog();
 const results=[];
 function transform(p: number[],n) {
   const [x,y,z,w]=n.rotation??[0,0,0,1];
@@ -27,9 +31,12 @@ for(const a of assets){
   const {doc:j,binary}=readGLB('public/assets/'+a.path);
   const name=a.id.slice(6);
   const entry=catalog.find(m=>m.id===name);
+  if(!entry){check(false,a.id+' has no catalog entry (design/world-models.json or design/imported-models.json)');continue;}
+  const imported=entry.source==='imported';
   check(a.bytes<=1_000_000,a.id+' > 1 MB');
-  check(j.materials?.length===1&&j.materials[0].name===a.biome+'-atlas',a.id+' shared material');
-  check(j.images?.length===1&&j.images[0].uri==='../textures/'+a.biome+'-atlas.png',a.id+' atlas URI');
+  const atlas=(entry?.atlas??a.biome)+'-atlas';
+  check(j.materials?.length===1&&j.materials[0].name===atlas,a.id+' shared material');
+  check(j.images?.length===1&&j.images[0].uri==='../textures/'+atlas+'.png',a.id+' atlas URI');
   check(j.bufferViews.every(v=>(v.byteOffset??0)+v.byteLength<=binary.length),a.id+' invalid buffer view');
   const roots=j.scenes[j.scene??0].nodes;
   check(roots.length===1&&j.nodes[roots[0]].name===name+'-root',a.id+' incorrect root');
@@ -44,7 +51,8 @@ for(const a of assets){
     check(!node.matrix,a.id+' unexpected node matrix');
     for(const prim of j.meshes?.[node.mesh]?.primitives??[]){
       check((prim.mode??4)===4&&prim.material===0,a.id+' primitive/material');
-      check(Boolean(prim.extensions?.KHR_draco_mesh_compression),a.id+' missing Draco');
+      // Imported models may ship uncompressed (their size is still capped above).
+      check(imported||Boolean(prim.extensions?.KHR_draco_mesh_compression),a.id+' missing Draco');
       triangles+=j.accessors[prim.indices].count/3;
       const pos=j.accessors[prim.attributes.POSITION];
       for(let bits=0;bits<8;bits++){
@@ -75,9 +83,10 @@ const mediaKeys=new Set('model icon sound atlas heightmap splat music step water
 function refs(value,source:string){
   if(!value||typeof value!=='object')return;
   for(const [k,v] of Object.entries(value)){
-    if(mediaKeys.has(k))check(typeof v==='string'&&assetsById.has(v),source+' unknown '+k+' '+v);
+    // Game data reuses some of these words for settings (key bindings, volumes, step sizes): only strings are references.
+    if(mediaKeys.has(k)&&typeof v==='string')check(assetsById.has(v),source+' unknown '+k+' '+v);
     if(typeof v==='string'&&/^(model|texture|ui|icon|audio)\./.test(v))check(ids.has(v),source+' missing '+v);
-    if(k in entities)check(entities[k].some(x=>x.id===v),source+' unknown '+k+' '+v);
+    if(k in entities&&typeof v==='string')check(entities[k].some(x=>x.id===v),source+' unknown '+k+' '+v);
     if(k==='favoriteGifts')check(Array.isArray(v)&&v.every(id=>entities.item.some(x=>x.id===id)),source+' unknown gift');
     refs(v,source);
   }
@@ -120,7 +129,8 @@ check(furniture.length===60&&furniture.every(f=>new Set(f.variants.map(v=>v.colo
 for(const [kind,count] of [['food',40],['clothes',30],['tool',9],['module',7],['ride',14]])check(catalog.filter(m=>m.kind===kind).length===count,'Inventory '+kind);
 check(catalog.filter(m=>m.category==='fauna').length===20&&entities.npc.length===5,'Fauna and NPC counts');
 const cabins=read('src/data/cabins.json');
-check(cabins.length===6,'Cabin blueprint count');
+// The six pipeline blueprints; the game may add its own (layjou-home, 0.9.4).
+for(const id of ['tea-nook','garden-room','cloud-lodge','dock-house','longhouse','fair-hall'])check(cabins.some(c=>c.id===id),'Missing cabin blueprint '+id);
 for(const cabin of cabins){
   check(cabin.gridMeters===2&&cabin.widthMeters%2===0&&cabin.depthMeters%2===0,cabin.id+' grid');
   for(const piece of cabin.parts){

@@ -1,4 +1,5 @@
 
+import fs from 'node:fs';
 import {read,write} from './data.ts';
 
 export const zones=['beach','forest','mountain','park'];
@@ -61,10 +62,13 @@ export function worldData(){
 }
 export function zoneIndex(assets){
   const valid=new Map(assets.map(a=>[a.id,a]));
+  // Imported models with "preload": false (the player outfits) load on demand, not with a zone.
+  const importedPath='design/imported-models.json';
+  const onDemand=new Set<string>(fs.existsSync(importedPath)?read(importedPath).filter(m=>m.preload===false).map(m=>m.id):[]);
   return Object.fromEntries(zones.map(zone=>{
     const ids=new Set<string>();
     const add=id=>{if(ids.has(id)||!valid.has(id))return;ids.add(id);for(const d of valid.get(id).dependencies)add(d);};
-    for(const a of assets)if(a.biome===zone||a.biome==='shared')add(a.id);
+    for(const a of assets)if((a.biome===zone||a.biome==='shared')&&!onDemand.has(a.id.slice(a.id.indexOf('.')+1)))add(a.id);
     function walk(v){if(typeof v==='string')add(v);else if(v&&typeof v==='object')Object.values(v).forEach(walk);}
     walk(read('src/data/zones/'+zone+'.json'));
     return [zone,[...ids].sort()];

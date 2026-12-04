@@ -26,8 +26,20 @@ export function generateData() {
   data('zones/beach',{id:'beach',atlas:'texture.beach-atlas',heightmap:'texture.beach-height',splat:'texture.beach-splat',splatChannels:['shore','sand','grass','stone'],music:'audio.tide-melody.ogg',step:'audio.sand-step.ogg',water:'audio.splash.ogg',props:catalog.filter(n=>n.id!=='melo').map((n,i)=>({...media(n.id,n.id==='shell-cabin'?'door':'collect'),position:positions[i]})),npcs:[{npc:'melo',position:[2,0,-4],...media('melo','melo-blip')}],pointsOfInterest:[{id:'workshop',position:[4,0,-6],...media('shell-cabin','door')}],triggers:[{event:'meet-melo',position:[2,0,-4],radius:2}]});
   worldData();
 }
+/**
+ * Model catalog: what Blender exports (design/world-models.json, rewritten by each build) plus the
+ * models made outside the pipeline (design/imported-models.json, kept by hand: the player outfits
+ * and the robot residents). An imported entry replaces the pipeline entry with the same id.
+ * `atlas` names the texture a model uses when it differs from its biome (outfits are loaded in every
+ * zone, biome "shared", but painted on the beach atlas).
+ */
+export function modelCatalog() {
+  const imported = fs.existsSync('design/imported-models.json') ? read('design/imported-models.json') : [];
+  const ids = new Set(imported.map(m => m.id));
+  return [...read('design/world-models.json').filter(m => !ids.has(m.id)), ...imported];
+}
 export function entries() {
-  const catalog = read('design/world-models.json');
+  const catalog = modelCatalog();
   const music=read('src/data/music.json');
   const residents=read('design/characters.json');
   const result = [];
@@ -41,7 +53,7 @@ export function entries() {
       if(kind==='model'||kind==='icon')biome=model?.biome??'shared';
       if(kind==='texture')biome=zones.find(z=>stem.startsWith(z+'-'))??'shared';
       if(kind==='audio')biome=music.find(m=>m.id===stem)?.biome??residents.find(n=>stem===n.id+'-blip')?.biome??({waves:'beach',wind:'mountain',birds:'forest',crickets:'park'}[stem]??'shared');
-      result.push({id:kind+'.'+(kind==='audio'?file:stem),path:p,type:kind,bytes:fs.statSync('public/assets/'+p).size,sha256:hash('public/assets/'+p),biome,triangleBudget:kind==='model'?({prop:800,character:6000,fauna:800,building:2000}[category]):0,dependencies:kind==='model'?['texture.'+biome+'-atlas']:[]});
+      result.push({id:kind+'.'+(kind==='audio'?file:stem),path:p,type:kind,bytes:fs.statSync('public/assets/'+p).size,sha256:hash('public/assets/'+p),biome,triangleBudget:kind==='model'?({prop:800,character:6000,fauna:800,building:2000}[category]):0,dependencies:kind==='model'?['texture.'+(model?.atlas??biome)+'-atlas']:[]});
     }
   }
   return result;
