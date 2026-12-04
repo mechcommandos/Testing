@@ -197,4 +197,30 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 **Limite** : Playora et Nébuleuse restent doux et laiteux, car leurs splats ont de grandes zones mélangées. Les couleurs sont réglables dans `buzz-engine.json` sans toucher au code.
 
-**Prochaines tâches (Étape 8)** : Playora et le cadre des mini-jeux.
+
+## Étape 8 : Playora et cadre des mini-jeux (terminée)
+
+**Fait**
+- Parc de Playora (`park.ts`) : les 6 attractions de l'énigme d'inauguration, aux positions de `rides.json`, dormantes puis réparées. Montrer un jeton-ticket répare une attraction, sans le dépenser (D20). Quand les six sont réparées, le parc rouvre (toast et fanfare). Les attractions sont des obstacles pour le joueur.
+- Cadre des mini-jeux (`minigames/logic.ts`, `view.ts`, `panel.ts`) : logique pure et déterministe (pas de temps fixe, hasard à graine), dessin sur canvas 2D aux couleurs de Playora (formes simples, M-07), panneau commun (règle, 3 niveaux illustrés, partie, étoiles, rejouer).
+- Les 5 mini-jeux de la bible, chacun avec ses 3 niveaux : Pluie d'étoiles (glisser), Cosmo-karts (glisser, avance automatique), Bulles en bouquet (toucher l'anneau), Le pas des étoiles (toucher au rythme), Broder le ciel (glisser ou deux touchers).
+- Aucun échec : une erreur fait répéter le motif et coûte au plus une étoile (de 1 à 3). Le premier tableau terminé donne le souvenir annoncé au départ. On rejoue sans limite. Pas de hasard payant (le schéma refuse `paidRandomness: true`).
+- Les souvenirs gagnés s'ajoutent à la garde-robe (accessoires « Corps »), avec l'icône de leur attraction.
+- Les montagnes russes offrent un tour panoramique de 9 s au-dessus du parc. Il est désactivé en mouvement réduit (toast seulement).
+- Sauvegarde : attractions réparées, meilleur score et nombre de parties par jeu, souvenirs.
+- Correction : une tenue sauvegardée avec un vêtement débloqué (casque, souvenir) était retirée au chargement.
+
+**Testé**
+- typecheck, lint, **242/242** tests unitaires (+13 : les 5 jeux à chaque niveau, erreurs qui coûtent une étoile, porte ratée qui revient, silences du rythme, constellation au glisser et en deux touchers, parc, souvenirs, textes et sons), build, `npx cap sync`.
+- e2e « étape 8 » : Playora, refus sans ticket, réparation, une vraie partie de Pluie d'étoiles à la souris (3 étoiles), souvenir dans la garde-robe, six attractions, tour panoramique, rechargement. **9/9** e2e. Captures : `test-results/step8-*.png`.
+
+**Métriques**
+- Playora avec les 6 attractions : 31 draw calls, 12 000 triangles, logique 0,38 ms par image. Mini-jeux : canvas 2D de 640 × 480, sans texture.
+- Bundle : 573 ko (153 ko gzip), soit +22 ko.
+
+**Limites connues**
+- Graphismes des mini-jeux : formes simples (M-07).
+- Le jeton ne se ramasse qu'à un seul endroit de Playora (`prop_space_playora_star_1`).
+- L'inauguration ne déclenche pas l'événement de la graine de Playora : `events.json` le lie aux quêtes de Pomplin et Cléodie, et la graine se plante dans la serre (D17).
+
+**Prochaines tâches (Étape 9)** : planètes restantes et énigmes.

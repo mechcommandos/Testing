@@ -106,3 +106,12 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Réglages Buzz : netteté 7 (World : 2,6) pour des plaques franches, macro 0,1 vers des teintes claires (beurre et écume), pentes à la couleur « roche » de la planète, pas de bande de rivage.
 - La splat est décodée en JS (fast-png), comme dans World : sous WebKit, le décodage du navigateur prémultiplierait l'alpha, qui sert de 4ᵉ poids.
 - Aquarion garde son sol « gelée ».
+
+## D20. Playora : tickets, mini-jeux et souvenirs
+- Ticket : `item_playora_token` ne se ramasse que sur un prop, toutes les 6 h. Le dépenser pour chacune des 6 attractions demanderait environ 36 h de jeu, trop long pour un enfant de 4 ans. Options : (A) le consommer, ou (B) le montrer comme un ticket, sans le dépenser. **Choix : B.** Le son de la pipeline s'appelle d'ailleurs `audio_playora_ticket`.
+- Les attractions sont celles de l'énigme d'inauguration (`zone.puzzle` > `items`), pas une liste écrite dans le code.
+- Mini-jeux : logique pure séparée du dessin, pour des tests sans rendu. Dessin en canvas 2D plutôt qu'en scène 3D : moins cher, lisible en tactile, et les assets dédiés manquent (M-07).
+- Règles pour les enfants : pas d'échec ni de minuteur. Les étoiles valent 3 sans erreur, 2 avec une ou deux erreurs, 1 sinon. Le souvenir arrive à la première partie terminée, quel que soit le niveau, comme le dit la bible (« le premier tableau terminé donne le souvenir »).
+- Souvenirs : ce sont des accessoires de garde-robe (socket `body`), verrouillés jusqu'à leur gain. Ils sont gagnés en jouant et ne sont jamais vendus : la boutique de l'Étape 10 ne les reprendra pas.
+- Montagnes russes : la bible prévoit une « promenade panoramique ». C'est un tour de caméra de 9 s, désactivé en mouvement réduit.
+- L'événement `event_playora_seed` reste lié aux quêtes de Pomplin et Cléodie, puis à la plantation (D17). Le `result` de l'énigme d'inauguration n'est pas utilisé pour ne pas compter cet événement deux fois.
