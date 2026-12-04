@@ -1,0 +1,26 @@
+[
+  {
+    "id": "score_nebuleuse_night",
+    "sound": "audio_nebuleuse_night",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_nebuleuse_ambience",
+    "sound": "audio_nebuleuse_ambience",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_nebuleuse_day",
+    "sound": "audio_nebuleuse_day",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  }
+]

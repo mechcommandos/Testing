@@ -1,0 +1,96 @@
+[
+  {
+    "id": "cabin_space_cloud",
+    "gridMeters": 2,
+    "widthMeters": 4,
+    "depthMeters": 4,
+    "dormant": "ship_dormant",
+    "restored": "ship_restored",
+    "parts": [
+      {
+        "model": "ship_interior",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.kitchen-island-mint",
+        "position": [
+          -1.25,
+          0.16,
+          1.15
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.craft-table-rose",
+        "position": [
+          1.25,
+          0.16,
+          1.15
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.herb-pot-mint",
+        "position": [
+          1.45,
+          0.16,
+          -1
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "model.daybed-butter",
+        "position": [
+          -1.2,
+          0.16,
+          -0.8
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "model": "ship_console",
+        "position": [
+          0,
+          0.16,
+          1.55
+        ],
+        "yaw": 0,
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  }
+]

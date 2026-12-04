@@ -1,0 +1,11 @@
+[
+  {
+    "id": "event_playora_seed",
+    "quests": [
+      "quest_pomplin",
+      "quest_cleodie"
+    ],
+    "item": "item_playora_seed",
+    "action": "plant"
+  }
+]

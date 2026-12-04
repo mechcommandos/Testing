@@ -1,0 +1,15 @@
+[
+  {
+    "id": "quest_rivelo",
+    "giver": "npc_rivelo",
+    "item": "item_ferraille_washer",
+    "quantity": 1,
+    "steps": [
+      "sort_wheels",
+      "assemble_hub",
+      "water_flowers"
+    ],
+    "reward": "item_ferraille_seed",
+    "puzzle": "puzzle_ferraille_engrenages"
+  }
+]

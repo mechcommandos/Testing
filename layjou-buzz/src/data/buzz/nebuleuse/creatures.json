@@ -1,0 +1,62 @@
+[
+  {
+    "id": "species_voilou",
+    "name": "Voilou",
+    "kind": "fauna",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_nebuleuse",
+    "model": "creature_voilou",
+    "icon": "icon_nebuleuse_creature_voilou"
+  },
+  {
+    "id": "species_brumaille",
+    "name": "Brumaille",
+    "kind": "fauna",
+    "time": "afternoon",
+    "rarity": "uncommon",
+    "planet": "planet_nebuleuse",
+    "model": "creature_brumaille",
+    "icon": "icon_nebuleuse_creature_brumaille"
+  },
+  {
+    "id": "species_ourlevent",
+    "name": "Ourlevent",
+    "kind": "fauna",
+    "time": "evening",
+    "rarity": "rare",
+    "planet": "planet_nebuleuse",
+    "model": "creature_ourlevent",
+    "icon": "icon_nebuleuse_creature_ourlevent"
+  },
+  {
+    "id": "species_soieplane",
+    "name": "Soieplane",
+    "kind": "insect",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_nebuleuse",
+    "model": "creature_soieplane",
+    "icon": "icon_nebuleuse_creature_soieplane"
+  },
+  {
+    "id": "species_poisson_pli",
+    "name": "Poisson-pli",
+    "kind": "fish",
+    "time": "afternoon",
+    "rarity": "uncommon",
+    "planet": "planet_nebuleuse",
+    "model": "creature_poisson_pli",
+    "icon": "icon_nebuleuse_creature_poisson_pli"
+  },
+  {
+    "id": "species_nuagelle",
+    "name": "Nuagelle",
+    "kind": "insect",
+    "time": "night",
+    "rarity": "rare",
+    "planet": "planet_nebuleuse",
+    "model": "creature_nuagelle",
+    "icon": "icon_nebuleuse_creature_nuagelle"
+  }
+]

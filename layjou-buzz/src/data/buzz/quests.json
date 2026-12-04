@@ -1,0 +1,32 @@
+[
+  {
+    "id": "quest_space_bulbine",
+    "giver": "npc_bulbine",
+    "item": "item_space_dew",
+    "quantity": 1,
+    "reward": "item_space_seed",
+    "steps": [
+      "find_cup",
+      "align_channels",
+      "water_cap"
+    ],
+    "model": "prop_space_lamella",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_dew"
+  },
+  {
+    "id": "quest_space_tournelle",
+    "giver": "npc_tournelle",
+    "item": "item_space_cushion",
+    "quantity": 1,
+    "reward": "wear_space_helmet",
+    "steps": [
+      "sew_seat",
+      "attach_seat",
+      "start_wheel"
+    ],
+    "model": "ride_wheel_restored",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_ignition"
+  }
+]

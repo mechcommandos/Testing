@@ -1,0 +1,759 @@
+{
+  "id": "zone_pastelia",
+  "planet": "planet_pastelia",
+  "terrain": "terrain_pastelia",
+  "atlas": "texture_space_pastelia_atlas",
+  "heightmap": "texture_space_pastelia_height",
+  "splat": "texture_space_pastelia_splat",
+  "splatChannels": [
+    "meadow",
+    "chalk",
+    "moss",
+    "rock"
+  ],
+  "sky": "texture_space_pastelia_sky",
+  "particle": "texture_space_dew_glow",
+  "music": "audio_space_prairie",
+  "props": [
+    {
+      "model": "prop_space_crater",
+      "position": [
+        -8.75,
+        0.457,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_terrace",
+      "position": [
+        -6.25,
+        0.685,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_spring",
+      "position": [
+        -3.75,
+        0.749,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_ridge",
+      "position": [
+        -1.25,
+        0.533,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_dewpool",
+      "position": [
+        1.25,
+        0.297,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_hill",
+      "position": [
+        3.75,
+        0.311,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_basin",
+      "position": [
+        6.25,
+        0.494,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_stepping",
+      "position": [
+        8.75,
+        0.554,
+        -7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_nest",
+      "position": [
+        -8.75,
+        0.608,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_islet",
+      "position": [
+        -6.25,
+        0.668,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_pebble",
+      "position": [
+        -3.75,
+        0.513,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_stack",
+      "position": [
+        -1.25,
+        0.382,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_arch",
+      "position": [
+        1.25,
+        0.498,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_shelf",
+      "position": [
+        3.75,
+        0.724,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_split",
+      "position": [
+        6.25,
+        0.754,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_moonstone",
+      "position": [
+        8.75,
+        0.552,
+        -5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_cairn",
+      "position": [
+        -8.75,
+        0.395,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_boulder",
+      "position": [
+        -6.25,
+        0.177,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_vein",
+      "position": [
+        -3.75,
+        0.059,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_ripple",
+      "position": [
+        -1.25,
+        0.25,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_prism",
+      "position": [
+        1.25,
+        0.573,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_fan",
+      "position": [
+        3.75,
+        0.682,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_spire",
+      "position": [
+        6.25,
+        0.522,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_twin",
+      "position": [
+        8.75,
+        0.364,
+        -2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_crown",
+      "position": [
+        -8.75,
+        0.267,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_wand",
+      "position": [
+        -6.25,
+        0.062,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_bud",
+      "position": [
+        -3.75,
+        0.205,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_cluster",
+      "position": [
+        -1.25,
+        0.528,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_lamella",
+      "position": [
+        1.25,
+        0.689,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_bell",
+      "position": [
+        3.75,
+        0.62,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_clover",
+      "position": [
+        6.25,
+        0.56,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_frond",
+      "position": [
+        8.75,
+        0.642,
+        0
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_spore",
+      "position": [
+        -8.75,
+        0.257,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_fanleaf",
+      "position": [
+        -6.25,
+        0.32,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_lantern",
+      "position": [
+        -3.75,
+        0.545,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_rosette",
+      "position": [
+        -1.25,
+        0.633,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_cap",
+      "position": [
+        1.25,
+        0.56,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_reed",
+      "position": [
+        3.75,
+        0.567,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_fern",
+      "position": [
+        6.25,
+        0.749,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_sprout",
+      "position": [
+        8.75,
+        0.872,
+        2.6
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_bloom",
+      "position": [
+        -8.75,
+        0.306,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_bouquet",
+      "position": [
+        -6.25,
+        0.482,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_gate",
+      "position": [
+        -3.75,
+        0.47,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_column",
+      "position": [
+        -1.25,
+        0.296,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_cistern",
+      "position": [
+        1.25,
+        0.247,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_marker",
+      "position": [
+        3.75,
+        0.431,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_channel",
+      "position": [
+        6.25,
+        0.603,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_stair",
+      "position": [
+        8.75,
+        0.518,
+        5.2
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_bench",
+      "position": [
+        -8.75,
+        0.691,
+        7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "model": "prop_space_dial",
+      "position": [
+        -6.25,
+        0.688,
+        7.800000000000001
+      ],
+      "yaw": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "visitors": [
+    "npc_bulbine",
+    "npc_tournelle"
+  ],
+  "ship": "cabin_space_cloud",
+  "preview": "ride_preview_playora",
+  "skyEffect": "planet_sky",
+  "materialOverrides": [
+    {
+      "model": "prop_space_lamella",
+      "effect": "spore"
+    },
+    {
+      "model": "prop_space_lantern",
+      "effect": "spore"
+    }
+  ],
+  "landing": [
+    0,
+    0.45,
+    0
+  ],
+  "characters": [
+    {
+      "speaker": "npc_bulbine",
+      "position": [
+        -2,
+        0.35,
+        1.8
+      ]
+    },
+    {
+      "speaker": "npc_tournelle",
+      "position": [
+        2,
+        0.5,
+        -2
+      ]
+    }
+  ]
+}

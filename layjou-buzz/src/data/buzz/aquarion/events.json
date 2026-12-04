@@ -1,0 +1,10 @@
+[
+  {
+    "id": "event_aquarion_seed",
+    "quests": [
+      "quest_ondelie"
+    ],
+    "item": "item_aquarion_seed",
+    "action": "plant"
+  }
+]

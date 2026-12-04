@@ -1,0 +1,14 @@
+[
+  {
+    "id": "event_space_first_seed",
+    "quest": "quest_space_bulbine",
+    "action": "repair",
+    "target": "cabin_space_cloud"
+  },
+  {
+    "id": "event_space_first_ride",
+    "quest": "quest_space_tournelle",
+    "action": "restore",
+    "target": "ride_preview_playora"
+  }
+]

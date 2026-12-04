@@ -1,0 +1,20 @@
+[
+  {
+    "id": "npc_rivelo",
+    "name": "Rivelo",
+    "species": "bobinelle",
+    "personality": "Inventif",
+    "likes": [
+      "Réparer à deux"
+    ],
+    "favoriteGifts": [
+      "item_ferraille_washer"
+    ],
+    "planet": "planet_ferraille",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice",
+    "dialogue": "line_rivelo_0",
+    "quest": "quest_rivelo"
+  }
+]

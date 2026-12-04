@@ -1,0 +1,16 @@
+[
+  {
+    "id": "planet_cristallis",
+    "name": "Cristallis",
+    "palette": [
+      "lavender",
+      "plum",
+      "foam",
+      "aqua",
+      "sky",
+      "ink"
+    ],
+    "zone": "zone_cristallis",
+    "requiresEvent": "event_space_first_seed"
+  }
+]

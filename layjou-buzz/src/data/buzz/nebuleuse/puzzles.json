@@ -1,0 +1,15 @@
+[
+  {
+    "id": "puzzle_nebuleuse_courants",
+    "control": "hold_to_glide",
+    "goal": "deliver_pompom",
+    "items": [
+      "prop_space_nebuleuse_vane_1",
+      "prop_space_nebuleuse_vane_3",
+      "prop_space_nebuleuse_vane_5"
+    ],
+    "target": "prop_space_nebuleuse_perch_1",
+    "result": "prop_space_nebuleuse_sail_1",
+    "fallRecovery": "updraft"
+  }
+]

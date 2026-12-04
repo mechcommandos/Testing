@@ -1,0 +1,15 @@
+[
+  {
+    "id": "planet_pastelia",
+    "name": "Pastelia",
+    "palette": [
+      "mint",
+      "sage",
+      "lavender",
+      "cream",
+      "butter",
+      "rose"
+    ],
+    "zone": "zone_pastelia"
+  }
+]

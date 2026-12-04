@@ -14,7 +14,7 @@ import { z } from 'zod';
  *   - ids are matched by prefix, never invented; cross-file references are checked separately
  *     (see references() at the bottom), against the union of manifest asset ids and catalog ids.
  *
- * Step 1 moves this file into the shared data package chosen in docs/DECISIONS.md (D1).
+ * Fork (D1 = B): lives with the game data; validated in tests/unit/buzzData.test.ts.
  */
 
 // ---------- ids ----------
@@ -295,3 +295,134 @@ export function references(r: ReferenceInput): string[] {
   for (const c of r.cosmetics) need(r.assetIds.has(c.model), `${c.id}.model ${c.model}`);
   return errors;
 }
+
+// ---------- items, recipes, quests, events, puzzles (steps 5-9) ----------
+const Presentation = { model: ModelRef, icon: IconRef, sound: AudioRef };
+
+export const BuzzItem = z.strictObject({ id: ItemId, name: z.string().optional(), ...Presentation });
+export const BuzzItems = z.array(BuzzItem);
+export type BuzzItem = z.infer<typeof BuzzItem>;
+
+export const BuzzRecipe = z.strictObject({
+  id: z.string().regex(/^recipe_[a-z0-9_]+$/),
+  inputs: z.array(z.strictObject({ item: ItemId, count: z.number().int().positive() })).min(1),
+  result: ItemId,
+  model: ModelRef.optional(),
+  icon: IconRef.optional(),
+  sound: AudioRef.optional(),
+});
+export const BuzzRecipes = z.array(BuzzRecipe);
+export type BuzzRecipe = z.infer<typeof BuzzRecipe>;
+
+/** Steps are plain action keys, or `{action, model|puzzle}` objects (Cristallis): see ASSETS_AUDIT A-07. */
+export const QuestStep = z.union([
+  z.string().regex(/^[a-z_]+$/),
+  z.strictObject({ action: z.string().regex(/^[a-z_]+$/), model: ModelRef.optional(), puzzle: PuzzleId.optional() }),
+]);
+export const BuzzQuest = z.strictObject({
+  id: QuestId,
+  giver: NpcId,
+  item: ItemId,
+  quantity: z.number().int().positive(),
+  /** An item, or a wearable model (Tournelle rewards `wear_space_helmet`). */
+  reward: z.union([ItemId, ModelRef]),
+  steps: z.array(QuestStep).length(3),
+  puzzle: PuzzleId.optional(),
+  model: ModelRef.optional(),
+  icon: IconRef.optional(),
+  sound: AudioRef.optional(),
+});
+export const BuzzQuests = z.array(BuzzQuest);
+export type BuzzQuest = z.infer<typeof BuzzQuest>;
+export type QuestStep = z.infer<typeof QuestStep>;
+
+export const BuzzEvent = z.strictObject({
+  id: EventId,
+  action: z.enum(['repair', 'restore', 'plant']),
+  quest: QuestId.optional(),
+  quests: z.array(QuestId).optional(),
+  item: ItemId.optional(),
+  target: z.string().optional(),
+});
+export const BuzzEvents = z.array(BuzzEvent);
+export type BuzzEvent = z.infer<typeof BuzzEvent>;
+
+export const Mirror = z.strictObject({
+  model: ModelRef,
+  position: Vec3,
+  yaw: z.number(),
+  shape: z.string(),
+  initial: z.number().int().min(0).max(3),
+  target: z.number().int().min(0).max(3),
+  receiver: ModelRef,
+});
+export const Puzzle = z.union([
+  z.strictObject({
+    id: PuzzleId,
+    input: z.literal('tap_to_rotate'),
+    turnDegrees: z.number(),
+    repeatable: z.boolean(),
+    mirrors: z.array(Mirror).min(1),
+    onTurn: AudioRef,
+    onMatch: AudioRef,
+    reward: ItemId,
+  }),
+  z.strictObject({
+    id: PuzzleId,
+    control: z.string(),
+    goal: z.string(),
+    items: z.array(z.string()).min(1),
+    target: z.string(),
+    result: z.string(),
+    breath: z.literal('unlimited').optional(),
+    slots: z.array(z.string()).optional(),
+    fallRecovery: z.string().optional(),
+  }),
+]);
+export const Puzzles = z.array(Puzzle);
+export type Puzzle = z.infer<typeof Puzzle>;
+
+export const MusicTrack = z.strictObject({
+  id: MusicId,
+  sound: AudioRef,
+  loopSamples: z.tuple([z.number().int().nonnegative(), z.number().int().positive()]),
+  meter: z.string().optional(),
+});
+export const MusicTracks = z.array(MusicTrack);
+
+export const SpaceClothes = z.array(z.strictObject({
+  id: z.string().regex(/^outfit_space_[a-z0-9_]+$/),
+  model: ModelRef,
+  socket: z.enum(['head', 'body', 'feet']),
+  offset: Vec3,
+  dyeAttribute: z.string(),
+  skins: z.array(z.string()).optional(),
+}));
+export const Wardrobe = z.array(z.strictObject({ id: z.string().regex(/^skin-[a-z]+$/), name: z.string(), model: ModelRef, icon: IconRef }));
+export const Pilot = z.strictObject({ id: z.string(), defaultSkin: z.string() });
+export const ShipCabin = z.strictObject({
+  id: z.string().regex(/^cabin_[a-z0-9_]+$/),
+  gridMeters: z.number().positive(),
+  widthMeters: z.number().positive(),
+  depthMeters: z.number().positive(),
+  dormant: ModelRef,
+  restored: ModelRef,
+  parts: z.array(z.strictObject({ model: ModelRef, position: Vec3, yaw: z.number(), scale: Vec3 })),
+});
+export const ShipCabins = z.array(ShipCabin);
+export const SpaceInterface = z.strictObject({
+  id: z.string(),
+  logo: z.string(),
+  title: z.string(),
+  frames: z.record(z.string(), z.union([z.string(), z.strictObject({ texture: z.string(), slices: z.tuple([z.number(), z.number(), z.number(), z.number()]) })])),
+  menuMusic: AudioRef,
+  shipMusic: AudioRef,
+});
+export const Extensions = z.array(z.strictObject({
+  id: z.string(),
+  zone: ZoneId,
+  map: TextureRef,
+  nightMusic: AudioRef,
+  ambience: AudioRef,
+  wildlife: z.array(SpeciesId),
+}));

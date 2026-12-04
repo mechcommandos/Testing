@@ -1,0 +1,218 @@
+[
+  {
+    "id": "line_pomplin_0",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "On déroule la piste ?",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_1",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "Mon fanion est tout plié.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_2",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "Le kart attend là.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_3",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "Regarde ce grand virage.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_4",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "Pose un fanion au bord.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_5",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "Voici la ligne de départ.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_6",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "On avance à ton rythme.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_7",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "La parade peut passer.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_8",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "Choisis ta place avec moi.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_9",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "La piste dessine un sourire.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_10",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "Ce fanion porte ta couleur.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_11",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "Demain on refait un tour.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_cleodie_0",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "Tu entends ma clochette ?",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_1",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "Une note manque au kiosque.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_2",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "Regarde la touche qui brille.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_3",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "Le silence fait partie du jeu.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_4",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "Touche après mon signe.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_5",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "Ta note rejoint la mienne.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_6",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "La petite lame chante.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_7",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "Refais le motif avec moi.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_8",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "Tu peux diriger le concert.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_9",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "Notre refrain fait tourner les étoiles.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_10",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "Une dernière note douce.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_11",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "Cette clochette se souvient de toi.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  }
+]

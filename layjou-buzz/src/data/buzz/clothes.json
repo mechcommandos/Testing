@@ -1,0 +1,21 @@
+[
+  {
+    "id": "outfit_space_pilot",
+    "model": "wear_space_helmet",
+    "socket": "head",
+    "offset": [
+      0,
+      -0.04,
+      0
+    ],
+    "dyeAttribute": "COLOR_0",
+    "skins": [
+      "skin-berry",
+      "skin-royal",
+      "skin-snow",
+      "skin-pixel",
+      "skin-dj",
+      "skin-courier"
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "puzzle_ferraille_engrenages",
+    "control": "tap_matching_outline",
+    "goal": "assemble_sprinkler",
+    "items": [
+      "prop_space_ferraille_washer_1",
+      "prop_space_ferraille_washer_3",
+      "prop_space_ferraille_washer_5"
+    ],
+    "target": "prop_space_ferraille_crank_1",
+    "result": "prop_space_ferraille_trough_1",
+    "slots": [
+      "round",
+      "oval",
+      "hexagonal"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "item_nebuleuse_ribbon",
+    "model": "prop_space_nebuleuse_sugar_1",
+    "icon": "icon_nebuleuse_prop_space_nebuleuse_sugar_1",
+    "sound": "audio_nebuleuse_glide"
+  },
+  {
+    "id": "item_nebuleuse_piece",
+    "model": "prop_space_nebuleuse_cloud_1",
+    "icon": "icon_nebuleuse_prop_space_nebuleuse_cloud_1",
+    "sound": "audio_nebuleuse_land"
+  },
+  {
+    "id": "item_nebuleuse_seed",
+    "model": "prop_space_bud",
+    "icon": "icon.palm",
+    "sound": "audio_nebuleuse_chime"
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "score_playora_night",
+    "sound": "audio_playora_night",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_playora_ambience",
+    "sound": "audio_playora_ambience",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_playora_day",
+    "sound": "audio_playora_day",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_playora_festival",
+    "sound": "audio_playora_festival",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  }
+]

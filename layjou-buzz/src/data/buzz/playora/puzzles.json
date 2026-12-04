@@ -1,0 +1,17 @@
+[
+  {
+    "id": "puzzle_playora_inauguration",
+    "control": "tap_to_restore",
+    "goal": "restore_six_rides",
+    "items": [
+      "attraction_wheel",
+      "attraction_coaster",
+      "attraction_carousel",
+      "attraction_arcade",
+      "attraction_karts",
+      "attraction_bubbles"
+    ],
+    "target": "npc_tournelle",
+    "result": "event_playora_seed"
+  }
+]

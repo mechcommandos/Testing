@@ -1,0 +1,12 @@
+[
+  {
+    "id": "recipe_nebuleuse_ribbon",
+    "inputs": [
+      {
+        "item": "item_nebuleuse_piece",
+        "count": 3
+      }
+    ],
+    "result": "item_nebuleuse_ribbon"
+  }
+]

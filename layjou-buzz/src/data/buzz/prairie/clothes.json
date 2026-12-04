@@ -1,0 +1,35 @@
+[
+  {
+    "id": "outfit_space_suit",
+    "model": "wear_space_suit",
+    "socket": "body",
+    "offset": [
+      0,
+      -0.02,
+      0
+    ],
+    "dyeAttribute": "COLOR_0"
+  },
+  {
+    "id": "outfit_space_pack",
+    "model": "wear_space_pack",
+    "socket": "body",
+    "offset": [
+      0,
+      0.04,
+      -0.2
+    ],
+    "dyeAttribute": "COLOR_0"
+  },
+  {
+    "id": "outfit_space_wings",
+    "model": "wear_space_wings",
+    "socket": "body",
+    "offset": [
+      0,
+      0.17,
+      -0.2
+    ],
+    "dyeAttribute": "COLOR_0"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "attraction_wheel",
+    "dormant": "ride_playora_wheel_dormant",
+    "restored": "ride_playora_wheel_restored",
+    "manager": "npc_tournelle",
+    "position": [
+      6,
+      0,
+      0
+    ],
+    "repairItem": "item_playora_token"
+  },
+  {
+    "id": "attraction_coaster",
+    "dormant": "ride_playora_coaster_dormant",
+    "restored": "ride_playora_coaster_restored",
+    "manager": "npc_tournelle",
+    "position": [
+      3.000000000000001,
+      0,
+      5.196152422706632
+    ],
+    "repairItem": "item_playora_token"
+  },
+  {
+    "id": "attraction_carousel",
+    "dormant": "ride_playora_carousel_dormant",
+    "restored": "ride_playora_carousel_restored",
+    "manager": "npc_cleodie",
+    "position": [
+      -2.9999999999999987,
+      0,
+      5.196152422706632
+    ],
+    "repairItem": "item_playora_token"
+  },
+  {
+    "id": "attraction_arcade",
+    "dormant": "ride_playora_arcade_dormant",
+    "restored": "ride_playora_arcade_restored",
+    "manager": "npc_cleodie",
+    "position": [
+      -6,
+      0,
+      7.347880794884119e-16
+    ],
+    "repairItem": "item_playora_token"
+  },
+  {
+    "id": "attraction_karts",
+    "dormant": "ride_playora_karts_dormant",
+    "restored": "ride_playora_karts_restored",
+    "manager": "npc_pomplin",
+    "position": [
+      -3.0000000000000027,
+      0,
+      -5.196152422706631
+    ],
+    "repairItem": "item_playora_token"
+  },
+  {
+    "id": "attraction_bubbles",
+    "dormant": "ride_playora_bubbles_dormant",
+    "restored": "ride_playora_bubbles_restored",
+    "manager": "npc_pomplin",
+    "position": [
+      3.000000000000001,
+      0,
+      -5.196152422706632
+    ],
+    "repairItem": "item_playora_token"
+  }
+]

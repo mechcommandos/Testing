@@ -1,0 +1,218 @@
+[
+  {
+    "id": "line_bulbine_0",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "Tu vois cette coupelle ?",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_1",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "La rosée dort sous le chapeau.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_2",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "Écoute, une goutte !",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_3",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "On suit la rigole ?",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_4",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "Tourne la coupelle avec moi.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_5",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "Le trèfle a bu sa goutte.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_6",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "Ta graine brille déjà.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_7",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "Je garde ton arrosoir ici.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_8",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "Mon jardin reconnaît tes pas.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_9",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "Une pousse pour ta fenêtre !",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_10",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "Regarde nos deux ombres.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_11",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "On écoute la prairie ensemble ?",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_tournelle_0",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "Mon siège a perdu son coussin.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_1",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "Tu vois les deux boucles ?",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_2",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "Ma petite roue fait une pause.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_3",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "Viens voir la maquette.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_4",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "Tiens le ruban par ce bout.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_5",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "La nacelle tient bien !",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_6",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "Ta main peut lancer la roue.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_7",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "Choisis la couleur du siège.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_8",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "Je te réserve le premier tour.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_9",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "Notre fanion touche les nuages.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_10",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "Tu entends les deux notes ?",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_11",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "La prochaine nacelle est pour Bulbine.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  }
+]

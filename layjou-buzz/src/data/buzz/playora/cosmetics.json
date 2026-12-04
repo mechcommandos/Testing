@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cosmetic_star_pin",
+    "name": "Broche étoile",
+    "model": "cosmetic_model_star_pin",
+    "socket": "body"
+  },
+  {
+    "id": "cosmetic_kart_flag",
+    "name": "Fanion de kart",
+    "model": "cosmetic_model_kart_flag",
+    "socket": "body"
+  },
+  {
+    "id": "cosmetic_pearl_visor",
+    "name": "Visière nacrée",
+    "model": "cosmetic_model_pearl_visor",
+    "socket": "body"
+  },
+  {
+    "id": "cosmetic_chime_band",
+    "name": "Bracelet clochette",
+    "model": "cosmetic_model_chime_band",
+    "socket": "body"
+  },
+  {
+    "id": "cosmetic_sky_badge",
+    "name": "Écusson constellation",
+    "model": "cosmetic_model_sky_badge",
+    "socket": "body"
+  }
+]

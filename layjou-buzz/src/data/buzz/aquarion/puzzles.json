@@ -1,0 +1,15 @@
+[
+  {
+    "id": "puzzle_aquarion_bulles",
+    "control": "drag_bubble",
+    "goal": "guide_three_bubbles",
+    "items": [
+      "prop_space_aquarion_pearl_1",
+      "prop_space_aquarion_pearl_2",
+      "prop_space_aquarion_pearl_3"
+    ],
+    "target": "prop_space_aquarion_bell_1",
+    "result": "prop_space_aquarion_garden_1",
+    "breath": "unlimited"
+  }
+]

@@ -1,0 +1,564 @@
+{
+  "id": "zone_nebuleuse",
+  "planet": "planet_nebuleuse",
+  "terrain": "terrain_nebuleuse",
+  "visitors": [
+    "npc_velune"
+  ],
+  "characters": [
+    {
+      "speaker": "npc_velune",
+      "model": "alien_velune",
+      "position": [
+        2,
+        0.311,
+        2
+      ],
+      "yaw": 0
+    }
+  ],
+  "props": [
+    {
+      "model": "prop_space_nebuleuse_cloud_1",
+      "position": [
+        5.1,
+        0.172,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "model": "prop_space_nebuleuse_cloud_2",
+      "position": [
+        -4.36,
+        0.176,
+        3.99
+      ],
+      "yaw": 2.4
+    },
+    {
+      "model": "prop_space_nebuleuse_cloud_3",
+      "position": [
+        0.59,
+        0.339,
+        -6.69
+      ],
+      "yaw": 4.8
+    },
+    {
+      "model": "prop_space_nebuleuse_cloud_4",
+      "position": [
+        4.58,
+        0.294,
+        5.98
+      ],
+      "yaw": 0.917
+    },
+    {
+      "model": "prop_space_nebuleuse_cloud_5",
+      "position": [
+        -8.21,
+        0.136,
+        -1.45
+      ],
+      "yaw": 3.317
+    },
+    {
+      "model": "prop_space_nebuleuse_platform_1",
+      "position": [
+        7.72,
+        0.307,
+        -4.91
+      ],
+      "yaw": 5.717
+    },
+    {
+      "model": "prop_space_nebuleuse_platform_2",
+      "position": [
+        -2.59,
+        0.307,
+        9.62
+      ],
+      "yaw": 1.833
+    },
+    {
+      "model": "prop_space_nebuleuse_platform_3",
+      "position": [
+        -2.35,
+        0.437,
+        -4.53
+      ],
+      "yaw": 4.233
+    },
+    {
+      "model": "prop_space_nebuleuse_platform_4",
+      "position": [
+        5.55,
+        0.231,
+        2.03
+      ],
+      "yaw": 0.35
+    },
+    {
+      "model": "prop_space_nebuleuse_platform_5",
+      "position": [
+        -6.21,
+        0.262,
+        2.56
+      ],
+      "yaw": 2.75
+    },
+    {
+      "model": "prop_space_nebuleuse_pumice_1",
+      "position": [
+        3.19,
+        0.43,
+        -6.82
+      ],
+      "yaw": 5.15
+    },
+    {
+      "model": "prop_space_nebuleuse_pumice_2",
+      "position": [
+        2.5,
+        0.054,
+        7.96
+      ],
+      "yaw": 1.267
+    },
+    {
+      "model": "prop_space_nebuleuse_pumice_3",
+      "position": [
+        -7.92,
+        0.179,
+        -4.59
+      ],
+      "yaw": 3.667
+    },
+    {
+      "model": "prop_space_nebuleuse_pumice_4",
+      "position": [
+        9.73,
+        0.309,
+        -2.14
+      ],
+      "yaw": 6.067
+    },
+    {
+      "model": "prop_space_nebuleuse_pumice_5",
+      "position": [
+        -2.93,
+        0.076,
+        4.17
+      ],
+      "yaw": 2.184
+    },
+    {
+      "model": "prop_space_nebuleuse_ridge_1",
+      "position": [
+        -0.76,
+        0.329,
+        -5.86
+      ],
+      "yaw": 4.583
+    },
+    {
+      "model": "prop_space_nebuleuse_ridge_2",
+      "position": [
+        5.14,
+        0.338,
+        4.33
+      ],
+      "yaw": 0.7
+    },
+    {
+      "model": "prop_space_nebuleuse_ridge_3",
+      "position": [
+        -7.52,
+        0.212,
+        0.31
+      ],
+      "yaw": 3.1
+    },
+    {
+      "model": "prop_space_nebuleuse_ridge_4",
+      "position": [
+        5.91,
+        0.383,
+        -5.88
+      ],
+      "yaw": 5.5
+    },
+    {
+      "model": "prop_space_nebuleuse_ridge_5",
+      "position": [
+        -0.42,
+        0.194,
+        9.14
+      ],
+      "yaw": 1.617
+    },
+    {
+      "model": "prop_space_nebuleuse_sugar_1",
+      "position": [
+        -6.38,
+        0.342,
+        -7.65
+      ],
+      "yaw": 4.017
+    },
+    {
+      "model": "prop_space_nebuleuse_sugar_2",
+      "position": [
+        5.05,
+        0.191,
+        0.68
+      ],
+      "yaw": 0.134
+    },
+    {
+      "model": "prop_space_nebuleuse_sugar_3",
+      "position": [
+        -4.85,
+        0.19,
+        3.38
+      ],
+      "yaw": 2.534
+    },
+    {
+      "model": "prop_space_nebuleuse_sugar_4",
+      "position": [
+        1.47,
+        0.363,
+        -6.56
+      ],
+      "yaw": 4.934
+    },
+    {
+      "model": "prop_space_nebuleuse_sugar_5",
+      "position": [
+        3.74,
+        0.194,
+        6.53
+      ],
+      "yaw": 1.05
+    },
+    {
+      "model": "prop_space_nebuleuse_mist_1",
+      "position": [
+        -7.95,
+        0.117,
+        -2.53
+      ],
+      "yaw": 3.45
+    },
+    {
+      "model": "prop_space_nebuleuse_mist_2",
+      "position": [
+        8.31,
+        0.303,
+        -3.84
+      ],
+      "yaw": 5.85
+    },
+    {
+      "model": "prop_space_nebuleuse_mist_3",
+      "position": [
+        -3.84,
+        0.307,
+        9.19
+      ],
+      "yaw": 1.967
+    },
+    {
+      "model": "prop_space_nebuleuse_mist_4",
+      "position": [
+        -1.73,
+        0.403,
+        -4.8
+      ],
+      "yaw": 4.367
+    },
+    {
+      "model": "prop_space_nebuleuse_mist_5",
+      "position": [
+        5.23,
+        0.278,
+        2.75
+      ],
+      "yaw": 0.484
+    },
+    {
+      "model": "prop_space_nebuleuse_sail_1",
+      "position": [
+        -6.5,
+        0.235,
+        1.71
+      ],
+      "yaw": 2.884
+    },
+    {
+      "model": "prop_space_nebuleuse_sail_2",
+      "position": [
+        4.07,
+        0.421,
+        -6.33
+      ],
+      "yaw": 5.284
+    },
+    {
+      "model": "prop_space_nebuleuse_sail_3",
+      "position": [
+        1.41,
+        0.045,
+        8.22
+      ],
+      "yaw": 1.4
+    },
+    {
+      "model": "prop_space_nebuleuse_sail_4",
+      "position": [
+        -7.23,
+        0.292,
+        -5.6
+      ],
+      "yaw": 3.8
+    },
+    {
+      "model": "prop_space_nebuleuse_sail_5",
+      "position": [
+        9.93,
+        0.328,
+        -0.82
+      ],
+      "yaw": 6.2
+    },
+    {
+      "model": "prop_space_nebuleuse_tuft_1",
+      "position": [
+        -3.46,
+        0.099,
+        3.74
+      ],
+      "yaw": 2.317
+    },
+    {
+      "model": "prop_space_nebuleuse_tuft_2",
+      "position": [
+        0.03,
+        0.32,
+        -5.91
+      ],
+      "yaw": 4.717
+    },
+    {
+      "model": "prop_space_nebuleuse_tuft_3",
+      "position": [
+        4.52,
+        0.319,
+        4.98
+      ],
+      "yaw": 0.834
+    },
+    {
+      "model": "prop_space_nebuleuse_tuft_4",
+      "position": [
+        -7.5,
+        0.159,
+        -0.69
+      ],
+      "yaw": 3.234
+    },
+    {
+      "model": "prop_space_nebuleuse_tuft_5",
+      "position": [
+        6.64,
+        0.353,
+        -5.04
+      ],
+      "yaw": 5.634
+    },
+    {
+      "model": "prop_space_nebuleuse_vane_1",
+      "position": [
+        -1.64,
+        0.25,
+        9
+      ],
+      "yaw": 1.751
+    },
+    {
+      "model": "prop_space_nebuleuse_vane_2",
+      "position": [
+        -5.31,
+        0.286,
+        -8.43
+      ],
+      "yaw": 4.151
+    },
+    {
+      "model": "prop_space_nebuleuse_vane_3",
+      "position": [
+        4.92,
+        0.222,
+        1.35
+      ],
+      "yaw": 0.267
+    },
+    {
+      "model": "prop_space_nebuleuse_vane_4",
+      "position": [
+        -5.26,
+        0.193,
+        2.7
+      ],
+      "yaw": 2.667
+    },
+    {
+      "model": "prop_space_nebuleuse_vane_5",
+      "position": [
+        2.34,
+        0.38,
+        -6.3
+      ],
+      "yaw": 5.067
+    },
+    {
+      "model": "prop_space_nebuleuse_perch_1",
+      "position": [
+        2.84,
+        0.095,
+        6.97
+      ],
+      "yaw": 1.184
+    },
+    {
+      "model": "prop_space_nebuleuse_perch_2",
+      "position": [
+        -7.54,
+        0.166,
+        -3.57
+      ],
+      "yaw": 3.584
+    },
+    {
+      "model": "prop_space_nebuleuse_perch_3",
+      "position": [
+        8.74,
+        0.307,
+        -2.7
+      ],
+      "yaw": 5.984
+    },
+    {
+      "model": "prop_space_nebuleuse_perch_4",
+      "position": [
+        -5.03,
+        0.311,
+        8.59
+      ],
+      "yaw": 2.101
+    },
+    {
+      "model": "prop_space_nebuleuse_perch_5",
+      "position": [
+        -1.07,
+        0.367,
+        -4.99
+      ],
+      "yaw": 4.501
+    }
+  ],
+  "wildlife": [
+    "species_voilou",
+    "species_brumaille",
+    "species_ourlevent",
+    "species_soieplane",
+    "species_poisson_pli",
+    "species_nuagelle"
+  ],
+  "puzzle": "puzzle_nebuleuse_courants",
+  "atlas": "texture_nebuleuse_atlas",
+  "heightmap": "texture_nebuleuse_height",
+  "splat": "texture_nebuleuse_splat",
+  "sky": "texture_nebuleuse_sky",
+  "skyEffect": "planet_sky",
+  "map": "texture_nebuleuse_map",
+  "particle": "texture_nebuleuse_glint",
+  "ambience": "audio_nebuleuse_ambience",
+  "music": "audio_nebuleuse_day",
+  "nightMusic": "audio_nebuleuse_night",
+  "surfaceEffect": "cloud",
+  "propsByFamily": {
+    "cloud": [
+      "prop_space_nebuleuse_cloud_1",
+      "prop_space_nebuleuse_cloud_2",
+      "prop_space_nebuleuse_cloud_3",
+      "prop_space_nebuleuse_cloud_4",
+      "prop_space_nebuleuse_cloud_5"
+    ],
+    "platform": [
+      "prop_space_nebuleuse_platform_1",
+      "prop_space_nebuleuse_platform_2",
+      "prop_space_nebuleuse_platform_3",
+      "prop_space_nebuleuse_platform_4",
+      "prop_space_nebuleuse_platform_5"
+    ],
+    "pumice": [
+      "prop_space_nebuleuse_pumice_1",
+      "prop_space_nebuleuse_pumice_2",
+      "prop_space_nebuleuse_pumice_3",
+      "prop_space_nebuleuse_pumice_4",
+      "prop_space_nebuleuse_pumice_5"
+    ],
+    "ridge": [
+      "prop_space_nebuleuse_ridge_1",
+      "prop_space_nebuleuse_ridge_2",
+      "prop_space_nebuleuse_ridge_3",
+      "prop_space_nebuleuse_ridge_4",
+      "prop_space_nebuleuse_ridge_5"
+    ],
+    "sugar": [
+      "prop_space_nebuleuse_sugar_1",
+      "prop_space_nebuleuse_sugar_2",
+      "prop_space_nebuleuse_sugar_3",
+      "prop_space_nebuleuse_sugar_4",
+      "prop_space_nebuleuse_sugar_5"
+    ],
+    "mist": [
+      "prop_space_nebuleuse_mist_1",
+      "prop_space_nebuleuse_mist_2",
+      "prop_space_nebuleuse_mist_3",
+      "prop_space_nebuleuse_mist_4",
+      "prop_space_nebuleuse_mist_5"
+    ],
+    "sail": [
+      "prop_space_nebuleuse_sail_1",
+      "prop_space_nebuleuse_sail_2",
+      "prop_space_nebuleuse_sail_3",
+      "prop_space_nebuleuse_sail_4",
+      "prop_space_nebuleuse_sail_5"
+    ],
+    "tuft": [
+      "prop_space_nebuleuse_tuft_1",
+      "prop_space_nebuleuse_tuft_2",
+      "prop_space_nebuleuse_tuft_3",
+      "prop_space_nebuleuse_tuft_4",
+      "prop_space_nebuleuse_tuft_5"
+    ],
+    "vane": [
+      "prop_space_nebuleuse_vane_1",
+      "prop_space_nebuleuse_vane_2",
+      "prop_space_nebuleuse_vane_3",
+      "prop_space_nebuleuse_vane_4",
+      "prop_space_nebuleuse_vane_5"
+    ],
+    "perch": [
+      "prop_space_nebuleuse_perch_1",
+      "prop_space_nebuleuse_perch_2",
+      "prop_space_nebuleuse_perch_3",
+      "prop_space_nebuleuse_perch_4",
+      "prop_space_nebuleuse_perch_5"
+    ]
+  }
+}

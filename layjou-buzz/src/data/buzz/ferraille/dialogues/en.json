@@ -1,0 +1,110 @@
+[
+  {
+    "id": "line_rivelo_0",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 0,
+    "text": "This wheel fits in your hand.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_1",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 0,
+    "text": "Listen to the little click.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_2",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 0,
+    "text": "My watering can is resting.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_3",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 0,
+    "text": "The flowers are waiting for a drop.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_4",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 1,
+    "text": "Look for the same outline.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_5",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 1,
+    "text": "Try the round hub.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_6",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 1,
+    "text": "I will hold the crank.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_7",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 1,
+    "text": "The teeth fit together!",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_8",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 2,
+    "text": "Turn it with me.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_9",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 2,
+    "text": "The first flower is for you.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_10",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 2,
+    "text": "A garden grows in our spools.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  },
+  {
+    "id": "line_rivelo_11",
+    "speaker": "npc_rivelo",
+    "friendshipLevel": 2,
+    "text": "Your seed has its washer.",
+    "model": "alien_rivelo",
+    "icon": "icon_ferraille_alien_rivelo",
+    "sound": "audio_ferraille_voice"
+  }
+]

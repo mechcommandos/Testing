@@ -1,0 +1,218 @@
+[
+  {
+    "id": "line_pomplin_0",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "Shall we unroll the track?",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_1",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "My flag is folded up.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_2",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "The kart is waiting there.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_3",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 0,
+    "text": "Look at that wide bend.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_4",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "Place a flag at the edge.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_5",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "Here is the starting line.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_6",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "We will go at your pace.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_7",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 1,
+    "text": "The parade can go through.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_8",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "Pick your place with me.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_9",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "The track makes a smile.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_10",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "This flag has your colour.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_pomplin_11",
+    "speaker": "npc_pomplin",
+    "friendshipLevel": 2,
+    "text": "Tomorrow we can ride again.",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin"
+  },
+  {
+    "id": "line_cleodie_0",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "Can you hear my bell?",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_1",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "One note is missing at the stand.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_2",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "Look at the glowing key.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_3",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 0,
+    "text": "Silence is part of the game.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_4",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "Tap after my signal.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_5",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "Your note joins mine.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_6",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "The little chime sings.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_7",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 1,
+    "text": "Repeat the pattern with me.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_8",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "You can lead the concert.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_9",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "Our tune makes the stars turn.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_10",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "One last gentle note.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  },
+  {
+    "id": "line_cleodie_11",
+    "speaker": "npc_cleodie",
+    "friendshipLevel": 2,
+    "text": "This bell remembers you.",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie"
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "score_space_prairie",
+    "sound": "audio_space_prairie",
+    "loopSamples": [
+      0,
+      737280
+    ],
+    "meter": "6/8"
+  }
+]

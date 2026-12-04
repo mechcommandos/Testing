@@ -1,0 +1,20 @@
+[
+  {
+    "id": "item_aquarion_pearl",
+    "model": "prop_space_aquarion_pearl_1",
+    "icon": "icon_aquarion_prop_space_aquarion_pearl_1",
+    "sound": "audio_aquarion_surface"
+  },
+  {
+    "id": "item_aquarion_piece",
+    "model": "prop_space_aquarion_reef_1",
+    "icon": "icon_aquarion_prop_space_aquarion_reef_1",
+    "sound": "audio_aquarion_bubble"
+  },
+  {
+    "id": "item_aquarion_seed",
+    "model": "prop_space_bud",
+    "icon": "icon.palm",
+    "sound": "audio_aquarion_garden"
+  }
+]

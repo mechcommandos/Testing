@@ -1,0 +1,20 @@
+[
+  {
+    "id": "item_cristallis_prism",
+    "model": "prop_space_cristallis_prism",
+    "icon": "icon_cristallis_prop_space_cristallis_prism",
+    "sound": "audio_cristallis_align"
+  },
+  {
+    "id": "item_cristallis_seed",
+    "model": "prop_space_cristallis_bud",
+    "icon": "icon_cristallis_prop_space_cristallis_bud",
+    "sound": "audio_cristallis_seed"
+  },
+  {
+    "id": "item_cristallis_shard",
+    "model": "prop_space_cristallis_vein",
+    "icon": "icon_cristallis_prop_space_cristallis_vein",
+    "sound": "audio_cristallis_turn"
+  }
+]

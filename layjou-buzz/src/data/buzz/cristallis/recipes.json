@@ -1,0 +1,16 @@
+[
+  {
+    "id": "recipe_cristallis_prism",
+    "inputs": [
+      {
+        "item": "item_space_dew",
+        "count": 1
+      },
+      {
+        "item": "item_cristallis_shard",
+        "count": 2
+      }
+    ],
+    "result": "item_cristallis_prism"
+  }
+]

@@ -1,11 +1,11 @@
 /**
- * Validates an asset drop against schemas/buzz.ts.
- * Usage (Node >= 22.18, zod installed): node layjou-buzz/schemas/validate.ts <drop root>
+ * Validates an asset drop against src/data/buzzSchemas.ts.
+ * Usage: npm run validate:data  (or: npx vite-node scripts/validate-data.ts <drop root>)
  * <drop root> contains public/assets/manifest.json and public/assets/buzz/.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import * as S from './buzz.ts';
+import * as S from '../src/data/buzzSchemas';
 
 const root = process.argv[2];
 if (!root) throw new Error('usage: validate.ts <drop root>');

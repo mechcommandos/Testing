@@ -1,0 +1,33 @@
+{
+  "id": "interface_space_hub",
+  "logo": "ui_space_logo",
+  "title": "ui_space_title",
+  "frames": {
+    "panel": {
+      "texture": "ui.panel",
+      "slices": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "button": {
+      "texture": "ui.button",
+      "slices": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    "joystick": "ui.joystick",
+    "thumb": "ui.thumb",
+    "bar": "ui.bar",
+    "fill": "ui.fill",
+    "cursor": "ui.cursor",
+    "inventory": "ui.inventory"
+  },
+  "menuMusic": "audio_prairie_menu",
+  "shipMusic": "audio_prairie_ship"
+}

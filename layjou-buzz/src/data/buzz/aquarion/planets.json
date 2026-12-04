@@ -1,0 +1,16 @@
+[
+  {
+    "id": "planet_aquarion",
+    "name": "Aquarion",
+    "palette": [
+      "lagoon",
+      "aqua",
+      "ocean",
+      "foam",
+      "peach",
+      "coral"
+    ],
+    "zone": "zone_aquarion",
+    "requiresEvent": "event_cristallis_seed"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "event_cristallis_seed",
+    "quest": "quest_cristallis_herbarium",
+    "action": "plant",
+    "item": "item_cristallis_seed"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "score_aquarion_night",
+    "sound": "audio_aquarion_night",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_aquarion_ambience",
+    "sound": "audio_aquarion_ambience",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_aquarion_day",
+    "sound": "audio_aquarion_day",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  }
+]

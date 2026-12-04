@@ -1,0 +1,28 @@
+[
+  {
+    "id": "quest_pomplin",
+    "giver": "npc_pomplin",
+    "item": "item_playora_pennant",
+    "quantity": 1,
+    "steps": [
+      "unroll_track",
+      "set_flags",
+      "open_parade"
+    ],
+    "reward": "item_playora_seed",
+    "puzzle": "puzzle_playora_inauguration"
+  },
+  {
+    "id": "quest_cleodie",
+    "giver": "npc_cleodie",
+    "item": "item_playora_chime",
+    "quantity": 1,
+    "steps": [
+      "find_chime",
+      "echo_phrase",
+      "conduct_concert"
+    ],
+    "reward": "item_playora_seed",
+    "puzzle": "puzzle_playora_inauguration"
+  }
+]

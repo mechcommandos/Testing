@@ -1,0 +1,62 @@
+[
+  {
+    "id": "species_bobinard",
+    "name": "Bobinard",
+    "kind": "fauna",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_ferraille",
+    "model": "creature_bobinard",
+    "icon": "icon_ferraille_creature_bobinard"
+  },
+  {
+    "id": "species_roulimain",
+    "name": "Roulimain",
+    "kind": "fauna",
+    "time": "afternoon",
+    "rarity": "uncommon",
+    "planet": "planet_ferraille",
+    "model": "creature_roulimain",
+    "icon": "icon_ferraille_creature_roulimain"
+  },
+  {
+    "id": "species_clapotole",
+    "name": "Clapotôle",
+    "kind": "fauna",
+    "time": "night",
+    "rarity": "rare",
+    "planet": "planet_ferraille",
+    "model": "creature_clapotole",
+    "icon": "icon_ferraille_creature_clapotole"
+  },
+  {
+    "id": "species_rivelibelle",
+    "name": "Rivelibelle",
+    "kind": "insect",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_ferraille",
+    "model": "creature_rivelibelle",
+    "icon": "icon_ferraille_creature_rivelibelle"
+  },
+  {
+    "id": "species_rouageon",
+    "name": "Rouageon",
+    "kind": "fish",
+    "time": "evening",
+    "rarity": "uncommon",
+    "planet": "planet_ferraille",
+    "model": "creature_rouageon",
+    "icon": "icon_ferraille_creature_rouageon"
+  },
+  {
+    "id": "species_vispapille",
+    "name": "Vispapille",
+    "kind": "insect",
+    "time": "afternoon",
+    "rarity": "rare",
+    "planet": "planet_ferraille",
+    "model": "creature_vispapille",
+    "icon": "icon_ferraille_creature_vispapille"
+  }
+]

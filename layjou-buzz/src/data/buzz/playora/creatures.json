@@ -1,0 +1,62 @@
+[
+  {
+    "id": "species_faniflot",
+    "name": "Faniflot",
+    "kind": "fauna",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_playora",
+    "model": "creature_faniflot",
+    "icon": "icon_playora_creature_faniflot"
+  },
+  {
+    "id": "species_pomponnet",
+    "name": "Pomponnet",
+    "kind": "fauna",
+    "time": "afternoon",
+    "rarity": "uncommon",
+    "planet": "planet_playora",
+    "model": "creature_pomponnet",
+    "icon": "icon_playora_creature_pomponnet"
+  },
+  {
+    "id": "species_voltibulle",
+    "name": "Voltibulle",
+    "kind": "fauna",
+    "time": "evening",
+    "rarity": "rare",
+    "planet": "planet_playora",
+    "model": "creature_voltibulle",
+    "icon": "icon_playora_creature_voltibulle"
+  },
+  {
+    "id": "species_fanionnet",
+    "name": "Fanionnet",
+    "kind": "fish",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_playora",
+    "model": "creature_fanionnet",
+    "icon": "icon_playora_creature_fanionnet"
+  },
+  {
+    "id": "species_confettile",
+    "name": "Confettile",
+    "kind": "insect",
+    "time": "afternoon",
+    "rarity": "uncommon",
+    "planet": "planet_playora",
+    "model": "creature_confettile",
+    "icon": "icon_playora_creature_confettile"
+  },
+  {
+    "id": "species_carrousaile",
+    "name": "Carrousaile",
+    "kind": "insect",
+    "time": "evening",
+    "rarity": "rare",
+    "planet": "planet_playora",
+    "model": "creature_carrousaile",
+    "icon": "icon_playora_creature_carrousaile"
+  }
+]

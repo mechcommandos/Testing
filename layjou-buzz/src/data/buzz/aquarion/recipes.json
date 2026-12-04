@@ -1,0 +1,12 @@
+[
+  {
+    "id": "recipe_aquarion_pearl",
+    "inputs": [
+      {
+        "item": "item_aquarion_piece",
+        "count": 3
+      }
+    ],
+    "result": "item_aquarion_pearl"
+  }
+]

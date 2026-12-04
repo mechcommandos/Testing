@@ -1,0 +1,110 @@
+[
+  {
+    "id": "line_miralou_0",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "Can you see my little leaf?",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_1",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "The light comes in here.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_2",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "Look at the shape on the stone.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_3",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "Shall we try together?",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_4",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "The reflection moved!",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_5",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "One more little turn.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_6",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "The moon is back in place.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_7",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "This leaf looks like yours.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_8",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "My leaf book is full of light.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_9",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "A seed for your greenhouse.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_10",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "Your visit makes the glass sing.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_11",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "Come back and listen with me.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  }
+]

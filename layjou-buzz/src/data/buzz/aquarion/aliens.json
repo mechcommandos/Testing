@@ -1,0 +1,20 @@
+[
+  {
+    "id": "npc_ondelie",
+    "name": "Ondélie",
+    "species": "gélipode",
+    "personality": "Patiente",
+    "likes": [
+      "Les ronds sur l’eau"
+    ],
+    "favoriteGifts": [
+      "item_aquarion_pearl"
+    ],
+    "planet": "planet_aquarion",
+    "model": "alien_ondelie",
+    "icon": "icon_aquarion_alien_ondelie",
+    "sound": "audio_aquarion_voice",
+    "dialogue": "line_ondelie_0",
+    "quest": "quest_ondelie"
+  }
+]

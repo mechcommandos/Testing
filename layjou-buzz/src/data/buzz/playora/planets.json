@@ -1,0 +1,16 @@
+[
+  {
+    "id": "planet_playora",
+    "name": "Playora",
+    "palette": [
+      "candy",
+      "sky",
+      "butter",
+      "lagoon",
+      "lavender",
+      "cream"
+    ],
+    "zone": "zone_playora",
+    "requiresEvent": "event_ferraille_seed"
+  }
+]

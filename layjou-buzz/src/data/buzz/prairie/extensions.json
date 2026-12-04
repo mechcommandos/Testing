@@ -1,0 +1,19 @@
+[
+  {
+    "id": "extension_pastelia",
+    "zone": "zone_pastelia",
+    "map": "texture_prairie_map",
+    "nightMusic": "audio_prairie_night",
+    "ambience": "audio_prairie_ambience",
+    "wildlife": [
+      "species_rondinou",
+      "species_lamellune",
+      "species_treflabot",
+      "species_moussouffle",
+      "species_nacrelle",
+      "species_lampimite",
+      "species_patinelle",
+      "species_lunecaille"
+    ]
+  }
+]

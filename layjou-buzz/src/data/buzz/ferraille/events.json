@@ -1,0 +1,10 @@
+[
+  {
+    "id": "event_ferraille_seed",
+    "quests": [
+      "quest_rivelo"
+    ],
+    "item": "item_ferraille_seed",
+    "action": "plant"
+  }
+]

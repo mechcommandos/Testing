@@ -1,0 +1,218 @@
+[
+  {
+    "id": "line_bulbine_0",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "Can you see this little cup?",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_1",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "The dew sleeps under the cap.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_2",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "Listen, a drop!",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_3",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 0,
+    "text": "Shall we follow the groove?",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_4",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "Turn the cup with me.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_5",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "The clover drank its drop.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_6",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "Your seed is glowing already.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_7",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 1,
+    "text": "I’ll keep your watering can here.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_8",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "My garden knows your footsteps.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_9",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "A shoot for your window!",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_10",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "Look at our two shadows.",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_bulbine_11",
+    "speaker": "npc_bulbine",
+    "friendshipLevel": 2,
+    "text": "Shall we listen to the meadow together?",
+    "model": "alien_bulbine",
+    "icon": "icon.mushroom-1",
+    "sound": "audio_space_bulbine"
+  },
+  {
+    "id": "line_tournelle_0",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "My seat has lost its cushion.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_1",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "Can you see the two loops?",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_2",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "My little wheel is resting.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_3",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 0,
+    "text": "Come and see the model.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_4",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "Hold this end of the ribbon.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_5",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "The cabin is snug!",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_6",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "You can start the wheel with your hand.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_7",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 1,
+    "text": "Pick a colour for the seat.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_8",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "I’m saving the first ride for you.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_9",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "Our flag brushes the clouds.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_10",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "Can you hear the two notes?",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  },
+  {
+    "id": "line_tournelle_11",
+    "speaker": "npc_tournelle",
+    "friendshipLevel": 2,
+    "text": "The next cabin is for Bulbine.",
+    "model": "alien_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "sound": "audio_space_tournelle"
+  }
+]

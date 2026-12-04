@@ -1,0 +1,10 @@
+[
+  {
+    "id": "event_nebuleuse_seed",
+    "quests": [
+      "quest_velune"
+    ],
+    "item": "item_nebuleuse_seed",
+    "action": "plant"
+  }
+]

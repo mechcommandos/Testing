@@ -1,0 +1,82 @@
+[
+  {
+    "id": "species_flanflot",
+    "name": "Flanflot",
+    "kind": "fauna",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_aquarion",
+    "model": "creature_flanflot",
+    "icon": "icon_aquarion_creature_flanflot"
+  },
+  {
+    "id": "species_medusson",
+    "name": "Médusson",
+    "kind": "fauna",
+    "time": "afternoon",
+    "rarity": "common",
+    "planet": "planet_aquarion",
+    "model": "creature_medusson",
+    "icon": "icon_aquarion_creature_medusson"
+  },
+  {
+    "id": "species_nappeline",
+    "name": "Nappeline",
+    "kind": "fauna",
+    "time": "evening",
+    "rarity": "uncommon",
+    "planet": "planet_aquarion",
+    "model": "creature_nappeline",
+    "icon": "icon_aquarion_creature_nappeline"
+  },
+  {
+    "id": "species_perlimousse",
+    "name": "Perlimousse",
+    "kind": "fauna",
+    "time": "night",
+    "rarity": "rare",
+    "planet": "planet_aquarion",
+    "model": "creature_perlimousse",
+    "icon": "icon_aquarion_creature_perlimousse"
+  },
+  {
+    "id": "species_rubanguille",
+    "name": "Rubanguille",
+    "kind": "fish",
+    "time": "morning",
+    "rarity": "common",
+    "planet": "planet_aquarion",
+    "model": "creature_rubanguille",
+    "icon": "icon_aquarion_creature_rubanguille"
+  },
+  {
+    "id": "species_perlevoile",
+    "name": "Perlevoile",
+    "kind": "fish",
+    "time": "evening",
+    "rarity": "uncommon",
+    "planet": "planet_aquarion",
+    "model": "creature_perlevoile",
+    "icon": "icon_aquarion_creature_perlevoile"
+  },
+  {
+    "id": "species_flottille",
+    "name": "Flottille",
+    "kind": "insect",
+    "time": "afternoon",
+    "rarity": "common",
+    "planet": "planet_aquarion",
+    "model": "creature_flottille",
+    "icon": "icon_aquarion_creature_flottille"
+  },
+  {
+    "id": "species_gelinacre",
+    "name": "Gelinacre",
+    "kind": "fish",
+    "time": "night",
+    "rarity": "rare",
+    "planet": "planet_aquarion",
+    "model": "creature_gelinacre",
+    "icon": "icon_aquarion_creature_gelinacre"
+  }
+]

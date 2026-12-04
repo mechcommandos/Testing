@@ -1,0 +1,39 @@
+[
+  {
+    "id": "puzzle_cristallis_light",
+    "input": "tap_to_rotate",
+    "turnDegrees": 90,
+    "repeatable": true,
+    "mirrors": [
+      {
+        "model": "prop_space_cristallis_rotor",
+        "position": [
+          -2,
+          0.285,
+          1
+        ],
+        "yaw": 0,
+        "shape": "moon",
+        "initial": 0,
+        "target": 1,
+        "receiver": "prop_space_cristallis_moon"
+      },
+      {
+        "model": "prop_space_cristallis_dial",
+        "position": [
+          2,
+          0.398,
+          1
+        ],
+        "yaw": 0,
+        "shape": "leaf",
+        "initial": 1,
+        "target": 3,
+        "receiver": "prop_space_cristallis_leaf"
+      }
+    ],
+    "onTurn": "audio_cristallis_turn",
+    "onMatch": "audio_cristallis_align",
+    "reward": "item_cristallis_seed"
+  }
+]

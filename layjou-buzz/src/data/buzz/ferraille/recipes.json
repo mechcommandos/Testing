@@ -1,0 +1,12 @@
+[
+  {
+    "id": "recipe_ferraille_washer",
+    "inputs": [
+      {
+        "item": "item_ferraille_piece",
+        "count": 3
+      }
+    ],
+    "result": "item_ferraille_washer"
+  }
+]

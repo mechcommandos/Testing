@@ -1,0 +1,14 @@
+[
+  {
+    "id": "npc_miralou",
+    "name": "Miralou",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice",
+    "dialogue": "line_miralou_0",
+    "favoriteGifts": [
+      "item_cristallis_prism"
+    ],
+    "quest": "quest_cristallis_herbarium"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "score_ferraille_night",
+    "sound": "audio_ferraille_night",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_ferraille_ambience",
+    "sound": "audio_ferraille_ambience",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  },
+  {
+    "id": "score_ferraille_day",
+    "sound": "audio_ferraille_day",
+    "loopSamples": [
+      0,
+      768000
+    ]
+  }
+]

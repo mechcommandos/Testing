@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "initialPlanet": "planet_pastelia",
+  "initialPacks": [
+    "buzz",
+    "prairie"
+  ],
+  "planets": [
+    {
+      "id": "planet_pastelia",
+      "name": "Pastelia",
+      "zone": "zone_pastelia",
+      "requiresEvent": null,
+      "packs": [
+        "buzz",
+        "prairie"
+      ]
+    },
+    {
+      "id": "planet_cristallis",
+      "name": "Cristallis",
+      "zone": "zone_cristallis",
+      "requiresEvent": "event_space_first_seed",
+      "packs": [
+        "cristallis"
+      ]
+    },
+    {
+      "id": "planet_aquarion",
+      "name": "Aquarion",
+      "zone": "zone_aquarion",
+      "requiresEvent": "event_cristallis_seed",
+      "packs": [
+        "aquarion"
+      ]
+    },
+    {
+      "id": "planet_nebuleuse",
+      "name": "Nébuleuse Sucrée",
+      "zone": "zone_nebuleuse",
+      "requiresEvent": "event_aquarion_seed",
+      "packs": [
+        "nebuleuse"
+      ]
+    },
+    {
+      "id": "planet_ferraille",
+      "name": "Ferraille-Ville",
+      "zone": "zone_ferraille",
+      "requiresEvent": "event_nebuleuse_seed",
+      "packs": [
+        "ferraille"
+      ]
+    },
+    {
+      "id": "planet_playora",
+      "name": "Playora",
+      "zone": "zone_playora",
+      "requiresEvent": "event_ferraille_seed",
+      "packs": [
+        "playora"
+      ]
+    }
+  ],
+  "atlas": {
+    "columns": 8,
+    "rows": 8,
+    "surfaceRowFromTop": 7,
+    "surfaces": [
+      "soil",
+      "rock",
+      "grass",
+      "crystal",
+      "metal",
+      "jelly",
+      "cloud",
+      "wood"
+    ]
+  },
+  "effects": {
+    "sky": "planet_sky",
+    "fog": "mist",
+    "gel": "jelly",
+    "crystals": "crystal",
+    "rings": "rings",
+    "floatingDust": "weightless",
+    "jump": "hyperspace"
+  },
+  "manifests": {
+    "buzz": {
+      "path": "buzz/manifest.json",
+      "sha256": "3b57749413955d3a367d75723632b296d45af616fdcd57fc79cc8e7962a588fa",
+      "bytes": 28078
+    },
+    "prairie": {
+      "path": "buzz/prairie/manifest.json",
+      "sha256": "a4a13592a55189e0b23c48a24b4e61945016f760b4db1e74dcdd7fb5fd5b5691",
+      "bytes": 16735
+    },
+    "cristallis": {
+      "path": "buzz/cristallis/manifest.json",
+      "sha256": "37f65c5a835df440431cc4ef58ca15d79c77fe00e9b52ebdd08e982d7675f26d",
+      "bytes": 38013
+    },
+    "aquarion": {
+      "path": "buzz/aquarion/manifest.json",
+      "sha256": "f47e7a2714fc9922feb39e5b0a5b89f6b8f15fcb19e569275efeea2412694f50",
+      "bytes": 38540
+    },
+    "nebuleuse": {
+      "path": "buzz/nebuleuse/manifest.json",
+      "sha256": "194f045c4f7a0371331b7abd84793cc168a113d98c433c5a567d31d68c91b4e6",
+      "bytes": 38301
+    },
+    "ferraille": {
+      "path": "buzz/ferraille/manifest.json",
+      "sha256": "b505a04b46786875505c795a49256ac77e07185096be64a0be84e306d1859da7",
+      "bytes": 38390
+    },
+    "playora": {
+      "path": "buzz/playora/manifest.json",
+      "sha256": "1bcbf7de0c61018d8cb8e8ba63810a66e84f2b4e24f6aa24662143083b286965",
+      "bytes": 45259
+    }
+  }
+}

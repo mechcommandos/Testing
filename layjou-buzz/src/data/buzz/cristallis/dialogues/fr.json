@@ -1,0 +1,110 @@
+[
+  {
+    "id": "line_miralou_0",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "Tu vois ma petite feuille ?",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_1",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "La lumière entre ici.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_2",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "Regarde le dessin sur la pierre.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_3",
+    "friendshipLevel": 0,
+    "speaker": "npc_miralou",
+    "text": "On essaie ensemble ?",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_4",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "Le reflet a bougé !",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_5",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "Encore un petit tour.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_6",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "La lune retrouve sa place.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_7",
+    "friendshipLevel": 1,
+    "speaker": "npc_miralou",
+    "text": "Cette feuille ressemble à la tienne.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_8",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "Mon herbier est tout éclairé.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_9",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "Une graine pour ta serre.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_10",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "Ta visite fait chanter le verre.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  },
+  {
+    "id": "line_miralou_11",
+    "friendshipLevel": 2,
+    "speaker": "npc_miralou",
+    "text": "Reviens écouter avec moi.",
+    "model": "alien_miralou",
+    "icon": "icon_cristallis_alien_miralou",
+    "sound": "audio_cristallis_voice"
+  }
+]

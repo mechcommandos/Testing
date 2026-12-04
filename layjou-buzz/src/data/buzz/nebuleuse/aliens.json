@@ -1,0 +1,20 @@
+[
+  {
+    "id": "npc_velune",
+    "name": "Vélune",
+    "species": "vélutin",
+    "personality": "Rêveuse",
+    "likes": [
+      "Les girouettes"
+    ],
+    "favoriteGifts": [
+      "item_nebuleuse_ribbon"
+    ],
+    "planet": "planet_nebuleuse",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice",
+    "dialogue": "line_velune_0",
+    "quest": "quest_velune"
+  }
+]

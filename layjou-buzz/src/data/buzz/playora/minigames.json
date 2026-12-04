@@ -1,0 +1,87 @@
+[
+  {
+    "id": "minigame_stars",
+    "name": "Pluie d’étoiles",
+    "ride": "attraction_wheel",
+    "rules": "Faire glisser la nacelle sous les étoiles pour remplir trois encoches.",
+    "control": "drag_x",
+    "difficulty": [
+      "Une voie",
+      "Deux voies",
+      "Alternance de voies"
+    ],
+    "reward": "cosmetic_star_pin",
+    "rewardName": "Broche étoile",
+    "award": "first_completion",
+    "repeat": "unlimited",
+    "paidRandomness": false
+  },
+  {
+    "id": "minigame_karts",
+    "name": "Cosmo-karts",
+    "ride": "attraction_karts",
+    "rules": "Guider le kart entre les fanions jusqu’à la ligne d’arrivée.",
+    "control": "drag_x_auto_forward",
+    "difficulty": [
+      "Ligne droite",
+      "Virages larges",
+      "Virages enchaînés"
+    ],
+    "reward": "cosmetic_kart_flag",
+    "rewardName": "Fanion de kart",
+    "award": "first_completion",
+    "repeat": "unlimited",
+    "paidRandomness": false
+  },
+  {
+    "id": "minigame_bubbles",
+    "name": "Bulles en bouquet",
+    "ride": "attraction_bubbles",
+    "rules": "Toucher un anneau pour y souffler une bulle et reproduire le bouquet.",
+    "control": "tap_ring",
+    "difficulty": [
+      "Une forme",
+      "Deux formes",
+      "Motif de trois"
+    ],
+    "reward": "cosmetic_pearl_visor",
+    "rewardName": "Visière nacrée",
+    "award": "first_completion",
+    "repeat": "unlimited",
+    "paidRandomness": false
+  },
+  {
+    "id": "minigame_rhythm",
+    "name": "Le pas des étoiles",
+    "ride": "attraction_carousel",
+    "rules": "Toucher la grande étoile quand le repère lumineux la rejoint.",
+    "control": "tap_on_beat",
+    "difficulty": [
+      "Pulsation régulière",
+      "Petits silences",
+      "Réponses sur deux temps"
+    ],
+    "reward": "cosmetic_chime_band",
+    "rewardName": "Bracelet clochette",
+    "award": "first_completion",
+    "repeat": "unlimited",
+    "paidRandomness": false
+  },
+  {
+    "id": "minigame_puzzle",
+    "name": "Broder le ciel",
+    "ride": "attraction_arcade",
+    "rules": "Relier les étoiles dans l’ordre du dessin. Deux touchers successifs remplacent le glissement.",
+    "control": "drag_or_two_taps",
+    "difficulty": [
+      "Trois points",
+      "Cinq points",
+      "Figure tournée"
+    ],
+    "reward": "cosmetic_sky_badge",
+    "rewardName": "Écusson constellation",
+    "award": "first_completion",
+    "repeat": "unlimited",
+    "paidRandomness": false
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "npc_bulbine",
+    "name": "Bulbine",
+    "model": "alien_bulbine",
+    "sound": "audio_space_bulbine",
+    "icon": "icon.mushroom-1",
+    "colors": [
+      "mint",
+      "butter"
+    ],
+    "dialogue": "line_bulbine_0",
+    "quest": "quest_space_bulbine"
+  },
+  {
+    "id": "npc_tournelle",
+    "name": "Tournelle",
+    "model": "alien_tournelle",
+    "sound": "audio_space_tournelle",
+    "icon": "icon.park-wheel-restored",
+    "colors": [
+      "butter",
+      "lagoon"
+    ],
+    "dialogue": "line_tournelle_0",
+    "quest": "quest_space_tournelle"
+  }
+]

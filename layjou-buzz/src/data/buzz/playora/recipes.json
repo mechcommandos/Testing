@@ -1,0 +1,32 @@
+[
+  {
+    "id": "recipe_playora_token",
+    "inputs": [
+      {
+        "item": "item_playora_piece",
+        "count": 3
+      }
+    ],
+    "result": "item_playora_token"
+  },
+  {
+    "id": "recipe_playora_pennant",
+    "inputs": [
+      {
+        "item": "item_playora_piece",
+        "count": 2
+      }
+    ],
+    "result": "item_playora_pennant"
+  },
+  {
+    "id": "recipe_playora_chime",
+    "inputs": [
+      {
+        "item": "item_playora_piece",
+        "count": 2
+      }
+    ],
+    "result": "item_playora_chime"
+  }
+]

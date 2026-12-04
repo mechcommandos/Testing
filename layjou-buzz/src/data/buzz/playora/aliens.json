@@ -1,0 +1,38 @@
+[
+  {
+    "id": "npc_pomplin",
+    "name": "Pomplin",
+    "species": "rebondin",
+    "personality": "Encourageant",
+    "likes": [
+      "Les pistes sinueuses"
+    ],
+    "favoriteGifts": [
+      "item_playora_pennant"
+    ],
+    "planet": "planet_playora",
+    "model": "alien_pomplin",
+    "icon": "icon_playora_alien_pomplin",
+    "sound": "audio_playora_pomplin",
+    "dialogue": "line_pomplin_0",
+    "quest": "quest_pomplin"
+  },
+  {
+    "id": "npc_cleodie",
+    "name": "Cléodie",
+    "species": "tinteline",
+    "personality": "Attentive",
+    "likes": [
+      "Le silence entre les notes"
+    ],
+    "favoriteGifts": [
+      "item_playora_chime"
+    ],
+    "planet": "planet_playora",
+    "model": "alien_cleodie",
+    "icon": "icon_playora_alien_cleodie",
+    "sound": "audio_playora_cleodie",
+    "dialogue": "line_cleodie_0",
+    "quest": "quest_cleodie"
+  }
+]

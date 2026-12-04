@@ -1,0 +1,62 @@
+[
+  {
+    "id": "species_trotteclat",
+    "name": "Trottéclat",
+    "kind": "fauna",
+    "planet": "planet_cristallis",
+    "rarity": "common",
+    "time": "morning",
+    "model": "creature_trotteclat",
+    "icon": "icon_cristallis_creature_trotteclat"
+  },
+  {
+    "id": "species_prismuse",
+    "name": "Prismuse",
+    "kind": "fauna",
+    "planet": "planet_cristallis",
+    "rarity": "uncommon",
+    "time": "evening",
+    "model": "creature_prismuse",
+    "icon": "icon_cristallis_creature_prismuse"
+  },
+  {
+    "id": "species_geodoux",
+    "name": "Géodoux",
+    "kind": "fauna",
+    "planet": "planet_cristallis",
+    "rarity": "rare",
+    "time": "night",
+    "model": "creature_geodoux",
+    "icon": "icon_cristallis_creature_geodoux"
+  },
+  {
+    "id": "species_miroitin",
+    "name": "Miroitin",
+    "kind": "fish",
+    "planet": "planet_cristallis",
+    "rarity": "uncommon",
+    "time": "morning",
+    "model": "creature_miroitin",
+    "icon": "icon_cristallis_creature_miroitin"
+  },
+  {
+    "id": "species_facettille",
+    "name": "Facettille",
+    "kind": "insect",
+    "planet": "planet_cristallis",
+    "rarity": "common",
+    "time": "afternoon",
+    "model": "creature_facettille",
+    "icon": "icon_cristallis_creature_facettille"
+  },
+  {
+    "id": "species_eclatelle",
+    "name": "Éclatelle",
+    "kind": "insect",
+    "planet": "planet_cristallis",
+    "rarity": "rare",
+    "time": "night",
+    "model": "creature_eclatelle",
+    "icon": "icon_cristallis_creature_eclatelle"
+  }
+]

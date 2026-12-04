@@ -1,0 +1,15 @@
+[
+  {
+    "id": "quest_velune",
+    "giver": "npc_velune",
+    "item": "item_nebuleuse_ribbon",
+    "quantity": 1,
+    "steps": [
+      "observe_ribbon",
+      "open_wings",
+      "hang_ribbon"
+    ],
+    "reward": "item_nebuleuse_seed",
+    "puzzle": "puzzle_nebuleuse_courants"
+  }
+]

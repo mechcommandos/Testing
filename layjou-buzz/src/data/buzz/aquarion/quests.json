@@ -1,0 +1,15 @@
+[
+  {
+    "id": "quest_ondelie",
+    "giver": "npc_ondelie",
+    "item": "item_aquarion_pearl",
+    "quantity": 1,
+    "steps": [
+      "follow_ripple",
+      "catch_bubbles",
+      "lift_garden"
+    ],
+    "reward": "item_aquarion_seed",
+    "puzzle": "puzzle_aquarion_bulles"
+  }
+]

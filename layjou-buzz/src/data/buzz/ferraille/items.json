@@ -1,0 +1,20 @@
+[
+  {
+    "id": "item_ferraille_washer",
+    "model": "prop_space_ferraille_quartz_1",
+    "icon": "icon_ferraille_prop_space_ferraille_quartz_1",
+    "sound": "audio_ferraille_mesh"
+  },
+  {
+    "id": "item_ferraille_piece",
+    "model": "prop_space_ferraille_terrace_1",
+    "icon": "icon_ferraille_prop_space_ferraille_terrace_1",
+    "sound": "audio_ferraille_windup"
+  },
+  {
+    "id": "item_ferraille_seed",
+    "model": "prop_space_bud",
+    "icon": "icon.palm",
+    "sound": "audio_ferraille_sprinkle"
+  }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "line_velune_0",
+    "speaker": "npc_velune",
+    "friendshipLevel": 0,
+    "text": "Tu vois mon ruban ?",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_1",
+    "speaker": "npc_velune",
+    "friendshipLevel": 0,
+    "text": "Le vent souffle par ici.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_2",
+    "speaker": "npc_velune",
+    "friendshipLevel": 0,
+    "text": "Pose le pompon sur ta main.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_3",
+    "speaker": "npc_velune",
+    "friendshipLevel": 0,
+    "text": "Écoute ma voile.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_4",
+    "speaker": "npc_velune",
+    "friendshipLevel": 1,
+    "text": "Ouvre tes ailes doucement.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_5",
+    "speaker": "npc_velune",
+    "friendshipLevel": 1,
+    "text": "La brise te remonte.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_6",
+    "speaker": "npc_velune",
+    "friendshipLevel": 1,
+    "text": "La deuxième manche danse.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_7",
+    "speaker": "npc_velune",
+    "friendshipLevel": 1,
+    "text": "Ce nuage sent la pluie.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_8",
+    "speaker": "npc_velune",
+    "friendshipLevel": 2,
+    "text": "Accroche notre ruban tout en haut.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_9",
+    "speaker": "npc_velune",
+    "friendshipLevel": 2,
+    "text": "On plane côte à côte.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_10",
+    "speaker": "npc_velune",
+    "friendshipLevel": 2,
+    "text": "Ma graine aime le grand air.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  },
+  {
+    "id": "line_velune_11",
+    "speaker": "npc_velune",
+    "friendshipLevel": 2,
+    "text": "Je reconnaîtrai ta voile.",
+    "model": "alien_velune",
+    "icon": "icon_nebuleuse_alien_velune",
+    "sound": "audio_nebuleuse_voice"
+  }
+]

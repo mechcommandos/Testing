@@ -1,0 +1,16 @@
+[
+  {
+    "id": "planet_nebuleuse",
+    "name": "Nébuleuse Sucrée",
+    "palette": [
+      "rose",
+      "cream",
+      "sky",
+      "lavender",
+      "butter",
+      "porcelain"
+    ],
+    "zone": "zone_nebuleuse",
+    "requiresEvent": "event_aquarion_seed"
+  }
+]

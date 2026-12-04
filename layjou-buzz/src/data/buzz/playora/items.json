@@ -1,0 +1,34 @@
+[
+  {
+    "id": "item_playora_token",
+    "model": "prop_space_playora_star_1",
+    "icon": "icon_playora_prop_space_playora_star_1",
+    "sound": "audio_playora_ticket"
+  },
+  {
+    "id": "item_playora_piece",
+    "model": "prop_space_playora_island_1",
+    "icon": "icon_playora_prop_space_playora_island_1",
+    "sound": "audio_playora_ride"
+  },
+  {
+    "id": "item_playora_seed",
+    "model": "prop_space_bud",
+    "icon": "icon.palm",
+    "sound": "audio_playora_parade"
+  },
+  {
+    "id": "item_playora_pennant",
+    "name": "Fanion brodé",
+    "model": "cosmetic_model_kart_flag",
+    "icon": "icon_playora_ride_playora_karts_restored",
+    "sound": "audio_playora_ticket"
+  },
+  {
+    "id": "item_playora_chime",
+    "name": "Lame sonore",
+    "model": "prop_space_playora_prism_1",
+    "icon": "icon_playora_ride_playora_arcade_restored",
+    "sound": "audio_playora_ticket"
+  }
+]

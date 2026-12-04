@@ -1,0 +1,23 @@
+[
+  {
+    "id": "quest_cristallis_herbarium",
+    "giver": "npc_miralou",
+    "item": "item_cristallis_prism",
+    "quantity": 1,
+    "reward": "item_cristallis_seed",
+    "steps": [
+      {
+        "action": "clear",
+        "model": "prop_space_cristallis_well"
+      },
+      {
+        "action": "align",
+        "puzzle": "puzzle_cristallis_light"
+      },
+      {
+        "action": "illuminate",
+        "model": "prop_space_cristallis_herbarium"
+      }
+    ]
+  }
+]

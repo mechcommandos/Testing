@@ -1,0 +1,20 @@
+[
+  {
+    "id": "item_space_dew",
+    "model": "prop_space_dewpool",
+    "icon": "icon.bucket",
+    "sound": "audio_space_collect"
+  },
+  {
+    "id": "item_space_seed",
+    "model": "prop_space_bud",
+    "icon": "icon.starfish",
+    "sound": "audio_space_collect"
+  },
+  {
+    "id": "item_space_cushion",
+    "model": "prop_space_rosette",
+    "icon": "icon.stool",
+    "sound": "audio_space_collect"
+  }
+]

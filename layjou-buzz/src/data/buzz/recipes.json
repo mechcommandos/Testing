@@ -1,0 +1,15 @@
+[
+  {
+    "id": "recipe_space_cushion",
+    "inputs": [
+      {
+        "item": "item_space_dew",
+        "count": 2
+      }
+    ],
+    "result": "item_space_cushion",
+    "model": "prop_space_rosette",
+    "icon": "icon.stool",
+    "sound": "audio_space_collect"
+  }
+]
