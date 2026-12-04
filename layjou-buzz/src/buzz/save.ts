@@ -56,6 +56,8 @@ export const BuzzSaveV1 = z.strictObject({
   rides: z.array(z.string()).optional(),
   minigames: z.record(z.string(), z.strictObject({ best: z.number().int().min(1).max(3), plays: z.number().int().positive() })).optional(),
   cosmetics: z.array(z.string()).optional(),
+  /** Step 9 (D21): world puzzles solved, and the state of those in progress. */
+  puzzles: z.strictObject({ solved: z.array(z.string()), progress: z.record(z.string(), z.array(z.number().int())) }).optional(),
   outfit: z.strictObject({ head: Worn.nullable(), body: Worn.nullable(), feet: Worn.nullable() }).optional(),
 });
 export type BuzzSave = z.infer<typeof BuzzSaveV1>;

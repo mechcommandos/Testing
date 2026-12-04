@@ -497,6 +497,11 @@ export const BuzzEngine = z
   decor: z.strictObject({ gridStep: z.number().positive(), cameraHeight: z.number().positive(), catalog: z.array(z.string()).min(1) }),
   /** Step 7 (D18): the World dye palette size kept for space wear, and garments won by quests. */
   wardrobe: z.strictObject({ dyes: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(1) }),
+  /** Step 9 (D21): world puzzles, per puzzle id: step and solved sounds (audio ids), the bubble or pompom carried. */
+  puzzles: z.record(
+    PuzzleId,
+    z.strictObject({ step: z.string(), solved: z.string(), carry: z.strictObject({ model: z.string(), scale: z.number().positive() }).optional() }),
+  ),
 })
   .superRefine((e, ctx) => {
     for (const [planet, p] of Object.entries(e.planets)) {
