@@ -426,3 +426,27 @@ export const Extensions = z.array(z.strictObject({
   ambience: AudioRef,
   wildlife: z.array(SpeciesId),
 }));
+
+// ---------- Buzz engine settings (game-owned, decision D5: no asset id here) ----------
+export const PlanetPhysics = z.strictObject({
+  /** Multiple of the World gravity (engine.json movement.gravity). */
+  gravity: z.number().min(0.2).max(1.5),
+  /** Multiple of the World jump speed. */
+  jumpScale: z.number().min(0.5).max(1.5),
+  glide: z.boolean(),
+  /** Sea / jelly level in meters; far below the terrain when the planet has none. */
+  waterLevel: z.number(),
+  dayLengthMinutes: z.number().positive(),
+  weather: z.array(z.string().regex(/^[a-z]+$/)).min(1),
+  /** The player is held this far inside the 24 m terrain (decision D9). */
+  edgeMargin: z.number().nonnegative(),
+});
+export type PlanetPhysics = z.infer<typeof PlanetPhysics>;
+export const BuzzEngine = z.strictObject({
+  version: z.literal(1),
+  planets: z.record(PlanetId, PlanetPhysics),
+  ship: z.strictObject({ gravity: z.number().positive(), edgeMargin: z.number().nonnegative() }),
+  camera: z.strictObject({ radius: z.number().positive(), minRadius: z.number().positive(), maxRadius: z.number().positive() }),
+  jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
+});
+export type BuzzEngine = z.infer<typeof BuzzEngine>;

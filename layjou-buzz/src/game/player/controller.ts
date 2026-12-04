@@ -41,6 +41,8 @@ export interface PlayerEnv {
   boxes: readonly BoxCollider[];
   /** False when the player has no glider (step 4: the leaf glider is an item). */
   canGlide?: boolean;
+  /** Buzz: holding jump while gliding lifts the player while the pack has fuel (seconds). */
+  jetpack?: { lift: number; fuelSeconds: number; rechargePerSecond: number };
 }
 
 export interface PlayerInput {
@@ -78,6 +80,8 @@ export interface PlayerState {
   /** Distance walked since the last footstep event. */
   stride: number;
   canGlide: boolean;
+  /** Buzz jetpack fuel, in seconds of lift. */
+  fuel: number;
 }
 
 export function createPlayer(pos: Vec3, yaw = 0): PlayerState {
@@ -91,6 +95,7 @@ export function createPlayer(pos: Vec3, yaw = 0): PlayerState {
     climb: null,
     stride: 0,
     canGlide: true,
+    fuel: 0,
   };
 }
 
@@ -357,6 +362,14 @@ export function stepPlayer(s: PlayerState, input: PlayerInput, env: PlayerEnv, p
         }
       }
 
+      const pack = env.jetpack;
+      if (pack) {
+        if (s.mode === 'ground') s.fuel = Math.min(pack.fuelSeconds, s.fuel + pack.rechargePerSecond * dt);
+        else if (s.mode === 'glide' && input.jumpHeld && s.fuel > 0) {
+          s.fuel = Math.max(0, s.fuel - dt);
+          s.vel.y = approach(s.vel.y, 1.6, (pack.lift + p.gravity) * dt);
+        }
+      }
       if (s.mode !== 'ground') {
         s.vel.y -= p.gravity * dt;
         const minVy = s.mode === 'glide' ? -p.glide.fallSpeed : -p.maxFallSpeed;
