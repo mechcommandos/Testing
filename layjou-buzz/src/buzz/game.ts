@@ -42,6 +42,7 @@ import { periodOf, planetTime, planetWeather, type DayPeriod } from './ambience'
 import { PlanetWeatherFx } from './planetWeather';
 import { Soundscape } from './soundscape';
 import { Collection } from './collection';
+import { Friends } from './friends';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
 import type { PickupSpot } from './items';
@@ -121,6 +122,7 @@ export class BuzzGame {
   readonly soundscape: Soundscape;
   private readonly nightTint: Color3;
   readonly collection: Collection;
+  readonly friends: Friends;
   /** Pickup props of the current planet, by key (hidden while taken). */
   private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
   private target: Target | null = null;
@@ -157,6 +159,9 @@ export class BuzzGame {
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
     this.collection = new Collection(uiHost, data.world, data.buzz, index, input, this.audio, data.save, data.engine.pickups.respawnHours);
     this.collection.onChange = () => void this.persist({});
+    this.friends = new Friends(uiHost, data.world, data.buzz, index, input, this.audio, this.collection.inventory, this.collection.hud, data.save);
+    this.friends.onChange = () => void this.persist({});
+    this.friends.onEvent = (e) => void this.recordEvent(e);
     this.collection.indexPacks = async () => {
       await Promise.allSettled(Object.keys(data.buzz.universe.manifests).map((p) => this.streamer.ensurePack(p)));
     };
@@ -269,7 +274,8 @@ export class BuzzGame {
   private async persist(patch: Partial<BuzzSave>): Promise<void> {
     const clock = this.clock ? { day: this.clock.day, hour: Math.round(this.clock.hour * 100) / 100 } : this.save.clock;
     const bag = this.collection ? this.collection.snapshot() : {};
-    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...patch, savedAt: new Date().toISOString() };
+    const social = this.friends ? this.friends.snapshot() : {};
+    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...social, ...patch, savedAt: new Date().toISOString() };
     await this.saves.write(this.save);
   }
 
@@ -446,10 +452,17 @@ export class BuzzGame {
         // The label is the species' proper name: t() returns it unchanged.
         out.push({ id: `creature:${species}`, kind: 'npc', x: c.position.x, z: c.position.z, radius: 0.35, verb: 'prompt.observe', label: name, enabled: c.isEnabled() });
       }
+      for (const [id, rig] of this.planet?.aliens ?? []) {
+        const name = this.buzz.aliens.find((a) => a.id === id)?.name ?? '';
+        out.push({ id: `npc:${id}`, kind: 'npc', x: rig.root.position.x, z: rig.root.position.z, radius: 0.45, verb: 'prompt.npc', label: name, enabled: true });
+      }
     } else if (this.cabin) {
       out.push({ id: 'console', kind: 'station', x: this.cabin.console.x, z: this.cabin.console.z, radius: 0.5, verb: 'prompt.starmap', label: 'zoneName.ship', enabled: true });
       const bench = this.cabin.parts.find((p) => String((p.metadata as { model?: string } | null)?.model).startsWith('model.craft-table'));
       if (bench) out.push({ id: 'workbench', kind: 'station', x: bench.position.x, z: bench.position.z, radius: 0.5, verb: 'prompt.station', label: 'craft.title', enabled: true });
+      // The greenhouse pot (bible): a star-seed whose quests are done can be planted there.
+      const pot = this.cabin.parts.find((p) => String((p.metadata as { model?: string } | null)?.model).startsWith('model.herb-pot'));
+      if (pot) out.push({ id: 'pot', kind: 'station', x: pot.position.x, z: pot.position.z, radius: 0.45, verb: 'prompt.plant', label: 'plant.title', enabled: !!this.friends.plantable(this.save.events) });
     }
     return out;
   }
@@ -580,10 +593,18 @@ export class BuzzGame {
 
   private interact(): void {
     const target = this.target;
-    if (this.busy || !target) return;
+    if (this.busy || !target || this.friends.isOpen || this.collection.anyOpen) return;
     if (target.id === 'hull') void this.boardShip();
     else if (target.id === 'console') void this.openStarMap();
     else if (target.id === 'workbench') void this.collection.openWorkshop();
+    else if (target.id === 'pot') {
+      const event = this.friends.plant(this.save.events);
+      if (event) this.hooks.events.push(`plant:${event}`);
+    } else if (target.id.startsWith('npc:')) {
+      this.friends.day = this.clock.day;
+      this.friends.talk(target.id.slice('npc:'.length), this.planet?.aliens.get(target.id.slice('npc:'.length)) ?? null);
+      this.hooks.events.push(`talk:${target.id.slice('npc:'.length)}`);
+    }
     else if (target.id.startsWith('pickup:')) {
       const entry = this.pickupNodes.get(target.id.slice('pickup:'.length));
       if (entry && this.collection.pickUp(entry.spot, this.nowHours)) entry.node.setEnabled(false);

@@ -291,3 +291,66 @@ test('step 5: pick up dew, respawn, craft a cushion at the workbench, observe a 
   expect(await page.evaluate(() => window.__buzz!.place!())).toBe('ship');
   expect(errors).toEqual([]);
 });
+
+test('step 6: Bulbine quest in three gestures repairs the ship and opens Cristallis; gift and friendship saved', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  await page.locator('#game').click({ position: { x: 20, y: 20 } });
+
+  const bulbine = (await page.evaluate(() => window.__buzz!.alien!('npc_bulbine')))!;
+  expect(bulbine).not.toBeNull();
+  const talk = async () => {
+    await page.evaluate(({ x, z }) => {
+      const b = window.__buzz!;
+      b.teleport!(x, z + 1.1);
+      b.face!(x, z);
+    }, bulbine);
+    await page.waitForFunction(() => window.__buzz!.target!() === 'npc:npc_bulbine');
+    await page.keyboard.press('KeyE');
+    await expect(page.locator('.lw-dialogue')).toBeVisible();
+  };
+
+  // First meeting: an alien line, the quest starts, Cristallis is still locked.
+  await talk();
+  await expect(page.locator('.lw-dialogue .text')).not.toBeEmpty();
+  await expect(page.locator('.lw-dialogue [data-choice=give]')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/step6-meet.png' });
+  await page.locator('.lw-dialogue [data-choice=bye]').click();
+  await expect(page.locator('.lw-dialogue')).toBeHidden();
+  expect((await page.evaluate(() => window.__buzz!.social!())).quests).toMatchObject({ active: ['quest_space_bulbine'] });
+
+  // With the dew: hand it in, then the three gestures.
+  await page.evaluate(() => window.__buzz!.give!('item_space_dew', 2));
+  await talk();
+  await page.locator('.lw-dialogue [data-choice=give]').click();
+  for (let i = 0; i < 3; i++) {
+    await page.locator('.lw-dialogue [data-choice=gesture]').click();
+  }
+  await page.waitForFunction(() => window.__buzz!.events.includes('event:event_space_first_seed'));
+  await expect(page.locator('.lw-dialogue [data-choice=gesture]')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/step6-done.png' });
+
+  // A present: the second dew.
+  await page.locator('.lw-dialogue [data-choice=gift]').click();
+  await page.locator('.lw-dialogue [data-gift=item_space_dew]').click();
+  await page.keyboard.press('Escape');
+  const social = await page.evaluate(() => window.__buzz!.social!());
+  expect(social.quests).toMatchObject({ done: ['quest_space_bulbine'] });
+  expect(social.levels.npc_bulbine).toBeGreaterThanOrEqual(1);
+  expect(social.events).toContain('event_space_first_seed');
+  expect(await page.evaluate(() => window.__buzz!.bag!())).toMatchObject({ item_space_seed: 1 });
+  await page.waitForFunction(() => window.__buzz!.hull!()?.model === 'restored');
+
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  const after = await page.evaluate(() => window.__buzz!.social!());
+  expect(after.levels.npc_bulbine).toBe(social.levels.npc_bulbine);
+  expect(after.quests).toMatchObject({ done: ['quest_space_bulbine'] });
+  // The repair event is what opens Cristallis on the star map (step 3 checks the map itself).
+  expect(after.events).toContain('event_space_first_seed');
+  await page.waitForFunction(() => window.__buzz!.hull!()?.model === 'restored');
+  expect(errors).toEqual([]);
+});

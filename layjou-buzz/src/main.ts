@@ -32,6 +32,9 @@ declare global {
       particles?: () => number;
       bag?: () => Record<string, number>;
       albumState?: () => Record<string, { count: number }>;
+      social?: () => { levels: Record<string, number>; quests: unknown; wardrobe: string[]; events: string[] };
+      give?: (item: string, count: number) => boolean;
+      alien?: (id: string) => { x: number; z: number } | null;
       pickups?: () => { key: string; item: string; x: number; z: number; available: boolean }[];
       target?: () => string | null;
       face?: (x: number, z: number) => void;
@@ -88,6 +91,17 @@ async function boot(): Promise<void> {
     return out;
   };
   hooks.albumState = () => game.collection.album.state;
+  hooks.social = () => ({
+    levels: Object.fromEntries(game.buzz.aliens.map((a) => [a.id, game.friends.friendship.level(a.id)])),
+    quests: structuredClone(game.friends.quests.state),
+    wardrobe: [...game.friends.wardrobe],
+    events: [...game.save.events],
+  });
+  hooks.give = (item, count) => game.collection.inventory.add(item, count);
+  hooks.alien = (id) => {
+    const p = game.planet?.aliens.get(id)?.root.position;
+    return p ? { x: p.x, z: p.z } : null;
+  };
   hooks.pickups = () => game.pickupList();
   hooks.target = () => game.targetId;
   hooks.face = (x, z) => {
