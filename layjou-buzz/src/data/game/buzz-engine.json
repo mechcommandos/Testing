@@ -32,5 +32,49 @@
     "cameraHeight": 4.2,
     "catalog": ["reading-chair", "garden-chair", "cafe-chair", "floor-lamp", "desk-lamp", "bedside-light", "fern-pot", "aloe-pot", "palm-pot", "berry-pot", "woven-mat", "play-mat", "wooden-bird", "pull-duck", "toy-train", "rocking-foal", "toy-whale", "vase", "tea-jar", "alarm-clock", "tide-clock", "display-shelf"]
   },
-  "wardrobe": {"dyes": ["#ffffff", "#f7a3c6", "#ffd36e", "#8fe3dd", "#b5a3f2", "#9bd77f", "#ff9a7a", "#7fb5ff"]}
+  "wardrobe": {"dyes": ["#ffffff", "#f7a3c6", "#ffd36e", "#8fe3dd", "#b5a3f2", "#9bd77f", "#ff9a7a", "#7fb5ff"]},
+  "ground": {
+    "sharpness": 7,
+    "macro": 0.1,
+    "warm": "butter",
+    "cool": "foam",
+    "planets": {
+      "planet_pastelia": [
+        {"name": "meadow", "base": "mint", "shade": "sage", "accent": "rose", "ripple": 0, "speckle": 0.2},
+        {"name": "chalk", "base": "mint", "shade": "sage", "accent": "cream", "ripple": 0, "speckle": 0.1},
+        {"name": "moss", "base": "sage", "shade": "sage", "accent": "mint", "ripple": 0, "speckle": 0.05},
+        {"name": "rock", "base": "cream", "shade": "sand", "accent": "lavender", "ripple": 0.2, "speckle": 0.12}
+      ],
+      "planet_cristallis": [
+        {"name": "chalk", "base": "foam", "shade": "sky", "accent": "lavender", "ripple": 0.2, "speckle": 0.05},
+        {"name": "stone", "base": "lavender", "shade": "sky", "accent": "foam", "ripple": 0, "speckle": 0.18},
+        {"name": "moss", "base": "aqua", "shade": "sky", "accent": "foam", "ripple": 0, "speckle": 0.08},
+        {"name": "crystal", "base": "sky", "shade": "foam", "accent": "porcelain", "ripple": 0, "speckle": 0.3}
+      ],
+      "planet_aquarion": [
+        {"name": "shell", "base": "peach", "shade": "coral", "accent": "foam", "ripple": 0, "speckle": 0.2},
+        {"name": "shallows", "base": "aqua", "shade": "lagoon", "accent": "foam", "ripple": 0.4, "speckle": 0.04},
+        {"name": "sand", "base": "foam", "shade": "aqua", "accent": "peach", "ripple": 0.5, "speckle": 0.06},
+        {"name": "kelp", "base": "lagoon", "shade": "aqua", "accent": "foam", "ripple": 0.15, "speckle": 0.1}
+      ],
+      "planet_nebuleuse": [
+        {"name": "sunfluff", "base": "butter", "shade": "cream", "accent": "porcelain", "ripple": 0.2, "speckle": 0.06},
+        {"name": "rosefluff", "base": "rose", "shade": "cream", "accent": "porcelain", "ripple": 0.3, "speckle": 0.05},
+        {"name": "cloud", "base": "porcelain", "shade": "foam", "accent": "sky", "ripple": 0.35, "speckle": 0.03},
+        {"name": "dusk", "base": "rose", "shade": "cream", "accent": "porcelain", "ripple": 0.15, "speckle": 0.08}
+      ],
+      "planet_ferraille": [
+        {"name": "rust", "base": "peach", "shade": "coral", "accent": "butter", "ripple": 0, "speckle": 0.15},
+        {"name": "moss", "base": "mint", "shade": "sage", "accent": "butter", "ripple": 0, "speckle": 0.12},
+        {"name": "gravel", "base": "drift", "shade": "sand", "accent": "stone", "ripple": 0, "speckle": 0.25},
+        {"name": "plate", "base": "stone", "shade": "drift", "accent": "foam", "ripple": 0, "speckle": 0.3}
+      ],
+      "planet_playora": [
+        {"name": "candy", "base": "rose", "shade": "cream", "accent": "candy", "ripple": 0, "speckle": 0.2},
+        {"name": "track", "base": "sky", "shade": "foam", "accent": "porcelain", "ripple": 0.25, "speckle": 0.05},
+        {"name": "lawn", "base": "cream", "shade": "butter", "accent": "candy", "ripple": 0, "speckle": 0.15},
+        {"name": "dusk", "base": "cream", "shade": "rose", "accent": "sky", "ripple": 0, "speckle": 0.12}
+      ]
+    }
+  }
 }

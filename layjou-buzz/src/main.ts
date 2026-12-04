@@ -41,6 +41,7 @@ declare global {
       decorPick?: (furniture: string) => void;
       look?: () => { skin: string; outfit: unknown; worn: number; available: Record<string, boolean> };
       wear?: (skin: string) => Promise<void>;
+      ground?: () => string | null;
       pickups?: () => { key: string; item: string; x: number; z: number; available: boolean }[];
       target?: () => string | null;
       face?: (x: number, z: number) => void;
@@ -120,6 +121,7 @@ async function boot(): Promise<void> {
     available: Object.fromEntries(game.buzz.clothes.map((c) => [c.id, game.wardrobe.available(c.id)])),
   });
   hooks.wear = (skin) => game.wardrobe.wear(skin);
+  hooks.ground = () => game.ground?.material.name ?? null;
   hooks.alien = (id) => {
     const p = game.planet?.aliens.get(id)?.root.position;
     return p ? { x: p.x, z: p.z } : null;

@@ -47,6 +47,7 @@ import { ShipDecor } from './decor';
 import { SpaceWardrobe } from './outfit';
 import { createVertexToon } from '../game/world/bridge';
 import { shipCabin } from './planetAssets';
+import { buildGround, type PlanetGround } from './planetGround';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
@@ -130,6 +131,8 @@ export class BuzzGame {
   readonly friends: Friends;
   readonly wardrobe: SpaceWardrobe;
   decor: ShipDecor | null = null;
+  ground: PlanetGround | null = null;
+  private readonly ramp: Texture;
   /** Pickup props of the current planet, by key (hidden while taken). */
   private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
   private target: Target | null = null;
@@ -162,6 +165,7 @@ export class BuzzGame {
     this.soundscape = new Soundscape(this.audio);
     const shipMusic = data.buzz.interface.shipMusic;
     this.soundscape.setShipMusic(index.has(shipMusic) ? shipMusic : null);
+    this.ramp = data.ramp as Texture;
     this.hyperspace = new Hyperspace(scene, materials, uiHost, data.ramp);
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
     this.collection = new Collection(uiHost, data.world, data.buzz, index, input, this.audio, data.save, data.engine.pickups.respawnHours);
@@ -269,6 +273,14 @@ export class BuzzGame {
         weatherLight: inside ? 1 : this.weather.mix.light,
         wind: this.weather.mix.wind,
         horizon,
+      });
+      this.ground?.update({
+        time: (now - start) / 1000,
+        daylight: this.clock.daylight,
+        sunDir: this.clock.sunDirection,
+        nightTint: this.nightTint,
+        weatherLight: this.weather.mix.light,
+        eye: this.camera.position,
       });
       this.scene.render();
     });
@@ -388,10 +400,13 @@ export class BuzzGame {
     const result = await this.streamer.enter(planetId);
     this.hull?.dispose();
     this.hull = null;
+    this.ground?.dispose();
+    this.ground = null;
     this.planet?.dispose();
     this.planet = await buildPlanetScene(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, {
       onPlaceholder: (id) => this.hooks.placeholders.push(id),
     });
+    await this.setupGround(planetId);
     const physics = this.engineSettings.planets[planetId];
     if (!physics) throw new Error(`No physics for ${planetId} in buzz-engine.json`);
     this.physics = physics;
@@ -472,6 +487,19 @@ export class BuzzGame {
   }
 
   private cabinCircles: CircleCollider[] = [];
+
+  /** World's splat terrain shader on the planet ground (D19); the jelly ground of Aquarion keeps its effect. */
+  private async setupGround(planetId: string): Promise<void> {
+    const zone = this.buzz.zones.get(planetId);
+    if (!zone || !this.planet || zone.surfaceEffect === 'jelly') return;
+    const meshes = this.planet.terrain.getChildMeshes().filter((m) => m.getTotalVertices() > 0);
+    try {
+      this.ground = await buildGround(this.scene, this.index, meshes, zone, this.engineSettings.ground, this.world.engine.terrain, this.world.palette, this.ramp);
+    } catch (e) {
+      console.warn('ground', e);
+      this.hooks.events.push(`ground:error:${planetId}`);
+    }
+  }
 
   get modalOpen(): boolean {
     return this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen;

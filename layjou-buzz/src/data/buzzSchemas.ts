@@ -472,6 +472,20 @@ export const BuzzEngine = z
   jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
   /** Planet props that give an item come back after this many in-game hours (D16). */
   pickups: z.strictObject({ respawnHours: z.number().positive() }),
+  /** Planet ground (D19): World's splat terrain shader with 4 channel looks per planet (palette names). */
+  ground: z.strictObject({
+    /** Splat border sharpness (World: 2.6); higher gives crisp cartoon patches. */
+    sharpness: z.number().positive(),
+    macro: z.number().min(0).max(1),
+    warm: z.string(),
+    cool: z.string(),
+    planets: z.record(
+      z.string(),
+      z
+        .array(z.strictObject({ name: z.string(), base: z.string(), shade: z.string(), accent: z.string(), ripple: z.number().min(0).max(1), speckle: z.number().min(0).max(1) }))
+        .length(4),
+    ),
+  }),
   /** Step 7 (D18): cabin decoration grid and the World furniture offered in the ship. */
   decor: z.strictObject({ gridStep: z.number().positive(), cameraHeight: z.number().positive(), catalog: z.array(z.string()).min(1) }),
   /** Step 7 (D18): the World dye palette size kept for space wear, and garments won by quests. */

@@ -1,0 +1,89 @@
+import type { Scene } from '@babylonjs/core/scene';
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
+import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
+import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+import { Color3 } from '@babylonjs/core/Maths/math.color';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { decode } from 'fast-png';
+import type { ManifestIndex } from '../core/manifest';
+import type { BuzzEngine } from '../data/buzzSchemas';
+import type { EngineSettings } from '../data/schemas';
+import { createTerrainMaterial, type TerrainLook } from '../game/world/terrain';
+
+/** No shoreline on Buzz ground: the wet band and the foam stay far below. */
+const NO_WATER = -1000;
+
+/**
+ * Pure: the 4 channel looks of a planet in splat order. When the zone names its channels
+ * (`splatChannels`), the looks follow those names; otherwise the engine order is the splat order.
+ */
+export function groundLooks(ground: BuzzEngine['ground'], planetId: string, splatChannels?: readonly string[]): TerrainLook[] | null {
+  const looks = ground.planets[planetId];
+  if (!looks) return null;
+  if (!splatChannels) return looks.map((l) => ({ ...l }));
+  return splatChannels.map((name, i) => ({ ...(looks.find((l) => l.name === name) ?? looks[i]!), name }));
+}
+
+/** Decodes the splat PNG in JS: the alpha channel is a 4th weight and must not be premultiplied. */
+export function splatTexture(scene: Scene, bytes: ArrayBuffer, name: string): RawTexture {
+  const png = decode(new Uint8Array(bytes));
+  if (png.channels !== 4 || png.depth !== 8) throw new Error(`${name}: expected an 8-bit RGBA splat map`);
+  const pixels = new Uint8Array(png.data.buffer, png.data.byteOffset, png.data.byteLength);
+  const texture = RawTexture.CreateRGBATexture(pixels, png.width, png.height, scene, false, false);
+  texture.name = name;
+  return texture;
+}
+
+export interface PlanetGround {
+  material: ShaderMaterial;
+  update(l: { sunDir: { x: number; y: number; z: number }; daylight: number; nightTint: Color3; weatherLight: number; time: number; eye: Vector3 }): void;
+  dispose(): void;
+}
+
+/**
+ * Puts World's splat terrain shader on the pipeline terrain mesh (D19): the mesh keeps its shape
+ * and its UVs, the splat map of the zone mixes 4 palette looks with patterns and macro variation.
+ */
+export async function buildGround(
+  scene: Scene,
+  index: ManifestIndex,
+  meshes: readonly AbstractMesh[],
+  zone: { planet: string; splat: string; splatChannels?: readonly string[] },
+  ground: BuzzEngine['ground'],
+  terrain: EngineSettings['terrain'],
+  palette: Record<string, string>,
+  ramp: Texture,
+): Promise<PlanetGround | null> {
+  const looks = groundLooks(ground, zone.planet, zone.splatChannels);
+  if (!looks || !index.has(zone.splat) || !meshes.length) return null;
+  const response = await fetch(index.get(zone.splat).url);
+  if (!response.ok) throw new Error(`${zone.splat}: HTTP ${response.status}`);
+  const splat = splatTexture(scene, await response.arrayBuffer(), zone.splat);
+  // Slopes show the planet's 4th look (its rock), not World's brown cliffs.
+  const rock = looks[3]!;
+  const buzz = { warm: ground.warm, cool: ground.cool, macro: ground.macro, cliff: rock.base, cliffShade: rock.shade };
+  const realism = { ...terrain.realism, zones: { ...terrain.realism.zones, buzz } };
+  const settings = { ...terrain, blendSharpness: ground.sharpness, realism } as EngineSettings['terrain'];
+  const material = createTerrainMaterial(scene, `ground-${zone.planet}`, looks, settings, 'buzz', { splat, ramp }, palette, NO_WATER, 1);
+  const previous = meshes.map((m) => m.material);
+  for (const m of meshes) m.material = material;
+  const sun = new Vector3();
+  return {
+    material,
+    update(l) {
+      sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
+      material.setVector3('lightDir', sun);
+      material.setFloat('daylight', l.daylight);
+      material.setColor3('nightTint', l.nightTint);
+      material.setFloat('weatherLight', l.weatherLight);
+      material.setFloat('time', l.time);
+      material.setVector3('eye', l.eye);
+    },
+    dispose() {
+      meshes.forEach((m, i) => (m.material = previous[i] ?? null));
+      material.dispose(true, false);
+      splat.dispose();
+    },
+  };
+}
