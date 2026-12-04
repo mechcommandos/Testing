@@ -716,3 +716,30 @@ test('step 10: a cancelled purchase unlocks nothing', async ({ page }) => {
   await expect(page.locator('.lw-store [data-buy=pack_star]')).toBeEnabled();
   expect((await page.evaluate(() => window.__buzz!.look!())).available['cap-5']).toBe(false);
 });
+
+test('step 11: settings panel with the options Buzz applies, saved on reload', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  await page.locator('.lw-gear').click();
+  const panel = page.locator('.lw-settings');
+  await expect(panel).toBeVisible();
+  // Options Buzz does not have are hidden (no dead control for parents).
+  await expect(panel.locator('[data-value="protanopia"]')).toHaveCount(0);
+  await expect(panel.locator('[data-value="high"]')).toHaveCount(0);
+  await expect(panel.locator('input[type=range]')).not.toHaveCount(0);
+  // 30 fps cap and French.
+  await panel.locator('[role=radiogroup] [data-value="30"]').click();
+  await panel.locator('[role=radiogroup] [data-value="fr"]').click();
+  await page.waitForFunction(() => window.__buzz!.events.includes('settings'));
+  await page.screenshot({ path: 'test-results/step11-settings.png' });
+  await panel.locator('header button').click();
+  await expect(panel).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr');
+  await page.locator('.lw-gear').click();
+  await expect(page.locator('.lw-settings [role=radiogroup] [data-value="30"]')).toHaveAttribute('aria-checked', 'true');
+  expect(errors).toEqual([]);
+});

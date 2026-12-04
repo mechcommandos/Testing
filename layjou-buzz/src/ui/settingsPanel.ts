@@ -84,6 +84,8 @@ export class SettingsPanel {
   onClose: () => void = () => undefined;
   /** 'slots' opens the saved-games screen; 'perf' copies the technical report (behind the parental gate). */
   onSaveAction: (action: 'slots' | 'perf') => void = () => undefined;
+  /** Options a game does not offer (Buzz: no read-aloud, saves screen, colour aid or quality preset); hidden. */
+  hidden: ReadonlySet<string> = new Set();
 
   constructor(
     host: HTMLElement,
@@ -258,23 +260,25 @@ export class SettingsPanel {
       this.render();
     });
     range('textScale', 0.8, 1.6, 0.1, 'settings.textScale');
-    check('readDialogues', 'settings.readDialogues');
+    if (!this.hidden.has('readDialogues')) check('readDialogues', 'settings.readDialogues');
 
     group('settings.group.sound');
     range('musicVolume', 0, 1, 0.05, 'settings.music');
     range('sfxVolume', 0, 1, 0.05, 'settings.sfx');
     range('ambienceVolume', 0, 1, 0.05, 'settings.ambience');
 
-    group('settings.group.saves');
-    action('saves.open', 'slots', () => this.onSaveAction('slots'));
-    action('perf.report', 'perf', () => this.onSaveAction('perf'));
+    if (!this.hidden.has('saves')) {
+      group('settings.group.saves');
+      action('saves.open', 'slots', () => this.onSaveAction('slots'));
+      action('perf.report', 'perf', () => this.onSaveAction('perf'));
+    }
 
     group('settings.group.picture');
     // Step 9: graphics quality (auto adapts the resolution to keep the game smooth).
-    segment('settings.quality', (['auto', 'low', 'medium', 'high'] as const).map((v) => [v, t(`quality.${v}`)] as const), s.quality, (v) => this.update({ quality: v }), true);
+    if (!this.hidden.has('quality')) segment('settings.quality', (['auto', 'low', 'medium', 'high'] as const).map((v) => [v, t(`quality.${v}`)] as const), s.quality, (v) => this.update({ quality: v }), true);
     // Step 8b: frame-rate cap (30 i/s: less heat, longer battery) and colour vision aid.
     segment('settings.fps', ([60, 30] as const).map((v) => [v, t(`fps.${v}`)] as const), s.fpsCap, (v) => this.update({ fpsCap: v }));
-    segment('settings.colorVision', (['off', 'protanopia', 'deuteranopia', 'tritanopia'] as const).map((v) => [v, t(`colorVision.${v}`)] as const), s.colorVision, (v) => this.update({ colorVision: v }), true);
+    if (!this.hidden.has('colorVision')) segment('settings.colorVision', (['off', 'protanopia', 'deuteranopia', 'tritanopia'] as const).map((v) => [v, t(`colorVision.${v}`)] as const), s.colorVision, (v) => this.update({ colorVision: v }), true);
 
     group('settings.group.controls');
     range('lookSensitivity', 0.3, 2.5, 0.1, 'settings.sensitivity');

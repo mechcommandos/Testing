@@ -17,6 +17,9 @@ import { Capacitor } from '@capacitor/core';
 import { createEntitlements, MockPurchaseService, type EntitlementService } from '../core/store';
 import type { MockBehavior } from '../core/store/mockPurchases';
 import { ParentalGate, StorePanel } from '../ui/storeUi';
+import { SettingsPanel } from '../ui/settingsPanel';
+import { defaultSettings, loadSettings, saveSettings, type Settings } from '../core/settings';
+import { setHaptics } from '../core/haptics';
 import { getLang } from '../core/i18n';
 import { WorldMaterials } from '../game/world/materials';
 import { CharacterRig } from '../game/player/rig';
@@ -159,6 +162,11 @@ export class BuzzGame {
   readonly ent: EntitlementService;
   readonly gate: ParentalGate;
   readonly shop: StorePanel;
+  readonly settingsPanel: SettingsPanel;
+  prefs!: Settings;
+  /** Last rendered frame (the 30 fps cap skips frames in between). */
+  private lastFrame = 0;
+  private debugAt = 0;
   /** Pickup props of the current planet, by key (hidden while taken). */
   private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
   private target: Target | null = null;
@@ -178,7 +186,7 @@ export class BuzzGame {
     readonly camera: TargetCamera,
     readonly hooks: GameHooks,
     private readonly uiHost: HTMLElement,
-    data: { world: GameData; buzz: BuzzData; engine: BuzzEngine; save: BuzzSave; ramp: BaseTexture; ent: EntitlementService },
+    data: { world: GameData; buzz: BuzzData; engine: BuzzEngine; save: BuzzSave; ramp: BaseTexture; ent: EntitlementService; settings: Settings },
   ) {
     this.world = data.world;
     this.buzz = data.buzz;
@@ -226,6 +234,15 @@ export class BuzzGame {
       this.hooks.events.push(`entitlements:${[...data.ent.catalog.products].filter((p) => data.ent.ownsProduct(p)).map((p) => p.id).join(',')}`);
     });
     hud.storeButton.addEventListener('click', () => this.openShop());
+    // ----- Step 11: World's settings, with the options Buzz applies (D23) -----
+    this.settingsPanel = new SettingsPanel(uiHost, data.world.ui, index, input, data.settings, (s) => this.applySettings(s, true));
+    this.settingsPanel.hidden = new Set(['readDialogues', 'saves', 'quality', 'colorVision']);
+    hud.settingsButton.addEventListener('click', () => {
+      if (this.settingsPanel.isOpen) return this.settingsPanel.close();
+      if (this.modalOpen || this.decor?.active) return;
+      this.settingsPanel.open();
+    });
+    this.applySettings(data.settings, false);
     // Back from the background (a purchase approved by a parent, a refund): ask the store again.
     document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void data.ent.refresh());
     this.playora = { rides: [...(data.save.rides ?? [])], scores: structuredClone(data.save.minigames ?? {}), cosmetics: [...(data.save.cosmetics ?? [])] };
@@ -293,9 +310,11 @@ export class BuzzGame {
   }
 
   static async start(canvas: HTMLCanvasElement, uiHost: HTMLElement, hooks: GameHooks): Promise<BuzzGame> {
-    setLang(detectLang());
+    const world0 = loadGameData();
+    const settings = await loadSettings(defaultSettings(detectLang(), world0.controls.hapticsDefault));
+    setLang(settings.lang);
     document.documentElement.lang = getLang();
-    const world = loadGameData();
+    const world = world0;
     const buzz = loadBuzzData();
     const engineSettings = parseData('game/buzz-engine.json', BuzzEngine, buzzEngineJson);
     const assetsBase = new URL('assets/', document.baseURI).href;
@@ -315,7 +334,7 @@ export class BuzzGame {
     await Promise.allSettled(Object.keys(buzz.universe.manifests).map((p) => streamer.ensurePack(p)));
     const ramp = await loader.texture(world.engine.render.toonRamp);
     const materials = new WorldMaterials(scene, ramp, world.palette);
-    const input = new InputManager(world.controls, canvas, {});
+    const input = new InputManager(world.controls, canvas, settings.keys);
     const touch = new TouchControls(uiHost, world.ui, index, input);
     touch.visible = matchMedia('(pointer: coarse)').matches;
     const camera = new TargetCamera('camera', new Vector3(0, 4, -6), scene);
@@ -349,7 +368,7 @@ export class BuzzGame {
     }
     // The store answers within a few seconds, or the cached entitlements decide (offline start).
     await Promise.race([ent.start(), new Promise((r) => setTimeout(r, 4000))]);
-    const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, uiHost, { world, buzz, engine: engineSettings, save, ramp, ent });
+    const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, uiHost, { world, buzz, engine: engineSettings, save, ramp, ent, settings });
     await game.init(skinModel);
     return game;
   }
@@ -374,11 +393,20 @@ export class BuzzGame {
     const white = Color3.White();
     this.engine.runRenderLoop(() => {
       const now = performance.now();
+      // 30 fps cap (settings): less heat, longer battery. A small margin keeps a steady 30 on 60 Hz screens.
+      if (this.prefs.fpsCap === 30 && now - this.lastFrame < 1000 / 30 - 4) return;
+      this.lastFrame = now;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const t0 = performance.now();
       this.tick(dt);
       this.tickMs += (performance.now() - t0 - this.tickMs) * 0.05;
+      // Settings → debug: what a parent or tester reads on a real device (fps, draw calls, logic time).
+      if (!this.hud.debug.hidden && now - this.debugAt > 500) {
+        this.debugAt = now;
+        const st = this.stats();
+        this.hud.debug.textContent = `${t('debug.fps')} ${Math.round(st.fps)} · ${t('debug.drawCalls')} ${st.drawCalls} · ${this.tickMs.toFixed(2)} ms · ${t('debug.missing')} ${this.hooks.placeholders.length}`;
+      }
       const inside = this.place === 'ship';
       this.materials.update({
         time: (now - start) / 1000,
@@ -684,6 +712,24 @@ export class BuzzGame {
     }
   }
 
+  /** Language, text size, volumes, frame cap and controls; saved when changed in the panel. */
+  private applySettings(s: Settings, save: boolean): void {
+    this.prefs = s;
+    setLang(s.lang);
+    document.documentElement.lang = s.lang;
+    document.documentElement.style.setProperty('--lw-scale', String(s.textScale));
+    setHaptics(s.haptics);
+    this.audio.setVolumes(s.musicVolume, s.sfxVolume, s.ambienceVolume);
+    this.input.look = { sensitivity: s.lookSensitivity, invertY: s.invertY };
+    this.hud.setDebugVisible(s.showDebug);
+    this.hud.relabel();
+    this.collection.hud.relabel();
+    if (save) {
+      void saveSettings(s);
+      this.hooks.events.push('settings');
+    }
+  }
+
   /** Opens (or closes) the shop; not over another panel. */
   openShop(): void {
     if (this.shop.isOpen) return this.shop.close();
@@ -693,7 +739,7 @@ export class BuzzGame {
   }
 
   get modalOpen(): boolean {
-    return this.shop.isOpen || this.gate.isOpen || this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen || this.gears.isOpen;
+    return this.settingsPanel?.isOpen || this.shop.isOpen || this.gate.isOpen || this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen || this.gears.isOpen;
   }
 
   /** The planet puzzle in the world (D21), with its saved state. */
