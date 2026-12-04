@@ -35,6 +35,12 @@ declare global {
       social?: () => { levels: Record<string, number>; quests: unknown; wardrobe: string[]; events: string[] };
       give?: (item: string, count: number) => boolean;
       alien?: (id: string) => { x: number; z: number } | null;
+      decor?: () => { active: boolean; catalog: string[]; items: Array<{ uid: number; furniture: string; variant: number; x: number; z: number; rot: number }>; selected: number | null };
+      decorTap?: (x: number, z: number) => Promise<boolean>;
+      decorTool?: (tool: 'rotate' | 'color' | 'store' | 'done') => Promise<void>;
+      decorPick?: (furniture: string) => void;
+      look?: () => { skin: string; outfit: unknown; worn: number; available: Record<string, boolean> };
+      wear?: (skin: string) => Promise<void>;
       pickups?: () => { key: string; item: string; x: number; z: number; available: boolean }[];
       target?: () => string | null;
       face?: (x: number, z: number) => void;
@@ -98,6 +104,22 @@ async function boot(): Promise<void> {
     events: [...game.save.events],
   });
   hooks.give = (item, count) => game.collection.inventory.add(item, count);
+  hooks.decor = () => ({
+    active: game.decor?.active ?? false,
+    catalog: game.decor?.catalog ?? [],
+    items: structuredClone(game.decor?.layout.state.items ?? []),
+    selected: game.decor?.selected ?? null,
+  });
+  hooks.decorTap = async (x, z) => (game.decor ? game.decor.tap(x, z) : false);
+  hooks.decorTool = async (tool) => game.decor?.tool(tool);
+  hooks.decorPick = (id) => game.decor?.pickFurniture(id);
+  hooks.look = () => ({
+    skin: game.wardrobe.skin,
+    outfit: game.wardrobe.accessories.current,
+    worn: game.scene.meshes.filter((m) => m.name.includes('-worn-')).length,
+    available: Object.fromEntries(game.buzz.clothes.map((c) => [c.id, game.wardrobe.available(c.id)])),
+  });
+  hooks.wear = (skin) => game.wardrobe.wear(skin);
   hooks.alien = (id) => {
     const p = game.planet?.aliens.get(id)?.root.position;
     return p ? { x: p.x, z: p.z } : null;

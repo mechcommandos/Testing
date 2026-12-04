@@ -43,6 +43,11 @@ import { PlanetWeatherFx } from './planetWeather';
 import { Soundscape } from './soundscape';
 import { Collection } from './collection';
 import { Friends } from './friends';
+import { ShipDecor } from './decor';
+import { SpaceWardrobe } from './outfit';
+import { createVertexToon } from '../game/world/bridge';
+import { shipCabin } from './planetAssets';
+import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
 import type { PickupSpot } from './items';
@@ -123,6 +128,8 @@ export class BuzzGame {
   private readonly nightTint: Color3;
   readonly collection: Collection;
   readonly friends: Friends;
+  readonly wardrobe: SpaceWardrobe;
+  decor: ShipDecor | null = null;
   /** Pickup props of the current planet, by key (hidden while taken). */
   private pickupNodes = new Map<string, { spot: PickupSpot; node: TransformNode }>();
   private target: Target | null = null;
@@ -141,7 +148,7 @@ export class BuzzGame {
     readonly touch: TouchControls,
     readonly camera: TargetCamera,
     readonly hooks: GameHooks,
-    uiHost: HTMLElement,
+    private readonly uiHost: HTMLElement,
     data: { world: GameData; buzz: BuzzData; engine: BuzzEngine; save: BuzzSave; ramp: BaseTexture },
   ) {
     this.world = data.world;
@@ -162,6 +169,25 @@ export class BuzzGame {
     this.friends = new Friends(uiHost, data.world, data.buzz, index, input, this.audio, this.collection.inventory, this.collection.hud, data.save);
     this.friends.onChange = () => void this.persist({});
     this.friends.onEvent = (e) => void this.recordEvent(e);
+    this.wardrobe = new SpaceWardrobe(uiHost, data.world.ui, index, input, data.buzz, loader, materials.register(createVertexToon(scene, data.ramp as Texture)), data.engine.wardrobe.dyes, this.audio, {
+      skin: data.save.skin,
+      outfit: data.save.outfit,
+    });
+    this.wardrobe.unlocked = () => this.friends.wardrobe;
+    this.wardrobe.onChange = () => void this.persist({});
+    this.wardrobe.onSkin = async (skin, model) => {
+      const next = CharacterRig.instantiate(await this.loader.model(model), 'player', await materialFor(this.loader, this.materials, model));
+      const old = this.player.rig;
+      this.player.setRig(next);
+      old.dispose();
+      this.hooks.events.push(`skin:${skin}`);
+      return next;
+    };
+    hud.wardrobeButton.addEventListener('click', () => {
+      if (this.wardrobe.panel.isOpen) return this.wardrobe.panel.close();
+      if (this.modalOpen || this.decor?.active) return;
+      this.wardrobe.open();
+    });
     this.collection.indexPacks = async () => {
       await Promise.allSettled(Object.keys(data.buzz.universe.manifests).map((p) => this.streamer.ensurePack(p)));
     };
@@ -185,8 +211,12 @@ export class BuzzGame {
     bus.on('load:progress', (p) => hud.progress(`zoneName.${p.zone}`, p.loaded, p.total, p.total ? p.loaded / p.total : 1));
     bus.on('load:error', (e) => hooks.events.push(`load:error:${e.id}`));
     const loader = new AssetLoader(index, scene, bus);
-    const skinModel = buzz.wardrobe.find((w) => w.id === buzz.pilot.defaultSkin)?.model ?? world.engine.player.model;
+    const save0 = await new BuzzSaveStore(preferencesStore).load();
+    const skinId = save0?.skin ?? buzz.pilot.defaultSkin;
+    const skinModel = buzz.wardrobe.find((w) => w.id === skinId)?.model ?? buzz.wardrobe.find((w) => w.id === buzz.pilot.defaultSkin)?.model ?? world.engine.player.model;
     const streamer = new PlanetStreamer(buzz, index, loader, assetsBase, undefined, [skinModel, world.engine.render.toonRamp]);
+    // Pack manifests are small JSON indexes (nothing is loaded): the wardrobe and the bag need the ids of every pack.
+    await Promise.allSettled(Object.keys(buzz.universe.manifests).map((p) => streamer.ensurePack(p)));
     const ramp = await loader.texture(world.engine.render.toonRamp);
     const materials = new WorldMaterials(scene, ramp, world.palette);
     const input = new InputManager(world.controls, canvas, {});
@@ -211,6 +241,7 @@ export class BuzzGame {
     const landing = this.landing(this.save.planet);
     this.player = new PlayerAvatar(rig, this.settings, { x: landing.x, y: this.env.terrainHeight(landing.x, landing.z), z: landing.z }, Math.PI);
     for (const key of this.player.missingClips) this.hooks.missingClips.push(`${skinModel}#${key}`);
+    await this.wardrobe.dress(rig).catch((e: unknown) => console.warn('wardrobe', e));
     this.cameraSettings = { ...this.world.engine.camera };
     this.orbit = createOrbit(this.cameraSettings, Math.PI);
     this.useCamera('planet');
@@ -275,7 +306,9 @@ export class BuzzGame {
     const clock = this.clock ? { day: this.clock.day, hour: Math.round(this.clock.hour * 100) / 100 } : this.save.clock;
     const bag = this.collection ? this.collection.snapshot() : {};
     const social = this.friends ? this.friends.snapshot() : {};
-    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...social, ...patch, savedAt: new Date().toISOString() };
+    const look = this.wardrobe ? { skin: this.wardrobe.skin, outfit: this.wardrobe.accessories.current } : {};
+    const layout = this.decor ? { layout: structuredClone(this.decor.layout.state) } : {};
+    this.save = { ...this.save, ...(clock ? { clock } : {}), ...bag, ...social, ...look, ...layout, ...patch, savedAt: new Date().toISOString() };
     await this.saves.write(this.save);
   }
 
@@ -438,6 +471,45 @@ export class BuzzGame {
     }
   }
 
+  private cabinCircles: CircleCollider[] = [];
+
+  get modalOpen(): boolean {
+    return this.friends.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen;
+  }
+
+  /** The cabin decoration (D18), created with the cabin, with the saved furniture. */
+  private async setupDecor(cabin: ShipInterior): Promise<void> {
+    if (this.decor) return;
+    const d = this.engineSettings.decor;
+    const has = (id: string) => this.index.has(id);
+    const decor = new ShipDecor(this.scene, this.loader, this.materials, this.index, this.uiHost, this.world.furniture, d.catalog, cabin, d.gridStep, this.audio, {
+      place: has('audio_space_collect') ? 'audio_space_collect' : null,
+      fail: has(SOUNDS.scan) ? SOUNDS.scan : null,
+    }, this.save.layout, shipCabin(this.buzz).id);
+    this.decor = decor;
+    await decor.restore().catch((e: unknown) => console.warn('decor', e));
+    decor.onChange = () => {
+      if (this.place === 'ship') this.env.circles = [...this.cabinCircles, ...decor.colliders()];
+      void this.persist({});
+    };
+    decor.onEnter = () => {
+      this.input.releasePointer();
+      this.input.enabled = false;
+      this.decorTouch = this.touch.visible;
+      this.touch.visible = false;
+      this.sfx(SOUNDS.door);
+      this.hooks.events.push('decor:enter');
+    };
+    decor.onExit = () => {
+      this.input.enabled = true;
+      this.touch.visible = this.decorTouch;
+      this.sfx(SOUNDS.door);
+      this.hooks.events.push('decor:exit');
+    };
+  }
+
+  private decorTouch = false;
+
   /** Interaction targets of the place: hull, pickups and visible wildlife outside; console and workbench aboard. */
   private targets(): Target[] {
     const out: Target[] = [];
@@ -462,6 +534,8 @@ export class BuzzGame {
       if (bench) out.push({ id: 'workbench', kind: 'station', x: bench.position.x, z: bench.position.z, radius: 0.5, verb: 'prompt.station', label: 'craft.title', enabled: true });
       // The greenhouse pot (bible): a star-seed whose quests are done can be planted there.
       const pot = this.cabin.parts.find((p) => String((p.metadata as { model?: string } | null)?.model).startsWith('model.herb-pot'));
+      const bed = this.cabin.parts.find((p) => String((p.metadata as { model?: string } | null)?.model).startsWith('model.daybed'));
+      if (bed && this.decor) out.push({ id: 'decor', kind: 'station', x: bed.position.x, z: bed.position.z, radius: 0.6, verb: 'decor.enter', label: 'zoneName.ship', enabled: true });
       if (pot) out.push({ id: 'pot', kind: 'station', x: pot.position.x, z: pot.position.z, radius: 0.45, verb: 'prompt.plant', label: 'plant.title', enabled: !!this.friends.plantable(this.save.events) });
     }
     return out;
@@ -500,10 +574,12 @@ export class BuzzGame {
     this.env.canGlide = false;
     this.env.jetpack = undefined;
     // The room shell (at height 0) is the walls: only the furniture collides.
-    this.env.circles = cabin.parts
+    this.cabinCircles = cabin.parts
       .filter((p) => p.position.y > 0)
       .map((p) => circleFor(p, c.radiusScale, c.minPropRadius))
       .filter((x): x is CircleCollider => !!x);
+    await this.setupDecor(cabin);
+    this.env.circles = [...this.cabinCircles, ...(this.decor?.colliders() ?? [])];
     this.setPhysics({ gravity: this.engineSettings.ship.gravity, jumpScale: 1 });
     this.useCamera('ship');
     this.placePlayer(cabin.spawn.x, cabin.spawn.z, cabin.spawn.yaw);
@@ -593,10 +669,11 @@ export class BuzzGame {
 
   private interact(): void {
     const target = this.target;
-    if (this.busy || !target || this.friends.isOpen || this.collection.anyOpen) return;
+    if (this.busy || !target || this.modalOpen || this.decor?.active) return;
     if (target.id === 'hull') void this.boardShip();
     else if (target.id === 'console') void this.openStarMap();
     else if (target.id === 'workbench') void this.collection.openWorkshop();
+    else if (target.id === 'decor') this.decor?.enter();
     else if (target.id === 'pot') {
       const event = this.friends.plant(this.save.events);
       if (event) this.hooks.events.push(`plant:${event}`);
@@ -660,7 +737,21 @@ export class BuzzGame {
     const airborne = s.mode === 'air' || s.mode === 'glide';
     this.touch.setContext({ verb: this.focus, inWater: s.mode === 'swim' || s.mode === 'dive', airborne, canGlide: this.env.canGlide !== false && airborne, toolIcon: null });
     const target = { x: s.pos.x, y: s.pos.y + this.cameraSettings.targetHeight, z: s.pos.z };
+    if (this.decor?.active && this.cabin) {
+      // Decoration: a high view of the whole floor from the door side (D18).
+      const f = this.cabin.floorY;
+      this.camera.position.set(0, f + this.engineSettings.decor.cameraHeight, this.cabin.bounds.minZ - 0.2);
+      this.camera.setTarget(new Vector3(0, f, 0.25));
+      return;
+    }
     const cp = updateOrbit(target, this.orbit, this.cameraSettings, { terrainHeight: this.env.terrainHeight, boxes: this.env.boxes }, dt);
+    if (this.place === 'ship' && this.cabin) {
+      // Stay inside the cabin walls: the room is smaller than the orbit radius.
+      const b = this.cabin.bounds;
+      const m = this.engineSettings.ship.edgeMargin;
+      cp.x = Math.min(b.maxX + m, Math.max(b.minX - m, cp.x));
+      cp.z = Math.min(b.maxZ + m, Math.max(b.minZ - m, cp.z));
+    }
     this.camera.position.set(cp.x, cp.y, cp.z);
     this.camera.setTarget(new Vector3(target.x, target.y, target.z));
   }
