@@ -2,10 +2,10 @@
 
 Format : contexte, options, choix, raison. « En attente » signifie que la décision revient à Hamza.
 
-## D1. Monorepo ou fork (en attente)
-- Contexte : World est dans `layjou-world/`, à côté de Layjou Blocks à la racine de sa branche. Buzz réutilise son code et ses 13 Mo d'assets.
-- Options : A, monorepo npm workspaces (`layjou/packages/{core,ui,store,game}`, `layjou/apps/{world,buzz}`) ; B, fork `layjou-buzz/` sans toucher World.
-- Recommandation : **A** (cf. docs/PLAN.md §1). Elle déplace `layjou-world/`, ce qui demande un accord explicite.
+## D1. Monorepo ou fork : **B, fork** (décidé par Hamza le 4 décembre 2026)
+- Contexte : World est dans `layjou-world/`, à côté de Layjou Blocks à la racine de sa branche.
+- Choix : `layjou-buzz/` est une copie du code de World (`src/core`, `src/game`, `src/ui`, `src/i18n`, `src/data`, tests unitaires). `layjou-world/` n'est pas modifié.
+- Conséquences : les assets World sont copiés avec le lot Codex dans `layjou-buzz/public/assets`. Les fichiers identiques à ceux de World ont le même blob Git, donc la copie ne coûte presque rien en taille de repo. Les corrections de `core/store` faites dans un jeu doivent être reportées à la main dans l'autre.
 
 ## D2. Base de la branche `feature/buzz`
 - Contexte : la branche de la session (`ccr-f9ca9ef5-ioey8m`) contient Layjou Blocks, sans aucun code World.
@@ -31,8 +31,19 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Options : (a) demander les `.aac` à la pipeline et garder iOS 15.0 au minimum, comme World (IPHONEOS_DEPLOYMENT_TARGET = 15.0) ; (b) exiger iOS 18.4.
 - Recommandation : **(a)**, pour ne pas exclure les iPad familiaux plus anciens. D'ici là, le code choisit le format le plus adapté : AAC s'il existe dans le manifeste, sinon OGG.
 
-## D7. Prix du jeu complet (en attente, Étape 10)
-- Recommandation : palier **6,99 €**. Il reste sous les 7 € tout en finançant un jeu complet à 6 planètes. Il pourra être ajusté au lancement, car il ne figure que dans les stores. Ce prix est configuré dans App Store Connect et la Play Console, jamais dans le code.
+## D7. Modèle économique : **jeu entièrement gratuit, accessoires en vente** (décidé par Hamza le 4 décembre 2026)
+- Remplace « démo + jeu complet ». Toutes les planètes et tous les aliens sont accessibles sans achat.
+- Boutique : uniquement des packs d'accessoires et de déco (non consommables), comme Layjou World 0.11. Pas de pub, pas de loot box, pas de monnaie virtuelle, pas de timer. Parental gate avant tout achat, « Restaurer mes achats », cache signé hors ligne.
+- Aucun prix dans le code : le prix vient du store (RevenueCat). Aucun prix à fixer pour le jeu lui-même.
 
-## D8. Identifiants (en attente, Étape 10)
-- Proposition : bundle `com.layjou.buzz`, produits `com.layjou.buzz.full_game` et `com.layjou.buzz.dlc_<nom>`, entitlement RevenueCat `full_game`. Ces identifiants sont irréversibles une fois créés dans les stores.
+## D8. Identifiants (provisoires, à confirmer avant la création des fiches)
+- Bundle utilisé en développement : `com.layjou.buzz` (capacitor.config.ts). Produits proposés : `com.layjou.buzz.pack_<nom>`, avec un entitlement RevenueCat par pack. Ces identifiants deviennent irréversibles une fois créés dans App Store Connect et la Play Console.
+
+## D9. Taille des planètes
+- Contexte : les terrains de la pipeline mesurent 24 × 24 m (dénivelé < 1 m) et les props sont placés en coordonnées absolues.
+- Options : (a) garder l'échelle de la pipeline, avec un horizon et des bords doux ; (b) agrandir toute la zone, ce qui grossirait aussi les props par rapport à Layjou.
+- Choix : **(a)**. Raison : on respecte les données. À 4 ans, une petite zone dense est lisible. Les bords repoussent doucement le joueur, sans mur visible.
+
+## D10. Rendu des props : clones plutôt qu'instances
+- Contexte : des instances d'un maillage qui n'est pas ajouté à la scène ne s'affichent pas.
+- Choix : clones (géométrie partagée avec le conteneur en cache). Les 50 props d'une planète sont tous distincts, donc les instances n'économiseraient rien. Mesure sur Pastelia : 49 draw calls.

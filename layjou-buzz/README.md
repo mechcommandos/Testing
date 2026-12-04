@@ -2,17 +2,28 @@
 
 Suite spatiale de Layjou World, pour iOS et Android via Capacitor (le build web sert au développement). Public famille 4+.
 
-État : **Étape 0 terminée** (audit et plan). Le code du jeu commence à l'Étape 1, une fois la décision D1 (monorepo ou fork) prise.
+Fork de Layjou World (décision D1). Jeu gratuit, boutique d'accessoires seulement (D7). État détaillé : `docs/PROGRESS.md`.
+
+```bash
+cd layjou-buzz
+npm install
+npm run dev
+npm run typecheck && npm run lint && npm test
+npm run build && npm run test:e2e
+npx cap sync
+npx cap open android
+npx cap open ios
+```
 
 - Avancement : [`docs/PROGRESS.md`](docs/PROGRESS.md)
 - Décisions : [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Plan technique et risques : [`docs/PLAN.md`](docs/PLAN.md)
 - Audit des assets : [`ASSETS_AUDIT.md`](ASSETS_AUDIT.md)
 - Manques et placeholders : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
-- Schémas zod : [`schemas/buzz.ts`](schemas/buzz.ts)
+- Schémas zod : [`src/data/buzzSchemas.ts`](src/data/buzzSchemas.ts)
 
-Valider un lot d'assets (Node ≥ 22.18, zod installé) :
+Valider un lot d'assets Codex (`<dossier>` contient `public/assets`) :
 
 ```bash
-node layjou-buzz/schemas/validate.ts <dossier du lot>
+npx vite-node scripts/validate-data.ts <dossier>
 ```

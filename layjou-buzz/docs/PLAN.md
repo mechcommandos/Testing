@@ -2,6 +2,8 @@
 
 ## 1. Monorepo ou fork
 
+> **Décidé : option B (fork)**, voir DECISIONS D1. La section ci-dessous garde l'analyse de l'Étape 0.
+
 Constat : Layjou World vit dans `layjou-world/`, sur la branche `claude/keen-mccarthy-11mf6r`. La racine de cette branche est un autre jeu (Layjou Blocks) avec son propre `package.json`. Buzz a besoin des 13 Mo d'assets World (modèles, icônes, skins, sons) **et** des 6,7 Mo de packs Buzz.
 
 ### Option A : monorepo npm workspaces (recommandée)
@@ -39,7 +41,7 @@ layjou/                         racine des workspaces (package.json, tsconfig.ba
 - **Données** : catalogues des packs validés par zod au chargement, références croisées vérifiées en test. `engine.json` propre à Buzz pour les réglages moteur par planète (gravité, saut, météo, durée du jour), sans aucun ID d'asset.
 - **Physique** : collisions simples (capsule contre heightfield et boîtes ou sphères des props), comme dans World. Havok (+1,2 Mo de wasm) seulement si l'Étape 9 l'exige ; la décision sera consignée.
 - **Sauvegarde** : `SaveV1` Buzz, avec migrations du même moteur que World. Clé distincte (`layjou-buzz.save`), 6 emplacements.
-- **Achats** : `store.json` Buzz, avec `full_game` (non consommable) et des DLC. Entitlement « jeu complet » = déverrouillage de toutes les planètes sauf Pastelia. La progression de la démo est conservée, car l'achat ne fait que lever un verrou. Prix lu dans le store, jamais écrit en dur.
+- **Achats** (D7) : jeu entièrement gratuit. `store.json` Buzz ne contient que des packs d'accessoires et de déco non consommables, gérés par EntitlementService (RevenueCat ou Mock), derrière le parental gate. Prix lu dans le store, jamais écrit en dur.
 
 ## 3. Étapes, critères d'acceptation et métriques
 
@@ -54,7 +56,7 @@ layjou/                         racine des workspaces (package.json, tsconfig.ba
 | 7 Décoration | Grille, snap, rotation dans le vaisseau et les habitats, sauvegarde | — |
 | 8 Playora + framework de mini-jeux | Interface `MiniGame` (init, start, update, pause, resume, end, dispose). 5 mini-jeux pilotés par `minigames.json`, 3 niveaux chacun, souvenir au premier tableau terminé. Ruine → restauré. | FPS pendant un mini-jeu |
 | 9 Planètes restantes + énigmes | Cristallis, Aquarion (plongée), Nébuleuse (planeur), Ferraille-Ville et leurs 5 énigmes (`puzzles`) | Mémoire libérée au changement de planète |
-| 10 Boutique | `store.json`, EntitlementService, RevenueCat et Mock, parental gate, aperçu 3D, « Restaurer mes achats », cache hors ligne signé | Tests des états (achat, attente, annulation, hors ligne) |
+| 10 Boutique | `store.json` (packs d'accessoires seulement, D7), EntitlementService, RevenueCat et Mock, parental gate, aperçu 3D, « Restaurer mes achats », cache hors ligne signé | Tests des états (achat, attente, annulation, hors ligne) |
 | 11 Release | Builds signés, `release:check`, conformité Kids/Familles/RGPD, captures, checklist appareils | Bundle, démarrage à froid, mémoire |
 
 Budgets permanents : 30 à 60 FPS (option 30 FPS), ≤ 150 draw calls, pack initial < 25 Mo, triangles conformes à la bible, aucune requête réseau hors RevenueCat.
@@ -73,17 +75,17 @@ Budgets permanents : 30 à 60 FPS (option 30 FPS), ≤ 150 draw calls, pack init
 | R-08 | Pas de Mac ni d'appareil réel ici : iOS non compilable, performances réelles non mesurées | Certaine | Moyen | Mesures web et Android (émulateur ou APK). Checklist appareils pour Hamza. |
 | R-09 | Les générateurs de la pipeline Buzz sont absents du repo | Certaine | Faible | Les assets sont consommés tels quels. Les demandes passent par MISSING_ASSETS. |
 
-## 5. Commandes prévues (option A)
+## 5. Commandes
 
 ```bash
-cd layjou
+cd layjou-buzz
 npm install
 npm run typecheck
 npm run lint
 npm test
-npm run build -w @layjou/buzz
-npm run dev -w @layjou/buzz
-cd apps/buzz && npx cap sync
+npm run build
+npm run test:e2e
+npx cap sync
 npx cap open ios
 npx cap open android
 ```
