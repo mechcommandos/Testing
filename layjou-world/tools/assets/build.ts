@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { generateData, manifest } from './data.ts';
 import { optimize } from './optimize.ts';
+import { addDive } from './dive.ts';
 
 process.chdir(fileURLToPath(new URL('../..', import.meta.url)));
 const cache = path.resolve('.cache');
@@ -27,6 +28,8 @@ const actions = {
   textures:()=>{py('textures/beach.py');py('textures/sprites.py');},
   models:()=>py('blender/beach.py'),
   optimize,
+  // Underwater breaststroke clip on every character rig (keyframed here, after the Blender export).
+  dive:()=>console.log('dive clip: '+(addDive().join(', ')||'already there')),
   icons:()=>py('icons/beach.py'),
   audio:()=>py('audio/beach.py'),
   data:()=>{generateData();manifest();},

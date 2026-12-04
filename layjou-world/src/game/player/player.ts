@@ -2,7 +2,7 @@ import type { AnimationKey, EngineSettings } from '../../data/schemas';
 import type { CharacterRig } from './rig';
 import { createPlayer, stepPlayer, type PlayerEnv, type PlayerEvent, type PlayerInput, type PlayerState, type Vec3 } from './controller';
 import { animationKey, playbackSpeed, resolveClips } from './animation';
-import { DIVE_PITCH, breaststroke, strokeRate } from './swimPose';
+import { DIVE_CLIP_SECONDS, DIVE_PITCH, breaststroke, strokeRate } from './swimPose';
 
 const FIXED_DT = 1 / 60;
 const MAX_STEPS = 5;
@@ -71,9 +71,19 @@ export class PlayerAvatar {
       // and the limbs do a breaststroke paced by the swimming speed.
       const v = this.state.vel;
       const speed = Math.hypot(v.x, v.y, v.z);
-      this.strokePhase = (this.strokePhase + dt * strokeRate(speed, this.settings.movement.swim.diveSpeed)) % 1;
-      const pose = breaststroke(this.strokePhase);
+      const rate = strokeRate(speed, this.settings.movement.swim.diveSpeed);
+      this.strokePhase = (this.strokePhase + dt * rate) % 1;
       const climb = Math.max(-0.5, Math.min(0.5, -v.y * 0.35));
+      const clip = this.clips.get('dive');
+      if (clip === 'dive') {
+        // The rig's own breaststroke clip (tools/assets/dive.ts), paced by the speed; the code only leans the body.
+        this.rig.play(clip, true, rate * DIVE_CLIP_SECONDS);
+        const bob = Math.sin(this.strokePhase * Math.PI * 2) * 0.04;
+        this.rig.lean((DIVE_PITCH + climb) * this.diveBlend, (0.12 + bob) * this.diveBlend, null, 0);
+        return;
+      }
+      // Older rigs without the clip: the same stroke computed here.
+      const pose = breaststroke(this.strokePhase);
       this.rig.stopClip();
       this.rig.lean((DIVE_PITCH + climb) * this.diveBlend, (0.12 + pose.bob) * this.diveBlend, pose, this.diveBlend);
       return;

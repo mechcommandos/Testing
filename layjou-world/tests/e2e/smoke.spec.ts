@@ -5,7 +5,7 @@ test('beach loads with the player, HUD and data intact', async ({ page }) => {
   const errors = await boot(page);
   const state = await page.evaluate(() => ({ missing: window.__layjou?.missing, issues: window.__layjou?.dataIssues }));
   // Only the documented animation fallbacks (MISSING_ASSETS.md) may be reported.
-  expect([...(state.missing ?? [])].sort()).toEqual(['model.skin-berry#climb', 'model.skin-berry#dive', 'model.skin-berry#fall']);
+  expect([...(state.missing ?? [])].sort()).toEqual(['model.skin-berry#climb', 'model.skin-berry#fall']);
   expect(state.issues).toBe(0);
   await expect(page.locator('.lw-top')).toBeVisible();
   // Top bar: only the place name (elegant serif), a wardrobe and a settings icon, named for screen readers.

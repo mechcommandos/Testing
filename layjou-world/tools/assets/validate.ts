@@ -63,7 +63,7 @@ for(const a of assets){
   if(entry.category==='character'){
     check(height>1.3&&height<2.1,'melo chibi scale');
     const clips=j.animations?.map(c=>c.name)??[];
-    check(['idle','walk','run','jump','glide','swim','fish','cook'].every(k=>clips.includes(k)),'Missing character clips');
+    check(['idle','walk','run','jump','glide','swim','dive','fish','cook'].every(k=>clips.includes(k)),'Missing character clips');
   }
   if(entry.category==='fauna')check(j.animations?.some(c=>c.name==='swim'||c.name==='idle'),name+' animation');
   if(entry.kind==='clothes')check(j.meshes.every(m=>m.primitives.every(p=>Number.isInteger(p.attributes.COLOR_0))),name+' dye channel');

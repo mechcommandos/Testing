@@ -6,6 +6,8 @@
  */
 /** How far the body leans forward underwater (radians; π/2 = fully flat). Slightly less, so the face stays visible. */
 export const DIVE_PITCH = 1.25;
+/** Length of the rigs' "dive" clip (tools/assets/dive.ts DIVE_SECONDS): one stroke. */
+export const DIVE_CLIP_SECONDS = 1.6;
 
 export type Euler = readonly [number, number, number];
 export interface StrokePose {

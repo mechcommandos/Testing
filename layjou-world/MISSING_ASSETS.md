@@ -19,7 +19,7 @@ Liste à transmettre à la pipeline Codex. Tant qu'un élément manque, le jeu a
 ## Par étape
 
 ### Étape 2 : joueur et contrôles
-- [ ] Animations du rig manquantes, remplacées en attendant (le HUD de debug les compte) : `climb` (→ `walk`), `fall` (→ `jump`), `dive` (→ `swim`). Manquent aussi `interact`/`pickup`, `land`, et une animation de coup par outil (filet, hache, pelle, arrosoir).
+- [ ] Animations du rig manquantes, remplacées en attendant (le HUD de debug les compte) : `climb` (→ `walk`), `fall` (→ `jump`). `dive` est fait depuis la 0.14.3 (`tools/assets/dive.ts`). Manquent aussi `interact`/`pickup`, `land`, et une animation de coup par outil (filet, hache, pelle, arrosoir).
 - [ ] Sprites mobiles : icônes pour les boutons d'action (sauter, plonger, interagir, outil) ; aujourd'hui les boutons sont du texte sur `ui.button`.
 - [ ] Valeurs de déplacement validées par le game design : vitesses, hauteur de saut, planeur, nage, escalade (provisoires dans `engine.json > movement`).
 - [ ] Liste des surfaces escaladables (provisoire : `engine.json > climbable`, seul l'atelier de la plage).
@@ -119,7 +119,7 @@ Provisoire dans `gameplay.json > fishing`, `bugs`, `cooking` :
 
 ### 0.9.2 : ciel, tenues
 - [ ] Les entrées des 6 tenues (`model.skin-*`, `icon.skin-*`) ont été ajoutées à la main dans `manifest.json` (taille et sha256 calculés), car l'archive « 6 Skins » ne contenait pas de manifeste. La pipeline devra les régénérer.
-- [ ] Les tenues n'ont pas d'animation `climb`, `dive` ni `fall` : ce sont les mêmes remplacements que pour l'ancien modèle de base.
+- [ ] Les tenues n'ont pas d'animation `climb` ni `fall` (`dive` est ajoutée par `tools/assets/dive.ts`) : ce sont les mêmes remplacements que pour l'ancien modèle de base.
 - [ ] Ciel : dessiné par un shader du jeu (`skyDome.ts`), à la place de l'effet `sky` de la pipeline. Une texture de ciel ou de lune de la pipeline pourra le remplacer.
 - [ ] `npcs.json` et `design/characters.json` : le nom « LayJou » a été changé à la main. La pipeline devra le reprendre.
 

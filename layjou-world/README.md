@@ -36,6 +36,16 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 0.14.3 : animation « dive » dans les modèles
+
+- **Clip `dive`** ajouté aux 12 personnages (les 6 tenues du joueur et les rigs chibi) par une nouvelle étape du pipeline : `tools/assets/dive.ts` (`npm run assets:dive`, incluse dans `assets:build`). C'est une brasse plus souple :
+  - 49 poses par cycle de 1,6 s, sur une courbe lissée qui boucle sans à-coup ;
+  - les bras tournent sur eux-mêmes pendant la traction ;
+  - les jambes dépassent la position jointe avant de se poser ;
+  - la tête se relève pendant la traction.
+- Le jeu joue ce clip, à un rythme qui suit la vitesse. Le code ne fait plus qu'incliner le corps (selon la montée ou la descente). Le mouvement calculé de la 0.14.2 reste en secours pour un modèle sans clip.
+- La validation des assets exige maintenant le clip `dive` sur les personnages.
+
 ## 0.14.2 : brasse sous l'eau
 
 - **Plongée** : sous l'eau, le personnage ne « marche » plus. Il s'allonge (corps penché de 72°, la tête un peu relevée pour qu'on voie son visage) et nage la brasse : les bras partent devant, s'écartent, reviennent sous la poitrine, et les jambes font le mouvement de grenouille. Le corps s'incline quand on descend ou remonte. Le rythme suit la vitesse, plus calme quand on reste sur place. Les personnages n'ont pas d'animation de plongée : le mouvement est calculé dans `src/game/player/swimPose.ts` (angle réglable avec `DIVE_PITCH`). En surface, la nage ne change pas.

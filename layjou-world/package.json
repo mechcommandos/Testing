@@ -1,7 +1,7 @@
 {
   "name": "layjou-world",
   "private": true,
-  "version": "0.14.2",
+  "version": "0.14.3",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -22,6 +22,7 @@
     "assets:icons": "node tools/assets/build.ts icons",
     "assets:data": "node tools/assets/build.ts data",
     "assets:optimize": "node tools/assets/build.ts optimize",
+    "assets:dive": "node tools/assets/build.ts dive",
     "assets:validate": "node tools/assets/build.ts validate",
     "assets:sheet": "node tools/assets/build.ts sheet",
     "android:release": "npm run build && cap sync android && cd android && ./gradlew bundleRelease assembleRelease",
