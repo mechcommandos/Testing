@@ -58,7 +58,9 @@ import { shipCabin } from './planetAssets';
 import { buildGround, type PlanetGround } from './planetGround';
 import { Park, RIDE_RADIUS, inaugurated, minigameOf } from './park';
 import { MinigamePanel, type MiniResult } from './minigames/panel';
-import { PuzzleRun, planetPuzzle, puzzleKind, type Outcome } from './puzzles';
+import { PuzzleRun, gesturePuzzle, nextProps, planetPuzzle, puzzleKind, type Outcome } from './puzzles';
+import { Guide, guideGoal, type Goal } from './guide';
+import { SpeechVoice } from '../core/voice';
 import { GearPanel, PuzzleWorld } from './puzzleWorld';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { PlanetDressing, skyBodies } from './dressing';
@@ -163,6 +165,9 @@ export class BuzzGame {
   park: Park | null = null;
   dressing: PlanetDressing | null = null;
   readonly party: Celebration;
+  /** Read-aloud voice and the wordless guide (D26). */
+  readonly speech: SpeechVoice;
+  readonly guide: Guide;
   private readonly bodyToon: ShaderMaterial;
   readonly minigames: MinigamePanel;
   /** Rides restored, best stars per mini-game, keepsakes won (D20). */
@@ -244,6 +249,14 @@ export class BuzzGame {
     this.friends.onChange = () => void this.persist({});
     this.friends.onEvent = (e) => void this.recordEvent(e);
     this.friends.onParty = (kind, badge) => this.celebrate(kind, badge);
+    // D26: every friend has a voice of its own (pitch and pace), and a narrator reads the hints.
+    const voice = data.world.gameplay.voice;
+    const profiles = Object.fromEntries(data.buzz.aliens.map((a, i) => [a.id, { pitch: 1.15 + (i % 4) * 0.12, rate: 0.9 + (i % 3) * 0.04 }]));
+    this.speech = new SpeechVoice({ ...voice, profiles: { ...profiles, narrator: { pitch: 1.08, rate: 0.9 } } }, [...data.buzz.aliens.map((a) => a.id), 'narrator']);
+    this.speech.onSpeaking = (on) => this.audio.duck(on ? voice.duck : null, on ? 0.3 : 0.8);
+    this.friends.onSpeak = (npc, text) => void this.speech.speak(npc, text, getLang());
+    this.friends.onQuiet = () => this.speech.stop();
+    this.guide = new Guide(scene, uiHost, hex('butter'), hex('ink'));
     this.wardrobe = new SpaceWardrobe(uiHost, data.world.ui, index, input, data.buzz, loader, materials.register(createVertexToon(scene, data.ramp as Texture)), data.engine.wardrobe.dyes, this.audio, {
       skin: data.save.skin,
       outfit: data.save.outfit,
@@ -253,7 +266,7 @@ export class BuzzGame {
     this.ent = data.ent;
     this.gate = new ParentalGate(uiHost);
     this.shop = new StorePanel(uiHost, data.world.ui, index, input, data.ent, this.gate, (url) => void window.open(url, '_blank', 'noopener'));
-    this.shop.onMessage = (text) => this.collection.hud.toast(text);
+    this.shop.onMessage = (text) => this.tell(text);
     const garments = new Map(data.world.clothes.map((g) => [g.id, g]));
     this.shop.contents = (p) =>
       (p.unlocks.clothes ?? []).flatMap((id) => {
@@ -273,7 +286,7 @@ export class BuzzGame {
     hud.storeButton.addEventListener('click', () => this.openShop());
     // ----- Step 11: World's settings, with the options Buzz applies (D23) -----
     this.settingsPanel = new SettingsPanel(uiHost, data.world.ui, index, input, data.settings, (s) => this.applySettings(s, true));
-    this.settingsPanel.hidden = new Set(['readDialogues', 'saves']);
+    this.settingsPanel.hidden = new Set(['saves']);
     this.colorVision = new ColorVisionFilter(camera);
     hud.settingsButton.addEventListener('click', () => {
       if (this.settingsPanel.isOpen) return this.settingsPanel.close();
@@ -422,7 +435,8 @@ export class BuzzGame {
     this.orbit = createOrbit(this.cameraSettings, Math.PI);
     this.useCamera('planet');
     if (this.save.aboard) await this.boardShip();
-    this.hud.showHint(this.touch.visible ? 'hint.buzz.touch' : 'hint.buzz.keyboard');
+    // On a touch screen the hand and the narrator show the way (D26): no long text to read.
+    if (!this.touch.visible) this.hud.showHint('hint.buzz.keyboard');
     this.hud.hideLoading();
     this.dailyGift();
 
@@ -702,20 +716,19 @@ export class BuzzGame {
   async useRide(id: string): Promise<void> {
     const ride = this.park?.rides.find((r) => r.id === id);
     if (!ride || !this.park) return;
-    const hud = this.collection.hud;
     if (!this.playora.rides.includes(id)) {
       if (!this.collection.inventory.has(ride.repairItem, 1)) {
-        hud.toast(t('park.needToken', { item: t(`item.${ride.repairItem}`) }), ride.repairItem);
+        this.tell(t('park.needToken', { item: t(`item.${ride.repairItem}`) }), ride.repairItem);
         return;
       }
       this.playora.rides.push(id);
       await this.park.restore(id);
       this.sfx(this.engineSettings.park.sounds.restore);
-      hud.toast(t('park.restored', { ride: t(`ride.${id}`) }), ride.repairItem);
+      this.tell(t('park.restored', { ride: t(`ride.${id}`) }), ride.repairItem);
       this.hooks.events.push(`ride:${id}`);
       this.celebrate('big', '🎟');
       if (this.planet && inaugurated(this.buzz, this.planet.planet, this.playora.rides)) {
-        hud.toast(t('park.inaugurated'));
+        this.tell(t('park.inaugurated'));
         this.sfx(this.engineSettings.park.sounds.done);
         this.hooks.events.push('park:inaugurated');
         this.celebrate('big', '🎉');
@@ -729,7 +742,7 @@ export class BuzzGame {
       this.minigames.open(game);
       this.hooks.events.push(`minigame:open:${game.id}`);
     } else {
-      hud.toast(t('park.panorama'));
+      this.tell(t('park.panorama'));
       this.sfx(this.engineSettings.park.sounds.good);
       this.panorama = this.reducedMotion ? 0 : this.engineSettings.park.panoramaSeconds;
       this.hooks.events.push(`panorama:${id}`);
@@ -744,7 +757,7 @@ export class BuzzGame {
     // The first completed game gives the keepsake shown at the start (whatever the level and stars).
     if (!this.playora.cosmetics.includes(game.reward)) {
       this.playora.cosmetics.push(game.reward);
-      this.collection.hud.toast(t('minigame.newReward', { item: t(`item.${game.reward}`) }));
+      this.tell(t('minigame.newReward', { item: t(`item.${game.reward}`) }));
       this.hooks.events.push(`keepsake:${game.reward}`);
     }
     this.hooks.events.push(`minigame:result:${r.minigame}:${r.stars}`);
@@ -833,6 +846,8 @@ export class BuzzGame {
     this.audio.setVolumes(s.musicVolume, s.sfxVolume, s.ambienceVolume);
     this.input.look = { sensitivity: s.lookSensitivity, invertY: s.invertY };
     this.applyQuality(s);
+    this.speech.enabled = s.readDialogues;
+    if (!s.readDialogues) this.speech.stop();
     this.hud.setDebugVisible(s.showDebug);
     this.hud.relabel();
     this.collection.hud.relabel();
@@ -840,6 +855,81 @@ export class BuzzGame {
       void saveSettings(s);
       this.hooks.events.push('settings');
     }
+  }
+
+  /** A message for the child: shown, and read aloud by the narrator (D26). */
+  private tell(text: string, item?: string): void {
+    this.collection.hud.toast(text, item);
+    void this.speech.speak('narrator', text, getLang());
+  }
+
+  /** What the guide points at now (D26): the next step of the quests of this planet. */
+  private currentGoal(): Goal | null {
+    const s = this.player.state;
+    const has = (item: string, count: number) => this.collection.inventory.has(item, count);
+    const visited = new Set(this.save.visited);
+    const canExplore = starMap(this.buzz.universe, new Set(this.save.events)).some((e) => e.status === 'open' && !visited.has(e.planet));
+    if (this.place === 'ship') {
+      return guideGoal({ place: 'ship', aliens: [], pickups: [], puzzle: null, hull: null, console: this.cabin ? { x: this.cabin.console.x, z: this.cabin.console.z } : null, canExplore, player: s.pos });
+    }
+    const aliens = [...(this.planet?.aliens ?? [])].map(([id, rig]) => {
+      const quest = this.friends.quests.questOf(id);
+      const q = quest ? this.friends.quests.get(quest) : null;
+      const status = quest ? this.friends.quests.status(quest, has) : 'done';
+      const waits = q && quest && status === 'gestures' ? gesturePuzzle(q, this.friends.quests.nextGesture(quest) ?? 0) : null;
+      return {
+        id,
+        name: this.buzz.aliens.find((a) => a.id === id)?.name ?? '',
+        x: rig.root.position.x,
+        z: rig.root.position.z,
+        quest: q ? { status, item: q.item, puzzle: waits && !this.puzzles.solved.has(waits) ? waits : null } : null,
+      };
+    });
+    const run = this.puzzle?.run;
+    const next = run ? new Set(nextProps(run).map((m) => `puzzle:${m}`)) : null;
+    return guideGoal({
+      place: 'planet',
+      aliens,
+      pickups: [...this.pickupNodes.values()].filter((p) => p.node.isEnabled()).map((p) => ({ item: p.spot.item, x: p.spot.x, z: p.spot.z })),
+      puzzle: run && next && this.puzzle ? { id: run.puzzle.id, targets: this.puzzle.targets().filter((x) => x.enabled && next.has(x.id)) } : null,
+      hull: this.hull ? { x: this.hull.spot.x, z: this.hull.spot.z } : null,
+      console: null,
+      canExplore,
+      player: s.pos,
+    });
+  }
+
+  private guideSaid = '';
+  private guideWait = 0;
+  private handWalk = -1;
+
+  /** The marker, the edge arrow, the first-steps hand and the narrator's line when the goal changes. */
+  private tickGuide(dt: number): void {
+    const s = this.player.state;
+    const quiet = this.busy || this.modalOpen || !!this.decor?.active || !!this.cine || this.panorama > 0;
+    this.guide.visible = !quiet;
+    // First steps: a hand shows the joystick until the child has walked a little.
+    if (this.handWalk < 0) this.handWalk = Object.keys(this.friends.talks).length === 0 && this.save.visited.length <= 1 ? 0 : 99;
+    if (this.handWalk < 1.5) {
+      this.handWalk += Math.hypot(s.vel.x, s.vel.z) * dt;
+      const show = this.touch.visible && !quiet && this.handWalk < 1.5;
+      if (show && !this.guide.handShown) this.tell(t('guide.move'));
+      this.guide.showHand(show);
+      if (this.touch.visible && this.handWalk < 1.5) return this.guide.hide();
+    }
+    const goal = quiet ? null : this.currentGoal();
+    const c = this.camera.position;
+    const y = goal ? (this.place === 'ship' ? (this.cabin?.floorY ?? 0) : this.env.terrainHeight(goal.x, goal.z)) : 0;
+    this.guide.update(dt, goal, y, c, { x: s.pos.x - c.x, z: s.pos.z - c.z }, s.pos);
+    // The narrator says the goal once it has been the same for a moment, and again after a long while.
+    this.guideWait -= dt;
+    if (!goal || this.speech.busy) return;
+    if (goal.id !== this.guideSaid && this.guideWait > 1.2) this.guideWait = 1.2;
+    if (this.guideWait > 0) return;
+    this.guideSaid = goal.id;
+    this.guideWait = 75;
+    this.tell(t(`guide.${goal.kind}`, { name: goal.name ?? '', item: goal.item ? t(`item.${goal.item}`) : '' }), goal.item);
+    this.hooks.events.push(`guide:${goal.id}`);
   }
 
   /** Opens (or closes) the shop; not over another panel. */
@@ -886,19 +976,18 @@ export class BuzzGame {
     if (!w || out === 'none') return;
     const p = w.run.puzzle;
     const sounds = this.engineSettings.puzzles[p.id];
-    const hud = this.collection.hud;
     this.hooks.events.push(`puzzle:${out}:${p.id}`);
     if (out === 'solved' && !this.puzzles.solved.has(p.id)) {
       this.puzzles.solved.add(p.id);
       this.sfx(sounds?.solved ?? SOUNDS.scan);
-      hud.toast(t(`puzzle.${p.id}.solved`));
+      this.tell(t(`puzzle.${p.id}.solved`));
       this.celebrate('big', '★');
       this.sfx(SOUNDS.solved);
-      if ('reward' in p && this.collection.inventory.add(p.reward, 1)) hud.toast(t('puzzle.reward', { item: t(`item.${p.reward}`) }), p.reward);
+      if ('reward' in p && this.collection.inventory.add(p.reward, 1)) this.tell(t('puzzle.reward', { item: t(`item.${p.reward}`) }), p.reward);
     } else {
       this.sfx(out === 'match' || out === 'deliver' ? (sounds?.solved ?? SOUNDS.scan) : (sounds?.step ?? SOUNDS.scan));
       const { done, total } = w.run.progress;
-      hud.toast(t(`puzzle.${w.run.kind}.${out}`, { done, total }));
+      this.tell(t(`puzzle.${w.run.kind}.${out}`, { done, total }));
       if (out === 'match' || out === 'deliver' || out === 'take') this.celebrate('small');
     }
     void this.persist({});
@@ -1169,7 +1258,7 @@ export class BuzzGame {
     const item = items.length ? items[dayIndex(today, items.length)]! : null;
     // The very first day starts with the story, not with a present.
     if (!first && item && this.collection.inventory.add(item, 1)) {
-      this.collection.hud.toast(t('gift.daily', { item: t(`item.${item}`) }), item);
+      this.tell(t('gift.daily', { item: t(`item.${item}`) }), item);
       this.celebrate('big', '🎁');
       this.hooks.events.push(`gift:${item}`);
     }
@@ -1263,7 +1352,7 @@ export class BuzzGame {
     if (!this.player) return;
     const frame = this.input.frame(dt);
     this.tickWorld(dt);
-    if (this.hyperspace.active) return;
+    if (this.hyperspace.active) return this.guide.hide();
     if (frame.device === 'touch') this.touch.visible = true;
     applyLook(this.orbit, this.cameraSettings, frame.lookYaw, frame.lookPitch, frame.zoom);
     const move = cameraRelative(this.orbit.yaw, frame.stickX, frame.stickY);
@@ -1286,6 +1375,7 @@ export class BuzzGame {
     this.puzzle?.update(dt, s.pos);
     this.dressing?.update(dt, this.camera.position, s.pos, this.place === 'planet');
     this.tickAliens(dt);
+    this.tickGuide(dt);
     this.park?.update(dt, this.reducedMotion);
     if (this.tickCine(dt)) return;
     const target = { x: s.pos.x, y: s.pos.y + this.cameraSettings.targetHeight, z: s.pos.z };

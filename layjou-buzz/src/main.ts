@@ -52,6 +52,8 @@ declare global {
       beams?: () => number;
       party?: () => number;
       quality?: () => string;
+      voice?: () => { npc: string; text: string; pitch: number; rate: number } | null;
+      guide?: () => { goal: string | null; marker: boolean; arrow: boolean; hand: boolean };
       dressing?: () => { rim: number; bodies: number; shadows: number; edgeY: number } | null;
     };
   }
@@ -87,6 +89,8 @@ async function boot(): Promise<void> {
   hooks.beams = () => game.puzzle?.litBeams ?? 0;
   hooks.party = () => game.party.count;
   hooks.quality = () => game.quality;
+  hooks.voice = () => game.speech.last;
+  hooks.guide = () => ({ goal: game.guide.goal?.id ?? null, marker: game.guide.markerShown, arrow: game.guide.arrowShown, hand: game.guide.handShown });
   hooks.dressing = () => (game.dressing ? { rim: game.dressing.rim, bodies: game.dressing.bodies, shadows: game.dressing.shadowCount, edgeY: game.dressing.edgeY } : null);
   hooks.focus = () => game.focus;
   hooks.hull = () => (game.hull ? { x: game.hull.spot.x, z: game.hull.spot.z, model: String((game.hull.root.metadata as { restored: boolean }).restored ? 'restored' : 'dormant') } : null);

@@ -191,6 +191,17 @@ export class PuzzleRun {
   }
 }
 
+/** Pure (D26): the props to touch next, for the guide: mirrors not yet aligned, the bell while a bubble is carried... */
+export function nextProps(run: PuzzleRun): string[] {
+  const p = run.puzzle;
+  if (run.solved) return [];
+  if ('mirrors' in p) return p.mirrors.filter((m) => !run.aligned(m.model)).map((m) => m.model);
+  const items = p.items.filter((m) => run.active(m));
+  if (run.kind === 'carry') return run.carrying ? [p.target] : items;
+  if (run.kind === 'route') return items.length ? [items[0]!] : [p.target];
+  return items.length ? items : [p.target];
+}
+
 /**
  * Pure (D21): the puzzle a quest gesture waits for. Cristallis names it on its `align` step; the other planets
  * attach the puzzle to the quest, and its middle gesture (catch_bubbles, assemble_hub, open_wings) is the puzzle's.
