@@ -15,11 +15,32 @@
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #fff8eb; font-family: system-ui, sans-serif; color: #123c61; }
       #game { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+      .lw-overlay { position:fixed; inset:0; z-index:30; display:grid; place-items:end center; box-sizing:border-box;
+        padding:0 12px max(14px,env(safe-area-inset-bottom)); background:#ffdfbd url('/icons/layjou-world-splash.jpg') center / cover no-repeat; transition:opacity .35s; }
+      .lw-overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .35s,visibility 0s .35s; }
+      .lw-splash-logo { position:absolute; top:max(4.5vh,env(safe-area-inset-top)); left:max(3.5vw,env(safe-area-inset-left)); width:min(16vw,24vh,175px); height:auto; filter:drop-shadow(0 3px 4px #123c6133); }
+      @media (orientation:portrait) { .lw-splash-logo { left:50%; transform:translateX(-50%); width:min(34vw,165px); } }
+      .lw-loading-status { padding:8px 18px; border-radius:24px; background:#fff8ebf5; color:#123c61; text-align:center; font:600 14px/1.35 system-ui,sans-serif; }
+      .lw-loading-status p { display:inline; margin:0; }
+      .lw-spinner { display:inline-block; vertical-align:middle; width:17px; height:17px; border:3px solid #b5e5e0; border-top-color:#097f91; border-right-color:#f268ac; border-radius:50%; animation:lw-spin .85s linear infinite; }
+      .lw-loading-status p:not(:empty) { margin-left:8px; }
+      .lw-loading-track { height:4px; border-radius:3px; overflow:hidden; background:#c6e7e2; margin-top:5px; }
+      .lw-loading-track div { height:100%; width:0; background:#16899b; transition:width .15s; }
+      @keyframes lw-spin { to { transform:rotate(360deg); } }
+      @media (prefers-reduced-motion:reduce) { .lw-spinner { animation:none; } .lw-overlay,.lw-loading-track div { transition:none; } }
     </style>
   </head>
   <body>
     <canvas id="game"></canvas>
-    <div id="ui"></div>
+    <div id="ui">
+      <div id="launch-screen" class="lw-overlay">
+        <img class="lw-splash-logo" src="./icons/layjou-world-logo.png" alt="Layjou World">
+        <div class="lw-loading-status"><span class="lw-spinner" aria-hidden="true"></span><p role="status">Chargement…</p>
+          <div class="lw-loading-track" hidden><div></div></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

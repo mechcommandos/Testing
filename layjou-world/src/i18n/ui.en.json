@@ -1,4 +1,6 @@
 {
+  "loading.travel": "Travelling to {zone}…",
+  "loading.travelFailed": "Travel interrupted. Your progress could not be saved.",
   "loading.title": "Layjou World",
   "loading.assets": "Loading {zone}… {done}/{total}",
   "loading.error": "The game could not load: {error}",

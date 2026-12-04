@@ -38,14 +38,16 @@ export interface GableRoof {
 }
 
 /** UV of the vertex whose normal best matches `dir`: where a model's atlas holds that face's color. */
-async function faceUv(loader: AssetLoader, materials: WorldMaterials, model: string, dir: [number, number, number]): Promise<{ uv: [number, number]; material: Awaited<ReturnType<typeof toonForModel>> }> {
+async function faceUv(loader: AssetLoader, materials: WorldMaterials, model: string, dir: [number, number, number]): Promise<{ uv: [number, number]; material: Awaited<ReturnType<typeof toonForModel>>; side: number }> {
   const node = await instance(loader, materials, model, `uv-${model}`);
   let best = -Infinity;
+  let side = 0;
   let uv: [number, number] = [0.5, 0.5];
   for (const m of node.getChildMeshes()) {
     const n = m.getVerticesData(VertexBuffer.NormalKind);
     const t = m.getVerticesData(VertexBuffer.UVKind);
     if (!n || !t) continue;
+    if (m instanceof Mesh) side = m.sideOrientation;
     for (let i = 0; i < n.length / 3; i++) {
       const d = n[i * 3]! * dir[0] + n[i * 3 + 1]! * dir[1] + n[i * 3 + 2]! * dir[2];
       if (d > best + 1e-4) {
@@ -55,7 +57,7 @@ async function faceUv(loader: AssetLoader, materials: WorldMaterials, model: str
     }
   }
   node.dispose(false, false);
-  return { uv, material: await toonForModel(loader, materials, model) };
+  return { uv, material: await toonForModel(loader, materials, model), side };
 }
 
 /**
@@ -96,6 +98,8 @@ async function buildGableRoof(loader: AssetLoader, materials: WorldMaterials, re
     const vd = new VertexData();
     Object.assign(vd, { positions, indices, uvs, normals });
     const m = new Mesh(name, loader.scene);
+    // Same orientation as the loaded cabin parts, so the far view can merge them (faces are two-sided).
+    m.sideOrientation = top.side;
     vd.applyToMesh(m);
     m.parent = node;
     m.isPickable = false;

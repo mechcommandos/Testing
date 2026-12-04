@@ -48,6 +48,25 @@ test.describe('step 4: interactions, inventory, tools, crafting', () => {
     expect(errors).toEqual([]);
   });
 
+  test('collecting a scattered shell removes its rendered instance and survives reload', async ({ page }) => {
+    await boot(page);
+    const shell = await page.evaluate(() => window.__layjou!.targets!().find(t => t.id.includes(':scatter:model.shell:'))!);
+    expect(shell).toBeTruthy();
+    await stand(page, shell.x, shell.z, 0, -.2);
+    await expect.poll(() => page.evaluate(() => window.__layjou!.focus!()?.id)).toBe(shell.id);
+    const visible = () => page.evaluate(({ x, z }) =>
+      window.__layjou!.renderedOrigins!('model.shell').some(([px, pz]) => Math.hypot(px - x, pz - z) < .02), shell);
+    await expect.poll(visible).toBe(true);
+    const quantity = await count(page, 'shell');
+    await page.keyboard.press('KeyE');
+    await expect.poll(() => count(page, 'shell')).toBe(quantity + 1);
+    await expect.poll(visible).toBe(false);
+    await page.evaluate(() => window.__layjou!.save!());
+    await page.reload();
+    await page.waitForFunction(() => window.__layjou?.ready);
+    expect(await page.evaluate(id => window.__layjou!.targets!().find(t => t.id === id)?.enabled, shell.id)).toBe(false);
+  });
+
   test('dig with the shovel and shake a palm with the hatchet', async ({ page }) => {
     await boot(page);
     await page.locator('canvas').click();

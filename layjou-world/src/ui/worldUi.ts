@@ -14,8 +14,6 @@ const css = `
 .lw-ride .need.missing{background:#ffe3e3}
 .lw-ride .need img{width:48px;height:48px}
 .lw-ride .ride-icon{width:96px;height:96px;display:block;margin:0 auto}
-body.lw-fading::after{content:'';position:fixed;inset:0;z-index:50;background:#fff8eb;animation:lw-fade .4s ease-in forwards;pointer-events:none}
-@keyframes lw-fade{from{opacity:0}to{opacity:1}}
 `;
 let styled = false;
 function style(): void {

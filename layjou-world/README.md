@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour layjou.com (PWA) et pour iOS/Android via Capacitor. TypeScript strict, Vite, Babylon.js 9.
 
-- **APK de test (0.9.4)** : [`release/LayjouWorld-0.9.4-debug.apk`](release/LayjouWorld-0.9.4-debug.apk)
+- **APK de test (0.9.5)** : [`release/LayjouWorld-0.9.5-debug.apk`](release/LayjouWorld-0.9.5-debug.apk)
 - **Publication (web, Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Audit des assets (étape 0)** : [`docs/AUDIT.md`](docs/AUDIT.md)
 - **Assets et données manquants** : [`MISSING_ASSETS.md`](MISSING_ASSETS.md)
@@ -33,7 +33,9 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
-## 0.9.4 : la cabane de Layjou
+## 0.9.5 : la cabane de Layjou
+
+Cette version réunit les changements de Codex (écran de lancement illustré, repères des îles lointaines, logo, objets ramassés retirés du monde) et ceux de Claude (cabane, parcelles, barre d'outils).
 
 ### Ce qui marche
 - **Bug corrigé : impossible de décorer la cabane sur téléphone.** Deux causes :

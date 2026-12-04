@@ -17,6 +17,7 @@ import { decodeHeightmap, createTerrain, createSplatTexture } from './game/world
 import { HeightField, withSeabed } from './game/world/heightfield';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
+import { buildDistantLandmarks, cabinOrigin } from './game/world/landmarks';
 import { buildBridge, createVertexToon } from './game/world/bridge';
 import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
 import { AdaptiveResolution, resolveLevel } from './core/quality';
@@ -79,6 +80,7 @@ declare global {
       error?: string;
       stats?: () => Record<string, number>;
       /** Debug: meshes in view (name, enabled) to diagnose rendering. */
+      renderedOrigins?: (model: string) => Array<[number, number]>;
       meshes?: () => Array<{ name: string; enabled: boolean; material: string; box: number[] }>;
       showMesh?: (name: string, on: boolean) => void;
       sky?: () => { horizon: number[]; moon: number[] };
@@ -316,9 +318,12 @@ async function boot(): Promise<void> {
   // ----- colliders from the real geometry -----
   const climbable = new Set(data.engine.climbable[zone.id] ?? []);
   const boxes: BoxCollider[] = [...placed.pois].map(([id, node]) => boxFor(id, node, climbable.has(id)));
-  const circles: CircleCollider[] = [...placed.props, ...[...placed.npcs.values()].map((r) => r.root)]
-    .map((n) => circleFor(n, data.engine.collision.radiusScale, data.engine.collision.minPropRadius))
-    .filter((c): c is CircleCollider => c !== null);
+  const obstacles = new Map<TransformNode, CircleCollider>();
+  for (const node of [...placed.props, ...[...placed.npcs.values()].map((rig) => rig.root)]) {
+    const circle = circleFor(node, data.engine.collision.radiusScale, data.engine.collision.minPropRadius);
+    if (circle) obstacles.set(node, circle);
+  }
+  const circles = [...obstacles.values()];
   // ----- step 7: the player's cabin, built from cabins.json parts -----
   const homeRules = data.gameplay.home;
   const homeCabin = data.cabins.find((c) => c.id === homeRules.cabin)!;
@@ -326,7 +331,7 @@ async function boot(): Promise<void> {
   if (homeRules.zone === zone.id) {
     const [hx, hz] = homeRules.position;
     const walls = interiorOf(homeCabin, 0);
-    const built = await buildCabin(loader, materials, homeCabin, { x: hx, y: field.heightAt(hx + (walls.minX + walls.maxX) / 2, hz + (walls.minZ + walls.maxZ) / 2), z: hz }, homeRules.roof);
+    const built = await buildCabin(loader, materials, homeCabin, cabinOrigin(homeCabin, homeRules.position, field), homeRules.roof);
     built.root.parent = placed.root;
     home = { ...built, interior: interiorOf(homeCabin, homeRules.wallMargin) };
     boxes.push({ id: 'home', minX: hx + walls.minX, maxX: hx + walls.maxX, minZ: hz + walls.minZ, maxZ: hz + walls.maxZ, minY: built.root.position.y - 1, maxY: built.root.position.y + 2.6, climbable: false });
@@ -342,6 +347,7 @@ async function boot(): Promise<void> {
   floraSea.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
   floraLand.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
   const floraMaterial = (id: string) => (isUnderwaterFlora(id) ? floraSea : floraLand);
+  const bridgePickups: Array<{ key: string; model: string; node: TransformNode }> = [];
   const bridgeKeepClear: Array<{ x: number; z: number; radius: number }> = [];
   for (const b of bridges) {
     const pair = [b.a, b.b].sort().join('+');
@@ -371,7 +377,10 @@ async function boot(): Promise<void> {
         if (!lantern) continue;
         lantern.parent = placed.root;
         lantern.position.set(lx, field.heightAt(lx, lz), lz);
-        circles.push({ x: lx, z: lz, radius: 0.2, top: lantern.position.y + 1 });
+        const circle = { x: lx, z: lz, radius: 0.2, top: lantern.position.y + 1 };
+        circles.push(circle);
+        obstacles.set(lantern, circle);
+        bridgePickups.push({ key: `bridge:${pair}:${side}`, model: bridgeRules.lantern, node: lantern });
       }
     }
   }
@@ -431,6 +440,8 @@ async function boot(): Promise<void> {
   const impostorTerrains: ShaderMaterial[] = [...impostorTerrainsEarly];
   const impostorVegetation: Vegetation[] = [];
   const impostorEngine = { ...data.engine, terrain: { ...data.engine.terrain, subdivisions: worldRules.impostor.subdivisions } };
+  const restoredModels = new Map(data.parkRestoration.filter(r => puzzleState.solved.includes('park:' + r.id))
+    .map(r => [r.ruin.model, r.restored.model]));
   for (const d of islands) {
     const tr = createTerrain(scene, d.zone, d.field, { splat: d.splat.texture, ramp }, impostorEngine, data.palette, waterLevel);
     tr.mesh.position.set(d.o.offset.x, waterLevel - d.water, d.o.offset.z);
@@ -440,6 +451,11 @@ async function boot(): Promise<void> {
     const snowRatio = data.engine.terrain.realism.zones[d.zone.id]?.snowLine;
     if (snowRatio !== undefined) tr.material.setFloat('snowLine', snowRatio * d.zone.terrainMeters.height + waterLevel - d.water);
     impostorTerrains.push(tr.material);
+    await buildDistantLandmarks(loader, materials, d.zone, d.field,
+      { ...d.o.offset, y: waterLevel - d.water }, restoredModels,
+      d.zone.id === homeRules.zone ? { cabin: homeCabin, position: homeRules.position, roof: homeRules.roof } : null,
+      saved?.respawns ?? {});
+
     // Trees and rocks only: sea-floor plants are invisible from that far.
     const rules = (data.engine.vegetation.zones[d.zone.id] ?? []).filter((r) => !r.wind && !r.depth);
     if (!rules.length) continue;
@@ -479,6 +495,7 @@ async function boot(): Promise<void> {
   const sx = spawn[0] - 1.5;
   const sz = spawn[2] + 1.5;
   const vegRules = data.engine.vegetation.zones[zone.id] ?? [];
+  const collectibleModels = new Set(data.items.filter((item) => !item.kind || item.kind === 'food').map((item) => item.model));
   // Vegetable plots first, on clear gentle ground: the vegetation then keeps away from them.
   const npcClear = zone.npcs.map((n) => ({ x: n.position[0], z: n.position[2], radius: 1.5 }));
   const gardens = placeGardens(data.gameplay.gardens, zone.id, {
@@ -527,7 +544,7 @@ async function boot(): Promise<void> {
   const vegetation = await Vegetation.create(loader, materials, vegRules, placements, { ...data.engine.vegetation, flora: floraMaterial }, (id) => state.missing.push(id));
   // Rigid vegetation (no wind sway: trees) blocks the player with a trunk-sized cylinder.
   const solid = new Set(vegRules.filter((r) => !r.wind && !r.depth).flatMap((r) => r.models));
-  for (const p of placements) if (solid.has(p.model)) circles.push({ x: p.x, z: p.z, radius: data.engine.collision.minPropRadius * p.scale, top: Number.POSITIVE_INFINITY });
+  for (const p of placements) if (solid.has(p.model) && !collectibleModels.has(p.model)) circles.push({ x: p.x, z: p.z, radius: data.engine.collision.minPropRadius * p.scale, top: Number.POSITIVE_INFINITY });
 
   // ----- time & weather -----
   const clock = new GameClock(data.engine.time, Number(params.get('hour') ?? saved?.clock.hour ?? data.engine.time.startHour));
@@ -550,7 +567,13 @@ async function boot(): Promise<void> {
     Object.assign(gameplay.inventory.state, structuredClone(saved.inventory));
     Object.assign(gameplay.respawns.taken, saved.respawns);
   }
-  gameplay.addPickups(placed.props, circles);
+  placed.props.forEach((node, i) => gameplay.addPropPickup(String(i), zone.props[i]!.model, node, obstacles.get(node)));
+  for (const { key, model, node } of bridgePickups) gameplay.addPropPickup(key, model, node, obstacles.get(node));
+  for (const p of placements) {
+    if (!collectibleModels.has(p.model)) continue;
+    const key = `scatter:${p.model}:${p.x.toFixed(5)}:${p.z.toFixed(5)}`;
+    gameplay.addPickup(key, p.model, p.x, p.z, (visible) => vegetation.setPlacementVisible(p, visible));
+  }
   gameplay.hideTaken();
   gameplay.addStations(new Map(boxes.map((b) => [b.id, { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, radius: Math.max(b.maxX - b.minX, b.maxZ - b.minZ) / 2 }])));
   if (home) {
@@ -759,11 +782,19 @@ async function boot(): Promise<void> {
     travelling = true;
     audio!.play(travelRules.sound);
     travelUi.close();
-    document.body.classList.add('lw-fading');
+    hud.showTravel(to);
     state.events.push(`travel:${to}`);
-    bus.emit('zone:released', { zone: zone.id });
-    await saveNow('travel', { ...snapshot(), zone: to, player: at });
+    const savedDestination = saveNow('travel', { ...snapshot(), zone: to, player: at });
     wiping = true;
+    if (!await savedDestination) {
+      wiping = false;
+      travelling = false;
+      hud.hideLoading();
+      hud.showHint('loading.travelFailed');
+      return;
+    }
+    bus.emit('zone:released', { zone: zone.id });
+    if (document.visibilityState === 'visible') await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     location.replace(location.pathname);
   };
   const ridePanel = new RidePanel(uiHost, data.ui, manifest, input, itemMap);
@@ -1190,6 +1221,7 @@ async function boot(): Promise<void> {
   hud.hideLoading();
   hud.showHint(coarse ? 'hint.touch' : 'hint.keyboard');
 
+  state.renderedOrigins = (model) => vegetation.renderedOrigins(model);
   state.meshes = () =>
     scene.meshes.map((m) => {
       const { min, max } = m.getHierarchyBoundingVectors(true);
@@ -1559,5 +1591,12 @@ boot().catch((error: unknown) => {
   console.error(error);
   if (window.__layjou) window.__layjou.error = message;
   const ui = document.getElementById('ui');
-  if (ui) ui.textContent = t('loading.error', { error: message });
+  const splash = ui?.querySelector('#launch-screen');
+  const label = splash?.querySelector('p');
+  if (splash && label) {
+    splash.classList.remove('hidden');
+    splash.querySelector('.lw-spinner')?.remove();
+    splash.querySelector('.lw-loading-track')?.remove();
+    label.textContent = t('loading.error', { error: message });
+  } else if (ui) ui.textContent = t('loading.error', { error: message });
 });

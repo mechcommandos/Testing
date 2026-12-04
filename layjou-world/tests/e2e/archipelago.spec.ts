@@ -13,9 +13,21 @@ test.describe('archipelago & sea life', () => {
     await page.evaluate((b) => window.__layjou!.teleport!(38.5, b.lateral), toPark);
     const onDeck = await player(page);
     expect(onDeck.y).toBeGreaterThan(await page.evaluate(() => window.__layjou!.waterLevel!));
-    const loaded = page.waitForEvent('load', { timeout: 30_000 });
+    await page.evaluate(() => {
+      const splash = document.querySelector('#launch-screen')!;
+      new MutationObserver(() => {
+        if (!splash.classList.contains('hidden')) sessionStorage.setItem('test-departure-splash', 'visible');
+      }).observe(splash, { attributes: true, attributeFilter: ['class'] });
+    });
+    let resumeLoad!: () => void;
+    const hold = new Promise<void>(resolve => { resumeLoad = resolve; });
+    await page.route('**/assets/manifest.json', async route => { await hold; await route.continue(); });
+    const loaded = page.waitForEvent('domcontentloaded', { timeout: 30_000 });
     await page.keyboard.down('KeyD');
     await loaded;
+    expect(await page.evaluate(() => sessionStorage.getItem('test-departure-splash'))).toBe('visible');
+    await expect(page.locator('#launch-screen .lw-spinner')).toBeVisible();
+    resumeLoad();
     await page.waitForFunction(() => window.__layjou?.ready, null, { timeout: 80_000 });
     expect(await page.evaluate(() => window.__layjou!.world!().zone)).toBe('park');
     const p = await player(page);

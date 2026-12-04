@@ -55,6 +55,8 @@ function placeholder(scene: Scene, name: string): TransformNode {
   return node;
 }
 
+export const propYaw = (index: number) => (index * 2.399963) % (Math.PI * 2);
+
 /** Instantiates props, NPCs and points of interest with heights offset from the terrain. */
 export async function placeZone(
   scene: Scene,
@@ -92,7 +94,7 @@ export async function placeZone(
       const node = await instantiate(p.model, `prop-${i}-${p.model}`);
       node.parent = root;
       node.position.set(p.position[0], ground(...p.position), p.position[2]);
-      node.rotation.y = (i * 2.399963) % (Math.PI * 2); // golden-angle spread until the data provides a yaw
+      node.rotation.y = propYaw(i); // golden-angle spread until the data provides a yaw
       placed.props[i] = node; // by index: addPickups matches props to zone.props[i]
     }),
     ...zone.pointsOfInterest.map(async (p) => {
