@@ -183,4 +183,18 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Habitats des aliens : aucune donnée (M-13, question ouverte).
 - Ajustement visuel des vêtements spatiaux à relire (M-14) ; noms provisoires (M-15).
 
+
+## Retouche : sol des planètes (demande de Hamza)
+
+**Fait**
+- Le sol utilisait une seule case unie de l'atlas : un vert plat avec des taches. Il passe au shader de terrain « splat » de World (D19). La texture splat de chaque planète (4 canaux, fournie par la pipeline et inutilisée jusque-là) mélange 4 looks de la palette, avec des bords nets de style dessin animé, des petits motifs (fleurs, galets, ondulations), une légère variation de couleur à grande échelle et la lumière toon. La géométrie et les hauteurs du terrain ne changent pas.
+- Looks par planète dans `buzz-engine.json` > `ground`. Pastelia et Cristallis suivent les noms de canaux de la pipeline. Les pentes prennent la couleur « roche » de la planète au lieu du brun de World.
+- Aquarion garde son sol « gelée » (effet de la pipeline).
+
+**Testé** : 229/229 unitaires (+3), e2e (le sol de Pastelia utilise le shader), 8/8 e2e, build, `npx cap sync`.
+
+**Métriques** : draw calls inchangés (52 sur Pastelia). Le shader coûte environ 7 calculs de bruit par pixel : 5 fps au lieu de 8 dans le rendu logiciel du conteneur, sans signification sur un vrai GPU. C'est le shader que World utilise déjà sur mobile ; à vérifier sur appareil à l'Étape 11. Bundle : 550 ko (146 ko gzip), +35 ko pour le décodeur PNG et le shader.
+
+**Limite** : Playora et Nébuleuse restent doux et laiteux, car leurs splats ont de grandes zones mélangées. Les couleurs sont réglables dans `buzz-engine.json` sans toucher au code.
+
 **Prochaines tâches (Étape 8)** : Playora et le cadre des mini-jeux.

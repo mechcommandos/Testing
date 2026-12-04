@@ -98,3 +98,11 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Caméra : vue plongeante fixe en décoration. En jeu, elle est limitée aux murs de la cabine.
 - Garde-robe : les tenues et vêtements sont gratuits, sauf le casque de pilote, récompense de Tournelle (D17). La teinte utilise l'attribut COLOR_0 des modèles, comme World. Les accessoires de la boutique viendront à l'Étape 10.
 - Démarrage : les manifestes des packs (JSON légers) sont indexés avant la création du jeu, pour que les icônes et vêtements des autres packs soient connus. Le coût est faible (0,7 s jusqu'à « prêt » en local).
+
+## D19. Sol des planètes : shader splat de World
+- Contexte : Hamza trouvait le sol très laid. Le mesh de terrain de la pipeline était rendu avec une seule case de l'atlas. Chaque zone fournit pourtant une splat RGBA (bible : « splat normalisée »), que le jeu n'utilisait pas.
+- Options : (A) appliquer le shader de terrain de World sur le mesh de la pipeline, avec la splat et 4 looks de palette par planète ; (B) peindre de nouvelles textures, ce qui demande des assets et modifierait la pipeline. **Choix : A.** Pas de nouvel asset, géométrie inchangée, tout est réglable dans les données.
+- La création du matériau de World est extraite (`createTerrainMaterial`) sans changer World (même code, testé).
+- Réglages Buzz : netteté 7 (World : 2,6) pour des plaques franches, macro 0,1 vers des teintes claires (beurre et écume), pentes à la couleur « roche » de la planète, pas de bande de rivage.
+- La splat est décodée en JS (fast-png), comme dans World : sous WebKit, le décodage du navigateur prémultiplierait l'alpha, qui sert de 4ᵉ poids.
+- Aquarion garde son sol « gelée ».
