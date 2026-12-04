@@ -63,7 +63,9 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
           step();
         }),
     );
-    await page.keyboard.press('Space');
+    await page.keyboard.down('Space');
+    await page.waitForTimeout(250);
+    await page.keyboard.up('Space');
     return (await peak) - base;
   };
 
@@ -345,6 +347,11 @@ test('step 6: Bulbine quest in three gestures repairs the ship and opens Cristal
   expect(social.events).toContain('event_space_first_seed');
   expect(await page.evaluate(() => window.__buzz!.bag!())).toMatchObject({ item_space_seed: 1 });
   await page.waitForFunction(() => window.__buzz!.hull!()?.model === 'restored');
+  // The save is written asynchronously: wait until the stored copy has the friendship of the present.
+  await page.waitForFunction(() => {
+    const raw = localStorage.getItem('CapacitorStorage.layjou-buzz.save');
+    return !!raw && JSON.stringify(JSON.parse(raw).friendship) === JSON.stringify((window.__buzz!.save!() as { friendship?: unknown }).friendship);
+  });
 
   await page.reload();
   await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
@@ -551,8 +558,9 @@ test('step 9: the four planet puzzles in the world; a quest gesture waits for it
     const t = (await page.evaluate(() => window.__buzz!.puzzle!()))!.targets.find((x) => x.id === `puzzle:${model}`);
     expect(t, model).toBeDefined();
     await reach(t!.id, t!);
+    const before = await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length);
     await page.keyboard.press('KeyE');
-    await page.waitForTimeout(120);
+    await page.waitForFunction((n) => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length > n, before, { timeout: 10_000 });
   };
   const talk = async (npc: string) => {
     const p = (await page.evaluate((id) => window.__buzz!.alien!(id), npc))!;
@@ -627,6 +635,10 @@ test('step 9: the four planet puzzles in the world; a quest gesture waits for it
   await press('prop_space_nebuleuse_perch_1');
   expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ solved: true, result: true });
   await page.screenshot({ path: 'test-results/step9-sail.png' });
+  await page.waitForFunction(() => {
+    const raw = localStorage.getItem('CapacitorStorage.layjou-buzz.save');
+    return !!raw && JSON.stringify(JSON.parse(raw).puzzles) === JSON.stringify((window.__buzz!.save!() as { puzzles?: unknown }).puzzles);
+  });
 
   await page.reload();
   await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
