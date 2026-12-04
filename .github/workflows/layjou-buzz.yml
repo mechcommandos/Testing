@@ -1,0 +1,84 @@
+# Layjou Buzz (step 11, from Layjou World): checks every push (types, unit and e2e tests on the dev web build) and builds the
+# Android packages. The game ships on iOS and Android only: the web build is never published.
+name: layjou-buzz
+
+on:
+  push:
+    paths: ['layjou-buzz/**', '.github/workflows/layjou-buzz.yml']
+  pull_request:
+    paths: ['layjou-buzz/**']
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: layjou-buzz
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: layjou-buzz/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layjou-buzz-web
+          path: layjou-buzz/dist
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: layjou-buzz/test-results
+
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: layjou-buzz/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      # Store keys: public RevenueCat SDK keys from repository variables (never secret keys).
+      - run: npm run build && npx cap sync android
+        env:
+          VITE_REVENUECAT_IOS_KEY: ${{ vars.BUZZ_REVENUECAT_IOS_KEY }}
+          VITE_REVENUECAT_ANDROID_KEY: ${{ vars.BUZZ_REVENUECAT_ANDROID_KEY }}
+      # Release signing from repository secrets (base64 keystore); without them the release is unsigned.
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BUZZ_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.BUZZ_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BUZZ_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BUZZ_ANDROID_KEY_PASSWORD }}
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/keystore.properties
+      - run: cd android && ./gradlew assembleDebug bundleRelease assembleRelease
+      # Kids-app checks on the merged release manifest, versions, privacy manifest and store texts.
+      - run: npm run release:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: layjou-buzz-android
+          path: |
+            layjou-buzz/android/app/build/outputs/apk/debug/*.apk
+            layjou-buzz/android/app/build/outputs/apk/release/*.apk
+            layjou-buzz/android/app/build/outputs/bundle/release/*.aab
+

@@ -22,3 +22,6 @@ ios/DerivedData/
 # Local environment (RevenueCat keys, test store)
 .env.local
 .env.*.local
+
+# Store screenshots (npm run store:screenshots), regenerated on demand
+release/

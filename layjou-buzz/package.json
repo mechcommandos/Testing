@@ -14,10 +14,13 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "android:debug": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
-    "android:release": "npm run build && cap sync android && cd android && ./gradlew bundleRelease",
+    "android:release": "npm run build && cap sync android && cd android && ./gradlew bundleRelease assembleRelease",
     "ios:sync": "npm run build && cap sync ios",
     "lint": "eslint .",
-    "validate:data": "vite-node scripts/validate-data.ts ."
+    "validate:data": "vite-node scripts/validate-data.ts .",
+    "release:check": "node scripts/release-check.ts",
+    "release:sync": "node scripts/release-check.ts --sync",
+    "store:screenshots": "playwright test -c playwright.store.config.ts --trace off"
   },
   "dependencies": {
     "@babylonjs/core": "^9.38.1",
