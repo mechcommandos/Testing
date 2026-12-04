@@ -1,6 +1,7 @@
 import type { StoreCatalog, StoreProduct } from '../../data/schemas';
 import type { KeyValueStore } from '../save';
 import type { EntitlementSnapshot, PurchaseResult, PurchaseService, RestoreResult } from './purchases';
+import { mockProductId } from './mockPurchases';
 
 export const ENTITLEMENT_CACHE_KEY = 'layjou.entitlements';
 const CACHE_VERSION = 1;
@@ -112,12 +113,15 @@ export class EntitlementService {
     this.listeners.push(listener);
   }
 
-  productId(p: StoreProduct): string {
-    return p.storeProductIds[this.os];
+  /** The product id on this platform; the test store also sells products whose ids are not created yet. */
+  productId(p: StoreProduct): string | null {
+    return p.storeProductIds[this.os] ?? (this.service.kind === 'mock' ? mockProductId(p) : null);
   }
 
   async purchase(p: StoreProduct): Promise<PurchaseResult> {
-    const r = await this.service.purchase(this.productId(p));
+    const id = this.productId(p);
+    if (!id) return { status: 'failed', reason: 'store', message: `no store id for ${p.id}` };
+    const r = await this.service.purchase(id);
     if (r.status === 'purchased') await this.apply(r.entitlements);
     if (r.status === 'pending') {
       this.pending.add(p.entitlement);

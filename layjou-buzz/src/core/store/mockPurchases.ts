@@ -4,6 +4,11 @@ import type { EntitlementSnapshot, PurchaseResult, PurchaseService, RestoreResul
 
 export const MOCK_STORE_KEY = 'layjou.mockstore';
 
+/** Test-store id of a product whose platform ids are not created yet. */
+export function mockProductId(p: StoreProduct): string {
+  return `mock.${p.id}`;
+}
+
 /** What the next purchase does, to rehearse every case without a real store. */
 export type MockBehavior = 'buy' | 'pending' | 'cancel' | 'fail' | 'offline';
 
@@ -45,7 +50,7 @@ export class MockPurchaseService implements PurchaseService {
   }
 
   private byProduct(productId: string): StoreProduct | undefined {
-    return this.products.find((p) => p.storeProductIds.ios === productId || p.storeProductIds.android === productId);
+    return this.products.find((p) => p.storeProductIds.ios === productId || p.storeProductIds.android === productId || mockProductId(p) === productId);
   }
 
   private snapshot(): EntitlementSnapshot {
@@ -62,7 +67,8 @@ export class MockPurchaseService implements PurchaseService {
     return productIds.flatMap((id) => {
       const p = this.byProduct(id);
       if (!p) return [];
-      const priceString = new Intl.NumberFormat(this.locale(), { style: 'currency', currency: p.targetPrice.currency }).format(p.targetPrice.amount);
+      // Without a target price (Buzz: prices are set in the stores only) the test store shows a dash.
+      const priceString = p.targetPrice ? new Intl.NumberFormat(this.locale(), { style: 'currency', currency: p.targetPrice.currency }).format(p.targetPrice.amount) : '—';
       return [{ productId: id, priceString }];
     });
   }

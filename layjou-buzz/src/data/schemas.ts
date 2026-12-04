@@ -708,12 +708,16 @@ export const StoreProduct = z.strictObject({
   kind: StoreProductKind,
   /** RevenueCat entitlement granted by the purchase (non-consumable). */
   entitlement: ProductId,
-  storeProductIds: z.strictObject({ ios: PlatformProductId, android: PlatformProductId }),
   /**
-   * Price target used to configure the stores only. The game never displays it: prices shown
+   * App Store / Play product ids, once created by the owner (never invented in code, Buzz D22). A product
+   * without the id of a platform is shown there but cannot be bought; the test store sells it anyway.
+   */
+  storeProductIds: z.strictObject({ ios: PlatformProductId.optional(), android: PlatformProductId.optional() }),
+  /**
+   * Optional price target used to configure the stores only. The game never displays it: prices shown
    * to players are the localized ones returned by the store.
    */
-  targetPrice: z.strictObject({ amount: z.number().positive(), currency: z.literal('EUR') }),
+  targetPrice: z.strictObject({ amount: z.number().positive(), currency: z.literal('EUR') }).optional(),
   title: LocalText,
   description: LocalText,
   icon: IconId.optional(),
@@ -731,7 +735,7 @@ export const StoreCatalog = z
     const ids = c.products.map((p) => p.id);
     if (new Set(ids).size !== ids.length) ctx.addIssue({ code: 'custom', message: 'duplicate product id' });
     for (const os of ['ios', 'android'] as const) {
-      const platform = c.products.map((p) => p.storeProductIds[os]);
+      const platform = c.products.map((p) => p.storeProductIds[os]).filter((id) => id !== undefined);
       if (new Set(platform).size !== platform.length) ctx.addIssue({ code: 'custom', message: `duplicate ${os} product id` });
     }
   });

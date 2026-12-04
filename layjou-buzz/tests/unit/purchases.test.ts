@@ -120,7 +120,7 @@ describe('entitlements and locks', () => {
 
   it('the test store shows a localized price; prices are never formatted from a hard-coded value elsewhere', async () => {
     const { mock } = await setup();
-    const [offer] = await mock.offers([full.storeProductIds.android]);
+    const [offer] = await mock.offers([full.storeProductIds.android!]);
     expect(offer!.priceString).toMatch(/1,99\s?€/);
   });
 
@@ -169,5 +169,34 @@ describe('parental gate', () => {
     expect(guard.answer(q, '12')).toBe(false);
     now = 30_001;
     expect(guard.answer(q, '12')).toBe(true);
+  });
+});
+
+describe('Buzz catalogue without store ids (D22)', () => {
+  it('the test store sells a product whose ids are not created yet; a real store cannot', async () => {
+    const product = {
+      id: 'pack_test',
+      kind: 'cosmetic_pack' as const,
+      entitlement: 'pack_test',
+      storeProductIds: {},
+      title: { fr: 'Test', en: 'Test' },
+      description: { fr: 'Test', en: 'Test' },
+      unlocks: { clothes: ['cap-5'] },
+    };
+    const catalog = { revenueCat: { offering: 'default' }, links: { privacy: 'https://layjou.com/privacy' }, products: [product] };
+    const { kv } = memory();
+    const mock = new MockPurchaseService(catalog.products, kv, () => 'fr-FR');
+    const ent = new EntitlementService(mock, catalog, kv, 'ios');
+    await ent.start();
+    expect(ent.productId(product)).toBe('mock.pack_test');
+    const [offer] = await mock.offers(['mock.pack_test']);
+    expect(offer?.priceString).toBe('—'); // no price in the data: only the store sets it
+    expect((await ent.purchase(product)).status).toBe('purchased');
+    expect(ent.unlocked('clothes', 'cap-5')).toBe(true);
+
+    const real = new EntitlementService(new UnavailablePurchaseService(), catalog, memory().kv, 'android');
+    expect(real.productId(product)).toBeNull();
+    expect((await real.purchase(product)).status).toBe('failed');
+    expect(real.unlocked('clothes', 'cap-5')).toBe(false);
   });
 });

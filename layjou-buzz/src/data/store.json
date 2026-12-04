@@ -10,14 +10,7 @@
       "id": "pack_star",
       "kind": "cosmetic_pack",
       "entitlement": "pack_star",
-      "storeProductIds": {
-        "ios": "com.layjou.world.pack_star",
-        "android": "com.layjou.world.pack_star"
-      },
-      "targetPrice": {
-        "amount": 1.99,
-        "currency": "EUR"
-      },
+      "storeProductIds": {},
       "title": {
         "fr": "Collection Étoile",
         "en": "Star collection"

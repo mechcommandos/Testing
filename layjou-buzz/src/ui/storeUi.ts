@@ -2,7 +2,7 @@ import type { Interface, StoreProduct } from '../data/schemas';
 import type { ManifestIndex } from '../core/manifest';
 import type { InputManager } from '../game/input/input';
 import type { EntitlementService, StoreOffer } from '../core/store';
-import { t } from '../core/i18n';
+import { getLang, t } from '../core/i18n';
 import { drawQuestion, GateGuard, spell, type GateQuestion } from '../core/store/parentalGate';
 import { Modal } from './itemsUi';
 
@@ -193,7 +193,7 @@ export class StorePanel extends Modal {
   }
 
   private async loadOffers(): Promise<void> {
-    const ids = this.ent.catalog.products.map((p) => this.ent.productId(p));
+    const ids = this.ent.catalog.products.flatMap((p) => this.ent.productId(p) ?? []);
     this.offersState = 'loading';
     try {
       this.offers = new Map((await this.ent.service.offers(ids)).map((o) => [o.productId, o]));
@@ -260,7 +260,7 @@ export class StorePanel extends Modal {
       art.textContent = '🎀';
       card.append(art);
     }
-    const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
+    const lang = getLang() === 'en' ? 'en' : 'fr';
     const h = document.createElement('h3');
     h.textContent = p.title[lang];
     const d = document.createElement('p');
@@ -269,7 +269,8 @@ export class StorePanel extends Modal {
     buy.type = 'button';
     buy.className = 'lw-buy';
     buy.dataset.buy = p.id;
-    const offer = this.offers.get(this.ent.productId(p));
+    const id = this.ent.productId(p);
+    const offer = id ? this.offers.get(id) : undefined;
     if (this.ent.ownsProduct(p)) {
       buy.textContent = `✓ ${t('store.owned')}`;
       buy.classList.add('lw-owned');
