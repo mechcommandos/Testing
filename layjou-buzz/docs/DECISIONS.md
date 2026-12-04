@@ -142,3 +142,8 @@ Format : contexte, options, choix, raison. « En attente » signifie que la déc
 - Hors de portée de ce conteneur, à faire par Hamza : le build Android signé (pas de SDK Android ici), l'archive iOS (Xcode sur Mac), TestFlight, le test interne Play et la soumission, qui demandent tes comptes, certificats et clés.
 - Le `store-listing.md` de Buzz est un brouillon, qui ne cite que des fonctions présentes dans le jeu. La politique de confidentialité (`docs/legal/`) est le modèle de World, avec ses champs `[raison sociale]` à remplir.
 
+
+## D24. Nom de l'app : Layjou Galaxy
+- Décision de Hamza (4 décembre) : l'app s'appelle **Layjou Galaxy** sur l'écran d'accueil, dans les stores et dans le jeu. Le package reste `com.layjou.buzz` (iOS et Android), comme les ids prévus pour les produits (`com.layjou.buzz.*`, D8 et D22).
+- Changé : `capacitor.config.ts`, `strings.xml` Android, `Info.plist` iOS (`CFBundleDisplayName`), le titre et l'écran de chargement (`index.html`, `loading.title`), les fiches des stores, la note pour la revue Apple et la politique de confidentialité.
+- Inchangé : le code, les dossiers et les documents internes, qui parlent encore de « Buzz » comme nom de projet. Le nom affiché et le nom du package n'ont pas à être les mêmes.

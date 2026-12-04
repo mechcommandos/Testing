@@ -5,7 +5,7 @@
 ## Français
 
 ### Nom
-Layjou Buzz
+Layjou Galaxy
 
 ### Sous-titre (App Store)
 Planètes douces à explorer
@@ -20,7 +20,7 @@ enfant,cosy,espace,planète,fusée,extraterrestre,amis,énigme,doux,maternelle,c
 Une aventure douce de planète en planète, pour les enfants dès 4 ans.
 
 ### Description complète
-Bienvenue dans Layjou Buzz : ton petit vaisseau t'attend pour explorer l'espace à ton rythme.
+Bienvenue dans Layjou Galaxy : ton petit vaisseau t'attend pour explorer l'espace à ton rythme.
 
 Pose-toi sur six planètes toutes différentes : prairies pastel, grottes de cristal, jardins de bulles, ville de ferraille, nuages de sucre et parc d'attractions. Rencontre leurs habitants extraterrestres, aide-les et deviens leur ami.
 
@@ -42,7 +42,7 @@ Pensé pour les enfants :
 ## English
 
 ### Name
-Layjou Buzz
+Layjou Galaxy
 
 ### Subtitle (App Store)
 Gentle planets to explore
@@ -57,7 +57,7 @@ kids,cozy,space,planet,rocket,alien,friends,puzzle,gentle,preschool,calm,adventu
 A gentle adventure from planet to planet, for children aged 4 and up.
 
 ### Full description
-Welcome to Layjou Buzz: your little ship is waiting to explore space at your own pace.
+Welcome to Layjou Galaxy: your little ship is waiting to explore space at your own pace.
 
 Land on six very different planets: pastel meadows, crystal caves, bubble gardens, a scrap town, sugar clouds and an amusement park. Meet the alien friends who live there, help them and become their friend.
 

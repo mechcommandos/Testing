@@ -1,7 +1,7 @@
 {
   "loading.travel": "Travelling to {zone}…",
   "loading.travelFailed": "Travel interrupted. Your progress could not be saved.",
-  "loading.title": "Layjou Buzz",
+  "loading.title": "Layjou Galaxy",
   "loading.assets": "Loading {zone}… {done}/{total}",
   "loading.error": "The game could not load: {error}",
   "zone.beach": "the Beach",

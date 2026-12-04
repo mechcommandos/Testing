@@ -1,10 +1,10 @@
-# Politique de confidentialité de Layjou Buzz
+# Politique de confidentialité de Layjou Galaxy
 
 *Modèle à relire par un juriste avant publication sur https://layjou.com/privacy. Les crochets sont à remplir.*
 
 Dernière mise à jour : [date]
 
-Layjou Buzz est un jeu pour enfants édité par [raison sociale], [adresse] (« nous »). Contact : [adresse e-mail de contact].
+Layjou Galaxy est un jeu pour enfants édité par [raison sociale], [adresse] (« nous »). Contact : [adresse e-mail de contact].
 
 ## En bref
 

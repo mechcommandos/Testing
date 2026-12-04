@@ -1,4 +1,4 @@
-# Publication de Layjou Buzz
+# Publication de Layjou Galaxy
 
 ## Web : développement et tests seulement
 

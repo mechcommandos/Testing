@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // Provisional bundle id (decision D8): to confirm before creating the store listings.
 const config: CapacitorConfig = {
   appId: 'com.layjou.buzz',
-  appName: 'Layjou Buzz',
+  appName: 'Layjou Galaxy',
   webDir: 'dist',
   backgroundColor: '#1d2350',
   android: {

@@ -1,6 +1,6 @@
 # Soumission aux stores (étape 11, repris de Layjou World)
 
-Ce document donne les réponses à saisir dans App Store Connect et la Play Console pour Layjou Buzz 0.1.0. Il complète `STORE_SETUP.md` (produits et RevenueCat), `PRIVACY_CHECKLIST.md`, `DEPLOY.md` (signature et builds), `DEVICE_CHECKLIST.md` (tests sur appareils) et `store-listing.md` (textes).
+Ce document donne les réponses à saisir dans App Store Connect et la Play Console pour Layjou Galaxy 0.1.0 (package `com.layjou.buzz`). Il complète `STORE_SETUP.md` (produits et RevenueCat), `PRIVACY_CHECKLIST.md`, `DEPLOY.md` (signature et builds), `DEVICE_CHECKLIST.md` (tests sur appareils) et `store-listing.md` (textes).
 
 Les règles citées ont été vérifiées le 4 décembre 2026 sur developer.apple.com et developer.android.com. Les pages d'aide Google Play (support.google.com) et RevenueCat n'étaient pas accessibles depuis l'environnement de travail. Les points qui en dépendent sont marqués **à vérifier**.
 
@@ -71,7 +71,7 @@ Réponses : aucune violence, aucune peur, aucun contenu sexuel, aucun langage gr
 `ITSAppUsesNonExemptEncryption = false` est dans l'`Info.plist`. Le jeu n'utilise que le HTTPS du système, donc aucun document n'est à fournir.
 
 ### Notes pour la revue (à coller)
-> Layjou Buzz is a free, offline game for young children. No account, no ads, no analytics. The only purchase is an optional accessory pack ("Star collection", non-consumable) sold through StoreKit via RevenueCat.
+> Layjou Galaxy is a free, offline game for young children. No account, no ads, no analytics. The only purchase is an optional accessory pack ("Star collection", non-consumable) sold through StoreKit via RevenueCat.
 > Parental gate: every purchase, restore, external link and data setting first asks a multiplication written in words (e.g. "What is seven times eight?"); the answer is typed in digits. After three wrong answers the gate waits 30 seconds.
 > To test the purchase: open the gift button (top right) → "Buy" → answer the gate → sandbox purchase. The accessories then appear unlocked in the wardrobe (hanger button) → Accessories.
 
