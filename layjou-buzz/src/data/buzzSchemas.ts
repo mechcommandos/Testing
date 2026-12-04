@@ -442,12 +442,40 @@ export const PlanetPhysics = z.strictObject({
   edgeMargin: z.number().nonnegative(),
 });
 export type PlanetPhysics = z.infer<typeof PlanetPhysics>;
-export const BuzzEngine = z.strictObject({
+/** A Buzz weather mood: light, wind and a drift of the zone's particle texture (no rain in space). */
+export const BuzzWeatherState = z.strictObject({
+  weight: z.number().min(0),
+  light: z.number().min(0.5).max(1),
+  wind: z.number().min(0),
+  /** Particles emitted per second around the player (0 = none). */
+  particles: z.number().min(0).max(120),
+  size: z.number().positive(),
+  /** Vertical speed in m/s: positive rises (dew, bubbles), negative falls (petals, confetti). */
+  rise: z.number(),
+  /** Palette key tinting the particles. */
+  tint: z.string().regex(/^[a-z]+$/),
+});
+export type BuzzWeatherState = z.infer<typeof BuzzWeatherState>;
+export const BuzzEngine = z
+  .strictObject({
   version: z.literal(1),
   planets: z.record(PlanetId, PlanetPhysics),
+  /** The day: World's clock (engine.json time) with this start hour and these period starts (wildlife `time`). */
+  time: z.strictObject({
+    startHour: z.number().min(0).max(24),
+    periods: z.strictObject({ morning: z.number(), afternoon: z.number(), evening: z.number(), night: z.number() }),
+  }),
+  weather: z.strictObject({ seed: z.number().int(), minMinutes: z.number().positive(), maxMinutes: z.number().positive(), states: z.record(z.string().regex(/^[a-z]+$/), BuzzWeatherState) }),
   /** Inside the cabin: gravity, edge margin and a closer camera (the room is 4 m wide). */
   ship: z.strictObject({ gravity: z.number().positive(), edgeMargin: z.number().nonnegative(), cameraRadius: z.number().positive(), cameraMaxRadius: z.number().positive() }),
   camera: z.strictObject({ radius: z.number().positive(), minRadius: z.number().positive(), maxRadius: z.number().positive() }),
   jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
-});
+})
+  .superRefine((e, ctx) => {
+    for (const [planet, p] of Object.entries(e.planets)) {
+      for (const w of p.weather) if (!e.weather.states[w]) ctx.addIssue({ code: 'custom', path: ['planets', planet, 'weather'], message: `unknown weather state ${w}` });
+    }
+    const { morning, afternoon, evening, night } = e.time.periods;
+    if (!(morning < afternoon && afternoon < evening && evening < night)) ctx.addIssue({ code: 'custom', path: ['time', 'periods'], message: 'periods must be in order' });
+  });
 export type BuzzEngine = z.infer<typeof BuzzEngine>;

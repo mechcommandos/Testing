@@ -1,14 +1,29 @@
 {
   "version": 1,
   "planets": {
-    "planet_pastelia": { "gravity": 0.8, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "dew", "petals"], "edgeMargin": 0.6 },
-    "planet_cristallis": { "gravity": 1.0, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "glints"], "edgeMargin": 0.6 },
-    "planet_aquarion": { "gravity": 0.9, "jumpScale": 1.0, "glide": true, "waterLevel": 0.32, "dayLengthMinutes": 20, "weather": ["clear", "bubbles"], "edgeMargin": 0.6 },
-    "planet_nebuleuse": { "gravity": 0.45, "jumpScale": 0.95, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "breeze", "mist"], "edgeMargin": 0.6 },
-    "planet_ferraille": { "gravity": 1.0, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "sparks"], "edgeMargin": 0.6 },
-    "planet_playora": { "gravity": 0.85, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "confetti"], "edgeMargin": 0.6 }
+    "planet_pastelia": {"gravity": 0.8, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "dew", "petals"], "edgeMargin": 0.6},
+    "planet_cristallis": {"gravity": 1.0, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "glints"], "edgeMargin": 0.6},
+    "planet_aquarion": {"gravity": 0.9, "jumpScale": 1.0, "glide": true, "waterLevel": 0.32, "dayLengthMinutes": 20, "weather": ["clear", "bubbles"], "edgeMargin": 0.6},
+    "planet_nebuleuse": {"gravity": 0.45, "jumpScale": 0.95, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "breeze", "mist"], "edgeMargin": 0.6},
+    "planet_ferraille": {"gravity": 1.0, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "sparks"], "edgeMargin": 0.6},
+    "planet_playora": {"gravity": 0.85, "jumpScale": 1.0, "glide": true, "waterLevel": -10, "dayLengthMinutes": 20, "weather": ["clear", "confetti"], "edgeMargin": 0.6}
   },
-  "ship": { "gravity": 1.0, "edgeMargin": 0.35, "cameraRadius": 2.6, "cameraMaxRadius": 3.2 },
-  "camera": { "radius": 4.2, "minRadius": 2.2, "maxRadius": 7.5 },
-  "jetpack": { "lift": 9.0, "fuelSeconds": 1.2, "rechargePerSecond": 0.8 }
+  "time": {"startHour": 9, "periods": {"morning": 5, "afternoon": 12, "evening": 17, "night": 20.5}},
+  "weather": {
+    "seed": 11, "minMinutes": 2, "maxMinutes": 5,
+    "states": {
+      "clear": {"weight": 5, "light": 1.0, "wind": 1.0, "particles": 0, "size": 0.12, "rise": 0, "tint": "cream"},
+      "dew": {"weight": 3, "light": 0.92, "wind": 0.6, "particles": 30, "size": 0.12, "rise": 0.25, "tint": "mint"},
+      "petals": {"weight": 2, "light": 1.0, "wind": 1.5, "particles": 24, "size": 0.18, "rise": -0.5, "tint": "rose"},
+      "glints": {"weight": 3, "light": 0.95, "wind": 0.4, "particles": 36, "size": 0.1, "rise": 0.1, "tint": "cream"},
+      "bubbles": {"weight": 3, "light": 0.95, "wind": 0.5, "particles": 28, "size": 0.16, "rise": 0.6, "tint": "lagoon"},
+      "breeze": {"weight": 3, "light": 1.0, "wind": 2.0, "particles": 20, "size": 0.14, "rise": -0.2, "tint": "butter"},
+      "mist": {"weight": 2, "light": 0.85, "wind": 0.5, "particles": 40, "size": 0.3, "rise": 0.05, "tint": "lavender"},
+      "sparks": {"weight": 2, "light": 0.95, "wind": 0.8, "particles": 26, "size": 0.08, "rise": 0.4, "tint": "butter"},
+      "confetti": {"weight": 3, "light": 1.0, "wind": 1.2, "particles": 36, "size": 0.14, "rise": -0.7, "tint": "rose"}
+    }
+  },
+  "ship": {"gravity": 1.0, "edgeMargin": 0.35, "cameraRadius": 2.6, "cameraMaxRadius": 3.2},
+  "camera": {"radius": 4.2, "minRadius": 2.2, "maxRadius": 7.5},
+  "jetpack": {"lift": 9.0, "fuelSeconds": 1.2, "rechargePerSecond": 0.8}
 }
