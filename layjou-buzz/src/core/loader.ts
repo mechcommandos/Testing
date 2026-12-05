@@ -11,6 +11,7 @@ import type { EventBus, GameEvents } from './events';
 import type { ManifestIndex } from './manifest';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { smoothNormals } from './smoothNormals';
+import { faceDetails } from './faceDetails';
 
 /** Points the Draco decoder at the copy shipped in public/vendor/draco (no CDN: the APK must work offline). */
 export function configureDraco(baseUrl: string): void {
@@ -21,6 +22,10 @@ export function configureDraco(baseUrl: string): void {
     fallbackUrl: url('draco_decoder_gltf.js'),
   };
 }
+
+/** How much sharp edges are rounded in the light (D31), and the atlas tiles of the face touches (rose, porcelain). */
+const EDGE_SOFTEN = 0.3;
+const FACE = { cheekUv: [7.5 / 8, 0.5 / 8] as [number, number], glintUv: [0.5 / 8, 0.5 / 8] as [number, number] };
 
 const LOAD_KINDS = ['model', 'texture', 'bytes'] as const;
 type LoadKind = (typeof LOAD_KINDS)[number];
@@ -82,7 +87,19 @@ export class AssetLoader {
           for (const mesh of container.meshes) {
             const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
             const normals = mesh.getVerticesData(VertexBuffer.NormalKind);
-            if (positions && normals) mesh.setVerticesData(VertexBuffer.NormalKind, smoothNormals(positions, normals, mesh.getIndices()), false);
+            if (!positions || !normals) continue;
+            const smooth = smoothNormals(positions, normals, mesh.getIndices(), 50, EDGE_SOFTEN);
+            mesh.setVerticesData(VertexBuffer.NormalKind, smooth, false);
+            // Faces (D31): rosy cheeks and a second glint in the eyes, added to the head's own geometry.
+            const uvs = mesh.getVerticesData(VertexBuffer.UVKind);
+            if (!/(^|-)head$/.test(mesh.name) || !uvs || !asset.dependencies.length || mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) continue;
+            const face = faceDetails(positions, smooth, uvs, mesh.getIndices(), FACE);
+            if (!face) continue;
+            mesh.setVerticesData(VertexBuffer.PositionKind, face.positions, false);
+            mesh.setVerticesData(VertexBuffer.NormalKind, face.normals, false);
+            mesh.setVerticesData(VertexBuffer.UVKind, face.uvs, false);
+            mesh.setIndices(face.indices, face.positions.length / 3);
+            mesh.refreshBoundingInfo(false, false);
           }
           return container;
         }),

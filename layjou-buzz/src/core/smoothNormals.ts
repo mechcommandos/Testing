@@ -4,8 +4,12 @@
  * normal becomes the mean of the faces that meet at its position, but only of those within `creaseDeg`
  * of its own face: gentle folds turn round, sharp edges (crystals, crates, steps) stay crisp.
  * No vertex is added or moved: same triangles, same draw calls, a softer light.
+ *
+ * `soften` (D31) rounds the sharp edges too, in the light only: each normal leans by that much toward the
+ * mean of every face around its point, whatever their angle. A crate's faces then catch a little of the
+ * light of their neighbours near the edges, as a bevel would, without a single triangle more.
  */
-export function smoothNormals(positions: ArrayLike<number>, normals: ArrayLike<number>, indices: ArrayLike<number> | null, creaseDeg = 50): Float32Array {
+export function smoothNormals(positions: ArrayLike<number>, normals: ArrayLike<number>, indices: ArrayLike<number> | null, creaseDeg = 50, soften = 0): Float32Array {
   const count = positions.length / 3;
   const out = new Float32Array(count * 3);
   const tri = indices ? indices.length / 3 : count / 3;
@@ -52,19 +56,39 @@ export function smoothNormals(positions: ArrayLike<number>, normals: ArrayLike<n
     let sx = 0;
     let sy = 0;
     let sz = 0;
+    let ax = 0;
+    let ay = 0;
+    let az = 0;
     for (const t of faces.get(keys[v]!) ?? []) {
       const fx = face[t * 3]!;
       const fy = face[t * 3 + 1]!;
       const fz = face[t * 3 + 2]!;
       const l = Math.hypot(fx, fy, fz);
-      if (l < 1e-12 || (fx * rx + fy * ry + fz * rz) / l < limit) continue;
+      if (l < 1e-12) continue;
+      ax += fx;
+      ay += fy;
+      az += fz;
+      if ((fx * rx + fy * ry + fz * rz) / l < limit) continue;
       sx += fx;
       sy += fy;
       sz += fz;
     }
     const l = Math.hypot(sx, sy, sz);
-    if (l < 1e-12) out.set([rx, ry, rz], v * 3);
-    else out.set([sx / l, sy / l, sz / l], v * 3);
+    let nx = l < 1e-12 ? rx : sx / l;
+    let ny = l < 1e-12 ? ry : sy / l;
+    let nz = l < 1e-12 ? rz : sz / l;
+    const al = Math.hypot(ax, ay, az);
+    // Thin sheets (two faces back to back) have no mean direction: they keep their own.
+    if (soften > 0 && al > 1e-9 && (ax * nx + ay * ny + az * nz) / al > 0.2) {
+      nx += (ax / al) * soften;
+      ny += (ay / al) * soften;
+      nz += (az / al) * soften;
+      const n = Math.hypot(nx, ny, nz) || 1;
+      nx /= n;
+      ny /= n;
+      nz /= n;
+    }
+    out.set([nx, ny, nz], v * 3);
   }
   return out;
 }

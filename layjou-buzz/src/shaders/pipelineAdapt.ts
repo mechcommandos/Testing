@@ -68,7 +68,7 @@ const FRAGMENT_PATCHES: Patch[] = [
   {
     find: 'c=texture2D(atlas,vUV).rgb*mix(vec3(1.0),tone,.36);',
     replace:
-      'c=texture2D(atlas,vUV).rgb*mix(vec3(1.0),tone,.5);\n  float rim=pow(1.0-max(dot(normalize(vNormal),normalize(eyePos-vWorld)),0.0),3.0);\n  c+=rim*.22*smoothstep(-.3,.5,normalize(vNormal).y)*mix(vec3(1.0),foam,.5);\n  c*=.94+.06*normalize(vNormal).y;\n  c+=horizonColor*.05*max(normalize(vNormal).y,0.0)*step(.001,haze.z);\n  c*=mix(.86,1.0,smoothstep(0.0,.55,vLift));',
+      'c=texture2D(atlas,vUV).rgb*(1.0+.2*(fract(vUV.y*8.0)-.5))*mix(vec3(1.0),tone,.5);\n  float rim=pow(1.0-max(dot(normalize(vNormal),normalize(eyePos-vWorld)),0.0),3.0);\n  c+=rim*.22*smoothstep(-.3,.5,normalize(vNormal).y)*mix(vec3(1.0),foam,.5);\n  c*=.94+.06*normalize(vNormal).y;\n  c+=horizonColor*.05*max(normalize(vNormal).y,0.0)*step(.001,haze.z);\n  c*=mix(.86,1.0,smoothstep(0.0,.55,vLift));',
   },
   {
     find: 'gl_FragColor=vec4(c,alpha);',
