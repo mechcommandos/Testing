@@ -334,6 +334,8 @@ export const CameraSettings = z.strictObject({
   maxRadius: Positive,
   pitchMin: z.number(),
   pitchMax: z.number(),
+  /** Lowest elevation of the camera arm; below it the view tilts up instead. */
+  armPitchMin: z.number(),
   targetHeight: z.number(),
   groundClearance: z.number().min(0),
   followSharpness: Positive,

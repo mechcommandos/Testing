@@ -63,13 +63,26 @@ export function rayBox(o: Vec3, d: Vec3, b: BoxCollider, maxT: number): number {
   return tmin;
 }
 
-/** Unit vector from the target toward the camera. */
-export function armDirection(o: OrbitState): Vec3 {
+/**
+ * Unit vector from the target toward the camera. The arm never drops below `floor` radians, so
+ * the camera stays above the ground; looking further up only tilts the view (see `lookDirection`).
+ */
+export function armDirection(o: OrbitState, floor = -Infinity): Vec3 {
+  const pitch = Math.max(floor, o.pitch);
   return {
-    x: -Math.sin(o.yaw) * Math.cos(o.pitch),
-    y: Math.sin(o.pitch),
-    z: -Math.cos(o.yaw) * Math.cos(o.pitch),
+    x: -Math.sin(o.yaw) * Math.cos(pitch),
+    y: Math.sin(pitch),
+    z: -Math.cos(o.yaw) * Math.cos(pitch),
   };
+}
+
+/**
+ * Unit vector the camera looks along. Above the arm floor it points at the target; below it the
+ * camera stays put and the view tilts up, all the way to the sky.
+ */
+export function lookDirection(o: OrbitState): Vec3 {
+  const d = armDirection(o);
+  return { x: -d.x, y: -d.y, z: -d.z };
 }
 
 /**
@@ -77,7 +90,7 @@ export function armDirection(o: OrbitState): Vec3 {
  * toward the camera, against the terrain height field and box colliders.
  */
 export function clearDistance(target: Vec3, o: OrbitState, c: CameraSettings, env: CameraEnv): number {
-  const dir = armDirection(o);
+  const dir = armDirection(o, c.armPitchMin);
   let max = o.distance;
   const steps = 24;
   for (let i = 1; i <= steps; i++) {
@@ -104,7 +117,7 @@ export function updateOrbit(target: Vec3, o: OrbitState, c: CameraSettings, env:
   const clear = clearDistance(target, o, c, env);
   if (clear < o.current) o.current = clear;
   else o.current += (clear - o.current) * (1 - Math.exp(-c.zoomSharpness * dt));
-  const dir = armDirection(o);
+  const dir = armDirection(o, c.armPitchMin);
   return { x: target.x + dir.x * o.current, y: target.y + dir.y * o.current, z: target.z + dir.z * o.current };
 }
 

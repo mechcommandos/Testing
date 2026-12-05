@@ -94,7 +94,7 @@ import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
-import { applyLook, cameraRelative, createOrbit, recenterYaw, updateOrbit } from './game/camera/followCamera';
+import { applyLook, cameraRelative, createOrbit, lookDirection, recenterYaw, updateOrbit } from './game/camera/followCamera';
 import { InputManager } from './game/input/input';
 import { Hud } from './ui/hud';
 import { TouchControls } from './ui/touchControls';
@@ -2820,7 +2820,11 @@ async function boot(): Promise<void> {
       // Diving: the camera follows the player under the surface.
       if (player.state.mode === 'dive') cp.y = Math.min(cp.y, waterLevel - 0.3);
       camera.position.set(cp.x, cp.y, cp.z);
-      camera.setTarget(new Vector3(target.x, target.y, target.z));
+      if (orbit.pitch < cam.armPitchMin) {
+        // Looking up: the camera stays above the ground and the view tilts towards the sky.
+        const look = lookDirection(orbit);
+        camera.setTarget(new Vector3(cp.x + look.x * orbit.current, cp.y + look.y * orbit.current, cp.z + look.z * orbit.current));
+      } else camera.setTarget(new Vector3(target.x, target.y, target.z));
     }
 
     // World: clock, weather, lighting, vegetation streaming.

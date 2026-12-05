@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data/index';
-import { applyLook, cameraRelative, clearDistance, createOrbit, rayBox, updateOrbit } from '../../src/game/camera/followCamera';
+import { applyLook, armDirection, cameraRelative, clearDistance, createOrbit, lookDirection, rayBox, updateOrbit } from '../../src/game/camera/followCamera';
 import { Bindings, clampUnit, deadzone } from '../../src/game/input/bindings';
 import { defaultSettings, migrateSettings } from '../../src/core/settings';
 import { keyLabel } from '../../src/ui/settingsPanel';
@@ -38,6 +38,22 @@ describe('follow camera', () => {
     applyLook(o, cam, 0, -10, -100);
     expect(o.pitch).toBe(cam.pitchMin);
     expect(o.distance).toBe(cam.minRadius);
+  });
+
+  it('looks up to the sky without sinking the camera into the ground', () => {
+    const o = createOrbit(cam);
+    applyLook(o, cam, 0, -10);
+    expect(o.pitch).toBeLessThan(-1);
+    const flat = { terrainHeight: () => 0, boxes: [] };
+    const pos = updateOrbit({ x: 0, y: 1, z: 0 }, o, cam, flat, 1 / 60);
+    expect(pos.y).toBeGreaterThan(1);
+    expect(lookDirection(o).y).toBeGreaterThan(0.8);
+    // Above the floor the camera still looks straight at the character.
+    const p = createOrbit(cam);
+    const d = armDirection(p, cam.armPitchMin);
+    const l = lookDirection(p);
+    expect(l.x).toBeCloseTo(-d.x);
+    expect(l.y).toBeCloseTo(-d.y);
   });
 
   it('maps the stick relative to the camera (forward = view direction, right = screen right)', () => {
