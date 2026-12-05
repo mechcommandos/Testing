@@ -373,3 +373,8 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Chaque zone a un sol à collines, des massifs de décor de la planète et deux objets à ramasser (avec repousse), ainsi que des collisions et des ombres.
 - Tests : unitaires `tests/unit/buzzZones.test.ts` (sol, zones, chargement, contenu, courbure) et e2e « D28 » (chargement, déchargement, tour de planète, draw calls). Le test D25 vérifie l'absence de rochers de bord.
 - À vérifier sur téléphone : la fluidité en courant longtemps tout droit, et l'impression de petite planète (rayon de courbure réglable, `world.curve` dans `buzz-engine.json`).
+
+## Regarder le ciel (D29)
+- La caméra peut regarder jusqu'à 72° au-dessus de l'horizon ; elle reste au-dessus du sol et relève son regard.
+- Les six ciels sont lissés en 1024 × 512 (ruban sans escalier, étoiles rondes), avec les empreintes des manifestes à jour.
+- Le test e2e step 8 a désormais 180 s, comme les autres longs tests ; il avait dépassé 90 s sur la machine CI lente.
