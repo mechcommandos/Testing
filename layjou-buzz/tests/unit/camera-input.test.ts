@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data/index';
-import { applyLook, cameraRelative, clearDistance, createOrbit, rayBox, updateOrbit } from '../../src/game/camera/followCamera';
+import { applyLook, cameraRelative, clearDistance, createOrbit, rayBox, updateOrbit, viewTarget } from '../../src/game/camera/followCamera';
 import { Bindings, clampUnit, deadzone } from '../../src/game/input/bindings';
 import { defaultSettings, migrateSettings } from '../../src/core/settings';
 import { keyLabel } from '../../src/ui/settingsPanel';
@@ -38,6 +38,24 @@ describe('follow camera', () => {
     applyLook(o, cam, 0, -10, -100);
     expect(o.pitch).toBe(cam.pitchMin);
     expect(o.distance).toBe(cam.minRadius);
+  });
+
+  it('looks up at the sky: the arm stays above the ground and the view tilts up', () => {
+    expect(cam.pitchMin).toBeLessThan(-1);
+    const o = createOrbit(cam, 0);
+    applyLook(o, cam, 0, -10, 0);
+    const target = { x: 0, y: 1, z: 0 };
+    const pos = updateOrbit(target, o, cam, flat, 1 / 60);
+    // The camera is behind the player and above the ground.
+    expect(pos.z).toBeLessThan(-3);
+    expect(pos.y).toBeGreaterThan(target.y);
+    const look = viewTarget(pos, target, o, cam);
+    // Looking forward and up, steeply.
+    expect(look.z).toBeGreaterThan(pos.z);
+    expect(Math.atan2(look.y - pos.y, Math.hypot(look.x - pos.x, look.z - pos.z))).toBeCloseTo(-cam.pitchMin, 6);
+    // Above the arm's lowest angle the camera looks at the player as before.
+    applyLook(o, cam, 0, 10, 0);
+    expect(viewTarget(pos, target, o, cam)).toBe(target);
   });
 
   it('maps the stick relative to the camera (forward = view direction, right = screen right)', () => {

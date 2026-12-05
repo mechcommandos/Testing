@@ -25,7 +25,7 @@ import { WorldMaterials } from '../game/world/materials';
 import { CharacterRig } from '../game/player/rig';
 import { PlayerAvatar } from '../game/player/player';
 import type { CircleCollider, PlayerEnv, PlayerEvent } from '../game/player/controller';
-import { applyLook, cameraRelative, createOrbit, updateOrbit, type OrbitState } from '../game/camera/followCamera';
+import { applyLook, cameraRelative, createOrbit, updateOrbit, viewTarget, type OrbitState } from '../game/camera/followCamera';
 import { circleFor } from '../game/world/colliders';
 import { InputManager } from '../game/input/input';
 import { Hud } from '../ui/hud';
@@ -1530,6 +1530,8 @@ export class BuzzGame {
       cp.z = Math.min(b.maxZ + m, Math.max(b.minZ - m, cp.z));
     }
     this.camera.position.set(cp.x, cp.y, cp.z);
-    this.camera.setTarget(new Vector3(target.x, target.y, target.z));
+    // Looking up at the sky: the camera stays above the ground and tilts its view up.
+    const look = viewTarget(cp, target, this.orbit, this.cameraSettings);
+    this.camera.setTarget(new Vector3(look.x, look.y, look.z));
   }
 }

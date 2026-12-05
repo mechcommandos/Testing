@@ -335,8 +335,14 @@ export const CameraSettings = z.strictObject({
   beta: z.number(),
   minRadius: Positive,
   maxRadius: Positive,
+  /** Lowest view angle (radians above or below the horizon; negative: looking up at the sky). */
   pitchMin: z.number(),
   pitchMax: z.number(),
+  /**
+   * The camera arm never goes lower than this angle (it would dig into the ground): below it, the camera
+   * stays put and tilts its view up instead.
+   */
+  armPitchMin: z.number(),
   targetHeight: z.number(),
   groundClearance: z.number().min(0),
   followSharpness: Positive,
