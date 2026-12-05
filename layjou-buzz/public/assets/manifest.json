@@ -10445,32 +10445,32 @@
   "packs": {
     "buzz": {
       "path": "buzz/manifest.json",
-      "sha256": "e71b4d122cbce9fd07f8357ec84d47243e438d0e173ec8328292339166ece8ee",
+      "sha256": "78bf6300c1489a6069ee081772596d7c10f15f31a8ff9ce8738527d640d2493a",
       "bytes": 27986
     },
     "cristallis": {
       "path": "buzz/cristallis/manifest.json",
-      "sha256": "99094df6206091dd483bfe7c49bb96eec45aafe00f83073e37d958fc96c1e1f4",
+      "sha256": "cff18121072a63460d5f3b485498c999e7b39e481cedc1414df2072d88acdff6",
       "bytes": 38013
     },
     "aquarion": {
       "path": "buzz/aquarion/manifest.json",
-      "sha256": "89787e5ae50db06691772e0714a474b1e24eda0da19e99b92294b9355e61e183",
+      "sha256": "9e4c23a17cbbbc3fc00600f33f1c93505b403c30b6ca8ed4cb7bad4e2f2c0ea6",
       "bytes": 38540
     },
     "nebuleuse": {
       "path": "buzz/nebuleuse/manifest.json",
-      "sha256": "2ee58f4745e9112a895ee7a9507b208553e45bdb3b1208633c92f429edb7378e",
+      "sha256": "ae650785fc51d8b13d0704e0b203fa16d25312671ab7012e5c3b3abe72ca9659",
       "bytes": 38301
     },
     "ferraille": {
       "path": "buzz/ferraille/manifest.json",
-      "sha256": "3c085b6b6b8b2e681d259554dfaa04bc3c0c84e990ffa7b70b664f4c127be2aa",
+      "sha256": "64293f3f40a91f0b0f6d70760cfc0a099822873ddb4a78102a444ccb45fb232b",
       "bytes": 38390
     },
     "playora": {
       "path": "buzz/playora/manifest.json",
-      "sha256": "51c121bb511a81cbb0586670eeb46860c57c015f67207eecec22593d66eac968",
+      "sha256": "eb92d9125731114bdb6de2485b7f33820b1ba0ba7ce4902748f29329ecc07837",
       "bytes": 45259
     },
     "prairie": {
@@ -10481,7 +10481,7 @@
   },
   "buzzUniverse": {
     "path": "buzz/universe.json",
-    "sha256": "9c2e7a6aaf947046977c45c6db22cd86e048244a560d728c5759989fc5cb5282",
+    "sha256": "05990d784d22077bd9c9dc642be1738d757a38ac4b9ec0ac4479e8f452ba5331",
     "bytes": 2955
   }
 }

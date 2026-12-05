@@ -113,7 +113,9 @@ void main(){
 
   // Toon lighting (shared ramp) and a gentle slope shade.
   float l = clamp(dot(n, normalize(lightDir)) * 0.5 + 0.5, 0.0, 0.999);
-  vec3 toneRamp = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
+  // Soft bands: each shade band melts into the next over its last third.
+  float band = floor(l * 4.0);
+  vec3 toneRamp = mix(texture2D(ramp, vec2((band + 0.5) / 4.0, 0.5)).rgb, texture2D(ramp, vec2((min(band + 1.0, 3.0) + 0.5) / 4.0, 0.5)).rgb, smoothstep(0.6, 1.0, fract(l * 4.0)));
   c *= mix(vec3(1.0), toneRamp, 0.28);
   c *= mix(0.86, 1.0, smoothstep(0.55, 0.95, n.y));
   vec3 lit = mix(nightTint, vec3(1.0), daylight) * weatherLight;

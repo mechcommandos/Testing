@@ -28,6 +28,8 @@ export interface Lighting {
   horizon: Color3;
   /** Camera position, for the rim light of the toon shading. */
   eye?: { x: number; y: number; z: number };
+  /** Haze toward the horizon colour: starts at `near` m, full at `far` m, `strength` 0..1 (none when omitted). */
+  haze?: { near: number; far: number; strength: number };
 }
 
 /**
@@ -39,6 +41,7 @@ export class WorldMaterials {
   private readonly all = new Set<ShaderMaterial>();
   private readonly sun = new Vector3(-0.4, 0.85, 0.35);
   private readonly eye = new Vector3(0, 4, -6);
+  private readonly haze = new Vector3(0, 1, 0);
 
   constructor(
     private readonly scene: Scene,
@@ -93,6 +96,7 @@ export class WorldMaterials {
   update(l: Lighting): void {
     this.sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
     if (l.eye) this.eye.set(l.eye.x, l.eye.y, l.eye.z);
+    this.haze.set(l.haze?.near ?? 0, l.haze?.far ?? 1, l.haze?.strength ?? 0);
     for (const m of this.all) {
       m.setVector3('eyePos', this.eye);
       m.setFloat('time', l.time);
@@ -102,6 +106,7 @@ export class WorldMaterials {
       m.setFloat('weatherLight', l.weatherLight);
       m.setFloat('wind', l.wind);
       m.setColor3('horizonColor', l.horizon);
+      m.setVector3('haze', this.haze);
     }
   }
 

@@ -138,6 +138,8 @@ export class PlanetDressing {
   private readonly spin: { node: TransformNode; speed: number }[] = [];
   private shadowMaterial: StandardMaterial | null = null;
   /** Rim rocks placed, sky bodies shown (tests). */
+  /** The sky's colour at the horizon: distant things melt into it (D30). */
+  horizon = new Color3(0.72, 0.65, 0.91);
   rim = 0;
   bodies = 0;
   edgeY = 0;
@@ -164,6 +166,7 @@ export class PlanetDressing {
   ): Promise<PlanetDressing> {
     const d = new PlanetDressing(scene, planet);
     const far = await horizonColor(o.skyTexture, o.horizon);
+    d.horizon = new Color3(far[0], far[1], far[2]);
     if (!o.round) d.buildBody(toon, rgb(o.ground), rgb(o.shade), far);
     d.buildShadows(zoneProps);
     if (o.rich) {

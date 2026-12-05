@@ -71,7 +71,14 @@ export function groundShader(
 }
 
 /** Sets the lighting uniforms of a ground shader (once per frame). */
-export function lightGround(material: ShaderMaterial, l: { sunDir: { x: number; y: number; z: number }; daylight: number; nightTint: Color3; weatherLight: number; time: number; eye: Vector3 }, sun: Vector3): void {
+export function lightGround(
+  material: ShaderMaterial,
+  l: { sunDir: { x: number; y: number; z: number }; daylight: number; nightTint: Color3; weatherLight: number; time: number; eye: Vector3; horizon?: Color3; groundHaze?: number },
+  sun: Vector3,
+): void {
+  // The ground melts into the planet's own horizon colour with the distance (D30).
+  if (l.horizon) material.setColor3('hazeColor', l.horizon);
+  if (l.groundHaze !== undefined) material.setFloat('hazeDensity', l.groundHaze);
   sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
   material.setVector3('lightDir', sun);
   material.setFloat('daylight', l.daylight);
@@ -85,7 +92,7 @@ export interface PlanetGround {
   material: ShaderMaterial;
   /** Looks and their weights along the terrain border: the colour of the planet's body beyond it. */
   edge: { look: TerrainLook; weight: number }[];
-  update(l: { sunDir: { x: number; y: number; z: number }; daylight: number; nightTint: Color3; weatherLight: number; time: number; eye: Vector3 }): void;
+  update(l: Parameters<typeof lightGround>[1]): void;
   dispose(): void;
 }
 

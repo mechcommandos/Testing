@@ -39,8 +39,10 @@
     "band": 8,
     "props": [14, 22],
     "pickups": 2,
+    "cover": 56,
     "budgetMs": 4
   },
+  "look": {"haze": {"near": 10, "far": 44, "strength": 0.5}, "groundHaze": 0.02},
   "pickups": {"respawnHours": 6},
   "decor": {
     "gridStep": 0.25,

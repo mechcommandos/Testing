@@ -748,8 +748,8 @@
       "type": "texture",
       "path": "buzz/ferraille/textures/sky.png",
       "planet": "planet_ferraille",
-      "sha256": "41dbd6d520dfb39f669272b14e4c9568b80d8778e87b0961b1e71594eae9dd1d",
-      "bytes": 52829,
+      "sha256": "d1b3018c3fa33d7caa98f0beb62237841e5a88f7ffd34914cd77a31ba5b1b210",
+      "bytes": 34583,
       "triangleBudget": 0,
       "dependencies": []
     },

@@ -828,8 +828,8 @@
       "type": "texture",
       "path": "buzz/cristallis/textures/sky.png",
       "planet": "planet_cristallis",
-      "bytes": 69535,
-      "sha256": "0e0cc4076b57889332775d5d1ab4fb7f00e4fe412cbdcf6294fe3699ca94304d",
+      "bytes": 43693,
+      "sha256": "84e781df1321d7fd40005b5a51ba5d25b2ece92fce7900c4090e983162522a6d",
       "triangleBudget": 0,
       "dependencies": []
     },

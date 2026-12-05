@@ -495,9 +495,13 @@ export const BuzzEngine = z
     /** Decor props per zone (min, max) and items to pick up per zone. */
     props: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]),
     pickups: z.number().int().nonnegative(),
+    /** Ground cover (D30): clumps of blades, flowers and pebbles per zone (none on the low quality preset). */
+    cover: z.number().int().nonnegative(),
     /** Time a frame may spend building zones (ms). */
     budgetMs: z.number().positive(),
   }),
+  /** Soft look (D30): haze toward the horizon colour on props (from `near` to `far` m) and on the ground (density per m). */
+  look: z.strictObject({ haze: z.strictObject({ near: z.number().nonnegative(), far: z.number().positive(), strength: z.number().min(0).max(1) }), groundHaze: z.number().nonnegative() }),
   /** Playora (D20): the coaster's panoramic ride and the mini-game sounds (audio ids). */
   park: z.strictObject({
     panoramaSeconds: z.number().positive(),

@@ -748,8 +748,8 @@
       "type": "texture",
       "path": "buzz/nebuleuse/textures/sky.png",
       "planet": "planet_nebuleuse",
-      "sha256": "32a784e4ceb9e7bb3f87e722d8d955dfbcd88d9a9e344281121806558a0089c3",
-      "bytes": 43569,
+      "sha256": "b8c451c5af6e2e1be7163cda8745f051b270e84bed83905d39e76f0f182ce523",
+      "bytes": 34389,
       "triangleBudget": 0,
       "dependencies": []
     },
