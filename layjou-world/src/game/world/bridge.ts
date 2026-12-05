@@ -12,6 +12,7 @@ import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { Axis } from './archipelago';
 import type { BoxCollider } from '../player/controller';
 import { rng } from './weather';
+import { LAMP_GLSL, LAMP_UNIFORMS } from '../../shaders/lamps';
 
 /** Toon shading with per-vertex colors (procedural props); same lighting uniforms as the pipeline shaders. */
 const vertex = `
@@ -19,29 +20,31 @@ precision highp float;
 attribute vec3 position, normal;
 attribute vec4 color;
 uniform mat4 world, worldViewProjection;
-varying vec3 vNormal, vColor;
+varying vec3 vNormal, vColor, vWorld;
 void main(){
   vNormal = normalize(mat3(world) * normal);
+  vWorld = (world * vec4(position, 1.0)).xyz;
   vColor = color.rgb;
   gl_Position = worldViewProjection * vec4(position, 1.0);
 }`;
 const fragment = `
 precision highp float;
-varying vec3 vNormal, vColor;
+varying vec3 vNormal, vColor, vWorld;
 uniform sampler2D ramp;
 uniform vec3 sunDir, nightTint;
 uniform float daylight, weatherLight;
+${LAMP_GLSL}
 void main(){
   float l = clamp(dot(normalize(vNormal), normalize(sunDir)) * 0.5 + 0.5, 0.0, 0.999);
   vec3 tone = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
   vec3 c = vColor * mix(vec3(1.0), tone, 0.45);
-  gl_FragColor = vec4(c * mix(nightTint, vec3(1.0), daylight) * weatherLight, 1.0);
+  gl_FragColor = vec4(c * withLamps(mix(nightTint, vec3(1.0), daylight) * weatherLight, vWorld), 1.0);
 }`;
 
 export function createVertexToon(scene: Scene, ramp: Texture): ShaderMaterial {
   const m = new ShaderMaterial('vertex-toon', scene, { vertexSource: vertex, fragmentSource: fragment }, {
     attributes: ['position', 'normal', 'color'],
-    uniforms: ['world', 'worldViewProjection', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'time', 'wind'],
+    uniforms: ['world', 'worldViewProjection', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'time', 'wind', ...LAMP_UNIFORMS],
     samplers: ['ramp'],
   });
   m.setTexture('ramp', ramp);

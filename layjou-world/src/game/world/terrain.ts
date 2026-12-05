@@ -13,6 +13,7 @@ import type { Zone, EngineSettings } from '../../data/schemas';
 import { HeightField, gridNormals } from './heightfield';
 import { SplatMap } from './splat';
 import { terrainFragment, terrainVertex } from '../../shaders/terrain';
+import { LAMP_UNIFORMS } from '../../shaders/lamps';
 
 /** Decodes a heightmap PNG with full 16-bit precision (canvas decoding would truncate to 8 bits). */
 export function decodeHeightmap(bytes: ArrayBuffer, zone: Zone): HeightField {
@@ -61,7 +62,7 @@ export function createTerrain(
     uniforms: [
       'world', 'worldViewProjection', 'lightDir', 'nightTint', 'weatherLight', 'daylight', 'time', 'waterLevel', 'wetHeight', 'foamWidth', 'sharpness', 'patternScale', 'origin',
       'cliffColor', 'cliffShade', 'warmColor', 'coolColor', 'snowColor', 'deepColor', 'hazeColor', 'underwaterColor', 'eye', 'macroStrength', 'snowLine', 'caustics', 'hazeDensity', 'underwater',
-      'ripple', 'speckle', 'wetColor', 'foamColor',
+      'ripple', 'speckle', 'wetColor', 'foamColor', ...LAMP_UNIFORMS,
       ...[0, 1, 2, 3].flatMap((i) => [`base${i}`, `shade${i}`, `accent${i}`]),
     ],
     samplers: ['splat', 'ramp'],

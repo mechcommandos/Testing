@@ -36,6 +36,15 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.4.1 : projecteurs de l'île des Fêtes
+
+- **Quatre projecteurs de stade** entourent le terrain de fête. À la tombée de la nuit, ils s'allument l'un après l'autre et éclairent le sol, les invités, le stand et la piste de danse jusqu'au matin. Un faisceau doux montre où chacun pointe.
+- Le jeu n'a pas de lumières Babylon : chaque shader (sol, décor, personnages, piste, eau) ajoute à son éclairage de nuit quatre « flaques » de lumière ([`src/shaders/lamps.ts`](src/shaders/lamps.ts)), sans jamais dépasser la lumière du jour. Coût : une petite boucle de 4 pas par pixel. On ne peut pas entrer dans les mâts.
+- Les projecteurs sont construits en code à partir de formes simples, sans nouvel asset. Réglages dans [`src/data/story.json`](src/data/story.json), clé `party.floodlights` : position, cible, hauteur, rayon, force, couleurs (clés de la palette), seuil d'allumage, délai entre deux projecteurs, opacité des faisceaux.
+- **Critères d'acceptation** : de jour, les quatre sont éteints. La nuit, ils s'allument un par un. La piste de danse, le stand et chaque invité sont dans la lumière. La mer et le reste de l'archipel restent dans la nuit.
+- **Comment tester** : test unitaire `floodlights.test.ts` et test de bout en bout `festival.spec.ts` (« four floodlights »). Sur l'APK, aller sur l'île des Fêtes et attendre la nuit. On peut aussi l'ouvrir directement en version web : `?zone=festival&hour=22`.
+- **Limites** : la lumière éclaire autant les faces tournées vers le projecteur que les autres (pas d'ombres portées). Vue depuis une autre île, l'île des Fêtes reste sombre.
+
 ## 1.4.0 : première minute, jeu sans fin, île des Fêtes
 
 Cette version livre ensemble les points 1.1, 1.2 et 1.4 de l'audit ([`docs/GAME_AUDIT.md`](docs/GAME_AUDIT.md)). Le format des sauvegardes ne change pas.

@@ -1,3 +1,5 @@
+import { LAMP_GLSL } from './lamps';
+
 /**
  * Splat-map terrain shader (the pipeline's materials.js has no terrain effect).
  *
@@ -36,6 +38,7 @@ uniform float daylight, weatherLight, time, waterLevel, wetHeight, foamWidth, sh
 uniform vec2 origin;
 uniform vec3 cliffColor, cliffShade, warmColor, coolColor, snowColor, deepColor, hazeColor, underwaterColor, eye;
 uniform float macroStrength, snowLine, caustics, hazeDensity, underwater;
+${LAMP_GLSL}
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p){
@@ -117,7 +120,7 @@ void main(){
   c *= mix(vec3(1.0), toneRamp, 0.28);
   c *= mix(0.86, 1.0, smoothstep(0.55, 0.95, n.y));
   vec3 lit = mix(nightTint, vec3(1.0), daylight) * weatherLight;
-  c *= lit;
+  c *= withLamps(lit, vWorld);
   // Aerial perspective: far islands fade into the sky; under water, into turquoise.
   float dist = length(vWorld - eye);
   float k = mix((1.0 - exp(-dist * hazeDensity)) * 0.85, 1.0 - exp(-dist * 0.045), underwater);

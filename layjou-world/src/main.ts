@@ -94,6 +94,7 @@ import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
+import { Floodlights } from './game/world/floodlights';
 import { applyLook, cameraRelative, createOrbit, lookDirection, recenterYaw, updateOrbit } from './game/camera/followCamera';
 import { InputManager } from './game/input/input';
 import { Hud } from './ui/hud';
@@ -161,6 +162,7 @@ declare global {
       skipEncounters?: () => void;
       party?: () => ReturnType<PartyIsland['snapshot']> | null;
       partyStart?: (game: string) => void;
+      floodlights?: () => { power: number[]; pools: Array<{ x: number; z: number; strength: number }>; colliders: number } | null;
       partyCrates?: () => Record<string, readonly number[]> | null;
       requests?: () => Array<{ npc: string; item: string; count: number; reward: string; done: boolean }>;
       toys?: () => { stones: Array<{ x: number; z: number }>; mushroom: { x: number; y: number; z: number } | null };
@@ -495,6 +497,9 @@ async function boot(): Promise<void> {
   floraSea.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
   floraLand.setColor3('underwaterColor', Color3.FromHexString(pal(data.engine.terrain.realism.underwaterHaze)));
   const floraMaterial = (id: string) => (isUnderwaterFlora(id) ? floraSea : floraLand);
+  // 1.4: stadium floodlights around the party field, on at night.
+  const floodlights = zone.id === 'festival' ? new Floodlights(scene, data.story.party.floodlights, ground, vertexToon, pal, placed.root) : null;
+  if (floodlights) boxes.push(...floodlights.colliders);
   const bridgePickups: Array<{ key: string; model: string; node: TransformNode }> = [];
   const bridgeKeepClear: Array<{ x: number; z: number; radius: number }> = [];
   for (const b of bridges) {
@@ -2394,6 +2399,7 @@ async function boot(): Promise<void> {
     }
   };
   state.party = () => party?.snapshot() ?? null;
+  state.floodlights = () => (floodlights ? { power: [...floodlights.power], pools: floodlights.pools.map((p) => ({ x: p.x, z: p.z, strength: p.strength })), colliders: floodlights.colliders.length } : null);
   state.partyStart = (game) => startParty(game as PartyGame);
   state.partyCrates = () => (party ? Object.fromEntries((['berry', 'mint', 'citrus'] as const).map((k) => [k, zone.pointsOfInterest.find((q) => q.id === `festival-${k}-box`)!.position])) : null);
 
@@ -2846,6 +2852,10 @@ async function boot(): Promise<void> {
     const horizon = env3d.sky.horizon;
     scene.clearColor.set(horizon.r, horizon.g, horizon.b, 1);
     const lighting = { time: now / 1000, daylight: clock.daylight, sunDir: sun, nightTint, weatherLight: weather.mix.light, wind: weather.mix.wind, horizon };
+    if (floodlights) {
+      floodlights.update(dt, clock.daylight, camera.position);
+      materials.setLamps(floodlights.pools);
+    }
     materials.update(lighting);
     for (const tm of [terrain.material, ...impostorTerrains]) {
       tm.setFloat('time', lighting.time);
@@ -2856,6 +2866,7 @@ async function boot(): Promise<void> {
       tm.setVector3('lightDir', new Vector3(sun.x, sun.y, sun.z));
       tm.setVector3('eye', camera.position);
       tm.setFloat('underwater', camera.position.y < waterLevel ? 1 : 0);
+      materials.applyLamps(tm);
     }
     for (const fm of [floraSea, floraLand]) {
       fm.setVector3('eye', camera.position);

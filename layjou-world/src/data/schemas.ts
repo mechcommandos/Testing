@@ -755,6 +755,19 @@ export const Story = z.strictObject({
     bubbleColors: z.array(z.string()).min(1),
     sounds: z.strictObject({ serve: AudioId, wrong: AudioId, refill: AudioId, found: AudioId, giggle: AudioId, join: AudioId, pop: AudioId, win: AudioId, start: AudioId }),
     prizes: z.array(Slug).min(1),
+    /** Stadium floodlights around the party field: on at night (palette keys for the colours). */
+    floodlights: z.strictObject({
+      spots: z.array(z.tuple([z.number(), z.number()])).min(1).max(4),
+      aims: z.array(z.tuple([z.number(), z.number()])).min(1).max(4),
+      height: Positive,
+      radius: Positive,
+      strength: Positive,
+      colors: z.strictObject({ mast: z.string(), head: z.string(), base: z.string(), light: z.string() }),
+      onBelow: z.number().min(0).max(1),
+      stagger: z.number().min(0),
+      fade: Positive,
+      beam: z.number().min(0).max(1),
+    }).refine((f) => f.spots.length === f.aims.length, { message: 'one aim per floodlight' }),
   }),
   requests: z.strictObject({ perDay: z.number().int().positive(), wants: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })).min(1), rewards: z.array(Slug).min(1) }),
 });

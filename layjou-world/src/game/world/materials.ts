@@ -5,6 +5,7 @@ import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
 import { createWorldMaterial, type WorldEffect } from '../../shaders/materials.js';
 import { ADAPTED_UNIFORMS, adaptSource } from '../../shaders/pipelineAdapt';
+import { packLamps, type LampPool } from '../../shaders/lamps';
 // The adapted shaders use Babylon's instancing includes; register them (tree-shaken build).
 import '@babylonjs/core/Shaders/ShadersInclude/instancesDeclaration';
 import '@babylonjs/core/Shaders/ShadersInclude/instancesVertex';
@@ -36,6 +37,7 @@ export class WorldMaterials {
   private readonly toon = new Map<string, ShaderMaterial>();
   private readonly all = new Set<ShaderMaterial>();
   private readonly sun = new Vector3(-0.4, 0.85, 0.35);
+  private lamps = packLamps([]);
 
   constructor(
     private readonly scene: Scene,
@@ -80,6 +82,17 @@ export class WorldMaterials {
     return m;
   }
 
+  /** Local night lights (floodlights) seen by every shader, terrain included (see `applyLamps`). */
+  setLamps(pools: readonly LampPool[]): void {
+    this.lamps = packLamps(pools);
+  }
+
+  /** Pushes the current lamps to a material that is not registered here (the terrain). */
+  applyLamps(m: ShaderMaterial): void {
+    m.setArray4('lampPool', this.lamps.pool);
+    m.setArray4('lampTint', this.lamps.tint);
+  }
+
   /** Per-frame uniforms shared by every pipeline shader. */
   update(l: Lighting): void {
     this.sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
@@ -91,6 +104,7 @@ export class WorldMaterials {
       m.setFloat('weatherLight', l.weatherLight);
       m.setFloat('wind', l.wind);
       m.setColor3('horizonColor', l.horizon);
+      this.applyLamps(m);
     }
   }
 

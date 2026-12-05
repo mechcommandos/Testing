@@ -143,6 +143,21 @@ test.describe('festival island (1.4)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('four floodlights: off by day, on one after the other at night, lighting the dance floor', async ({ page }) => {
+    const errors = await bootFestival(page);
+    const lights = () => page.evaluate(() => window.__layjou!.floodlights!()!);
+    const day = await lights();
+    expect(day.colliders).toBe(4);
+    expect(day.power).toEqual([0, 0, 0, 0]);
+    await page.evaluate(() => window.__layjou!.setHour!(22));
+    await expect.poll(async () => (await lights()).power.every((p) => p === 1), { timeout: 20_000 }).toBe(true);
+    const night = await lights();
+    expect(night.pools.every((p) => p.strength > 0)).toBe(true);
+    await page.evaluate(() => window.__layjou!.setHour!(11));
+    await expect.poll(async () => (await lights()).power.every((p) => p === 0), { timeout: 20_000 }).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('bubbles: twelve to pop; the prize of the day is given once', async ({ page }) => {
     // Two whole rounds of chasing: slow under a parallel run.
     test.setTimeout(240_000);
