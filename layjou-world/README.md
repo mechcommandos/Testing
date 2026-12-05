@@ -36,6 +36,25 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.5.0 : rendu doux (étape 1 : lumière)
+
+Mêmes modèles, mêmes textures, mêmes couleurs : seule la lumière change. Avant à gauche, après à droite.
+
+![Forêt, avant et après](release/apercu-rendu-doux-foret.png)
+![Île des Fêtes, avant et après](release/apercu-rendu-doux-fete.png)
+
+- **Paliers adoucis** : les 4 tons de l'ombrage se fondent l'un dans l'autre sur une bande étroite. Les arbres, les rochers et les personnages paraissent ronds au lieu d'être à facettes.
+- **Ambiance** : un soupçon de bleu ciel sur les faces tournées vers le haut, de pêche sur celles tournées vers le bas.
+- **Liseré** : un fin contour crème sur les silhouettes. Les toits et dessus plats gardent leur couleur.
+- **Profondeur** : les objets, les personnages et les plantes se fondent dans l'horizon avec la distance, comme le sol le faisait déjà.
+- **Assise** : le pied des objets est un peu plus sombre, et les ombres rondes tirent sur le prune.
+- **Image** : les tons les plus sombres tirent vers le prune de la palette, et une vignette très légère borde l'écran.
+- Tout est dans [`src/shaders/soft.ts`](src/shaders/soft.ts) et se règle dans [`src/data/engine.json`](src/data/engine.json), clé `render.soft` (0 coupe un effet). Le préréglage graphique « bas » coupe le liseré et la brume des objets (`softDetail`).
+- **Performances** : aucune texture, passe ou appel de rendu en plus (67 appels sur la plage, avant comme après). Temps moyen par image en rendu logiciel, avant → après : plage 126 à 144 ms → 137 à 139 ms, forêt 171 à 191 → 160 à 169, île des Fêtes 145 à 149 → 125 à 138. L'écart est dans le bruit de la mesure.
+- **Critères d'acceptation** : les couleurs de la palette sont inchangées ; plus de marche nette entre deux tons sur une forme ronde ; même nombre d'appels de rendu ; aucun fichier `.glb` ni `tools/assets/` modifié.
+- **Comment tester** : `npm test` (`soft.test.ts`), puis comparer à l'œil sur l'APK. Pour revenir à l'ancien rendu, mettre `bandSoftness`, `ambient`, `rim`, `haze`, `grounding`, `grade` et `vignette` à 0.
+- **Limites** : mesuré en rendu logiciel seulement, pas sur un vrai téléphone. Les étapes 2 (feuillages et personnages arrondis) et 3 (eau, sol, lucioles) ne sont pas faites.
+
 ## 1.4.1 : projecteurs de l'île des Fêtes
 
 - **Quatre projecteurs de stade** entourent le terrain de fête. À la tombée de la nuit, ils s'allument l'un après l'autre et éclairent le sol, les invités, le stand et la piste de danse jusqu'au matin. Un faisceau doux montre où chacun pointe.

@@ -42,7 +42,8 @@ export class BlobShadows {
     const mat = new StandardMaterial('blob-shadow', scene);
     mat.diffuseColor = Color3.Black();
     mat.specularColor = Color3.Black();
-    mat.emissiveColor = new Color3(0.05, 0.1, 0.16);
+    // A deep plum rather than grey-blue: shadows stay in the palette.
+    mat.emissiveColor = new Color3(0.13, 0.09, 0.17);
     mat.disableLighting = true;
     mat.opacityTexture = tex;
     mat.backFaceCulling = false;

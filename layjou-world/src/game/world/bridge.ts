@@ -13,6 +13,7 @@ import type { Axis } from './archipelago';
 import type { BoxCollider } from '../player/controller';
 import { rng } from './weather';
 import { LAMP_GLSL, LAMP_UNIFORMS } from '../../shaders/lamps';
+import { SOFT_GLSL, SOFT_UNIFORMS } from '../../shaders/soft';
 
 /** Toon shading with per-vertex colors (procedural props); same lighting uniforms as the pipeline shaders. */
 const vertex = `
@@ -31,20 +32,22 @@ const fragment = `
 precision highp float;
 varying vec3 vNormal, vColor, vWorld;
 uniform sampler2D ramp;
-uniform vec3 sunDir, nightTint;
+uniform vec3 sunDir, nightTint, eye, horizonColor;
 uniform float daylight, weatherLight;
-${LAMP_GLSL}
+${LAMP_GLSL}${SOFT_GLSL}
 void main(){
   float l = clamp(dot(normalize(vNormal), normalize(sunDir)) * 0.5 + 0.5, 0.0, 0.999);
-  vec3 tone = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
-  vec3 c = vColor * mix(vec3(1.0), tone, 0.45);
-  gl_FragColor = vec4(c * withLamps(mix(nightTint, vec3(1.0), daylight) * weatherLight, vWorld), 1.0);
+  vec3 c = vColor * mix(vec3(1.0), softTone(ramp, l), 0.45);
+  vec3 d = eye - vWorld;
+  c = softShade(c, normalize(vNormal), d, 1.0);
+  vec3 lit = withLamps(mix(nightTint, vec3(1.0), daylight) * weatherLight, vWorld);
+  gl_FragColor = vec4(softGrade(softHaze(c * lit, horizonColor * lit, d)), 1.0);
 }`;
 
 export function createVertexToon(scene: Scene, ramp: Texture): ShaderMaterial {
   const m = new ShaderMaterial('vertex-toon', scene, { vertexSource: vertex, fragmentSource: fragment }, {
     attributes: ['position', 'normal', 'color'],
-    uniforms: ['world', 'worldViewProjection', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'time', 'wind', ...LAMP_UNIFORMS],
+    uniforms: ['world', 'worldViewProjection', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'time', 'wind', 'eye', 'horizonColor', ...LAMP_UNIFORMS, ...SOFT_UNIFORMS],
     samplers: ['ramp'],
   });
   m.setTexture('ramp', ramp);

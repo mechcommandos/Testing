@@ -472,9 +472,20 @@ export const EngineSettings = z.strictObject({
     quality: z.strictObject({
       presets: z.record(
         z.enum(['low', 'medium', 'high']),
-        z.strictObject({ pixelRatio: Positive, vegetationDistance: Positive, horizonVegetation: z.boolean(), fishSchools: z.number().int().min(0) }),
+        z.strictObject({ pixelRatio: Positive, vegetationDistance: Positive, horizonVegetation: z.boolean(), fishSchools: z.number().int().min(0), softDetail: z.boolean() }),
       ),
       adaptive: z.strictObject({ targetFps: Positive, lowerAfter: Positive, raiseAfter: Positive, headroom: z.number().min(0), step: Positive, minRatio: Positive }),
+    }),
+    /** 1.5: the soft look (see src/shaders/soft.ts). Colours are palette keys; 0 switches an effect off. */
+    soft: z.strictObject({
+      bandSoftness: z.number().min(0).max(0.5),
+      ambient: z.number().min(0).max(1),
+      rim: z.number().min(0).max(1),
+      haze: z.number().min(0),
+      grounding: z.number().min(0).max(1),
+      grade: z.number().min(0).max(1),
+      colors: z.strictObject({ sky: z.string(), bounce: z.string(), rim: z.string(), deep: z.string() }),
+      vignette: z.number().min(0).max(1),
     }),
     drawCallBudget: z.number().int().positive(),
     toonRamp: TextureId,

@@ -1,11 +1,13 @@
 import type { Scene } from '@babylonjs/core/scene';
 import { ShaderMaterial, type IShaderMaterialOptions } from '@babylonjs/core/Materials/shaderMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
-import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Vector2, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector';
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
+import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { createWorldMaterial, type WorldEffect } from '../../shaders/materials.js';
 import { ADAPTED_UNIFORMS, adaptSource } from '../../shaders/pipelineAdapt';
 import { packLamps, type LampPool } from '../../shaders/lamps';
+import type { SoftUniforms } from '../../shaders/soft';
 // The adapted shaders use Babylon's instancing includes; register them (tree-shaken build).
 import '@babylonjs/core/Shaders/ShadersInclude/instancesDeclaration';
 import '@babylonjs/core/Shaders/ShadersInclude/instancesVertex';
@@ -27,6 +29,8 @@ export interface Lighting {
   wind: number;
   /** Sky horizon color: the far sea fades into it. */
   horizon: Color3;
+  /** Camera position (rim light, distance haze). */
+  eye?: Vector3;
 }
 
 /**
@@ -38,12 +42,19 @@ export class WorldMaterials {
   private readonly all = new Set<ShaderMaterial>();
   private readonly sun = new Vector3(-0.4, 0.85, 0.35);
   private lamps = packLamps([]);
+  /** Soft look (see shaders/soft.ts); neutral until `setSoft`: hard bands, no tint, rim or haze. */
+  private readonly soft = { a: new Vector4(0.001, 0, 0, 0), b: new Vector4(0, 0, 0, 0), sky: Color3.White(), bounce: Color3.White(), rim: Color3.White(), deep: Color3.White() };
 
   constructor(
     private readonly scene: Scene,
     private readonly ramp: BaseTexture,
     private readonly palette: Record<string, string>,
-  ) {}
+  ) {
+    // The soft look reads between two bands of the ramp in one fetch: bilinear, clamped, no mipmaps.
+    ramp.wrapU = Texture.CLAMP_ADDRESSMODE;
+    ramp.wrapV = Texture.CLAMP_ADDRESSMODE;
+    if (ramp instanceof Texture) ramp.updateSamplingMode(Texture.BILINEAR_SAMPLINGMODE);
+  }
 
   create(effect: WorldEffect, atlas: BaseTexture | null = null): ShaderMaterial {
     const m = createWorldMaterial({ ShaderMaterial: AdaptedShaderMaterial, Color3 }, this.scene, effect, { atlas, ramp: this.ramp, palette: this.palette });
@@ -53,6 +64,8 @@ export class WorldMaterials {
     m.setFloat('wind', 1);
     m.setColor3('horizonColor', Color3.White());
     m.setVector2('seaFade', new Vector2(1e5, 2e5));
+    m.setVector3('eye', Vector3.Zero());
+    this.applyLamps(m);
     this.all.add(m);
     return m;
   }
@@ -87,10 +100,26 @@ export class WorldMaterials {
     this.lamps = packLamps(pools);
   }
 
-  /** Pushes the current lamps to a material that is not registered here (the terrain). */
+  setSoft(soft: SoftUniforms): void {
+    this.soft.a.set(...soft.a);
+    this.soft.b.set(...soft.b);
+    this.soft.sky.set(...soft.sky);
+    this.soft.bounce.set(...soft.bounce);
+    this.soft.rim.set(...soft.rim);
+    this.soft.deep.set(...soft.deep);
+  }
+
+  /** Pushes the current lamps and soft look to a material that is not registered here (the terrain). */
   applyLamps(m: ShaderMaterial): void {
     m.setArray4('lampPool', this.lamps.pool);
     m.setArray4('lampTint', this.lamps.tint);
+    const s = this.soft;
+    m.setVector4('softA', s.a);
+    m.setVector4('softB', s.b);
+    m.setColor3('softSky', s.sky);
+    m.setColor3('softBounce', s.bounce);
+    m.setColor3('softRim', s.rim);
+    m.setColor3('softDeep', s.deep);
   }
 
   /** Per-frame uniforms shared by every pipeline shader. */
@@ -104,6 +133,7 @@ export class WorldMaterials {
       m.setFloat('weatherLight', l.weatherLight);
       m.setFloat('wind', l.wind);
       m.setColor3('horizonColor', l.horizon);
+      if (l.eye) m.setVector3('eye', l.eye);
       this.applyLamps(m);
     }
   }

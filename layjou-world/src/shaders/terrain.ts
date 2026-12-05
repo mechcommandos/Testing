@@ -1,4 +1,5 @@
 import { LAMP_GLSL } from './lamps';
+import { SOFT_GLSL } from './soft';
 
 /**
  * Splat-map terrain shader (the pipeline's materials.js has no terrain effect).
@@ -38,7 +39,7 @@ uniform float daylight, weatherLight, time, waterLevel, wetHeight, foamWidth, sh
 uniform vec2 origin;
 uniform vec3 cliffColor, cliffShade, warmColor, coolColor, snowColor, deepColor, hazeColor, underwaterColor, eye;
 uniform float macroStrength, snowLine, caustics, hazeDensity, underwater;
-${LAMP_GLSL}
+${LAMP_GLSL}${SOFT_GLSL}
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p){
@@ -116,7 +117,7 @@ void main(){
 
   // Toon lighting (shared ramp) and a gentle slope shade.
   float l = clamp(dot(n, normalize(lightDir)) * 0.5 + 0.5, 0.0, 0.999);
-  vec3 toneRamp = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
+  vec3 toneRamp = softTone(ramp, l);
   c *= mix(vec3(1.0), toneRamp, 0.28);
   c *= mix(0.86, 1.0, smoothstep(0.55, 0.95, n.y));
   vec3 lit = mix(nightTint, vec3(1.0), daylight) * weatherLight;
@@ -125,5 +126,5 @@ void main(){
   float dist = length(vWorld - eye);
   float k = mix((1.0 - exp(-dist * hazeDensity)) * 0.85, 1.0 - exp(-dist * 0.045), underwater);
   c = mix(c, mix(hazeColor, underwaterColor, underwater) * lit, k);
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(softGrade(c), 1.0);
 }`;

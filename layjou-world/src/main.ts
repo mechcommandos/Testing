@@ -95,6 +95,7 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
 import { Floodlights } from './game/world/floodlights';
+import { softUniforms } from './shaders/soft';
 import { applyLook, cameraRelative, createOrbit, lookDirection, recenterYaw, updateOrbit } from './game/camera/followCamera';
 import { InputManager } from './game/input/input';
 import { Hud } from './ui/hud';
@@ -386,6 +387,17 @@ async function boot(): Promise<void> {
   const ramp = await loader.texture(data.engine.render.toonRamp, { nearest: true });
   const atlas = await loader.texture(zone.atlas);
   const materials = new WorldMaterials(scene, ramp, data.palette);
+  // 1.5: soft look. The low graphics preset drops the rim light and the haze on props.
+  const softRules = data.engine.render.soft;
+  const applySoft = () => materials.setSoft(softUniforms(softRules, (k) => data.palette[k] ?? '#ffffff', data.engine.terrain.realism.hazeDensity, qualityRules.presets[qualityLevel].softDetail));
+  applySoft();
+  if (softRules.vignette > 0 && !uiHost.querySelector('.lw-vignette')) {
+    const v = document.createElement('div');
+    v.className = 'lw-vignette';
+    const ink = data.palette['ink'] ?? '#123c61';
+    v.style.cssText = `position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,${ink}${Math.round(softRules.vignette * 255).toString(16).padStart(2, '0')} 100%)`;
+    uiHost.prepend(v);
+  }
   const water = data.engine.water[zone.id] ?? { levelRatio: 0, swimMargin: 0, seabedDepth: 0, seabedSlope: 1 };
   const waterLevel = water.levelRatio * zone.terrainMeters.height;
   const splat = createSplatTexture(scene, await loader.bytes(zone.splat), zone);
@@ -2648,6 +2660,7 @@ async function boot(): Promise<void> {
     vegetation.setMaxDistance(p.vegetationDistance);
     for (const v of impostorVegetation) v.setEnabled(p.horizonVegetation);
     fishSchools.maxSchools = p.fishSchools;
+    applySoft();
   };
   applyWorldQuality();
   state.music = () => ({
@@ -2851,7 +2864,7 @@ async function boot(): Promise<void> {
     env3d.sky.update(now / 1000, clock.daylight, sun, weather.mix.clouds);
     const horizon = env3d.sky.horizon;
     scene.clearColor.set(horizon.r, horizon.g, horizon.b, 1);
-    const lighting = { time: now / 1000, daylight: clock.daylight, sunDir: sun, nightTint, weatherLight: weather.mix.light, wind: weather.mix.wind, horizon };
+    const lighting = { time: now / 1000, daylight: clock.daylight, sunDir: sun, nightTint, weatherLight: weather.mix.light, wind: weather.mix.wind, horizon, eye: camera.position };
     if (floodlights) {
       floodlights.update(dt, clock.daylight, camera.position);
       materials.setLamps(floodlights.pools);
