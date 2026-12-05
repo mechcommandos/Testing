@@ -165,6 +165,7 @@ declare global {
       party?: () => ReturnType<PartyIsland['snapshot']> | null;
       partyStart?: (game: string) => void;
       fireflyRate?: number;
+      guestCircles?: () => Array<{ x: number; z: number; radius: number }>;
       mouth?: () => { mood: string; visible: boolean };
       floodlights?: () => { power: number[]; pools: Array<{ x: number; z: number; strength: number }>; colliders: number } | null;
       partyCrates?: () => Record<string, readonly number[]> | null;
@@ -2327,6 +2328,7 @@ async function boot(): Promise<void> {
   const partyHud = new PartyHud(uiHost);
   let party: PartyIsland | null = null;
   const guestShadows: Array<{ rig: CharacterRig; shadow: ReturnType<BlobShadows['create']> }> = [];
+  const guestCircles: Array<{ circle: CircleCollider; radius: number }> = [];
   const wonToday = () => new Set(PARTY_GAMES.filter((g) => dailyDone(quests.state.seen, `party:${g}`, clock.day)));
   const partyWins = (g: PartyGame) => puzzleState.progress[`count:party:${g}`] ?? 0;
   const openParty = () => {
@@ -2372,6 +2374,13 @@ async function boot(): Promise<void> {
     );
     // The same order as the data, whatever finished loading first.
     guests.sort((a, b) => guestPois.findIndex((p) => p.id.slice(6) === a.id) - guestPois.findIndex((p) => p.id.slice(6) === b.id));
+    // Guests are solid, like every other character: one circle each, moved with them every frame.
+    for (const g of guests) {
+      const c = circleFor(g.rig.root, data.engine.collision.radiusScale, data.engine.collision.minPropRadius) ?? { x: 0, z: 0, radius: data.engine.collision.minPropRadius, top: Number.POSITIVE_INFINITY };
+      const circle = { x: g.home.x, z: g.home.z, radius: c.radius, top: Number.POSITIVE_INFINITY };
+      guestCircles.push({ circle, radius: c.radius });
+      circles.push(circle);
+    }
     // Pibou stands behind the counter: the child talks to him across it.
     gameplay.moveNpc('pibou', kiosk[0], kiosk[2] + 0.95);
     party = new PartyIsland({
@@ -2422,12 +2431,21 @@ async function boot(): Promise<void> {
     party.update(dt, seconds, { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, grounded: ps.mode === 'ground' });
     const tray = party.game === 'drinks' ? { color: party.tray.drink ? pal(partyRules.colors[party.tray.drink]) : null, left: party.tray.left, size: partyRules.tray } : undefined;
     partyHud.set(decor.active ? null : party.game, party.done, party.total, tray);
+    guestCircles.forEach((g, i) => {
+      const body = party!.guestBody(i);
+      if (!body) return;
+      g.circle.x = body.x;
+      g.circle.z = body.z;
+      // No radius = nothing to bump into (conga line).
+      g.circle.radius = body.solid ? g.radius : 0;
+    });
     for (const g of guestShadows) {
       const n = g.rig.root.position;
       shadows.place(g.shadow, n.x, ground(n.x, n.z), n.z, 1.05, ground(n.x, n.z) > waterLevel - 0.05);
     }
   };
   state.party = () => party?.snapshot() ?? null;
+  state.guestCircles = () => guestCircles.map((g) => ({ ...g.circle }));
   state.floodlights = () => (floodlights ? { power: [...floodlights.power], pools: floodlights.pools.map((p) => ({ x: p.x, z: p.z, strength: p.strength })), colliders: floodlights.colliders.length } : null);
   state.partyStart = (game) => startParty(game as PartyGame);
   state.partyCrates = () => (party ? Object.fromEntries((['berry', 'mint', 'citrus'] as const).map((k) => [k, zone.pointsOfInterest.find((q) => q.id === `festival-${k}-box`)!.position])) : null);

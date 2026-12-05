@@ -38,6 +38,23 @@ test.describe('festival island (1.4)', () => {
     const p = await party(page);
     expect(p.guests).toHaveLength(10);
     expect(p.game).toBeNull();
+    // Guests are solid like the other characters: one collider each, where the guest stands.
+    const bodies = await page.evaluate(() => window.__layjou!.guestCircles!());
+    expect(bodies).toHaveLength(10);
+    for (const b of bodies) {
+      expect(b.radius).toBeGreaterThan(0.2);
+      expect(p.guests.some((g) => Math.hypot(g.x - b.x, g.z - b.z) < 0.5)).toBe(true);
+    }
+    // Dropped inside a guest, the player is pushed out instead of standing in it.
+    const body = bodies[0]!;
+    await goTo(page, body.x + 0.05, body.z);
+    await expect
+      .poll(async () => {
+        const at = await page.evaluate(() => window.__layjou!.player!());
+        const now = (await page.evaluate(() => window.__layjou!.guestCircles!()))[0]!;
+        return Math.hypot(at.x - now.x, at.z - now.z) - now.radius;
+      }, { timeout: 8000 })
+      .toBeGreaterThan(0.2);
     expect((await page.evaluate(() => window.__layjou!.npcs!())).map((n) => n.id)).toEqual(['pibou']);
     // The way back is a bridge too.
     const back = (await page.evaluate(() => window.__layjou!.bridges!())).filter((b) => [b.a, b.b].includes('festival'));
@@ -132,6 +149,8 @@ test.describe('festival island (1.4)', () => {
       await goTo(page, g.x + 1, g.z);
       await waitEvent(page, `party:join:${g.id}`);
     }
+    // In the line, guests follow the player without blocking the way.
+    expect((await page.evaluate(() => window.__layjou!.guestCircles!())).every((b) => b.radius === 0)).toBe(true);
     await page.waitForFunction(() => window.__layjou!.party!()!.floorOpen);
     p = await party(page);
     expect(p.guests.every((g) => g.state === 'line')).toBe(true);

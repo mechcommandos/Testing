@@ -53,6 +53,12 @@ Dans la même version :
 - **Plus de sélection de texte** : on ne peut plus sélectionner le texte du jeu, et un appui long n'ouvre plus le menu du navigateur (Copier…), sur Android comme sur iOS. Les champs de saisie (contrôle parental) gardent leur comportement normal.
 - **Écran de lancement** : le texte « Layjou World » au-dessus du bouton Jouer est retiré ; il ne reste que le bouton.
 
+### Invités de l'île des Fêtes
+
+- Les dix invités sont maintenant **solides**, comme les PNJ : le joueur les contourne au lieu de les traverser.
+- Chaque invité a un cercle de collision qui le suit quand il bouge (`guestBody` dans `partyScene.ts`, synchronisé dans `updateParty`).
+- Seule exception : pendant la chenille, les invités qui suivent le joueur ne bloquent pas, sinon la file se coincerait.
+
 ## 1.5.1 : rendu doux (étape 3 : eau, plantes, lucioles)
 
 ![Lucioles la nuit dans la forêt](release/apercu-lucioles.png)

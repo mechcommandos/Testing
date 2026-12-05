@@ -411,6 +411,15 @@ export class PartyIsland {
   }
 
   /** For tests and the debug hooks. */
+  /**
+   * Where guest `i` stands and whether the child bumps into it. Guests are solid like the other
+   * characters, except while they follow in the conga line (they would trip the child up).
+   */
+  guestBody(i: number): { x: number; z: number; solid: boolean } | null {
+    const g = this.guests[i];
+    return g ? { x: g.x, z: g.z, solid: g.state !== 'line' } : null;
+  }
+
   snapshot() {
     return {
       game: this.game,
