@@ -1178,8 +1178,15 @@ export class BuzzGame {
   /** Inside the cabin: the planet stays loaded but hidden; flat floor, furniture colliders, no jetpack. */
   async boardShip(): Promise<void> {
     if (!this.cabin) {
-      this.cabin = await buildShipInterior(this.scene, this.buzz, this.loader, this.materials, this.world.palette, this.engineSettings.ship.edgeMargin, (id) =>
-        this.hooks.placeholders.push(id),
+      this.cabin = await buildShipInterior(
+        this.scene,
+        this.buzz,
+        this.loader,
+        this.materials,
+        this.world.palette,
+        this.engineSettings.ship.edgeMargin,
+        (id) => this.hooks.placeholders.push(id),
+        this.materials.register(createVertexToon(this.scene, this.ramp)),
       );
     }
     const cabin = this.cabin;

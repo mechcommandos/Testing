@@ -6,6 +6,11 @@ import type { CircleCollider } from '../game/player/controller';
 import type { BuzzData } from './data';
 import { shipCabin } from './planetAssets';
 import { placeModel } from './planetScene';
+import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+import { Color3 } from '@babylonjs/core/Maths/math.color';
+import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
+import { cabinShell, type CabinColors, type Rgb } from './cabinDressing';
 
 /** Hull footprint radius (ship_restored is 5.1 × 3.7 m) and how close the player must be to board. */
 export const HULL_RADIUS = 1.9;
@@ -89,6 +94,8 @@ export async function buildShipInterior(
   palette: Record<string, string>,
   edgeMargin: number,
   onPlaceholder?: (id: string) => void,
+  /** Vertex-colour toon material for the room built around the cabin (D31); omitted: the bare cabin. */
+  toon?: ShaderMaterial,
 ): Promise<ShipInterior> {
   const cabin = shipCabin(data);
   const root = new TransformNode(`ship-${cabin.id}`, scene);
@@ -106,6 +113,19 @@ export async function buildShipInterior(
   // The furniture stands on the cabin floor: its lowest data height is the floor.
   const furniture = cabin.parts.filter((p) => p.position[1] > 0);
   const floorY = furniture.length ? Math.min(...furniture.map((p) => p.position[1])) : 0;
+  if (toon) {
+    const g = cabinShell(cabinColors(palette), floorY, cabin.widthMeters / 2);
+    const mesh = new Mesh(`cabin-room-${cabin.id}`, scene);
+    const vd = new VertexData();
+    vd.positions = g.positions;
+    vd.normals = g.normals;
+    vd.colors = g.colors;
+    vd.indices = g.indices;
+    vd.applyToMesh(mesh);
+    mesh.material = toon;
+    mesh.isPickable = false;
+    mesh.parent = root;
+  }
   const consolePart = cabin.parts.find((p) => p.model.endsWith('_console')) ?? cabin.parts[cabin.parts.length - 1]!;
   const hw = cabin.widthMeters / 2 - edgeMargin;
   const hd = cabin.depthMeters / 2 - edgeMargin;
@@ -118,5 +138,31 @@ export async function buildShipInterior(
     spawn: { x: 0, z: 0, yaw: Math.atan2(consolePart.position[0], consolePart.position[2]) },
     parts,
     dispose: () => root.dispose(false, false),
+  };
+}
+
+/** The room's colours, all from the game palette. */
+export function cabinColors(palette: Record<string, string>): CabinColors {
+  const c = (name: string, fallback: string): Rgb => {
+    const v = Color3.FromHexString(palette[name] ?? fallback);
+    return [v.r, v.g, v.b];
+  };
+  return {
+    wall: c('cream', '#ffebce'),
+    wallTop: c('porcelain', '#fff8eb'),
+    trim: c('rose', '#f7aaca'),
+    ceiling: c('foam', '#e4f7f5'),
+    lamp: c('butter', '#f8d773'),
+    glow: c('porcelain', '#fff8eb'),
+    frame: c('butter', '#f8d773'),
+    space: c('ink', '#123c61'),
+    spaceLow: c('plum', '#806d91'),
+    star: c('porcelain', '#fff8eb'),
+    moon: c('cream', '#ffebce'),
+    board: c('wood', '#be8665'),
+    rug: c('cream', '#ffebce'),
+    rugEdge: c('rose', '#f7aaca'),
+    rugRing: c('aqua', '#87e4de'),
+    flags: [c('candy', '#f268ac'), c('butter', '#f8d773'), c('mint', '#95dbaf'), c('lavender', '#c3afde'), c('sky', '#b4deef')],
   };
 }
