@@ -2,6 +2,15 @@
   "player": {
     "model": "model.chibi-base",
     "defaultSkin": "skin-berry",
+    "face": {
+      "colors": {
+        "mouth": "coral",
+        "tongue": "peach"
+      },
+      "width": 0.19,
+      "height": 0.085,
+      "y": 0.235
+    },
     "animations": [
       "idle",
       "walk",

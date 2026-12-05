@@ -36,6 +36,18 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.5.2 : la bouche du joueur
+
+![Le visage du joueur, avant et après](release/apercu-bouche.png)
+
+- Les modèles du joueur n'avaient pas de bouche de couleur propre : elle était du bleu nuit de la visière, donc invisible. Les amis (Mélo, Pibou…) ont une bouche corail avec une langue pêche ; le joueur a maintenant la même, un peu plus grande.
+- **Deux expressions** : un sourire au sol, un « oh ! » rond en l'air, en planant ou en plongeant.
+- Construite en code ([`src/game/player/face.ts`](src/game/player/face.ts)) et attachée à la tête : elle suit toutes les animations et toutes les tenues. Un seul petit objet de plus à l'écran ; aucun modèle modifié.
+- Réglages dans [`src/data/engine.json`](src/data/engine.json), clé `player.face` (couleurs de la palette, largeur, hauteur, position).
+- **Critères d'acceptation** : la bouche se voit de près comme à distance de jeu, sur les six tenues ; elle change en l'air et revient au sol.
+- **Comment tester** : `npm test` (`face.test.ts`) et le test de bout en bout « wardrobe » de `smoke.spec.ts`. Sur l'APK : tourner la caméra face au personnage, sauter, changer de tenue.
+- **Limites** : les yeux ne clignent pas et ne changent pas d'expression. Les amis gardent leur bouche d'origine.
+
 ## 1.5.1 : rendu doux (étape 3 : eau, plantes, lucioles)
 
 ![Lucioles la nuit dans la forêt](release/apercu-lucioles.png)

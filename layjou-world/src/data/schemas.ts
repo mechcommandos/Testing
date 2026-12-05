@@ -364,6 +364,8 @@ export const EngineSettings = z.strictObject({
     model: ModelId,
     /** Outfit worn in a new game (player-skins.json id). */
     defaultSkin: Slug,
+    /** 1.5.2: the player's mouth, built in code (src/game/player/face.ts). Colours are palette keys. */
+    face: z.strictObject({ colors: z.strictObject({ mouth: z.string(), tongue: z.string() }), width: Positive, height: Positive, y: z.number() }),
     /** Equipped tool shown in the hand (src/game/player/heldTool.ts). */
     heldTools: z.strictObject({
       hand: z.string(),

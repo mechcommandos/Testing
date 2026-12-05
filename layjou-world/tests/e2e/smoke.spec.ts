@@ -37,6 +37,12 @@ test('wardrobe: choose an outfit, worn at once and kept after reload', async ({ 
   await expect(dialog.locator('[data-skin="skin-dj"]')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  // So does the mouth: a smile on the ground, a round "oh!" in the air.
+  expect(await page.evaluate(() => window.__layjou!.mouth!())).toEqual({ mood: 'smile', visible: true });
+  await page.locator('canvas').click();
+  await page.keyboard.press('Space');
+  await expect.poll(() => page.evaluate(() => window.__layjou!.mouth!().mood)).toBe('wow');
+  await expect.poll(() => page.evaluate(() => window.__layjou!.mouth!().mood)).toBe('smile');
   // The tool stays in hand on the new outfit.
   await page.evaluate(() => window.__layjou!.equip!('tool-shovel'));
   await expect.poll(() => page.evaluate(() => window.__layjou!.heldTool!())).toEqual({ item: 'tool-shovel', visible: true });

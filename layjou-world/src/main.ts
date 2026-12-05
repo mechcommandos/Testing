@@ -95,6 +95,7 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
 import { Floodlights } from './game/world/floodlights';
+import { PlayerFace } from './game/player/face';
 import { softUniforms } from './shaders/soft';
 import { applyLook, cameraRelative, createOrbit, lookDirection, recenterYaw, updateOrbit } from './game/camera/followCamera';
 import { InputManager } from './game/input/input';
@@ -164,6 +165,7 @@ declare global {
       party?: () => ReturnType<PartyIsland['snapshot']> | null;
       partyStart?: (game: string) => void;
       fireflyRate?: number;
+      mouth?: () => { mood: string; visible: boolean };
       floodlights?: () => { power: number[]; pools: Array<{ x: number; z: number; strength: number }>; colliders: number } | null;
       partyCrates?: () => Record<string, readonly number[]> | null;
       requests?: () => Array<{ npc: string; item: string; count: number; reward: string; done: boolean }>;
@@ -902,6 +904,10 @@ async function boot(): Promise<void> {
   wardrobe.outfit = outfit;
   wardrobe.available = (id) => ent.unlocked('clothes', id);
   void accessories.attach(rig);
+  // 1.5.2: a mouth one can see (the player models have none of their own colour).
+  const face = new PlayerFace(scene, vertexToon, data.engine.player.face, pal);
+  face.attach(rig);
+  state.mouth = () => face.current;
   void accessories.apply(outfit);
   wardrobe.onAccessories = (next) => {
     audio!.play(sfx.equip);
@@ -934,6 +940,7 @@ async function boot(): Promise<void> {
         player.setRig(next);
         held.attach(next);
         await accessories.attach(next);
+        face.attach(next);
         old.dispose();
         skinId = id;
         playerModel = model;
@@ -2898,6 +2905,7 @@ async function boot(): Promise<void> {
     fishSchools.update(dt, lighting.time, player.state.pos, pm === 'swim' || pm === 'dive');
     vegetation.update(camera.position.x, camera.position.z);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
+    face.update(dt, pm === 'air' || pm === 'glide' || pm === 'dive' ? 'wow' : 'smile');
     sky.update(weather.mix, camera.position);
     // Fireflies: on land, on clear nights, and not on the low graphics preset.
     sky.updateFireflies({ x: player.state.pos.x, y: ground(player.state.pos.x, player.state.pos.z), z: player.state.pos.z }, clock.daylight, weather.mix.rain, qualityRules.presets[qualityLevel].softDetail && player.state.mode === 'ground');
