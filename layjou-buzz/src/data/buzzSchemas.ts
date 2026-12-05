@@ -472,6 +472,32 @@ export const BuzzEngine = z
   jetpack: z.strictObject({ lift: z.number().positive(), fuelSeconds: z.number().positive(), rechargePerSecond: z.number().positive() }),
   /** Planet props that give an item come back after this many in-game hours (D16). */
   pickups: z.strictObject({ respawnHours: z.number().positive() }),
+  /**
+   * The whole planet (D28): a closed world around the modelled centre, repeating every `period` m and drawn
+   * as a sphere, cut into square zones of `cell` m that are built when the player (or where the player is
+   * heading, `lookAhead` seconds ahead) comes within `loadRadius` m and released beyond `unloadRadius` m.
+   */
+  world: z.strictObject({
+    /** The planet repeats every `period` m along x and z (walk straight on: back where you started). */
+    period: z.number().int().positive(),
+    /** Radius (m) of the sphere the renderer bends the ground into (curve.ts). */
+    curve: z.number().positive(),
+    cell: z.number().positive(),
+    loadRadius: z.number().positive(),
+    unloadRadius: z.number().positive(),
+    lookAhead: z.number().nonnegative(),
+    /** Terrain grid of a zone and of the coarse far ground (m). */
+    step: z.number().positive(),
+    farStep: z.number().positive(),
+    /** Height of the generated hills (m) and width of the blend with the modelled centre (m). */
+    hills: z.number().nonnegative(),
+    band: z.number().positive(),
+    /** Decor props per zone (min, max) and items to pick up per zone. */
+    props: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]),
+    pickups: z.number().int().nonnegative(),
+    /** Time a frame may spend building zones (ms). */
+    budgetMs: z.number().positive(),
+  }),
   /** Playora (D20): the coaster's panoramic ride and the mini-game sounds (audio ids). */
   park: z.strictObject({
     panoramaSeconds: z.number().positive(),
@@ -507,6 +533,11 @@ export const BuzzEngine = z
     for (const [planet, p] of Object.entries(e.planets)) {
       for (const w of p.weather) if (!e.weather.states[w]) ctx.addIssue({ code: 'custom', path: ['planets', planet, 'weather'], message: `unknown weather state ${w}` });
     }
+    const w = e.world;
+    for (const [k, v] of [['cell', w.cell], ['step', w.step], ['farStep', w.farStep]] as const) {
+      if (!Number.isInteger(w.period / v)) ctx.addIssue({ code: 'custom', path: ['world', k], message: `period must be a multiple of ${k}` });
+    }
+    if (w.unloadRadius <= w.loadRadius) ctx.addIssue({ code: 'custom', path: ['world', 'unloadRadius'], message: 'unloadRadius must exceed loadRadius' });
     const { morning, afternoon, evening, night } = e.time.periods;
     if (!(morning < afternoon && afternoon < evening && evening < night)) ctx.addIssue({ code: 'custom', path: ['time', 'periods'], message: 'periods must be in order' });
   });

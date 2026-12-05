@@ -26,6 +26,21 @@
   "ship": {"gravity": 1.0, "edgeMargin": 0.35, "cameraRadius": 2.6, "cameraMaxRadius": 3.2},
   "camera": {"radius": 4.2, "minRadius": 2.2, "maxRadius": 7.5},
   "jetpack": {"lift": 9.0, "fuelSeconds": 1.2, "rechargePerSecond": 0.8},
+  "world": {
+    "period": 128,
+    "curve": 30,
+    "cell": 16,
+    "loadRadius": 30,
+    "unloadRadius": 40,
+    "lookAhead": 2.5,
+    "step": 1,
+    "farStep": 4,
+    "hills": 1.6,
+    "band": 8,
+    "props": [14, 22],
+    "pickups": 2,
+    "budgetMs": 4
+  },
   "pickups": {"respawnHours": 6},
   "decor": {
     "gridStep": 0.25,
