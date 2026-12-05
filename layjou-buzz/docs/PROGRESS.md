@@ -360,3 +360,8 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Le test de saut de l'étape 2 mesurait pendant une durée fixe : sur la machine de CI, plus lente depuis D25, le saut de Nébuleuse était coupé avant son sommet. Il mesure maintenant jusqu'à l'atterrissage. Son seuil (saut 1,2 fois plus haut sur Nébuleuse) était aussi la valeur exacte donnée par la physique, donc sans marge : il passe à 1,1. C'est ce test qui a fait échouer le build de D25 en CI, sans APK.
 
 **À vérifier sur téléphone** : la voix elle-même. Le navigateur de test n'a pas de moteur vocal : les tests vérifient ce qui est envoyé à la synthèse, pas le son.
+
+## Icône et écran de démarrage de Hamza (D27)
+- Les deux images de Hamza remplacent l'icône et la scène de démarrage ; `scripts/make-icons.py` régénère Android (icône adaptative, ronde, splash paysage et portrait), iOS (AppIcon, Splash) et le web (favicon, icônes PWA).
+- L'écran de chargement du jeu reprend la scène, logo et chargement à gauche du vaisseau.
+- En cas d'échec du chargement, l'écran affiche maintenant l'erreur et un bouton « Réessayer » (diagnostic de l'échec signalé sur téléphone, cause encore inconnue).

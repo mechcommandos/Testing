@@ -6,8 +6,8 @@ Chaque ligne indique l'ID attendu, l'usage, le placeholder prévu et son caract�
 | # | ID attendu | Usage | Placeholder | Bloquant ? |
 |---|---|---|---|---|
 | M-01 | Versions `.aac` des sons Buzz | Lecture sur iOS < 18.4, qui ne décode pas l'Ogg | **Levé (D25)** : `scripts/make-aac.sh` crée un jumeau `.aac` de chaque `.ogg` ; à relancer quand la pipeline livre de nouveaux sons. À écouter sur un vrai iPhone ancien. | Non |
-| M-02 | Icônes d'app finales (`buzz-ios.png`, `buzz-android-fg.png`, `buzz-android-bg.png`, cf. `assets_ai/README.md`) | Icône iOS et Android adaptive | Icône provisoire découpée dans la carte de titre : la fusée sur ciel et prairie (`scripts/make-icons.py`, D25) | Non, mais une icône dessinée est conseillée avant la sortie |
-| M-03 | Splash final | Écran de démarrage natif | Provisoire : Layjou et la fusée, découpés dans la carte de titre (`scripts/make-icons.py`, D25) | Non |
+| M-02 | Icônes d'app finales | Icône iOS et Android adaptive | **Levé (D27)** : icône fournie par Hamza (le pilote dans son vaisseau), générée par `scripts/make-icons.py` | Non |
+| M-03 | Splash final | Écran de démarrage natif | **Levé (D27)** : scène fournie par Hamza, avec le logo Layjou Galaxy (`scripts/make-icons.py`) | Non |
 | M-04 | Captures de store (`buzz-store-portrait.png`, `buzz-store-landscape.png`) | Fiches App Store et Play | Générées par Playwright à l'Étape 11 | Non |
 | M-05 | Planches de concept `assets_ai/inbox/buzz-*.png` | Référence artistique seulement | — | Non |
 | M-06 | Effets de météo cosmique par planète (particules) | Feature 3 | Particules procédurales à partir de `texture_<planète>_glint` et `texture_space_dew_glow` | Non |
