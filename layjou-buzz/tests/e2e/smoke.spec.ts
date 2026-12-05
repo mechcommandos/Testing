@@ -822,15 +822,17 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
   expect(await page.evaluate(() => window.__buzz!.beams!())).toBe(0);
   const press = async (model: string) => {
     const t = (await page.evaluate(() => window.__buzz!.puzzle!()))!.targets.find((x) => x.id === `puzzle:${model}`)!;
-    for (let k = 0; k < 8; k++) {
+    // Each side is given a few frames, even at one or two frames per second (software renderer).
+    let ok = false;
+    for (let k = 0; k < 16 && !ok; k++) {
       const a = (k * Math.PI) / 4;
       await page.evaluate(({ x, z, a }) => {
         window.__buzz!.teleport!(x + Math.sin(a) * 1.25, z + Math.cos(a) * 1.25);
         window.__buzz!.face!(x, z);
       }, { x: t.x, z: t.z, a });
-      const ok = await page.waitForFunction((id) => window.__buzz!.target!() === id, t.id, { timeout: 600 }).then(() => true, () => false);
-      if (ok) break;
+      ok = await page.waitForFunction((id) => window.__buzz!.target!() === id, t.id, { timeout: 2500 }).then(() => true, () => false);
     }
+    expect(ok, model).toBe(true);
     const before = await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length);
     await page.keyboard.press('KeyE');
     await page.waitForFunction((n) => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length > n, before, { timeout: 10_000 });
