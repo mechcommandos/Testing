@@ -13,7 +13,7 @@
       .lw-overlay {
         position: fixed; inset: 0; z-index: 30; box-sizing: border-box;
         display: flex; flex-direction: column; justify-content: center; align-items: center;
-        background: #0a235c url('./icons/galaxy-scene.jpg') center / cover no-repeat;
+        background: #130a84 url('./icons/galaxy-scene.jpg') 60% 15% / cover no-repeat;
         color: white; text-align: center; transition: opacity .35s;
       }
       .lw-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s, visibility 0s .35s; }
@@ -25,8 +25,14 @@
       .lw-loading-track { height: 3px; margin: 8px auto 0; max-width: 140px; border-radius: 3px; overflow: hidden; background: #ffffff50; }
       .lw-loading-track div { height: 100%; width: 0; background: #70ebea; transition: width .15s; }
       @keyframes lw-spin { to { transform: rotate(360deg); } }
+      /* Landscape: the logo and the loader in the empty sky on the left, clear of the ship (D27). */
+      @media (orientation: landscape) {
+        .lw-overlay { padding-right: 58vw; padding-bottom: 8vh; }
+        .lw-loading-status { max-width: 38vw; }
+        .lb-title img { width: clamp(120px, 20vw, 260px); }
+      }
       @media (orientation: portrait) {
-        .lw-overlay { background-position: 85% top; background-size: auto 55%; background-color: #091e57; justify-content: flex-start; padding-top: 57dvh; }
+        .lw-overlay { background-position: 85% top; background-size: auto 55%; background-color: #130a84; justify-content: flex-start; padding-top: 57dvh; }
         .lb-title img { width: min(52vw, 230px); }
       }
       @media (prefers-reduced-motion: reduce) { .lw-spinner { animation: none; } .lw-overlay, .lw-loading-track div { transition: none; } }
