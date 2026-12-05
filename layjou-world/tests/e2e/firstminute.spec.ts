@@ -11,6 +11,12 @@ test('launch screen: one big button, nothing else, then the game', async ({ page
   await ready(page, '/?title');
   const play = page.locator('.lw-title [data-play]');
   await expect(play).toBeVisible();
+  // Only the button: no title text above it.
+  await expect(page.locator('.lw-title h1')).toHaveCount(0);
+  expect((await page.locator('.lw-title').innerText()).trim()).toBe('');
+  // A game, not a page: text cannot be selected and a long press opens no browser menu (Copy…).
+  expect(await page.evaluate(() => getComputedStyle(document.body).userSelect)).toBe('none');
+  expect(await page.evaluate(() => !document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))).toBe(true);
   // The rest of the interface waits behind the title.
   await expect(page.locator('.lw-hotbar')).toBeHidden();
   const before = await page.evaluate(() => window.__layjou!.player!());

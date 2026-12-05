@@ -255,6 +255,14 @@ async function boot(): Promise<void> {
   for (const issue of issues) console.warn(`[data] ${issue.severity} ${issue.file}: ${issue.message}`);
 
   const uiHost = document.getElementById('ui') ?? document.body;
+  // No browser menu (Copy, Select all…) on a long press or right click, except in typing fields.
+  const typing = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement;
+  document.addEventListener('contextmenu', (e) => {
+    if (!typing(e.target)) e.preventDefault();
+  });
+  document.addEventListener('selectstart', (e) => {
+    if (!typing(e.target)) e.preventDefault();
+  });
   const hud = new Hud(uiHost, data.ui, manifest);
   // The parental gate exists from the start: erasing a game on the launch screen asks it too.
   const gate = new ParentalGate(uiHost);

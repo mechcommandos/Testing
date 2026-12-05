@@ -48,6 +48,11 @@ L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prére
 - **Comment tester** : `npm test` (`face.test.ts`) et le test de bout en bout « wardrobe » de `smoke.spec.ts`. Sur l'APK : tourner la caméra face au personnage, sauter, changer de tenue.
 - **Limites** : les yeux ne clignent pas et ne changent pas d'expression. Les amis gardent leur bouche d'origine.
 
+Dans la même version :
+
+- **Plus de sélection de texte** : on ne peut plus sélectionner le texte du jeu, et un appui long n'ouvre plus le menu du navigateur (Copier…), sur Android comme sur iOS. Les champs de saisie (contrôle parental) gardent leur comportement normal.
+- **Écran de lancement** : le texte « Layjou World » au-dessus du bouton Jouer est retiré ; il ne reste que le bouton.
+
 ## 1.5.1 : rendu doux (étape 3 : eau, plantes, lucioles)
 
 ![Lucioles la nuit dans la forêt](release/apercu-lucioles.png)

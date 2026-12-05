@@ -15,6 +15,10 @@
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #fff8eb; font-family: system-ui, sans-serif; color: #123c61; }
       #game { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+      /* A game, not a page: no text selection, no long-press menu (Copy…), no tap flash. Typing fields keep theirs. */
+      html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      input, textarea { -webkit-user-select: text; user-select: text; }
+      img { -webkit-user-drag: none; }
 
       .lw-overlay { position:fixed; inset:0; z-index:30; display:grid; place-items:end center; box-sizing:border-box;
         padding:0 12px max(14px,env(safe-area-inset-bottom)); background:#ffdfbd url('/icons/layjou-world-splash.jpg') center / cover no-repeat; transition:opacity .35s; }

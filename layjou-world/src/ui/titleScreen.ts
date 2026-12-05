@@ -9,8 +9,6 @@ function style(): void {
 .lw-title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(6vh,36px);background:radial-gradient(ellipse at 50% 40%,#ffffff00 35%,#0c3a5a66 100%);transition:opacity .45s}
 .lw-title[hidden]{display:none}
 .lw-title.out{opacity:0;pointer-events:none}
-.lw-title h1{margin:0;font:400 clamp(40px,11vw,96px)/1 Marcellus,Georgia,serif;color:#fff;text-shadow:0 3px 0 #16a1a8,0 8px 22px #0c3a5a99;letter-spacing:.04em;text-align:center}
-.lw-title h1 small{display:block;font-size:.42em;letter-spacing:.3em;margin-top:.25em;color:#fff8eb}
 .lw-play{width:clamp(110px,24vmin,170px);height:clamp(110px,24vmin,170px);border-radius:50%;border:6px solid #fff;background:#3ecf8e;box-shadow:0 8px 0 #1f9c66,0 16px 30px #0c3a5a80;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:lw-play-pulse 1.4s ease-in-out infinite}
 .lw-play svg{width:52%;height:52%;margin-left:8%}
 .lw-play:active{transform:translateY(6px);box-shadow:0 2px 0 #1f9c66}
@@ -34,17 +32,12 @@ export class TitleScreen {
     style();
     this.root.className = 'lw-title';
     this.root.hidden = true;
-    const h = document.createElement('h1');
-    h.append('Layjou');
-    const small = document.createElement('small');
-    small.textContent = 'WORLD';
-    h.append(small);
     const play = document.createElement('button');
     play.type = 'button';
     play.className = 'lw-play';
     play.dataset.play = '1';
     play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z" fill="#fff"/></svg>';
-    this.root.append(h, play);
+    this.root.append(play);
     host.append(this.root);
   }
 
