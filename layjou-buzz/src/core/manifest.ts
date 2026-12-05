@@ -138,7 +138,8 @@ export class ManifestIndex {
    * in the manifest but must survive every zone change.
    */
   releasable(from: string, to: string, pinned: Iterable<string> = []): string[] {
-    const keep = new Set([...(this.zones.get(to) ?? []), ...this.withDependencies(pinned)]);
+    // What the next zone uses includes the dependencies of its assets (a kept model keeps its atlas).
+    const keep = new Set([...this.withDependencies(this.zones.get(to) ?? []), ...this.withDependencies(pinned)]);
     return (this.zones.get(from) ?? []).filter(
       (id) => !keep.has(id) && this.records.get(id)?.biome !== 'shared',
     );

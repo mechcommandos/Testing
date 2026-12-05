@@ -39,6 +39,7 @@ export interface Lighting {
 export class WorldMaterials {
   private readonly toon = new Map<string, ShaderMaterial>();
   private readonly all = new Set<ShaderMaterial>();
+  private readonly atlases = new WeakMap<ShaderMaterial, BaseTexture>();
   private readonly sun = new Vector3(-0.4, 0.85, 0.35);
   private readonly eye = new Vector3(0, 4, -6);
   private readonly haze = new Vector3(0, 1, 0);
@@ -82,6 +83,11 @@ export class WorldMaterials {
     if (!m) {
       m = this.create(effect, atlas);
       this.toon.set(key, m);
+      this.atlases.set(m, atlas);
+    } else if (this.atlases.get(m) !== atlas) {
+      // The texture was released with its zone and loaded again: the shared material follows it.
+      m.setTexture('atlas', atlas);
+      this.atlases.set(m, atlas);
     }
     return m;
   }

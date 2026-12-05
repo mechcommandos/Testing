@@ -33,6 +33,16 @@ describe('ManifestIndex', () => {
     expect(released).not.toContain('texture.beach-atlas');
   });
 
+  it('keeps what the next zone uses through a dependency (a kept model keeps its atlas)', () => {
+    const palm = index.get('model.palm');
+    const atlas = palm.dependencies.find((d) => index.get(d).type === 'texture')!;
+    index.defineZone('from-test', ['model.palm', atlas]);
+    index.defineZone('to-test', ['model.palm']);
+    expect(index.releasable('from-test', 'to-test')).toEqual([]);
+    index.defineZone('to-other', []);
+    expect(index.releasable('from-test', 'to-other')).toEqual(index.get(atlas).biome === 'shared' ? ['model.palm'] : ['model.palm', atlas]);
+  });
+
   it('documents the audit finding: without pinning, the player rig would be released', () => {
     expect(index.releasable('beach', 'forest')).toContain('model.chibi-base');
   });
