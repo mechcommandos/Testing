@@ -7,13 +7,14 @@ import { Modal } from '../../ui/itemsUi';
 import { createGame, starsFor, type GameEvent, type MiniGame, type Tier } from './logic';
 import { draw, type Colors } from './view';
 
+// The play area always shows whole: on a phone held sideways the screen's height limits it, not its width.
 const css = `
-.lb-mini .lw-panel{max-width:min(92vw,640px)}
+.lb-mini .lw-panel{max-width:min(92vw,640px);max-height:96dvh;box-sizing:border-box}
 .lb-mini .rules{font:600 calc(15px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;margin:4px 0 10px}
 .lb-mini .tiers{display:flex;flex-wrap:wrap;gap:8px}
 .lb-mini .tiers .lw-btn{flex:1 1 140px;min-height:56px}
 .lb-mini .reward{font:500 calc(13px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;opacity:.85;margin-top:10px}
-.lb-mini canvas{width:100%;aspect-ratio:4/3;border-radius:16px;touch-action:none;display:block}
+.lb-mini canvas{width:min(100%,calc((96dvh - 84px)*4/3));aspect-ratio:4/3;border-radius:16px;touch-action:none;display:block;margin:0 auto}
 .lb-mini .stars{font-size:calc(40px*var(--lw-scale));color:#f5b82e;text-align:center;letter-spacing:6px}
 .lb-mini .row{display:flex;gap:8px;justify-content:center;margin-top:10px}
 `;
