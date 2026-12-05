@@ -393,3 +393,10 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Personnages : joues roses et second reflet dans les yeux, ajoutés au chargement ; le joueur a un vrai sourire à la place de son trait de bouche, lisible de loin. Objets : arêtes adoucies par la lumière, dégradé dans chaque couleur.
 - Tests : `tests/unit/buzzFaces.test.ts` (visages, arêtes, pièce), `manifest.test.ts` (dépendances gardées), e2e « D31 » (aller-retour Pastelia–Cristallis, cabine, ciel).
 - À vérifier sur téléphone : la cabine vue de près des murs, le dosage des joues et du dégradé, la fréquence des étoiles filantes.
+
+## Sol uni, sélection de texte, mini-jeux (D32)
+- Sol : un seul matériau pour toute la planète, le carré central ne se voit plus (six planètes vérifiées vues du ciel et à hauteur de joueur). Aquarion : gelée partout.
+- Le texte du jeu ne se sélectionne plus (plus de bouton « Copier »).
+- Mini-jeux : la zone de jeu tient en entier sur téléphone, à l'horizontale comme à la verticale.
+- Tests : `buzzGround.test.ts` (moyenne de la carte), e2e « D28 » (le centre adopte le sol des zones).
+- À vérifier sur téléphone : l'appui long sur un texte, chaque mini-jeu, le sol d'Aquarion.

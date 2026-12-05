@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadBuzzData } from '../../src/buzz/data';
-import { groundLooks } from '../../src/buzz/planetGround';
+import { groundLooks, meanWeights } from '../../src/buzz/planetGround';
 import { BuzzEngine } from '../../src/data/buzzSchemas';
 import { parseData } from '../../src/data/parse';
 import engineJson from '../../src/data/game/buzz-engine.json';
@@ -31,5 +31,16 @@ describe('Buzz planet ground (D19)', () => {
 
   it('unknown planet: no ground (the pipeline material stays)', () => {
     expect(groundLooks(engine.ground, 'planet_nowhere')).toBeNull();
+  });
+
+  it('one ground for the whole planet (D32): the mean of the splat map gives the mix used everywhere', () => {
+    // Two pixels in four are sampled; channels sum to 1 whatever the map.
+    const pixels = new Uint8Array(16 * 4);
+    for (let i = 0; i < pixels.length; i += 4) pixels.set([200, 50, 0, 0], i);
+    const mean = meanWeights(pixels);
+    expect(mean[0]).toBeCloseTo(0.8, 5);
+    expect(mean[1]).toBeCloseTo(0.2, 5);
+    expect(mean[2] + mean[3]).toBe(0);
+    expect(meanWeights(new Uint8Array(0))).toEqual([0, 0, 0, 0]);
   });
 });

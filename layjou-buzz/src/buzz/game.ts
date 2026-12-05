@@ -822,7 +822,8 @@ export class BuzzGame {
     if (!looks) return;
     const p = planetPuzzle(this.buzz, planetId);
     const items = [...new Map(planetPickups(this.buzz, planetId).map((s) => [s.item, { item: s.item, model: zone.props[s.prop]!.model }])).values()];
-    const edge = this.ground?.edge;
+    const mean = this.ground?.mean;
+    const terrain = planet.terrain.getChildMeshes().filter((m) => m.getTotalVertices() > 0);
     try {
       this.zones = await PlanetZones.create(this.scene, {
         planet: planetId,
@@ -834,7 +835,10 @@ export class BuzzGame {
         materials: this.materials,
         palette: this.world.palette,
         looks,
-        weights: edge ? looks.map((_l, i) => edge[i]?.weight ?? 0) : [1, 0, 0, 0],
+        // The whole planet keeps the mix of grounds of its modelled centre (D32).
+        weights: mean ? looks.map((_l, i) => mean[i] ?? 0) : [1, 0, 0, 0],
+        hub: terrain,
+        shared: zone.surfaceEffect === 'jelly' ? (terrain[0]?.material ?? undefined) : undefined,
         ground: this.engineSettings.ground,
         terrain: this.world.engine.terrain,
         ramp: this.ramp,

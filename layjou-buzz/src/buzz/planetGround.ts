@@ -32,7 +32,7 @@ export function splatTexture(scene: Scene, bytes: ArrayBuffer, name: string): Ra
   const pixels = new Uint8Array(png.data.buffer, png.data.byteOffset, png.data.byteLength);
   const texture = RawTexture.CreateRGBATexture(pixels, png.width, png.height, scene, false, false);
   texture.name = name;
-  texture.metadata = { edge: edgeWeights(pixels, png.width, png.height) };
+  texture.metadata = { edge: edgeWeights(pixels, png.width, png.height), mean: meanWeights(pixels) };
   return texture;
 }
 
@@ -47,6 +47,14 @@ export function edgeWeights(pixels: ArrayLike<number>, width: number, height: nu
       for (let c = 0; c < 4; c++) sum[c as 0] += pixels[i + c] ?? 0;
     }
   }
+  const total = sum[0] + sum[1] + sum[2] + sum[3] || 1;
+  return [sum[0] / total, sum[1] / total, sum[2] / total, sum[3] / total];
+}
+
+/** Pure: the mean weight of each splat channel over the whole map (RGBA rows), normalised to 1. */
+export function meanWeights(pixels: ArrayLike<number>): [number, number, number, number] {
+  const sum: [number, number, number, number] = [0, 0, 0, 0];
+  for (let i = 0; i + 3 < pixels.length; i += 16) for (let c = 0; c < 4; c++) sum[c as 0] += pixels[i + c] ?? 0;
   const total = sum[0] + sum[1] + sum[2] + sum[3] || 1;
   return [sum[0] / total, sum[1] / total, sum[2] / total, sum[3] / total];
 }
@@ -92,6 +100,8 @@ export interface PlanetGround {
   material: ShaderMaterial;
   /** Looks and their weights along the terrain border: the colour of the planet's body beyond it. */
   edge: { look: TerrainLook; weight: number }[];
+  /** How much of each look the modelled centre shows overall: the whole planet keeps that mix (D32). */
+  mean: number[];
   update(l: Parameters<typeof lightGround>[1]): void;
   dispose(): void;
 }
@@ -124,6 +134,7 @@ export async function buildGround(
   return {
     material,
     edge,
+    mean: (splat.metadata as { mean: number[] }).mean,
     update(l) {
       lightGround(material, l, sun);
     },

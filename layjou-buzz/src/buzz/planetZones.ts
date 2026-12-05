@@ -5,6 +5,9 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
+import type { Material } from '@babylonjs/core/Materials/material';
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { AssetLoader } from '../core/loader';
@@ -81,6 +84,10 @@ export class PlanetZones {
   private readonly dirty = new Set<string>();
   private readonly materials: ShaderMaterial[] = [];
   private splat: RawTexture | null = null;
+  /** The material of every ground mesh near the player (zones and the adopted centre). */
+  private near: Material | null = null;
+  /** Ground meshes of the modelled centre that joined the planet's ground (tests). */
+  adopted = 0;
   private far: Mesh | null = null;
   /** Ground cover: one clump drawn for every spot of the loaded zones (null: none on this preset). */
   private cover: Mesh | null = null;
@@ -137,6 +144,13 @@ export class PlanetZones {
       items: { item: string; model: string }[];
       collision: { radiusScale: number; minPropRadius: number };
       hooks: ZoneHooks;
+      /**
+       * One ground for the whole planet (D32): the modelled centre's own ground meshes take the generated
+       * ground's material and its world-wide pattern, so nothing shows where the centre ends.
+       */
+      hub?: readonly AbstractMesh[];
+      /** A planet whose ground is an effect of its own (Aquarion's jelly): the generated ground wears it too. */
+      shared?: Material;
       /** Ground cover: its colours and a vertex-colour toon material with instancing (omitted: no cover). */
       cover?: { colors: CoverColors; material: ShaderMaterial };
     },
@@ -169,7 +183,8 @@ export class PlanetZones {
       node.parent = temp;
       z.pickupTemplates.set(it.model, node);
     }
-    z.buildGround(o.looks, o.weights, o.ground, o.terrain, o.palette, o.ramp);
+    z.buildGround(o.looks, o.weights, o.ground, o.terrain, o.palette, o.ramp, o.shared);
+    if (!o.shared) for (const m of o.hub ?? []) z.adopt(m);
     if (o.cover && o.world.cover > 0) {
       const g = coverGeometry(o.cover.colors);
       const mesh = new Mesh(`zone-cover-${o.planet}`, scene);
@@ -191,7 +206,7 @@ export class PlanetZones {
   }
 
   /** The ground materials (near zones, and the far ground pushed back in depth) and the coarse far mesh. */
-  private buildGround(looks: TerrainLook[], weights: number[], ground: BuzzEngine['ground'], terrain: EngineSettings['terrain'], palette: Record<string, string>, ramp: Texture): void {
+  private buildGround(looks: TerrainLook[], weights: number[], ground: BuzzEngine['ground'], terrain: EngineSettings['terrain'], palette: Record<string, string>, ramp: Texture, shared?: Material): void {
     const P = this.world.period;
     const px = new Uint8Array(SPLAT * SPLAT * 4);
     const base = weights.length === 4 && weights.some((w) => w > 0) ? weights : [1, 0, 0, 0];
@@ -205,14 +220,26 @@ export class PlanetZones {
         for (let c = 0; c < 4; c++) px[(j * SPLAT + i) * 4 + c] = Math.round((w[c]! / sum) * 255);
       }
     }
-    this.splat = RawTexture.CreateRGBATexture(px, SPLAT, SPLAT, this.scene, false, false);
-    const near = groundShader(this.scene, `zone-ground-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
-    const far = groundShader(this.scene, `zone-far-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
-    for (const m of [near, far]) m.backFaceCulling = false;
-    // The far ground loses every depth tie with the zones and the hub drawn over it.
-    far.zOffset = 2;
-    far.zOffsetUnits = 8;
-    this.materials.push(near, far);
+    let far: Material;
+    if (shared) {
+      // The planet's own ground effect everywhere (it belongs to the shared materials: never disposed here).
+      shared.backFaceCulling = false;
+      // Opaque: the see-through jelly showed every layer of ground under it (hub over zones over the far mesh).
+      shared.needAlphaBlending = () => false;
+      shared.forceDepthWrite = true;
+      this.near = far = shared;
+    } else {
+      this.splat = RawTexture.CreateRGBATexture(px, SPLAT, SPLAT, this.scene, false, false);
+      const near = groundShader(this.scene, `zone-ground-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
+      const back = groundShader(this.scene, `zone-far-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
+      for (const m of [near, back]) m.backFaceCulling = false;
+      // The far ground loses every depth tie with the zones and the hub drawn over it.
+      back.zOffset = 2;
+      back.zOffsetUnits = 8;
+      this.materials.push(near, back);
+      this.near = near;
+      far = back;
+    }
     const fs = this.world.farStep;
     const hub = this.surface.hub;
     // One period of cells on the grid of the hub's corner (one more row and column overlap the seam).
@@ -231,7 +258,28 @@ export class PlanetZones {
     this.far = this.mesh(`zone-far-${this.planet}`, groundMesh(cells, fs, this.surface, 0.3), far);
   }
 
-  private mesh(name: string, g: ReturnType<typeof groundMesh>, material: ShaderMaterial): Mesh {
+  /** A ground mesh of the modelled centre joins the planet's ground: same material, same pattern coordinates. */
+  private adopt(mesh: AbstractMesh): void {
+    if (!this.near || !(mesh instanceof Mesh)) return;
+    const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
+    if (!positions) return;
+    mesh.makeGeometryUnique();
+    mesh.computeWorldMatrix(true);
+    const world = mesh.getWorldMatrix();
+    const P = this.world.period;
+    const uvs = new Float32Array((positions.length / 3) * 2);
+    const p = new Vector3();
+    for (let v = 0; v < positions.length / 3; v++) {
+      Vector3.TransformCoordinatesFromFloatsToRef(positions[v * 3]!, positions[v * 3 + 1]!, positions[v * 3 + 2]!, world, p);
+      uvs[v * 2] = p.x / P + 0.5;
+      uvs[v * 2 + 1] = p.z / P + 0.5;
+    }
+    mesh.setVerticesData(VertexBuffer.UVKind, uvs, false);
+    mesh.material = this.near;
+    this.adopted++;
+  }
+
+  private mesh(name: string, g: ReturnType<typeof groundMesh>, material: Material): Mesh {
     const mesh = new Mesh(name, this.scene);
     const data = new VertexData();
     data.positions = g.positions;
@@ -323,7 +371,7 @@ export class PlanetZones {
     const s = this.surface;
     const { ox, oz } = this.copyOf(zone);
     const cells = zoneCells(zone, this.world.cell, this.world.step, s.hub, this.world.period);
-    const ground = this.mesh(`zone-${id}`, groundMesh(cells, this.world.step, s), this.materials[0]!);
+    const ground = this.mesh(`zone-${id}`, groundMesh(cells, this.world.step, s), this.near!);
     ground.position.set(ox, 0, oz);
     const free = (x: number, z: number, clearance: number) => !s.inHub(x, z, 1.5 + clearance);
     const content = zoneContent(zone, this.world.cell, this.seed, this.decor, this.items, { props: this.world.props, pickups: this.world.pickups }, free, this.planet);

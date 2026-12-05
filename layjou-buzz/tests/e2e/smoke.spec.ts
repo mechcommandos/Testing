@@ -940,6 +940,8 @@ test('D28: the whole planet streams by zones, is round and loops back on itself'
   expect(start.instances).toBeGreaterThan(40);
   // Ground cover (D30): clumps of blades, flowers and pebbles, one draw call.
   expect(start.cover).toBeGreaterThan(100);
+  // One ground (D32): the centre wears the same material as the zones around it.
+  expect(start.adopted).toBeGreaterThan(0);
   const period = start.period;
 
   // Far from the centre: zones ahead are built, those behind released, decor colliders follow.
