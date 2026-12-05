@@ -30,7 +30,7 @@ test('step 1: Pastelia test scene loads through the manifests, then travels and 
 
 test('step 2: keyboard walking, jump height follows the planet gravity, camera stays above ground', async ({ page }) => {
   // Two jumps measured until landing, with retries: slow on the software renderer of the CI machine.
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -39,8 +39,14 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
   await page.locator('#game').click({ position: { x: 20, y: 20 } });
 
   const start = await page.evaluate(() => window.__buzz!.player!());
+  // Held until the player has moved (the first frames are very slow on a software renderer), 8 s at most.
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(900);
+  await page
+    .waitForFunction((from) => {
+      const p = window.__buzz!.player!();
+      return Math.hypot(p.x - from.x, p.z - from.z) > 0.6;
+    }, { x: start.x, z: start.z }, { timeout: 8000 })
+    .catch(() => undefined);
   await page.keyboard.up('KeyW');
   await page.waitForTimeout(300);
   const walked = await page.evaluate(() => window.__buzz!.player!());
@@ -279,7 +285,7 @@ test('step 5: pick up dew, respawn, craft a cushion at the workbench, observe a 
 
   // Seven in-game hours later the dew pool is full again (respawn: 6 h).
   await page.evaluate(() => window.__buzz!.setHour!(window.__buzz!.clock!().hour + 7));
-  await page.waitForFunction(() => window.__buzz!.pickups!().find((p) => p.item === 'item_space_dew')!.available, null, { timeout: 5000 });
+  await page.waitForFunction(() => window.__buzz!.pickups!().find((p) => p.item === 'item_space_dew')!.available, null, { timeout: 20_000 });
   await goTo(dew.x, dew.z);
   await page.waitForFunction((key) => window.__buzz!.target!() === `pickup:${key}`, dew.key);
   await page.keyboard.press('KeyE');
@@ -479,7 +485,7 @@ test('step 7: decorate the cabin (place, rotate, colour, store, tap the floor), 
 
 test('step 8: Playora rides repaired with a ticket, a real star-shower game, keepsake in the wardrobe, panoramic coaster, saved', async ({ page }) => {
   // Two planets, a mini-game and a reload: slow on the software renderer of the CI machine.
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -557,7 +563,7 @@ test('step 8: Playora rides repaired with a ticket, a real star-shower game, kee
 });
 
 test('step 9: the four planet puzzles in the world; a quest gesture waits for its puzzle; saved', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -789,7 +795,7 @@ test('step 11: settings panel with the options Buzz applies, saved on reload', a
 });
 
 test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, take-off and landing, daily present', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -864,7 +870,7 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
 });
 
 test('guide and voice (D26): marker and arrow to the next step, pictures in the talk, lines read aloud, hand on a phone', async ({ page, browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -927,7 +933,7 @@ test('guide and voice (D26): marker and arrow to the next step, pictures in the 
 });
 
 test('D28: the whole planet streams by zones, is round and loops back on itself', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -970,7 +976,7 @@ test('D28: the whole planet streams by zones, is round and loops back on itself'
 });
 
 test('D31: after a round trip the planet keeps its scenery and the ship its room; faces and sky touches', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'reduce' });
