@@ -29,6 +29,8 @@ test('step 1: Pastelia test scene loads through the manifests, then travels and 
 });
 
 test('step 2: keyboard walking, jump height follows the planet gravity, camera stays above ground', async ({ page }) => {
+  // Two jumps measured until landing, with retries: slow on the software renderer of the CI machine.
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
