@@ -772,8 +772,8 @@
       "type": "texture",
       "path": "buzz/aquarion/textures/sky.png",
       "planet": "planet_aquarion",
-      "sha256": "986249ad97f43219e360b0dcb7d8fbdfba9bec0c17c39f8470c0e0878e7af177",
-      "bytes": 28207,
+      "sha256": "14a493a76b95dfd038896633df54040e649c84dc042b0965a9e80032d3faf382",
+      "bytes": 63065,
       "triangleBudget": 0,
       "dependencies": []
     },

@@ -819,8 +819,8 @@
       "path": "buzz/textures/pastelia-sky.png",
       "type": "texture",
       "planet": "planet_pastelia",
-      "sha256": "cfea6e63bcf084820c60d121d98f6cf64e9356c298e9f1702f1874eb43fc5a6e",
-      "bytes": 37699,
+      "sha256": "63a628ab763dd02841ee34317e1689daf74b36aebf3e9fcc6d3b2f0ae7a37fff",
+      "bytes": 64685,
       "triangleBudget": 0,
       "dependencies": []
     },

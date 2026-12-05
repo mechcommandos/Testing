@@ -964,8 +964,8 @@
       "type": "texture",
       "path": "buzz/playora/textures/sky.png",
       "planet": "planet_playora",
-      "sha256": "ae537b84edb7a76bbfcb994b5065e34659266c48634dbff211bb51396a4e2bb8",
-      "bytes": 28787,
+      "sha256": "79955a3f33b70ab45af984298fc9eae53f175f107cbb208074c6a9c175da8325",
+      "bytes": 56720,
       "triangleBudget": 0,
       "dependencies": []
     },

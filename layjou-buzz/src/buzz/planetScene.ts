@@ -177,7 +177,7 @@ export async function buildPlanetScene(
   for (const m of terrain.getChildMeshes()) m.freezeWorldMatrix();
 
   // Sky: a large inverted sphere with the planet's starry gradient.
-  const sky = CreateSphere(`sky-${planetId}`, { diameter: 160, segments: 16, sideOrientation: 1 }, scene);
+  const sky = CreateSphere(`sky-${planetId}`, { diameter: 160, segments: 48, sideOrientation: 1 }, scene);
   sky.parent = root;
   sky.isPickable = false;
   sky.infiniteDistance = true;
