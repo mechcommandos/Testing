@@ -144,6 +144,8 @@ test.describe('festival island (1.4)', () => {
   });
 
   test('bubbles: twelve to pop; the prize of the day is given once', async ({ page }) => {
+    // Two whole rounds of chasing: slow under a parallel run.
+    test.setTimeout(240_000);
     const errors = await bootFestival(page);
     await page.locator('canvas').click();
     // Day 2: an ordinary day (on the first day of a season the season's treat comes with the prize).
@@ -160,7 +162,7 @@ test.describe('festival island (1.4)', () => {
           await goTo(page, b.x, b.z);
           await page.keyboard.press('Space');
         }
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(120);
       }
       expect((await party(page)).game).toBeNull();
     };

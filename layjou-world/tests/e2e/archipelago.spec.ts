@@ -5,8 +5,8 @@ test.describe('archipelago & sea life', () => {
   test('every island is linked and walking over the bridge leads to the park', async ({ page }) => {
     await boot(page);
     const bridges = await page.evaluate(() => window.__layjou!.bridges!());
-    // 4 links, drawn from every island (two walkable from the beach).
-    expect(bridges.length).toBe(4);
+    // 5 links, drawn from every island (three walkable from the beach: forest, park, festival).
+    expect(bridges.length).toBe(5);
     const toPark = bridges.find((b) => b.walkable && [b.a, b.b].includes('park'))!;
     expect(toPark.axis).toBe('x');
     // Stand on the deck just before the middle of the channel, then walk east (D = +X at start).
