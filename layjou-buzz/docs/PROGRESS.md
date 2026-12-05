@@ -366,3 +366,10 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - L'écran de chargement du jeu reprend la scène, logo et chargement à gauche du vaisseau.
 - En cas d'échec du chargement, l'écran propose un bouton « Réessayer ». Le détail de l'erreur, affiché un temps pour le diagnostic, est retiré à la demande de Hamza ; il reste dans la console (`window.__buzz.error`). La cause de l'échec signalé sur téléphone est encore inconnue.
 - Le nouveau vaisseau (glTF PBR) s'affichait noir : il est repeint en toon au chargement.
+
+## Toute la planète jouable et ronde (D28)
+- Chaque planète est un monde fermé de 128 m de côté, dessiné en sphère : en marchant tout droit, on revient au départ.
+- Le reste de la planète, autour du centre modélisé, est découpé en 64 zones de 16 m. Elles se construisent en arrière-plan, celles vers lesquelles on marche en premier, et se libèrent derrière le joueur. Une zone prend moins de 4 ms par image.
+- Chaque zone a un sol à collines, des massifs de décor de la planète et deux objets à ramasser (avec repousse), ainsi que des collisions et des ombres.
+- Tests : unitaires `tests/unit/buzzZones.test.ts` (sol, zones, chargement, contenu, courbure) et e2e « D28 » (chargement, déchargement, tour de planète, draw calls). Le test D25 vérifie l'absence de rochers de bord.
+- À vérifier sur téléphone : la fluidité en courant longtemps tout droit, et l'impression de petite planète (rayon de courbure réglable, `world.curve` dans `buzz-engine.json`).
