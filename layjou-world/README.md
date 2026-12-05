@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (1.0.0, boutique de test)** : [`release/LayjouWorld-1.0.0-debug.apk`](release/LayjouWorld-1.0.0-debug.apk)
+- **APK de test (1.4.0, boutique de test)** : [`release/LayjouWorld-1.4.0-debug.apk`](release/LayjouWorld-1.4.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -35,6 +35,64 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 1.4.0 : première minute, jeu sans fin, île des Fêtes
+
+Cette version livre ensemble les points 1.1, 1.2 et 1.4 de l'audit ([`docs/GAME_AUDIT.md`](docs/GAME_AUDIT.md)). Le format des sauvegardes ne change pas.
+
+### 1.1 Première minute
+
+- **Écran-titre** : un seul gros bouton « Jouer », sans texte à lire. Il ne s'affiche pas quand on reprend une partie.
+- **Leçon des gestes** en trois étapes (marcher, ramasser, parler) : une main animée montre le geste, une flèche flotte au-dessus de la cible, et un « bravo » fête chaque étape. La caméra se tourne vers la cible si elle est hors de l'écran.
+- **Flèche-guide** : après la leçon, la même flèche montre le personnage ou l'objet de la quête en cours.
+- **Outils** : cases plus grandes, une couleur par outil, l'outil en main est surélevé.
+- **Voix partout** : les consignes de la leçon, les lignes du carnet de quêtes (au toucher), les autocollants et les jeux de la fête sont lus à voix haute.
+
+### 1.2 Jeu sans fin
+
+- **Demandes du jour** : chaque jour, trois personnages demandent un objet (réglages dans `story.json`, clé `requests`). On gagne un cadeau, et des autocollants « coup de main » à 1, 5, 15 et 30 demandes.
+- **Jouets** : des pierres musicales (une note par pierre) et un champignon-trampoline sur chaque île, sauf l'île des Fêtes.
+- **Mode photo** : bouton appareil photo, pose, cinq cadres, 12 photos gardées par sauvegarde dans un nouvel onglet de l'album.
+- **Carnet d'autocollants** refait en pages (une page par thème), avec trois nouveaux groupes : coup de main, jeux, fête.
+
+### 1.4 Île des Fêtes
+
+- **Cinquième île**, reliée à la plage par un pont. La forêt et le parc restent de l'autre côté de la plage. Elle figure aussi sur le panneau de voyage.
+- **Pibou tient le stand** ; dix invités animés sont sur la piste. Parler à Pibou ouvre le choix des jeux.
+- **Quatre mini-jeux**, tous joués en marchant, sans rien à lire et sans défaite possible :
+  - 🥤 **Goûter** : chaque invité veut une couleur de boisson ; on remplit le plateau à la bonne caisse et on le lui apporte.
+  - 🙈 **Cache-cache** : six invités se cachent autour de l'île et se montrent par moments ; on s'approche pour les trouver.
+  - 🎶 **Farandole** : chaque invité touché suit à la queue leu leu ; on mène tout le monde sur la piste de danse.
+  - 🫧 **Bulles** : la machine de Pibou souffle des bulles ; on court et on saute dedans (une sur trois vole haut).
+- **Lots** : un lot par jeu et par jour, une friandise en plus les jours de fête de saison, et un autocollant par jeu gagné.
+- Réglages dans [`src/data/story.json`](src/data/story.json), clé `party`.
+
+### Retouches
+
+- **Ciel** : la caméra lève maintenant la vue jusqu'au ciel. Sous un certain angle, elle reste au-dessus du sol et seule la vue s'incline (`camera.pitchMin`, `pitchMax` et `armPitchMin` dans [`src/data/engine.json`](src/data/engine.json)).
+- **Outils** : plus de contour ni d'ombre sur les icônes de la barre d'outils.
+
+### Critères d'acceptation
+
+- Une nouvelle partie commence par l'écran-titre, puis la leçon ; une partie reprise n'affiche ni l'un ni l'autre.
+- Les trois demandes du jour changent chaque jour et ne se rendent qu'une fois.
+- Une photo prise apparaît dans l'album et reste après un rechargement.
+- On va de la plage à l'île des Fêtes à pied par le pont, et chacun des quatre jeux se gagne et donne son lot une fois par jour.
+- En glissant le doigt vers le bas, on voit le ciel au-dessus du personnage, sans que la caméra passe sous le sol.
+
+### Comment tester
+
+- `npm test` : 253 tests unitaires passent.
+- `npm run build && npm run test:e2e` : 57 tests de bout en bout passent (dont `firstminute`, `endless` et `festival`).
+- Sur l'APK : nouvelle partie, suivre la main ; depuis la plage, prendre le pont aux fanions ou le panneau de voyage, puis parler à Pibou.
+
+### Limites connues
+
+- Pas d'APK séparé pour 1.1 et 1.2 : les trois points sont dans cette seule version.
+- Les invités n'ont que deux animations (danse, discussion) : ils sautillent en se déplaçant.
+- L'île des Fêtes n'a pas de végétation (non livrée) et Pibou est à la fois au parc et au stand.
+- Non faits : nouvelles espèces (aucun modèle livré), jardin sur plusieurs jours, mesures sur de vrais téléphones.
+- Les sources de pipeline du lot (`Integration/tools/assets`) n'ont pas été fusionnées : `tools/assets/` reste inchangé.
 
 ## 1.0.0 : version majeure
 

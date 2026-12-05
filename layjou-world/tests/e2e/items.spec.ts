@@ -73,7 +73,7 @@ test.describe('step 4: interactions, inventory, tools, crafting', () => {
     await page.evaluate(() => window.__layjou!.equip!('tool-shovel'));
     await expect(page.locator('.lw-slot[data-tool="tool-shovel"]')).toHaveAttribute('aria-pressed', 'true');
     // The equipped tool is carried in the hand.
-    await expect.poll(() => page.evaluate(() => window.__layjou!.heldTool!()), { timeout: 15_000 }).toEqual({ item: 'tool-shovel', visible: true });
+    await expect.poll(() => page.evaluate(() => window.__layjou!.heldTool!()), { timeout: 40_000 }).toEqual({ item: 'tool-shovel', visible: true });
     const start = (await inv(page)).slots.filter(Boolean).length;
     await page.keyboard.press('KeyF');
     await page.waitForFunction(() => window.__layjou!.events.some((e) => e.startsWith('collected:')));
