@@ -11,7 +11,7 @@ const css = `
 .lw-prompt kbd{font:700 calc(13px*var(--lw-scale)) ui-monospace,monospace;background:#e4f7f5;border-radius:6px;padding:1px 6px;margin-right:6px}
 .lw-hotbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center}
 .lw-slot{position:relative;width:calc(56px*var(--lw-scale));height:calc(56px*var(--lw-scale));padding:0;background:#fff8ebf2;border:3px solid #fff;border-radius:16px;box-shadow:0 3px 0 #123c6133;transition:transform .15s;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.lw-slot img{width:96%;height:96%;object-fit:contain;image-rendering:auto;pointer-events:none;filter:drop-shadow(0 0 1px #123c61) drop-shadow(0 0 1px #123c61) drop-shadow(0 1px 0 #123c61)}
+.lw-slot img{width:96%;height:96%;object-fit:contain;image-rendering:auto;pointer-events:none}
 .lw-hotbar .lw-slot:nth-child(6n+1){background:#ffd9e8}.lw-hotbar .lw-slot:nth-child(6n+2){background:#ffe9b0}.lw-hotbar .lw-slot:nth-child(6n+3){background:#c9f2dc}.lw-hotbar .lw-slot:nth-child(6n+4){background:#cdeeff}.lw-hotbar .lw-slot:nth-child(6n+5){background:#e2d9ff}.lw-hotbar .lw-slot:nth-child(6n+6){background:#ffe0c7}
 .lw-hotbar .lw-slot[aria-pressed=true]{border-color:#f268ac;background:#fff;transform:translateY(-8px) scale(1.16);box-shadow:0 6px 0 #f268ac66}
 .lw-slot .n{position:absolute;right:3px;bottom:1px;font:800 calc(12px*var(--lw-scale)) system-ui,sans-serif;color:#123c61}
