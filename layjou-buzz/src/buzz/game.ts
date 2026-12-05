@@ -55,7 +55,10 @@ import { ShipDecor } from './decor';
 import { SpaceWardrobe } from './outfit';
 import { createVertexToon } from '../game/world/bridge';
 import { shipCabin } from './planetAssets';
-import { buildGround, type PlanetGround } from './planetGround';
+import { buildGround, groundLooks, type PlanetGround } from './planetGround';
+import { PlanetZones } from './planetZones';
+import { Curve } from './curve';
+import { wrap } from './surface';
 import { Park, RIDE_RADIUS, inaugurated, minigameOf } from './park';
 import { MinigamePanel, type MiniResult } from './minigames/panel';
 import { PuzzleRun, gesturePuzzle, nextProps, planetPuzzle, puzzleKind, type Outcome } from './puzzles';
@@ -72,7 +75,7 @@ import { impact } from '../core/haptics';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
-import type { PickupSpot } from './items';
+import { planetPickups, type PickupSpot } from './items';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 
 export interface GameHooks {
@@ -164,6 +167,10 @@ export class BuzzGame {
   ground: PlanetGround | null = null;
   park: Park | null = null;
   dressing: PlanetDressing | null = null;
+  /** The rest of the planet around the modelled centre, streamed by zones (D28). */
+  zones: PlanetZones | null = null;
+  /** Bends the closed planet into a sphere when drawn (D28). */
+  private readonly curve: Curve;
   readonly party: Celebration;
   /** Read-aloud voice and the wordless guide (D26). */
   readonly speech: SpeechVoice;
@@ -240,7 +247,10 @@ export class BuzzGame {
       },
       true,
     );
+    this.curve = new Curve(scene);
     this.bodyToon = materials.register(createVertexToon(scene, data.ramp as Texture));
+    // The planet's sky bodies stay in the sky (not bent with the ground).
+    this.bodyToon.metadata = { flat: true };
     this.hyperspace = new Hyperspace(scene, materials, uiHost, data.ramp);
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
     this.collection = new Collection(uiHost, data.world, data.buzz, index, input, this.audio, data.save, data.engine.pickups.respawnHours);
@@ -474,14 +484,16 @@ export class BuzzGame {
         horizon,
         eye: this.camera.position,
       });
-      this.ground?.update({
+      const light = {
         time: (now - start) / 1000,
         daylight: this.clock.daylight,
         sunDir: this.clock.sunDirection,
         nightTint: this.nightTint,
         weatherLight: this.weather.mix.light,
         eye: this.camera.position,
-      });
+      };
+      this.ground?.update(light);
+      this.zones?.updateLighting(light);
       this.scene.render();
     });
   }
@@ -538,6 +550,11 @@ export class BuzzGame {
     if (eventId === SHIP_REPAIRED && this.planet) await this.parkShip();
   }
 
+  /** Everything the player bumps into on the planet: modelled props, streamed zones and the parked hull. */
+  private planetCircles(): CircleCollider[] {
+    return [...this.planetColliders(), ...(this.zones?.colliders() ?? []), ...(this.hull ? [this.hull.collider] : [])];
+  }
+
   private planetColliders(): CircleCollider[] {
     const circles: CircleCollider[] = [];
     if (!this.planet) return circles;
@@ -561,7 +578,7 @@ export class BuzzGame {
     const ground = this.planet.ground;
     const obstacles = this.planetColliders().map((c) => ({ x: c.x, z: c.z, radius: c.radius }));
     for (const c of this.planet.creatures) obstacles.push({ x: c.position.x, z: c.position.z, radius: 0.6 });
-    const b = ground.bounds;
+    const b = ground.hub;
     const m = this.physics.edgeMargin;
     const spot = parkingSpot(this.landing(this.planet.planet), obstacles, { minX: b.minX + m, maxX: b.maxX - m, minZ: b.minZ + m, maxZ: b.maxZ - m });
     const restored = this.save.events.includes(SHIP_REPAIRED);
@@ -569,21 +586,21 @@ export class BuzzGame {
       this.hooks.placeholders.push(id),
     );
     this.hull.root.parent = this.planet.root;
-    if (this.place === 'planet') this.env.circles = [...this.planetColliders(), this.hull.collider];
+    if (this.place === 'planet') this.env.circles = this.planetCircles();
   }
 
   /** Planet ground, water, edges, glide, jetpack and colliders (with the parked hull). */
   private planetEnv(): void {
     const physics = this.physics!;
     const ground = this.planet!.ground;
-    const b = ground.bounds;
-    const m = physics.edgeMargin;
     this.env.terrainHeight = (x, z) => ground.heightAt(x, z);
     this.env.waterLevel = physics.waterLevel;
-    this.env.bounds = { minX: b.minX + m, maxX: b.maxX - m, minZ: b.minZ + m, maxZ: b.maxZ - m };
+    // No edge: the planet goes all the way round (the player is brought back into one period, see tick).
+    const far = ground.period * 2;
+    this.env.bounds = { minX: -far, maxX: far, minZ: -far, maxZ: far };
     this.env.canGlide = physics.glide;
     this.env.jetpack = this.engineSettings.jetpack;
-    this.env.circles = this.hull ? [...this.planetColliders(), this.hull.collider] : this.planetColliders();
+    this.env.circles = this.planetCircles();
     this.setPhysics(physics);
   }
 
@@ -615,9 +632,14 @@ export class BuzzGame {
     this.dressing = null;
     this.puzzle?.dispose();
     this.puzzle = null;
+    this.zones?.dispose();
+    this.zones = null;
     this.planet?.dispose();
+    const world = this.engineSettings.world;
+    const water = this.engineSettings.planets[planetId]?.waterLevel ?? -10;
     this.planet = await buildPlanetScene(this.scene, this.buzz, planetId, this.loader, this.materials, this.world.palette, {
       onPlaceholder: (id) => this.hooks.placeholders.push(id),
+      world: { period: world.period, hills: world.hills, band: world.band, floor: water > -5 ? water + 0.15 : undefined },
     });
     await this.setupGround(planetId);
     const planet = this.planet;
@@ -626,6 +648,7 @@ export class BuzzGame {
     );
     await this.setupPuzzle(planetId);
     await this.setupDressing(planetId);
+    await this.setupZones(planetId);
     this.alienYaw.clear();
     this.greeted.clear();
     const physics = this.engineSettings.planets[planetId];
@@ -637,8 +660,10 @@ export class BuzzGame {
     await this.parkShip();
     await this.setupAmbience(planetId);
     this.setupPickups(planetId);
-    this.planetEnv();
     const landing = this.landing(planetId);
+    // The zones around the landing point are there before the player appears (no pop-in).
+    (this.zones as PlanetZones | null)?.loadAround(landing.x, landing.z);
+    this.planetEnv();
     this.placePlayer(landing.x, landing.z);
     this.hud.setZone(`zoneName.${planetId}`);
     this.hooks.events.push(`enter:${planetId}`);
@@ -778,6 +803,55 @@ export class BuzzGame {
     }
   }
 
+  /** The rest of the planet, streamed by zones around the player (D28). */
+  private async setupZones(planetId: string): Promise<void> {
+    const zone = this.buzz.zones.get(planetId);
+    const planet = this.planet;
+    if (!zone || !planet) return;
+    const looks = groundLooks(this.engineSettings.ground, planetId);
+    if (!looks) return;
+    const p = planetPuzzle(this.buzz, planetId);
+    const items = [...new Map(planetPickups(this.buzz, planetId).map((s) => [s.item, { item: s.item, model: zone.props[s.prop]!.model }])).values()];
+    const edge = this.ground?.edge;
+    try {
+      this.zones = await PlanetZones.create(this.scene, {
+        planet: planetId,
+        parent: planet.root,
+        surface: planet.ground,
+        world: this.engineSettings.world,
+        seed: planet.ground.seed,
+        loader: this.loader,
+        materials: this.materials,
+        palette: this.world.palette,
+        looks,
+        weights: edge ? looks.map((_l, i) => edge[i]?.weight ?? 0) : [1, 0, 0, 0],
+        ground: this.engineSettings.ground,
+        terrain: this.world.engine.terrain,
+        ramp: this.ramp,
+        models: zone.props.map((pr) => pr.model),
+        exclude: new Set(p ? [...('mirrors' in p ? p.mirrors.flatMap((m) => [m.model, m.receiver]) : [...p.items, p.target, p.result])] : []),
+        items,
+        collision: this.world.engine.collision,
+        hooks: {
+          pickups: (added, removed) => {
+            for (const key of removed) this.pickupNodes.delete(key);
+            for (const { spot, node } of added) {
+              this.pickupNodes.set(spot.key, { spot, node });
+              node.setEnabled(this.collection.available(spot, this.nowHours));
+            }
+          },
+          colliders: () => {
+            if (this.place === 'planet' && this.planet === planet) this.env.circles = this.planetCircles();
+          },
+          shadows: (group, spots) => this.dressing?.setShadows(group, spots),
+        },
+      });
+    } catch (e) {
+      console.warn('zones', e);
+      this.hooks.events.push(`zones:error:${planetId}`);
+    }
+  }
+
   /** The planet's round body, rim rocks, neighbour planets in the sky and soft shadows (D25). */
   private async setupDressing(planetId: string): Promise<void> {
     const zone = this.buzz.zones.get(planetId);
@@ -803,6 +877,7 @@ export class BuzzGame {
         exclude: new Set(p ? [...('mirrors' in p ? p.mirrors.flatMap((m) => [m.model, m.receiver]) : [...p.items, p.target, p.result])] : []),
         rich: this.richScene,
         skyTexture: await this.loader.texture(zone.sky).catch(() => null),
+        round: true,
       });
       for (const r of this.park?.rides ?? []) this.dressing.addShadow(r.position[0], r.position[2], RIDE_RADIUS * 0.85);
     } catch (e) {
@@ -1348,11 +1423,37 @@ export class BuzzGame {
 
   private readonly greeted = new Set<string>();
 
+  /**
+   * The round planet (D28): past half a period the player is brought back into the period around the
+   * hub (the same ground: nothing changes on screen), the zones follow, and the curve is centred on them.
+   */
+  private tickRound(dt: number): void {
+    const s = this.player.state;
+    const planet = this.place === 'planet' ? this.planet : null;
+    if (!planet || this.hyperspace.active) {
+      this.curve.set(0, 0);
+      return;
+    }
+    const P = planet.ground.period;
+    const x = wrap(s.pos.x, P);
+    const z = wrap(s.pos.z, P);
+    if (x !== s.pos.x || z !== s.pos.z) {
+      s.pos.x = x;
+      s.pos.z = z;
+      this.hooks.events.push('planet:loop');
+    }
+    this.zones?.update(dt, s.pos, s.vel);
+    this.curve.set(this.engineSettings.world.curve, P, s.pos.x, planet.ground.heightAt(s.pos.x, s.pos.z), s.pos.z);
+  }
+
   private tick(dt: number): void {
     if (!this.player) return;
     const frame = this.input.frame(dt);
     this.tickWorld(dt);
-    if (this.hyperspace.active) return this.guide.hide();
+    if (this.hyperspace.active) {
+      this.curve.set(0, 0);
+      return this.guide.hide();
+    }
     if (frame.device === 'touch') this.touch.visible = true;
     applyLook(this.orbit, this.cameraSettings, frame.lookYaw, frame.lookPitch, frame.zoom);
     const move = cameraRelative(this.orbit.yaw, frame.stickX, frame.stickY);
@@ -1363,6 +1464,7 @@ export class BuzzGame {
     );
     for (const e of events) for (const l of this.listeners) l(e);
     const s = this.player.state;
+    this.tickRound(dt);
     const reach = this.world.gameplay.interaction;
     this.target = pickTarget(this.targets(), { x: s.pos.x, z: s.pos.z, yaw: s.yaw }, reach.radius, reach.facingDot);
     this.focus = this.target?.verb ?? null;

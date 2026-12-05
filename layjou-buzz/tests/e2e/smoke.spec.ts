@@ -795,9 +795,10 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
   expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
   await page.locator('#game').click({ position: { x: 20, y: 20 } });
 
-  // Every planet is dressed: a body, rim rocks, neighbour planets and soft shadows, within the draw-call budget.
+  // Every planet is dressed: neighbour planets and soft shadows, within the draw-call budget. Since D28 the
+  // planet goes all the way round: no body skirt nor rim rocks around the modelled centre.
   const d = (await page.evaluate(() => window.__buzz!.dressing!()))!;
-  expect(d.rim).toBeGreaterThan(8);
+  expect(d.rim).toBe(0);
   expect(d.bodies).toBe(4);
   expect(d.shadows).toBeGreaterThan(10);
   expect(await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('dressing:error')))).toEqual([]);
@@ -921,4 +922,43 @@ test('guide and voice (D26): marker and arrow to the next step, pictures in the 
   await phone.waitForFunction(() => window.__buzz!.guide!().hand);
   await phone.waitForFunction(() => window.__buzz!.voice!()?.npc === 'narrator');
   await ctx.close();
+});
+
+test('D28: the whole planet streams by zones, is round and loops back on itself', async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  // Zones around the landing point are built before the player appears.
+  const start = (await page.evaluate(() => window.__buzz!.zones!()))!;
+  expect(start.loaded.length).toBeGreaterThanOrEqual(8);
+  expect(start.models.length).toBeGreaterThan(3);
+  expect(start.instances).toBeGreaterThan(40);
+  const period = start.period;
+
+  // Far from the centre: zones ahead are built, those behind released, decor colliders follow.
+  await page.evaluate(() => window.__buzz!.teleport!(40, 0));
+  await page.waitForFunction((ids) => {
+    const z = window.__buzz!.zones!()!;
+    return z.pending === 0 && z.released > 0 && z.loaded.some((id) => !ids.includes(id));
+  }, start.loaded, { timeout: 30_000 });
+  const far = (await page.evaluate(() => window.__buzz!.zones!()))!;
+  expect(far.colliders).toBeGreaterThan(0);
+  // Each zone is built within the frame budget's order of magnitude (software rendering is slow).
+  expect(far.slowest).toBeLessThan(120);
+  const ground = await page.evaluate(() => window.__buzz!.player!());
+  expect(ground.mode).toBe('ground');
+
+  // Straight on past half a period: back on the same ground, from the other side.
+  await page.evaluate((x) => window.__buzz!.teleport!(x, 0), period / 2 + 2);
+  await page.waitForFunction(() => window.__buzz!.events.includes('planet:loop'), null, { timeout: 10_000 });
+  const looped = await page.evaluate(() => window.__buzz!.player!());
+  expect(looped.x).toBeCloseTo(-period / 2 + 2, 3);
+  await page.waitForTimeout(1500);
+  const stats = await page.evaluate(() => window.__buzz!.stats!());
+  expect(stats.drawCalls).toBeLessThanOrEqual(150);
+  await page.screenshot({ path: 'test-results/d28-round-planet.png' });
+  expect(errors).toEqual([]);
 });

@@ -87,6 +87,11 @@ export interface DressingOptions {
   /** Rim rocks and sky bodies are skipped on the low quality preset. */
   rich: boolean;
   skyTexture: BaseTexture | null;
+  /**
+   * The whole planet is walkable and drawn round (D28): no body skirt nor rim rocks around the modelled
+   * square, the generated ground (planetZones.ts) goes on all the way round.
+   */
+  round?: boolean;
 }
 
 function paint(mesh: Mesh, color: (x: number, y: number, z: number) => Rgb): void {
@@ -128,6 +133,8 @@ export class PlanetDressing {
   private shadows: Mesh | null = null;
   private playerShadow: Mesh | null = null;
   private readonly spots: { x: number; y: number; z: number; r: number }[] = [];
+  /** Shadows added and removed together (a zone of the planet). */
+  private readonly groups = new Map<string, { x: number; y: number; z: number; r: number }[]>();
   private readonly spin: { node: TransformNode; speed: number }[] = [];
   private shadowMaterial: StandardMaterial | null = null;
   /** Rim rocks placed, sky bodies shown (tests). */
@@ -157,11 +164,11 @@ export class PlanetDressing {
   ): Promise<PlanetDressing> {
     const d = new PlanetDressing(scene, planet);
     const far = await horizonColor(o.skyTexture, o.horizon);
-    d.buildBody(toon, rgb(o.ground), rgb(o.shade), far);
+    if (!o.round) d.buildBody(toon, rgb(o.ground), rgb(o.shade), far);
     d.buildShadows(zoneProps);
     if (o.rich) {
       d.buildHeavens(toon, o.bodies, far);
-      await d.buildRim(loader, materials, palette, zoneProps, o.exclude);
+      if (!o.round) await d.buildRim(loader, materials, palette, zoneProps, o.exclude);
     }
     return d;
   }
@@ -374,16 +381,29 @@ export class PlanetDressing {
     this.flush();
   }
 
+  /** Sets (or with null removes) a group of shadows (a zone of the planet). */
+  setShadows(group: string, spots: readonly { x: number; z: number; r: number }[] | null): void {
+    if (!spots?.length) {
+      if (!this.groups.delete(group)) return;
+    } else {
+      this.groups.set(group, spots.map((s) => ({ ...s, y: this.planet.ground.heightAt(s.x, s.z) })));
+    }
+    this.flush();
+  }
+
   get shadowCount(): number {
-    return this.spots.length;
+    let n = this.spots.length;
+    for (const g of this.groups.values()) n += g.length;
+    return n;
   }
 
   private flush(): void {
     if (!this.shadows) return;
-    const buffer = new Float32Array(this.spots.length * 16);
-    this.spots.forEach((s, i) => Matrix.Compose(new Vector3(s.r, 1, s.r), Quaternion.Identity(), new Vector3(s.x, s.y + 0.07, s.z)).copyToArray(buffer, i * 16));
-    this.shadows.thinInstanceSetBuffer('matrix', buffer, 16, true);
-    this.shadows.setEnabled(this.spots.length > 0);
+    const all = [...this.spots, ...[...this.groups.values()].flat()];
+    const buffer = new Float32Array(all.length * 16);
+    all.forEach((s, i) => Matrix.Compose(new Vector3(s.r, 1, s.r), Quaternion.Identity(), new Vector3(s.x, s.y + 0.07, s.z)).copyToArray(buffer, i * 16));
+    this.shadows.thinInstanceSetBuffer('matrix', all.length ? buffer : null, 16, true);
+    this.shadows.setEnabled(all.length > 0);
   }
 
   /** The sky follows the camera; the player's shadow follows the ground under the player. */
@@ -407,6 +427,7 @@ export class PlanetDressing {
     this.heavens.dispose(false, false);
     this.shadowMaterial?.dispose();
     this.spots.length = 0;
+    this.groups.clear();
     this.spin.length = 0;
   }
 }

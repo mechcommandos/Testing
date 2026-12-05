@@ -13,6 +13,7 @@ import type { WorldEffect } from '../shaders/materials.js';
 import { CharacterRig } from '../game/player/rig';
 import type { BuzzData } from './data';
 import { GroundSampler } from './groundSampler';
+import { PlanetSurface, seedOf } from './surface';
 import type { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
@@ -21,7 +22,8 @@ import { createVertexToon } from '../game/world/bridge';
 export interface PlanetScene {
   planet: string;
   root: TransformNode;
-  ground: GroundSampler;
+  /** The whole planet's ground: the modelled centre and the generated closed world around it (D28). */
+  ground: PlanetSurface;
   terrain: TransformNode;
   sky: Mesh;
   props: TransformNode[];
@@ -139,6 +141,8 @@ export interface BuildOptions {
   onPlaceholder?: (modelId: string) => void;
   /** Creatures shown at the current time of day (`morning`...); all of them when omitted. */
   timeOfDay?: string;
+  /** The whole planet (D28): period, hill height and blend band (m); the generated ground stays above `floor`. */
+  world?: { period: number; hills: number; band: number; floor?: number };
 }
 
 export async function buildPlanetScene(
@@ -167,7 +171,9 @@ export async function buildPlanetScene(
   terrain.parent = root;
   const terrainMesh = terrain.getChildMeshes().find((m) => m.getTotalVertices() > 0);
   const positions = terrainMesh?.getVerticesData(VertexBuffer.PositionKind);
-  const ground = positions ? GroundSampler.fromPositions(positions) : GroundSampler.fromPositions([-12, 0, -12, 12, 0, -12, -12, 0, 12, 12, 0, 12]);
+  const sampler = positions ? GroundSampler.fromPositions(positions) : GroundSampler.fromPositions([-12, 0, -12, 12, 0, -12, -12, 0, 12, 12, 0, 12]);
+  const w = options.world ?? { period: 128, hills: 0, band: 8 };
+  const ground = new PlanetSurface(sampler, w.period, w.hills, w.band, seedOf(planetId), w.floor);
   for (const m of terrain.getChildMeshes()) m.freezeWorldMatrix();
 
   // Sky: a large inverted sphere with the planet's starry gradient.
@@ -178,6 +184,8 @@ export async function buildPlanetScene(
   try {
     const skyTexture = await loader.texture(zone.sky);
     sky.material = materials.sharedEffect('planet_sky', zone.sky, skyTexture);
+    // The sky is not bent with the round ground (curve.ts).
+    sky.material.metadata = { ...(sky.material.metadata as object | null), flat: true };
   } catch {
     placeholders.push(zone.sky);
   }
