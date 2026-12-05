@@ -2,10 +2,11 @@
 """Regenerate the Galaxy launcher icons and static native launch screens with Pillow (D27).
 
 Sources: public/icons/galaxy-pilot.png (square icon art), public/icons/galaxy-scene.jpg
-(launch scene, also the web launch screen background) and assets_ai/galaxy-lockup.png (logo).
+(launch scene, also the web launch screen background). The logo is text, "Layjou" over "galaxy",
+in the same font (Inter ExtraBold, SIL Open Font License, scripts/fonts; used here only, not shipped).
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 root = Path(__file__).resolve().parents[1]
 icons = root / 'public/icons'
@@ -13,10 +14,49 @@ android = root / 'android/app/src/main/res'
 ios = root / 'ios/App/App/Assets.xcassets'
 pilot = Image.open(icons / 'galaxy-pilot.png').convert('RGB')
 sky = Image.open(icons / 'galaxy-scene.jpg').convert('RGB')
-brand = Image.open(root / 'assets_ai/galaxy-lockup.png').convert('RGBA')
 resample = Image.Resampling.LANCZOS
 # The scene keeps the ship (right) and its antenna (top) when it is cropped to another shape.
 FOCUS = (0.6, 0.15)
+
+
+FONT = root / 'scripts/fonts/Inter-ExtraBold.otf'
+
+
+def spaced(draw, xy, text, font, spacing, fill):
+    """Draws text letter by letter with extra spacing (Pillow has no letter-spacing)."""
+    x, y = xy
+    for ch in text:
+        draw.text((x, y), ch, font=font, fill=fill)
+        x += draw.textlength(ch, font=font) + spacing
+
+
+def spaced_width(draw, text, font, spacing):
+    return sum(draw.textlength(ch, font=font) for ch in text) + spacing * (len(text) - 1)
+
+
+def make_lockup(scale=4):
+    """"Layjou" over "galaxy", white with a soft shadow, as on the web launch screen."""
+    big = ImageFont.truetype(str(FONT), 120 * scale)
+    small = ImageFont.truetype(str(FONT), 52 * scale)
+    probe = ImageDraw.Draw(Image.new('L', (1, 1)))
+    w1 = spaced_width(probe, 'Layjou', big, 5 * scale)
+    w2 = spaced_width(probe, 'galaxy', small, 6 * scale)
+    width = round(max(w1, w2)) + 40 * scale
+    height = 230 * scale
+    text = Image.new('RGBA', (width, height), (0, 0, 0, 0))
+    d = ImageDraw.Draw(text)
+    spaced(d, ((width - w1) / 2, 0), 'Layjou', big, 5 * scale, 'white')
+    spaced(d, ((width - w2) / 2, 150 * scale), 'galaxy', small, 6 * scale, 'white')
+    alpha = text.getchannel('A')
+    shadow = Image.new('RGBA', text.size, (7, 26, 65, 0))
+    shadow.putalpha(alpha.filter(ImageFilter.GaussianBlur(6 * scale)).point(lambda v: v * 0.8))
+    out = Image.new('RGBA', text.size, (0, 0, 0, 0))
+    out.alpha_composite(shadow, (0, 3 * scale))
+    out.alpha_composite(text)
+    return out.crop(out.getbbox())
+
+
+brand = make_lockup()
 
 
 def size_of(path):

@@ -17,8 +17,9 @@
         color: white; text-align: center; transition: opacity .35s;
       }
       .lw-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s, visibility 0s .35s; }
-      .lb-title img { display: block; width: clamp(120px, 22vw, 280px); height: auto; filter: drop-shadow(0 1px 2px white); }
-      .lb-title span { display: block; font: 800 clamp(22px, 3.5vw, 46px)/1.1 system-ui,sans-serif; letter-spacing: .12em; padding-left: .12em; }
+      .lb-title span { display: block; font: 800 clamp(22px, 3.5vw, 46px)/1.1 system-ui,sans-serif; letter-spacing: .12em; padding-left: .12em; text-shadow: 0 3px 8px #071a41cc; }
+      /* The name in the same font as "galaxy", larger (D27). */
+      .lb-title .lb-brand { font-size: clamp(44px, 8vw, 104px); line-height: 1; letter-spacing: .04em; padding-left: .04em; }
       .lw-loading-status { margin-top: clamp(12px, 3vh, 30px); max-width: 80vw; color: white; text-shadow: 0 1px 4px #071a41; }
       .lw-loading-status p { margin: 6px 0 0; font: 600 14px/1.35 system-ui,sans-serif; }
       .lw-spinner { display: block; margin: auto; width: 22px; height: 22px; border: 3px solid #ffffff50; border-top-color: #63edf0; border-right-color: #ffa9d7; border-radius: 50%; animation: lw-spin .85s linear infinite; }
@@ -29,11 +30,11 @@
       @media (orientation: landscape) {
         .lw-overlay { padding-right: 58vw; padding-bottom: 8vh; }
         .lw-loading-status { max-width: 38vw; }
-        .lb-title img { width: clamp(120px, 20vw, 260px); }
+        .lb-title .lb-brand { font-size: clamp(40px, 7vw, 92px); }
       }
       @media (orientation: portrait) {
         .lw-overlay { background-position: 85% top; background-size: auto 55%; background-color: #130a84; justify-content: flex-start; padding-top: 57dvh; }
-        .lb-title img { width: min(52vw, 230px); }
+        .lb-title .lb-brand { font-size: min(17vw, 80px); }
       }
       @media (prefers-reduced-motion: reduce) { .lw-spinner { animation: none; } .lw-overlay, .lw-loading-track div { transition: none; } }
     </style>
@@ -42,7 +43,7 @@
     <canvas id="game"></canvas>
     <div id="ui">
       <div id="launch-screen" class="lw-overlay">
-        <div class="lb-title"><img src="./icons/layjou-wordmark.png" width="280" height="102" alt="Layjou"><span>galaxy</span></div>
+        <div class="lb-title"><span class="lb-brand">Layjou</span><span>galaxy</span></div>
         <div class="lw-loading-status"><span class="lw-spinner" aria-hidden="true"></span><p role="status">Chargement…</p>
           <div class="lw-loading-track" hidden><div></div></div>
         </div>
