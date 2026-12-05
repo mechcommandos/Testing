@@ -478,6 +478,8 @@ test('step 7: decorate the cabin (place, rotate, colour, store, tap the floor), 
 });
 
 test('step 8: Playora rides repaired with a ticket, a real star-shower game, keepsake in the wardrobe, panoramic coaster, saved', async ({ page }) => {
+  // Two planets, a mini-game and a reload: slow on the software renderer of the CI machine.
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
