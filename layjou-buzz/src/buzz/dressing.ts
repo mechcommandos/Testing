@@ -97,6 +97,9 @@ export interface DressingOptions {
   round?: boolean;
 }
 
+/** The night blue of the planet skies (same value as in the sky shader patch, pipelineAdapt.ts). */
+export const NIGHT_SKY: Rgb = [0.07, 0.09, 0.26];
+
 async function horizonColor(texture: BaseTexture | null, fallback: string): Promise<Rgb> {
   try {
     const size = texture?.getSize();
@@ -154,7 +157,9 @@ export class PlanetDressing {
     o: DressingOptions,
   ): Promise<PlanetDressing> {
     const d = new PlanetDressing(scene, planet);
-    const far = await horizonColor(o.skyTexture, o.horizon);
+    // The sky shader pulls the horizon toward night blue (D33): distant things melt into that same colour.
+    const raw = await horizonColor(o.skyTexture, o.horizon);
+    const far: Rgb = [raw[0] * 0.29 + NIGHT_SKY[0] * 0.71, raw[1] * 0.29 + NIGHT_SKY[1] * 0.71, raw[2] * 0.29 + NIGHT_SKY[2] * 0.71];
     d.horizon = new Color3(far[0], far[1], far[2]);
     if (!o.round) d.buildBody(toon, rgb(o.ground), rgb(o.shade), far);
     d.buildShadows(zoneProps);

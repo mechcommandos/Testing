@@ -400,3 +400,7 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Mini-jeux : la zone de jeu tient en entier sur téléphone, à l'horizontale comme à la verticale.
 - Tests : `buzzGround.test.ts` (moyenne de la carte), e2e « D28 » (le centre adopte le sol des zones).
 - À vérifier sur téléphone : l'appui long sur un texte, chaque mini-jeu, le sol d'Aquarion.
+
+## Ciel bleu nuit (D33)
+- Ciel assombri vers le bleu nuit sur les six planètes, plus d'étoiles, quelques-unes scintillent par moments.
+- À vérifier sur téléphone : la lisibilité du décor à l'horizon, le dosage des étoiles.
