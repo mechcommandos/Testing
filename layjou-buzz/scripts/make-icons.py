@@ -2,8 +2,8 @@
 """Regenerate the Galaxy launcher icons and static native launch screens with Pillow (D27).
 
 Sources: public/icons/galaxy-pilot.png (square icon art), public/icons/galaxy-scene.jpg
-(launch scene, also the web launch screen background). The logo is text, "Layjou" over "galaxy",
-in the same font (Inter ExtraBold, SIL Open Font License, scripts/fonts; used here only, not shipped).
+(launch scene, also the web launch screen background) and assets_ai/galaxy-lockup.png (official
+logo). "galaxy" is drawn in Inter ExtraBold (SIL Open Font License, scripts/fonts; used here only).
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -20,6 +20,8 @@ FOCUS = (0.6, 0.15)
 
 
 FONT = root / 'scripts/fonts/Inter-ExtraBold.otf'
+# The official logo: the "Layjou" part of the lockup (rows above "galaxy").
+LOGO_ROWS = 210
 
 
 def spaced(draw, xy, text, font, spacing, fill):
@@ -34,29 +36,55 @@ def spaced_width(draw, text, font, spacing):
     return sum(draw.textlength(ch, font=font) for ch in text) + spacing * (len(text) - 1)
 
 
-def make_lockup(scale=4):
-    """"Layjou" over "galaxy", white with a soft shadow, as on the web launch screen."""
-    big = ImageFont.truetype(str(FONT), 120 * scale)
-    small = ImageFont.truetype(str(FONT), 52 * scale)
+def with_shadow(image, blur, offset, strength=0.55):
+    """A soft black shadow under an RGBA image."""
+    pad = blur * 3 + offset
+    out = Image.new('RGBA', (image.width + 2 * pad, image.height + 2 * pad), (0, 0, 0, 0))
+    shadow = Image.new('RGBA', out.size, (0, 0, 0, 0))
+    mask = Image.new('L', out.size, 0)
+    mask.paste(image.getchannel('A'), (pad, pad + offset))
+    shadow.putalpha(mask.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: round(v * strength)))
+    out.alpha_composite(shadow)
+    out.alpha_composite(image, (pad, pad))
+    return out
+
+
+def official_logo(scale=2):
+    """The official Layjou logo on a white layer that shows around it (D27)."""
+    lockup = Image.open(root / 'assets_ai/galaxy-lockup.png').convert('RGBA')
+    logo = lockup.crop((0, 0, lockup.width, LOGO_ROWS))
+    logo = logo.crop(logo.getbbox())
+    logo = logo.resize((logo.width * scale, logo.height * scale), Image.Resampling.LANCZOS)
+    border = 7 * scale
+    canvas = Image.new('RGBA', (logo.width + 2 * border, logo.height + 2 * border), (0, 0, 0, 0))
+    canvas.paste(logo, (border, border))
+    alpha = canvas.getchannel('A').point(lambda v: 255 if v > 40 else 0)
+    alpha = alpha.filter(ImageFilter.MaxFilter(2 * border + 1)).filter(ImageFilter.GaussianBlur(1))
+    white = Image.new('RGBA', canvas.size, (255, 255, 255, 0))
+    white.putalpha(alpha)
+    white.alpha_composite(canvas)
+    return white
+
+
+def make_lockup(scale=2):
+    """The logo over "galaxy" (white, Inter ExtraBold), both with a black shadow, as on the web launch screen."""
+    logo = official_logo(scale)
+    small = ImageFont.truetype(str(FONT), 64 * scale)
     probe = ImageDraw.Draw(Image.new('L', (1, 1)))
-    w1 = spaced_width(probe, 'Layjou', big, 5 * scale)
     w2 = spaced_width(probe, 'galaxy', small, 6 * scale)
-    width = round(max(w1, w2)) + 40 * scale
-    height = 230 * scale
-    text = Image.new('RGBA', (width, height), (0, 0, 0, 0))
-    d = ImageDraw.Draw(text)
-    spaced(d, ((width - w1) / 2, 0), 'Layjou', big, 5 * scale, 'white')
-    spaced(d, ((width - w2) / 2, 150 * scale), 'galaxy', small, 6 * scale, 'white')
-    alpha = text.getchannel('A')
-    shadow = Image.new('RGBA', text.size, (7, 26, 65, 0))
-    shadow.putalpha(alpha.filter(ImageFilter.GaussianBlur(6 * scale)).point(lambda v: v * 0.8))
-    out = Image.new('RGBA', text.size, (0, 0, 0, 0))
-    out.alpha_composite(shadow, (0, 3 * scale))
-    out.alpha_composite(text)
+    width = max(logo.width, round(w2) + 20 * scale)
+    gap = 10 * scale
+    height = logo.height + gap + 84 * scale
+    out = Image.new('RGBA', (width, height), (0, 0, 0, 0))
+    out.alpha_composite(logo, ((width - logo.width) // 2, 0))
+    spaced(ImageDraw.Draw(out), ((width - w2) / 2, logo.height + gap), 'galaxy', small, 6 * scale, 'white')
+    out = with_shadow(out, 5 * scale, 3 * scale)
     return out.crop(out.getbbox())
 
 
 brand = make_lockup()
+# The web launch screen draws the same logo (its shadow comes from CSS).
+official_logo().save(icons / 'layjou-logo.png', optimize=True)
 
 
 def size_of(path):

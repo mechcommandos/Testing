@@ -192,18 +192,15 @@ boot().catch((error: unknown) => {
   const status = document.querySelector('#launch-screen [role=status]');
   if (status) status.textContent = 'Oups, le chargement a échoué.';
   console.error(error);
-  // What failed, for whoever tests on a real device (no console there), and a way to try again.
+  // A way to try again (the error itself stays in the console and in window.__buzz.error).
   const host = status?.parentElement;
-  if (host && !host.querySelector('.boot-error')) {
+  if (host && !host.querySelector('.boot-retry')) {
     const retry = document.createElement('button');
     retry.type = 'button';
+    retry.className = 'boot-retry';
     retry.textContent = navigator.language.startsWith('fr') ? 'Réessayer' : 'Try again';
     retry.style.cssText = 'margin-top:10px;padding:10px 22px;border:0;border-radius:14px;background:#fff;color:#123c61;font:700 16px system-ui,sans-serif';
     retry.addEventListener('click', () => location.reload());
-    const detail = document.createElement('pre');
-    detail.className = 'boot-error';
-    detail.textContent = `${(hooks.error ?? '').split('\n').slice(0, 6).join('\n')}\n${navigator.userAgent}`;
-    detail.style.cssText = 'max-width:92vw;max-height:30vh;overflow:auto;margin:10px auto 0;padding:6px 10px;border-radius:8px;background:#0006;color:#fff;font:11px/1.35 monospace;white-space:pre-wrap;word-break:break-word;text-align:left;user-select:text;-webkit-user-select:text';
-    host.append(retry, detail);
+    host.append(retry);
   }
 });

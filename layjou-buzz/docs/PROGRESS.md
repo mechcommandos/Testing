@@ -364,4 +364,5 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 ## Icône et écran de démarrage de Hamza (D27)
 - Les deux images de Hamza remplacent l'icône et la scène de démarrage ; `scripts/make-icons.py` régénère Android (icône adaptative, ronde, splash paysage et portrait), iOS (AppIcon, Splash) et le web (favicon, icônes PWA).
 - L'écran de chargement du jeu reprend la scène, logo et chargement à gauche du vaisseau.
-- En cas d'échec du chargement, l'écran affiche maintenant l'erreur et un bouton « Réessayer » (diagnostic de l'échec signalé sur téléphone, cause encore inconnue).
+- En cas d'échec du chargement, l'écran propose un bouton « Réessayer ». Le détail de l'erreur, affiché un temps pour le diagnostic, est retiré à la demande de Hamza ; il reste dans la console (`window.__buzz.error`). La cause de l'échec signalé sur téléphone est encore inconnue.
+- Le nouveau vaisseau (glTF PBR) s'affichait noir : il est repeint en toon au chargement.
