@@ -378,3 +378,10 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - La caméra peut regarder jusqu'à 72° au-dessus de l'horizon ; elle reste au-dessus du sol et relève son regard.
 - Les six ciels sont lissés en 1024 × 512 (ruban sans escalier, étoiles rondes), avec les empreintes des manifestes à jour.
 - Le test e2e step 8 a désormais 180 s, comme les autres longs tests ; il avait dépassé 90 s sur la machine CI lente.
+
+## Rendu doux (D30)
+- Ombres fondues, lumière d'ambiance, pied des objets ancré, brume vers l'horizon de chaque planète.
+- Normales lissées au chargement : formes rondes douces, arêtes vives conservées, sans triangle en plus.
+- Tapis de touffes, fleurs et cailloux sur le sol généré (un draw call) ; étoiles rondes qui scintillent, dessinées par le shader.
+- Tests : `smoothNormals.test.ts`, tapis de sol dans `buzzZones.test.ts`, et le test e2e D28 vérifie le tapis.
+- À vérifier sur téléphone : la fluidité (un peu plus de calcul par pixel et environ 20 000 triangles de plus) et le dosage de la brume (`look.haze`).
