@@ -64,7 +64,7 @@ export class AssetLoader {
     return entry.promise;
   }
 
-  /** GLB into an AssetContainer (not added to the scene). Materials are skipped: the game applies its own toon materials. */
+  /** GLB into an AssetContainer (not added to the scene). Atlas models use shared toon materials. Standalone models keep their embedded materials. */
   model(id: string): Promise<AssetContainer> {
     const asset = this.manifest.get(id);
     if (asset.type !== 'model') throw new Error(`${id} is not a model`);
@@ -74,7 +74,7 @@ export class AssetLoader {
       () =>
         LoadAssetContainerAsync(asset.url, this.scene, {
           pluginExtension: '.glb',
-          pluginOptions: { gltf: { skipMaterials: true } },
+          pluginOptions: { gltf: { skipMaterials: asset.dependencies.length > 0 } },
         }),
       (c) => c.dispose(),
     );

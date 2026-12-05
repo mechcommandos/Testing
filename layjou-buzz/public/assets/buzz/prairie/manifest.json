@@ -404,8 +404,8 @@
       "type": "icon",
       "path": "buzz/prairie/ui/ship_dormant.png",
       "planet": "planet_pastelia",
-      "sha256": "7bc696596d879866d45119aba152137256c30134c865a1b2f870faaa93053d8d",
-      "bytes": 5118,
+      "sha256": "f27706d89439b24c8d7fb938d75b8016f34a211ff7c29153352fa585c39919b0",
+      "bytes": 11163,
       "triangleBudget": 0,
       "dependencies": []
     },
@@ -414,8 +414,8 @@
       "type": "icon",
       "path": "buzz/prairie/ui/ship_restored.png",
       "planet": "planet_pastelia",
-      "sha256": "70ae47f1ca9637689f5c6c197da98a7dda0f6243a5332e3ce97d2367af5dd74f",
-      "bytes": 4422,
+      "sha256": "17db6dc0a242b947f1766d845504e96484583439aa56a5a6bc1fc49f1a08c3ae",
+      "bytes": 11540,
       "triangleBudget": 0,
       "dependencies": []
     },

@@ -10445,8 +10445,8 @@
   "packs": {
     "buzz": {
       "path": "buzz/manifest.json",
-      "sha256": "3b57749413955d3a367d75723632b296d45af616fdcd57fc79cc8e7962a588fa",
-      "bytes": 28078
+      "sha256": "d98cefc65822f27e7e9efb6f49674a9e2d20d143d63282fbf97a3bd366d33af6",
+      "bytes": 27986
     },
     "cristallis": {
       "path": "buzz/cristallis/manifest.json",
@@ -10475,13 +10475,13 @@
     },
     "prairie": {
       "path": "buzz/prairie/manifest.json",
-      "sha256": "a4a13592a55189e0b23c48a24b4e61945016f760b4db1e74dcdd7fb5fd5b5691",
-      "bytes": 16735
+      "sha256": "6ee8fc582d8e1df892cd8462044e9dcf72aff7476e09ef21c6577168d1d13be9",
+      "bytes": 16737
     }
   },
   "buzzUniverse": {
     "path": "buzz/universe.json",
-    "sha256": "4443357add1cee312d83827835a3e3eb3a93bc1703802d1896625f64f350b8d4",
+    "sha256": "566ddd8967fdfa63042ab7c414b58eda35ce94166410b6a4b64658747abbbc00",
     "bytes": 2955
   }
 }

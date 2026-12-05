@@ -733,12 +733,10 @@
       "path": "buzz/models/ship_dormant.glb",
       "type": "model",
       "planet": "planet_pastelia",
-      "sha256": "6909cdf75591683aa72060a6128d29ac64d6e304a20a4796a6b705f6e9707b9c",
-      "bytes": 10104,
+      "sha256": "b3a2b94d922e480ae9cef008f5f68d4429df1444452d85859598652cc7e85fb3",
+      "bytes": 69476,
       "triangleBudget": 2000,
-      "dependencies": [
-        "texture_space_pastelia_atlas"
-      ]
+      "dependencies": []
     },
     {
       "id": "ship_interior",
@@ -757,12 +755,10 @@
       "path": "buzz/models/ship_restored.glb",
       "type": "model",
       "planet": "planet_pastelia",
-      "sha256": "02bb7aa66ce68b2a29370d2a9b6421b113276744d775ee12354d21d401d489a4",
-      "bytes": 10080,
+      "sha256": "8e401a6b3adfd4166e395f840093323f95a556588e1a558e1f2c7d5d4aa47289",
+      "bytes": 69472,
       "triangleBudget": 2000,
-      "dependencies": [
-        "texture_space_pastelia_atlas"
-      ]
+      "dependencies": []
     },
     {
       "id": "terrain_pastelia",

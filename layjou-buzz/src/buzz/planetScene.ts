@@ -54,13 +54,13 @@ function placeholder(scene: Scene, name: string, palette: Record<string, string>
 }
 
 /** Instantiates a model as clones: geometry is shared with the cached container, one draw call per mesh. */
-async function instantiate(scene: Scene, loader: AssetLoader, material: Material, modelId: string, name: string): Promise<TransformNode> {
+async function instantiate(scene: Scene, loader: AssetLoader, material: Material | null, modelId: string, name: string): Promise<TransformNode> {
   const container = await loader.model(modelId);
   const entries = container.instantiateModelsToScene((n) => `${name}:${n}`, false, { doNotInstantiate: true });
   const node = new TransformNode(name, scene);
   for (const r of entries.rootNodes) r.parent = node;
   for (const m of node.getChildMeshes()) {
-    m.material = material;
+    if (material) m.material = material;
     m.isPickable = false;
   }
   return node;
@@ -78,7 +78,9 @@ export async function placeModel(
   onPlaceholder?: (modelId: string) => void,
 ): Promise<TransformNode> {
   try {
-    const material = await materialFor(loader, materials, modelId, effect);
+    const material = loader.manifest.get(modelId).dependencies.length
+      ? await materialFor(loader, materials, modelId, effect)
+      : null;
     return await instantiate(scene, loader, material, modelId, name);
   } catch {
     onPlaceholder?.(modelId);

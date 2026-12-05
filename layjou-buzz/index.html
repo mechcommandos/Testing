@@ -10,25 +10,33 @@
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2350; font-family: system-ui, sans-serif; color: #123c61; }
       #game { width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
-      .lw-overlay { position:fixed; inset:0; z-index:30; display:grid; place-items:end center; box-sizing:border-box;
-        padding:0 12px max(14px,env(safe-area-inset-bottom)); background:radial-gradient(circle at 50% 30%,#6d79c9,#1d2350 70%); transition:opacity .35s; }
-      .lw-overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .35s,visibility 0s .35s; }
-      .lb-title { position:absolute; top:18vh; left:0; right:0; text-align:center; color:#fff8eb; font:800 clamp(34px,8vw,72px)/1 system-ui,sans-serif; letter-spacing:.02em; text-shadow:0 4px 0 #f268ac66; }
-      .lw-loading-status { padding:8px 18px; border-radius:24px; background:#fff8ebf5; color:#123c61; text-align:center; font:600 14px/1.35 system-ui,sans-serif; }
-      .lw-loading-status p { display:inline; margin:0; }
-      .lw-spinner { display:inline-block; vertical-align:middle; width:17px; height:17px; border:3px solid #c9cdf2; border-top-color:#4b55a8; border-right-color:#f268ac; border-radius:50%; animation:lw-spin .85s linear infinite; }
-      .lw-loading-status p:not(:empty) { margin-left:8px; }
-      .lw-loading-track { height:4px; border-radius:3px; overflow:hidden; background:#d6d9f5; margin-top:5px; }
-      .lw-loading-track div { height:100%; width:0; background:#4b55a8; transition:width .15s; }
-      @keyframes lw-spin { to { transform:rotate(360deg); } }
-      @media (prefers-reduced-motion:reduce) { .lw-spinner { animation:none; } .lw-overlay,.lw-loading-track div { transition:none; } }
+      .lw-overlay {
+        position: fixed; inset: 0; z-index: 30; box-sizing: border-box;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        background: #0a235c url('./icons/galaxy-scene.jpg') center / cover no-repeat;
+        color: white; text-align: center; transition: opacity .35s;
+      }
+      .lw-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s, visibility 0s .35s; }
+      .lb-title img { display: block; width: clamp(120px, 22vw, 280px); height: auto; filter: drop-shadow(0 1px 2px white); }
+      .lb-title span { display: block; font: 800 clamp(22px, 3.5vw, 46px)/1.1 system-ui,sans-serif; letter-spacing: .12em; padding-left: .12em; }
+      .lw-loading-status { margin-top: clamp(12px, 3vh, 30px); max-width: 80vw; color: white; text-shadow: 0 1px 4px #071a41; }
+      .lw-loading-status p { margin: 6px 0 0; font: 600 14px/1.35 system-ui,sans-serif; }
+      .lw-spinner { display: block; margin: auto; width: 22px; height: 22px; border: 3px solid #ffffff50; border-top-color: #63edf0; border-right-color: #ffa9d7; border-radius: 50%; animation: lw-spin .85s linear infinite; }
+      .lw-loading-track { height: 3px; margin: 8px auto 0; max-width: 140px; border-radius: 3px; overflow: hidden; background: #ffffff50; }
+      .lw-loading-track div { height: 100%; width: 0; background: #70ebea; transition: width .15s; }
+      @keyframes lw-spin { to { transform: rotate(360deg); } }
+      @media (orientation: portrait) {
+        .lw-overlay { background-position: 85% top; background-size: auto 55%; background-color: #091e57; justify-content: flex-start; padding-top: 57dvh; }
+        .lb-title img { width: min(52vw, 230px); }
+      }
+      @media (prefers-reduced-motion: reduce) { .lw-spinner { animation: none; } .lw-overlay, .lw-loading-track div { transition: none; } }
     </style>
   </head>
   <body>
     <canvas id="game"></canvas>
     <div id="ui">
       <div id="launch-screen" class="lw-overlay">
-        <div class="lb-title">Layjou Galaxy</div>
+        <div class="lb-title"><img src="./icons/layjou-wordmark.png" width="280" height="102" alt="Layjou"><span>galaxy</span></div>
         <div class="lw-loading-status"><span class="lw-spinner" aria-hidden="true"></span><p role="status">Chargement…</p>
           <div class="lw-loading-track" hidden><div></div></div>
         </div>
