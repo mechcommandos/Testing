@@ -966,3 +966,63 @@ test('D28: the whole planet streams by zones, is round and loops back on itself'
   await page.screenshot({ path: 'test-results/d28-round-planet.png' });
   expect(errors).toEqual([]);
 });
+
+test('D31: after a round trip the planet keeps its scenery and the ship its room; faces and sky touches', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?debugScene');
+  await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
+  await page.evaluate(() => window.__buzz!.grant!('event_space_first_seed'));
+  const calls = async (): Promise<number> => {
+    await page.waitForTimeout(1500);
+    return Number((await page.evaluate(() => window.__buzz!.stats!())).drawCalls);
+  };
+  const outside = await calls();
+  // Faces: the head of the player and of a friend carry their cheeks and glints (4 fans of 12 triangles).
+  const heads = await page.evaluate(() => {
+    const s = (window as unknown as { __scene: { meshes: { name: string; getTotalIndices(): number }[] } }).__scene;
+    return s.meshes.filter((m) => /-head$/.test(m.name)).map((m) => m.getTotalIndices());
+  });
+  expect(heads.length).toBeGreaterThanOrEqual(2);
+  // The neighbour planets are drawn by the sky itself: no mesh for them.
+  expect((await page.evaluate(() => window.__buzz!.dressing!()))!.bodies).toBe(5);
+  expect(await page.evaluate(() => (window as unknown as { __scene: { meshes: { name: string }[] } }).__scene.meshes.filter((m) => /^sky-(body|ring)/.test(m.name)).length)).toBe(0);
+
+  await page.evaluate(() => window.__buzz!.board!());
+  const room = async () =>
+    page.evaluate(() => {
+      const s = (window as unknown as { __scene: { meshes: { name: string; isEnabled(): boolean; getTotalIndices(): number }[] } }).__scene;
+      const m = s.meshes.find((x) => x.name.startsWith('cabin-room-'));
+      return m ? { on: m.isEnabled(), triangles: m.getTotalIndices() / 3 } : null;
+    });
+  const r = (await room())!;
+  expect(r.on).toBe(true);
+  expect(r.triangles).toBeGreaterThan(300);
+  expect(r.triangles).toBeLessThan(1200);
+  const inside = await calls();
+  expect(inside).toBeLessThan(40);
+
+  // There and back: what the ship and the first planet share with nothing else must still be drawn.
+  expect(await page.evaluate(() => window.__buzz!.trip!('planet_cristallis'))).not.toBeNull();
+  expect(await page.evaluate(() => window.__buzz!.planet!())).toBe('planet_cristallis');
+  await page.evaluate(() => window.__buzz!.board!());
+  expect(await calls()).toBeGreaterThanOrEqual(inside - 1);
+  expect(await page.evaluate(() => window.__buzz!.trip!('planet_pastelia'))).not.toBeNull();
+  expect(await page.evaluate(() => window.__buzz!.planet!())).toBe('planet_pastelia');
+  expect(await calls()).toBeGreaterThanOrEqual(outside - 20);
+  await page.evaluate(() => window.__buzz!.board!());
+  expect(await calls()).toBeGreaterThanOrEqual(inside - 1);
+  expect((await room())!.on).toBe(true);
+  // No texture in use was released on the way (materials of planets left behind wait for their textures).
+  const lost = await page.evaluate(() => {
+    type M = { name: string; getActiveTextures(): { name: string; getInternalTexture(): unknown }[] };
+    const s = (window as unknown as { __scene: { meshes: { material: M | null }[] } }).__scene;
+    const used = new Set(s.meshes.map((m) => m.material).filter((m): m is M => !!m));
+    return [...used].flatMap((m) => m.getActiveTextures().filter((t) => !t.getInternalTexture()).map((t) => `${m.name}:${t.name}`));
+  });
+  expect(lost).toEqual([]);
+  expect(errors).toEqual([]);
+});

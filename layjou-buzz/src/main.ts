@@ -15,6 +15,8 @@ declare global {
       teleport?: (x: number, z: number) => void;
       gravity?: () => { gravity: number; jumpSpeed: number };
       place?: () => string;
+      board?: () => Promise<void>;
+      leave?: () => Promise<void>;
       focus?: () => string | null;
       hull?: () => { x: number; z: number; model: string } | null;
       console?: () => { x: number; z: number } | null;
@@ -86,6 +88,8 @@ async function boot(): Promise<void> {
   };
   hooks.gravity = () => ({ gravity: game.settings.movement.gravity, jumpSpeed: game.settings.movement.jumpSpeed });
   hooks.place = () => game.place;
+  hooks.board = () => game.boardShip();
+  hooks.leave = () => game.leaveShip();
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('debugScene')) (window as unknown as { __scene: unknown }).__scene = game.scene;
   hooks.beams = () => game.puzzle?.litBeams ?? 0;
   hooks.party = () => game.party.count;
