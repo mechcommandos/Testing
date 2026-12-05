@@ -81,6 +81,9 @@ export class SpeechVoice {
   /** Last spoken line (tests and debugging). */
   last: { npc: string; text: string; voice: number | undefined; pitch: number; rate: number } | null = null;
 
+  /** Last line read by the narrator (toasts, lesson, mini-games). */
+  lastNarration: string | null = null;
+
   /** Called with true when a line starts and false when it ends (music ducking). */
   onSpeaking: (speaking: boolean) => void = () => undefined;
   private turn = 0;
@@ -120,7 +123,8 @@ export class SpeechVoice {
     return this.voices.length;
   }
 
-  async speak(npc: string, text: string, lang: string): Promise<void> {
+  /** `record` false: a narrator line (toast, lesson), kept out of `last`. */
+  async speak(npc: string, text: string, lang: string, record = true): Promise<void> {
     if (!this.enabled) return;
     const line = speakable(text);
     if (!line) return;
@@ -132,7 +136,8 @@ export class SpeechVoice {
     }
     const p = this.rules.profiles[npc] ?? this.rules.fallback;
     const voice = this.assigned[npc];
-    this.last = { npc, text: line, voice, pitch: p.pitch, rate: p.rate };
+    if (record) this.last = { npc, text: line, voice, pitch: p.pitch, rate: p.rate };
+    else this.lastNarration = line;
     if (!ready || !tts) return;
     const turn = ++this.turn;
     this.onSpeaking(true);

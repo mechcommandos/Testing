@@ -15,6 +15,19 @@ const css = `
 .lw-cook .go{min-height:64px;width:100%;font-size:calc(20px*var(--lw-scale));background:#fff;border-radius:14px}
 .lw-album .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .lw-album .cell .emoji{font-size:40px;line-height:56px;height:56px}
+.lw-album button.cell{background:none;border:0;padding:2px;cursor:pointer}
+.lw-album .cell.unknown span:last-child{filter:grayscale(.2) opacity(.75);font-size:calc(15px*var(--lw-scale))}
+.lw-book{overflow-y:auto;max-height:min(62vh,520px);padding-right:4px}
+.lw-book .page{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:6px 12px;border:0;border-radius:14px;background:#fff;color:#123c61;font:800 calc(15px*var(--lw-scale)) system-ui,sans-serif;cursor:pointer;text-align:left}
+.lw-book .page i{flex:1;height:10px;border-radius:6px;background:linear-gradient(90deg,#3ecf8e var(--p),#123c6122 var(--p))}
+.lw-book .lw-grid{max-height:none;overflow:visible}
+.lw-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;overflow-y:auto;max-height:min(62vh,520px)}
+.lw-photos button{padding:0;border:4px solid #fff;border-radius:10px;background:#fff;box-shadow:0 3px 8px #123c6140;cursor:pointer;rotate:-1.5deg}
+.lw-photos button:nth-child(even){rotate:1.5deg}
+.lw-photos img{display:block;width:100%;border-radius:6px}
+.lw-photos button.big{position:fixed;inset:6vh 6vw;z-index:50;rotate:0deg;display:grid;place-items:center;background:#fff8eb}
+.lw-photos button.big img{width:auto;max-width:100%;max-height:calc(88vh - 16px)}
+.lw-photos .empty{grid-column:1/-1;text-align:center;font:700 calc(15px*var(--lw-scale)) system-ui;color:#123c61;padding:30px 0}
 .lw-album .cell.unknown .emoji{filter:grayscale(1) opacity(.3)}
 .lw-album .tabs button[aria-selected=true]{color:#f268ac}
 .lw-album .cell{display:flex;flex-direction:column;align-items:center;font:700 calc(12px*var(--lw-scale)) system-ui;color:#123c61;text-align:center}
@@ -169,9 +182,15 @@ export class CookingOverlay extends Modal {
 
 /** Collection album: fish, bugs, dishes; unknown entries are silhouettes. */
 export class AlbumPanel extends Modal {
-  private tab: 'fish' | 'bugs' | 'dishes' | 'stickers' = 'fish';
+  private tab: 'fish' | 'bugs' | 'dishes' | 'stickers' | 'photos' = 'fish';
+  /** 1.2: pictures taken in photo mode (newest first). */
+  photos: () => Array<{ src: string }> = () => [];
+  /** 1.2: pages of the sticker book (group, picture, title). */
+  pages: ReadonlyArray<{ group: string; emoji: string; title: string }> = [];
+  /** A sticker or a page title was touched: the game says its name. */
+  onRead: (text: string) => void = () => undefined;
   /** 0.19: the sticker book (picture or emoji, name, earned or not), read when the album opens. */
-  stickers: () => Array<{ id: string; src: string | null; emoji?: string; label: string; earned: boolean }> = () => [];
+  stickers: () => Array<{ id: string; group?: string; src: string | null; emoji?: string; label: string; earned: boolean }> = () => [];
 
   constructor(
     host: HTMLElement,
@@ -198,16 +217,17 @@ export class AlbumPanel extends Modal {
     tabs.className = 'tabs';
     tabs.setAttribute('role', 'tablist');
     const stickers = this.stickers();
-    for (const key of ['fish', 'bugs', 'dishes', 'stickers'] as const) {
+    const photos = this.photos();
+    for (const key of ['fish', 'bugs', 'dishes', 'stickers', 'photos'] as const) {
       const ids = key === 'fish' ? this.lists.fish.map((f) => f.id) : key === 'bugs' ? this.lists.bugs.map((b) => b.id) : key === 'dishes' ? [...this.lists.dishes] : [];
-      const p = key === 'stickers' ? { found: stickers.filter((s) => s.earned).length, total: stickers.length } : this.album.progress(key, ids.length);
+      const p = key === 'photos' ? null : key === 'stickers' ? { found: stickers.filter((s) => s.earned).length, total: stickers.length } : this.album.progress(key, ids.length);
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'lw-btn';
       b.setAttribute('role', 'tab');
       b.dataset.tab = key;
       b.setAttribute('aria-selected', String(this.tab === key));
-      b.textContent = `${t(`album.${key}`)} ${p.found}/${p.total}`;
+      b.textContent = p ? `${t(`album.${key}`)} ${p.found}/${p.total}` : `${t('album.photos')} ${photos.length}`;
       b.addEventListener('click', () => {
         this.tab = key;
         this.render();
@@ -216,28 +236,76 @@ export class AlbumPanel extends Modal {
     }
     const grid = document.createElement('div');
     grid.className = 'lw-grid';
-    if (this.tab === 'stickers') {
-      for (const s of stickers) {
-        const cell = document.createElement('div');
-        cell.className = `cell${s.earned ? '' : ' unknown'}`;
-        cell.dataset.sticker = s.id;
-        if (s.src) {
-          const img = document.createElement('img');
-          img.alt = '';
-          img.src = s.src;
-          cell.append(img);
-        } else {
-          const e = document.createElement('span');
-          e.className = 'emoji';
-          e.textContent = s.emoji ?? '⭐';
-          cell.append(e);
-        }
-        const label = document.createElement('span');
-        label.textContent = s.earned ? `${s.src && s.emoji ? `${s.emoji} ` : ''}${s.label}` : '???';
-        cell.append(label);
-        grid.append(cell);
+    if (this.tab === 'photos') {
+      grid.className = 'lw-photos';
+      if (!photos.length) {
+        const empty = document.createElement('p');
+        empty.className = 'empty';
+        empty.textContent = `📷 ${t('album.noPhotos')}`;
+        grid.append(empty);
       }
+      photos.forEach((ph, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.photo = String(i);
+        const img = document.createElement('img');
+        img.alt = t('album.photo', { n: i + 1 });
+        img.src = ph.src;
+        b.append(img);
+        // A touch shows the picture large; another one brings the page back.
+        b.addEventListener('click', () => b.classList.toggle('big'));
+        grid.append(b);
+      });
       this.panel.append(tabs, grid);
+      (tabs.querySelector('[aria-selected=true]') as HTMLButtonElement | null)?.focus();
+      return;
+    }
+    if (this.tab === 'stickers') {
+      const book = document.createElement('div');
+      book.className = 'lw-book';
+      const pages = this.pages.length ? this.pages : [{ group: '', emoji: '⭐', title: '' }];
+      for (const page of pages) {
+        const mine = stickers.filter((s) => !page.group || s.group === page.group);
+        if (!mine.length) continue;
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'page';
+        head.dataset.page = page.group;
+        const found = mine.filter((s) => s.earned).length;
+        const bar = document.createElement('i');
+        bar.style.setProperty('--p', `${Math.round((found / mine.length) * 100)}%`);
+        const count = document.createElement('b');
+        count.textContent = `${found}/${mine.length}`;
+        head.append(`${page.emoji} ${page.title}`, bar, count);
+        head.addEventListener('click', () => this.onRead(page.title));
+        const pageGrid = document.createElement('div');
+        pageGrid.className = 'lw-grid';
+        for (const s of mine) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `cell${s.earned ? '' : ' unknown'}`;
+          cell.dataset.sticker = s.id;
+          if (s.src) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.src = s.src;
+            cell.append(img);
+          } else {
+            const e = document.createElement('span');
+            e.className = 'emoji';
+            e.textContent = s.emoji ?? '⭐';
+            cell.append(e);
+          }
+          const label = document.createElement('span');
+          // Not found yet: the page's picture says how to get it (a rod, a net, a pan…), no word needed.
+          label.textContent = s.earned ? `${s.src && s.emoji ? `${s.emoji} ` : ''}${s.label}` : page.emoji;
+          cell.append(label);
+          cell.addEventListener('click', () => this.onRead(s.earned ? s.label : page.title));
+          pageGrid.append(cell);
+        }
+        book.append(head, pageGrid);
+      }
+      this.panel.append(tabs, book);
       (tabs.querySelector('[aria-selected=true]') as HTMLButtonElement | null)?.focus();
       return;
     }

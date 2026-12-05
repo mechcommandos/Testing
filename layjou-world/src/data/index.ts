@@ -27,6 +27,7 @@ import beachJson from './zones/beach.json';
 import forestJson from './zones/forest.json';
 import mountainJson from './zones/mountain.json';
 import parkZoneJson from './zones/park.json';
+import festivalZoneJson from './zones/festival.json';
 import storeJson from './store.json';
 import storyJson from './story.json';
 import type { QuestDef } from '../game/social/quests';
@@ -75,6 +76,7 @@ export function loadGameData() {
       forest: parseData('zones/forest.json', S.Zone, forestJson),
       mountain: parseData('zones/mountain.json', S.Zone, mountainJson),
       park: parseData('zones/park.json', S.Zone, parkZoneJson),
+      festival: parseData('zones/festival.json', S.Zone, festivalZoneJson),
     } satisfies Record<S.BiomeId, S.Zone>,
     store: parseData('store.json', S.StoreCatalog, storeJson),
     characters: parseData('design/characters.json', S.Characters, charactersJson),

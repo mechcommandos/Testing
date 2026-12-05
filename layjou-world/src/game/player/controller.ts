@@ -54,6 +54,8 @@ export interface PlayerInput {
   jumpPressed: boolean;
   jumpHeld: boolean;
   dive: boolean;
+  /** Upward speed given by a springy thing under the feet (the bouncy mushroom); 0 or absent otherwise. */
+  bounce?: number;
 }
 
 export const NO_INPUT: PlayerInput = { moveX: 0, moveZ: 0, stickX: 0, stickY: 0, run: false, jumpPressed: false, jumpHeld: false, dive: false };
@@ -336,6 +338,12 @@ export function stepPlayer(s: PlayerState, input: PlayerInput, env: PlayerEnv, p
       }
       faceMovement();
 
+      if (input.bounce && s.mode === 'ground') {
+        s.vel.y = input.bounce;
+        s.mode = 'air';
+        s.airTime = p.coyoteTime + 1;
+        events.push({ type: 'jump' });
+      }
       // Jump / glide toggles.
       if (s.jumpBuffer > 0) {
         if (grounded || s.airTime <= p.coyoteTime) {

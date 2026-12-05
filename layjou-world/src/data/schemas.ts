@@ -17,7 +17,7 @@ export const UiId = assetId('ui.');
 export const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'expected kebab-case id');
 export const Vec3 = z.tuple([z.number(), z.number(), z.number()]);
 
-export const BiomeId = z.enum(['beach', 'forest', 'mountain', 'park']);
+export const BiomeId = z.enum(['beach', 'forest', 'mountain', 'park', 'festival']);
 export type BiomeId = z.infer<typeof BiomeId>;
 
 // ---------- manifest ----------
@@ -404,12 +404,12 @@ export const EngineSettings = z.strictObject({
       hazeDensity: z.number().min(0),
       underwaterHaze: PaletteKey,
       zones: z.partialRecord(
-        z.enum(['beach', 'forest', 'mountain', 'park']),
+        z.enum(['beach', 'forest', 'mountain', 'park', 'festival']),
         z.strictObject({ cliff: PaletteKey, cliffShade: PaletteKey, warm: PaletteKey, cool: PaletteKey, macro: z.number().min(0).max(1), snowLine: z.number().min(0).max(1) }).partial(),
       ),
     }),
     /** Per-biome overrides of the channel looks (the forest's grass is darker than the beach's). */
-    zoneChannels: z.partialRecord(z.enum(['beach', 'forest', 'mountain', 'park']), z.record(z.string(), z.strictObject({ base: PaletteKey, shade: PaletteKey, accent: PaletteKey, ripple: z.number().min(0).max(1), speckle: z.number().min(0).max(1) }))).optional(),
+    zoneChannels: z.partialRecord(z.enum(['beach', 'forest', 'mountain', 'park', 'festival']), z.record(z.string(), z.strictObject({ base: PaletteKey, shade: PaletteKey, accent: PaletteKey, ripple: z.number().min(0).max(1), speckle: z.number().min(0).max(1) }))).optional(),
   }),
   /**
    * levelRatio: water height as a fraction of terrain height. The pipeline terrains end at height 0,
@@ -676,6 +676,10 @@ export const Gameplay = z.strictObject({
   /** 0.17: toys with no goal. The ball is built in code (striped sphere); colours are palette keys. */
   toys: z.strictObject({
     ball: z.strictObject({ colors: z.array(z.string()).min(2), sounds: z.strictObject({ kick: AudioId, bounce: AudioId, splash: AudioId }) }),
+    /** 1.2: singing stones (one note each) and a bouncy mushroom, both built in code. */
+    stones: z.strictObject({ count: z.number().int().min(2).max(6), radius: Positive, spacing: Positive, colors: z.array(z.string()).min(2), rim: z.string(), sound: AudioId }),
+    mushroom: z.strictObject({ radius: Positive, jump: Positive, colors: z.strictObject({ cap: z.string(), dots: z.string(), stem: z.string() }), sound: AudioId }),
+    photo: z.strictObject({ sound: AudioId, poses: z.array(z.enum(['wave', 'cheer'])).min(1) }),
   }),
   /** Step 6: cooking mini-game at the cooking stations. */
   cooking: z.strictObject({
@@ -736,6 +740,21 @@ export const Story = z.strictObject({
   festivals: z.record(SeasonName, z.strictObject({ item: Slug })),
   /** The wrapped present that waits somewhere new on each island every day. */
   surprise: z.strictObject({ colors: z.tuple([z.string(), z.string()]), items: z.array(z.strictObject({ item: Slug, weight: Positive })).min(1) }),
+  /** 1.2: what friends may ask for each day, and what they give back. */
+  /** 1.4: the party games of the festival island (rules, colours, sounds, prizes). */
+  party: z.strictObject({
+    tray: z.number().int().positive(),
+    reach: Positive,
+    crateReach: Positive,
+    hide: z.strictObject({ count: z.number().int().positive(), findRadius: Positive }),
+    conga: z.strictObject({ gap: Positive, floor: z.tuple([z.number(), z.number()]), floorRadius: Positive }),
+    bubbles: z.strictObject({ goal: z.number().int().positive(), max: z.number().int().positive(), every: Positive, reach: Positive, fieldRadius: Positive }),
+    colors: z.strictObject({ berry: z.string(), mint: z.string(), citrus: z.string() }),
+    bubbleColors: z.array(z.string()).min(1),
+    sounds: z.strictObject({ serve: AudioId, wrong: AudioId, refill: AudioId, found: AudioId, giggle: AudioId, join: AudioId, pop: AudioId, win: AudioId, start: AudioId }),
+    prizes: z.array(Slug).min(1),
+  }),
+  requests: z.strictObject({ perDay: z.number().int().positive(), wants: z.array(z.strictObject({ item: Slug, count: z.number().int().positive() })).min(1), rewards: z.array(Slug).min(1) }),
 });
 export type Story = z.infer<typeof Story>;
 

@@ -103,7 +103,10 @@ export class Hud {
     this.storeButton.type = 'button';
     this.settingsButton = el('button', 'lw-round lw-gear');
     this.settingsButton.type = 'button';
-    top.append(this.zoneChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.storeButton, this.wardrobeButton, this.settingsButton);
+    this.photoButton = el('button', 'lw-round lw-camera');
+    this.photoButton.type = 'button';
+    this.photoButton.textContent = '📷';
+    top.append(this.zoneChip, this.modeChip, this.debug, el('div', 'lw-spacer'), this.photoButton, this.storeButton, this.wardrobeButton, this.settingsButton);
     top.hidden = true;
     this.top = top;
     this.hint = el('div', 'lw-hint');
@@ -120,6 +123,7 @@ export class Hud {
   private readonly hint: HTMLDivElement;
   readonly settingsButton: HTMLButtonElement;
   readonly wardrobeButton: HTMLButtonElement;
+  readonly photoButton: HTMLButtonElement;
   readonly storeButton: HTMLButtonElement;
   private zoneKey = '';
   private modeKey = '';
@@ -137,6 +141,8 @@ export class Hud {
     this.wardrobeButton.innerHTML = HANGER;
     this.wardrobeButton.title = t('button.wardrobe');
     this.wardrobeButton.setAttribute('aria-label', t('button.wardrobe'));
+    this.photoButton.title = t('button.photo');
+    this.photoButton.setAttribute('aria-label', t('button.photo'));
     if (this.zoneKey) this.zoneChip.textContent = t(this.zoneKey);
     if (this.modeKey) this.modeChip.textContent = t(this.modeKey);
     if (this.hintKey) this.hint.textContent = t(this.hintKey);

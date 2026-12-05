@@ -77,7 +77,8 @@
       "beach": 4,
       "forest": 7,
       "mountain": 7,
-      "park": 3
+      "park": 3,
+      "festival": 0
     },
     "crops": {
       "turnip": {
@@ -297,7 +298,8 @@
     ],
     "forest": [],
     "mountain": [],
-    "park": []
+    "park": [],
+    "festival": []
   },
   "sounds": {
     "equip": "audio.equip.ogg",
@@ -416,13 +418,18 @@
       "park": [
         -1,
         -6
+      ],
+      "festival": [
+        -8,
+        -4
       ]
     },
     "order": [
       "beach",
       "forest",
       "mountain",
-      "park"
+      "park",
+      "festival"
     ],
     "sound": "audio.door.ogg"
   },
@@ -699,6 +706,16 @@
     "ball": {
       "colors": ["candy", "cream", "lagoon", "butter", "mint", "coral"],
       "sounds": { "kick": "audio.jump.ogg", "bounce": "audio.sand-step.ogg", "splash": "audio.splash.ogg" }
-    }
+    },
+    "stones": {
+      "count": 6,
+      "radius": 0.55,
+      "spacing": 1.5,
+      "colors": ["candy", "butter", "mint", "lagoon", "lavender", "coral"],
+      "rim": "cream",
+      "sound": "audio.menu-confirm.ogg"
+    },
+    "mushroom": { "radius": 0.85, "jump": 12, "colors": { "cap": "candy", "dots": "cream", "stem": "cream" }, "sound": "audio.jump.ogg" },
+    "photo": { "sound": "audio.latch.ogg", "poses": ["wave", "cheer"] }
   }
 }

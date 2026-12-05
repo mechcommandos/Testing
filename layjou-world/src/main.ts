@@ -1,5 +1,5 @@
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
-import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Matrix, Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import '@babylonjs/core/Animations/animatable';
 // scene.pick (decoration taps) is registered by this side-effect import in the tree-shaken build.
 import '@babylonjs/core/Culling/ray';
@@ -66,9 +66,22 @@ import { bugsFor, dayPart, netTarget } from './game/activities/bugs';
 import { pickChatter } from './game/social/chatter';
 import { speciesHere } from './game/world/habitats';
 import { pickPrize, ridePose } from './game/world/rides';
-import { earnedStickers, stickerBook, type StickerSources } from './game/progress/stickers';
+import { STICKER_PAGES, earnedStickers, stickerBook, type StickerSources } from './game/progress/stickers';
 import { dailyDone, festivalId, friendGiftsDue, markDaily, surpriseSpot } from './game/progress/daily';
 import { createGiftBox } from './game/world/giftBox';
+import { GuideArrow } from './game/world/guideArrow';
+import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { TUTORIAL_STEPS, stepDone, tutorialFlag, tutorialStep, walkSpot, type TutorialStep } from './game/progress/tutorial';
+import { TitleScreen } from './ui/titleScreen';
+import { PARTY_EMOJI, PARTY_GAMES, partyPrize, type Drink, type PartyGame } from './game/activities/party';
+import { PartyIsland } from './game/activities/partyScene';
+import { PartyHud, PartyMenu } from './ui/partyUi';
+import { PhotoMode, composePhoto } from './ui/photoUi';
+import { PhotoStore } from './game/photo/photos';
+import { HELPER_STEPS, dailyRequests, requestKey, type DailyRequest } from './game/progress/requests';
+import { STONE_RATES, padUnder, stepOn, stoneArc, type Pad } from './game/toys/pads';
+import { createMushroom, createStone } from './game/toys/padsView';
+import { TutorialUi } from './ui/tutorialUi';
 import { BugSwarm } from './game/world/bugsSwarm';
 import { CookingOverlay, AlbumPanel, BiteIndicator } from './ui/activitiesUi';
 import { Accessories, ACCESSORY_SLOTS, NO_ACCESSORIES, type Outfit } from './game/player/accessories';
@@ -146,6 +159,16 @@ declare global {
       ducking?: () => number | null;
       perfClear?: () => void;
       skipEncounters?: () => void;
+      party?: () => ReturnType<PartyIsland['snapshot']> | null;
+      partyStart?: (game: string) => void;
+      partyCrates?: () => Record<string, readonly number[]> | null;
+      requests?: () => Array<{ npc: string; item: string; count: number; reward: string; done: boolean }>;
+      toys?: () => { stones: Array<{ x: number; z: number }>; mushroom: { x: number; y: number; z: number } | null };
+      photos?: () => number;
+      narration?: () => string | null;
+      tutorial?: () => { on: boolean; step: string | null; spot: { x: number; z: number } | null };
+      endTutorial?: () => void;
+      guide?: () => { x: number; z: number; npc: string | null } | null;
       fishing?: () => { phase: string };
       /** Test hook: speeds up the wait before a bite (slow headless renderers). */
       fishingSpeed?: (factor: number) => void;
@@ -288,6 +311,7 @@ async function boot(): Promise<void> {
   const deleteSlot = async (id: string): Promise<SlotIndex | null> => {
     if (!(await gate.ask())) return null;
     await saves.remove(id);
+    void preferencesStore().then((kv) => kv.remove({ key: `layjou.photos.${id}` })).catch(() => undefined);
     return saves.slots();
   };
   savesUi.onDelete = deleteSlot;
@@ -433,12 +457,15 @@ async function boot(): Promise<void> {
   /** Walkable height: terrain, seabed beyond the edge, and the bridge decks. */
   const ground = (x: number, z: number) => Math.max(seabed(x, z), deckAt(x, z));
   const env3d = createEnvironment(scene, zone, waterLevel, materials, atlas, data.engine.sky, data.engine.sky);
-  const placed = await placeZone(scene, zone, field, loader, materials);
+  // 1.4: the guests of the festival island are characters the party games move, not scenery.
+  const guestPois = zone.pointsOfInterest.filter((p) => p.id.startsWith('guest-'));
+  const placed = await placeZone(scene, guestPois.length ? { ...zone, pointsOfInterest: zone.pointsOfInterest.filter((p) => !p.id.startsWith('guest-')) } : zone, field, loader, materials);
   state.missing.push(...placed.placeholders);
 
   // ----- colliders from the real geometry -----
   const climbable = new Set(data.engine.climbable[zone.id] ?? []);
-  const boxes: BoxCollider[] = [...placed.pois].map(([id, node]) => boxFor(id, node, climbable.has(id)));
+  // Garlands hang overhead: nothing to bump into.
+  const boxes: BoxCollider[] = [...placed.pois].filter(([id]) => !id.startsWith('bunting-')).map(([id, node]) => boxFor(id, node, climbable.has(id)));
   const obstacles = new Map<TransformNode, CircleCollider>();
   for (const node of [...placed.props, ...[...placed.npcs.values()].map((rig) => rig.root)]) {
     const circle = circleFor(node, data.engine.collision.radiusScale, data.engine.collision.minPropRadius);
@@ -612,7 +639,8 @@ async function boot(): Promise<void> {
   }
 
   // ----- vegetation (deterministic scatter, thin instances) -----
-  const spawn = zone.npcs[0]?.position ?? [0, 0, 0];
+  // On the festival island the first NPC stands behind the counter: start on the party field instead.
+  const spawn: readonly [number, number, number] = zone.id === 'festival' ? [3, 0, -1.1] : (zone.npcs[0]?.position ?? [0, 0, 0]);
   const sx = spawn[0] - 1.5;
   const sz = spawn[2] + 1.5;
   const vegRules = data.engine.vegetation.zones[zone.id] ?? [];
@@ -1339,6 +1367,15 @@ async function boot(): Promise<void> {
     zones: travelRules.order,
     rides: data.parkRestoration.map((r) => ({ id: r.id, icon: r.restored.icon })),
     quests: data.quests,
+    helper: HELPER_STEPS,
+    party: PARTY_GAMES.map((g) => ({ id: g, emoji: PARTY_EMOJI[g] })),
+    play: [
+      { id: 'ball', emoji: '⚽' },
+      { id: 'stones', emoji: '🎵' },
+      { id: 'mushroom', emoji: '🍄' },
+      { id: 'photo', emoji: '📷' },
+      { id: 'surprise', emoji: '🎁' },
+    ],
   };
   const stickerDefs = stickerBook(stickerSources);
   const stickersNow = () =>
@@ -1350,6 +1387,9 @@ async function boot(): Promise<void> {
       visited: quests.state.seen.filter((k) => k.startsWith('visited:')).map((k) => k.slice(8)),
       rides: puzzleState.solved.filter((k) => k.startsWith('park:')).map((k) => k.slice(5)),
       questsDone: quests.state.done,
+      helped: puzzleState.progress['count:helped'] ?? 0,
+      did: quests.state.seen.filter((k) => k.startsWith('did:')).map((k) => k.slice(4)),
+      partyWon: quests.state.seen.filter((k) => k.startsWith('won:')).map((k) => k.slice(4)),
     });
   const stickerName = (d: (typeof stickerDefs)[number]) => t(d.label, d.params);
   let stickersKnown = stickersNow();
@@ -1364,6 +1404,7 @@ async function boot(): Promise<void> {
     for (const d of stickerDefs) {
       if (!now.has(d.id) || stickersKnown.has(d.id)) continue;
       audio!.play(social.questSound, 0.5);
+      narrate(t('sticker.new', { name: stickerName(d) }));
       itemsHud.toast(t('sticker.new', { name: stickerName(d) }), d.group === 'fish' || d.group === 'bugs' || d.group === 'dishes' ? d.id.slice(d.id.indexOf(':') + 1) : undefined);
       state.events.push(`sticker:${d.id}`);
     }
@@ -1371,10 +1412,59 @@ async function boot(): Promise<void> {
   };
   albumUi.stickers = () => {
     const now = stickersNow();
-    return stickerDefs.map((d) => ({ id: d.id, src: d.icon && manifest.has(d.icon) ? manifest.get(d.icon).url : null, emoji: d.emoji, label: stickerName(d), earned: now.has(d.id) }));
+    albumUi.pages = STICKER_PAGES.map((pg) => ({ group: pg.group, emoji: pg.emoji, title: t(`sticker.page.${pg.group}`) }));
+    return stickerDefs.map((d) => ({ id: d.id, group: d.group, src: d.icon && manifest.has(d.icon) ? manifest.get(d.icon).url : null, emoji: d.emoji, label: stickerName(d), earned: now.has(d.id) }));
   };
   state.stickers = () => [...stickersNow()];
   state.festival = () => festival();
+  // ----- 1.2: requests of the day (drawn from the day number, nothing to write) -----
+  let requestsDay = -1;
+  let requestsToday: DailyRequest[] = [];
+  const todaysRequests = () => {
+    if (requestsDay !== clock.day) {
+      requestsDay = clock.day;
+      requestsToday = dailyRequests(clock.day, data.npcs.map((n) => n.id), data.story.requests);
+    }
+    return requestsToday;
+  };
+  const openRequests = () => todaysRequests().filter((r) => !dailyDone(quests.state.seen, requestKey(r.npc), clock.day));
+  const askedToday = new Set<string>();
+  let requestLine = '';
+  /** Hands the thing in when the child has it. True when the NPC talks about it. */
+  const handRequest = (npcId: string): boolean => {
+    const req = openRequests().find((r) => r.npc === npcId);
+    if (!req || !inv.has(req.item, req.count)) return false;
+    {
+      inv.remove(req.item, req.count);
+      if (!inv.add(req.reward, 1)) {
+        inv.add(req.item, req.count);
+        requestLine = t('inventory.full');
+        return true;
+      }
+      markDaily(quests.state.seen, requestKey(npcId), clock.day);
+      puzzleState.progress['count:helped'] = (puzzleState.progress['count:helped'] ?? 0) + 1;
+      levelToast(npcId, friendship.questDone(npcId));
+      audio!.play(social.giftSound);
+      npcAct(npcId, 'cheer');
+      player.act('cheer');
+      itemsHud.toast(t('toast.got', { count: 1, item: t(`item.${req.reward}`) }), req.reward);
+      requestLine = t('request.thanks', { item: t(`item.${req.item}`) });
+      state.events.push(`request:done:${npcId}`);
+      saveSoon();
+      return true;
+    }
+  };
+  /** The first talk of the day with a friend who wants something: they say what. */
+  const askRequest = (npcId: string): boolean => {
+    const req = openRequests().find((r) => r.npc === npcId);
+    if (!req) return false;
+    const key = `${npcId}:${clock.day}`;
+    if (askedToday.has(key)) return false;
+    askedToday.add(key);
+    requestLine = t('request.ask', { count: req.count, item: t(`item.${req.item}`) });
+    return true;
+  };
+  state.requests = () => todaysRequests().map((r) => ({ ...r, done: dailyDone(quests.state.seen, requestKey(r.npc), clock.day) }));
   const talkTo = (npcId: string, opening?: string) => {
     const npc = npcById.get(npcId);
     if (!npc) return;
@@ -1399,6 +1489,8 @@ async function boot(): Promise<void> {
         itemsHud.toast(t('quest.new', { quest: t(`quest.${next.id}`) }), next.item);
         bus.emit('quest:started', { quest: next.id });
         first = t(`questIntro.${next.id}`);
+      } else if (handRequest(npcId)) {
+        first = requestLine;
       } else if (fest && !quests.state.seen.includes(`festival:${fest}:${npcId}`) && inv.add(data.story.festivals[currentSeason()].item, 1)) {
         // Festival day: every friend has a treat, once.
         const treat = data.story.festivals[currentSeason()].item;
@@ -1408,6 +1500,8 @@ async function boot(): Promise<void> {
         itemsHud.toast(t('toast.got', { count: 1, item: t(`item.${treat}`) }), treat);
         first = t(`festival.hello.${currentSeason()}`);
         state.events.push(`festival:${npcId}`);
+      } else if (askRequest(npcId)) {
+        first = requestLine;
       } else {
         const n = chatCount.get(npcId) ?? 0;
         chatCount.set(npcId, n + 1);
@@ -1469,7 +1563,7 @@ async function boot(): Promise<void> {
     audio!.play(sfx.menuClose);
   };
   state.voice = () => speech.last;
-  bus.on('npc:talk', (e) => talkTo(e.npc));
+  bus.on('npc:talk', (e) => (party && e.npc === 'pibou' ? openParty() : talkTo(e.npc)));
 
   // ----- step 8b: NPC daily routines, cabin visitors, seasons -----
   const npcCircles = new Map<string, CircleCollider>();
@@ -1487,7 +1581,8 @@ async function boot(): Promise<void> {
     !circles.some((c) => !otherNpcCircles.has(c) && Math.hypot(c.x - x, c.z - z) < c.radius + 0.4);
   const routineRules = data.gameplay.npcRoutine;
   const routines = new Map(
-    [...placed.npcs].map(([id, rig], i) => [id, new NpcRoutine({ x: rig.root.position.x, z: rig.root.position.z }, routineRules, walkable, data.engine.weather.seed * 31 + i * 101)]),
+    // Pibou keeps the stand on the festival island: no stroll, no bedtime.
+    (zone.id === 'festival' ? [] : [...placed.npcs]).map(([id, rig], i) => [id, new NpcRoutine({ x: rig.root.position.x, z: rig.root.position.z }, routineRules, walkable, data.engine.weather.seed * 31 + i * 101)]),
   );
   // 0.17: NPC gestures (wave when the player comes by, cheer on a new heart or a finished quest).
   const npcActions = new Map<string, { kind: ActionKind; t: number }>();
@@ -1679,6 +1774,8 @@ async function boot(): Promise<void> {
   const encounters = new Map(data.events.map((e) => [e.id, e]));
   const checkTriggers = () => {
     if (dialogue.isOpen || player.state.mode !== 'ground') return;
+    // The lesson comes first: friends wait for its last step ("say hello") before they speak up.
+    if (tutoOn && tuto?.step !== 'talk') return;
     const p = player.state.pos;
     for (const tr of zone.triggers) {
       if (Math.hypot(p.x - tr.position[0], p.z - tr.position[2]) > tr.radius || quests.state.seen.includes(tr.event)) continue;
@@ -1706,7 +1803,10 @@ async function boot(): Promise<void> {
       }
       const icon = q.item ? itemMap.get(q.item)?.icon : undefined;
       return { quest: id, icon: icon && manifest.has(icon) ? manifest.get(icon).url : null, text: name, have, need };
-    }));
+    }).concat(openRequests().map((r) => {
+      const icon = itemMap.get(r.item)?.icon;
+      return { quest: `request:${r.npc}`, icon: icon && manifest.has(icon) ? manifest.get(icon).url : null, text: `→ ${nameOf(r.npc)}`, have: Math.min(inv.count(r.item), r.count), need: r.count };
+    })));
 
   const nowHours = () => clock.day * 24 + clock.hour;
   const showOutcome = (o: Outcome | null) => {
@@ -1881,6 +1981,7 @@ async function boot(): Promise<void> {
     player.act('cheer');
     bursts.emit('pickup', surprise.x, surprise.y + 0.8, surprise.z, 26);
     itemsHud.toast(t('surprise.found', { item: t(`item.${item}`) }), item);
+    quests.markSeen('did:surprise');
     bus.emit('item:collected', { item, count: 1, source: 'surprise' });
     state.events.push(`surprise:${item}`);
     surprise = null;
@@ -1906,6 +2007,7 @@ async function boot(): Promise<void> {
       if (ev === 'kick') {
         impact('light');
         state.events.push('ball:kick');
+        quests.markSeen('did:ball');
       }
     }
     syncBall(ballMesh, ball);
@@ -1914,10 +2016,401 @@ async function boot(): Promise<void> {
   state.ball = () => (ball ? { x: ball.x, y: ball.y, z: ball.z, speed: Math.hypot(ball.vx, ball.vy, ball.vz) } : null);
   let lookIdle = 0;
 
+  // ----- 1.1: title screen, narrator, first-minute lesson, "it is here" arrow -----
+  const title = new TitleScreen(uiHost);
+  /** Reads a short text aloud with the narrator's voice (never over an NPC line). */
+  const narrate = (text: string) => {
+    speech.enabled = settings.readDialogues;
+    if (speech.enabled && !dialogue.isOpen) void speech.speak('narrator', text, getLang(), false);
+  };
+  state.narration = () => speech.lastNarration;
+  tracker.onRead = narrate;
+  const saidItems = new Set<string>();
+  bus.on('item:collected', (e) => {
+    // The name of each new thing is said once per session: words to learn, nothing to read.
+    if (saidItems.has(e.item)) return;
+    saidItems.add(e.item);
+    narrate(t(`item.${e.item}`));
+  });
+  /** A point of the world in CSS pixels, or null when it is off screen or behind the camera. */
+  const toScreen = (x: number, y: number, z: number): { x: number; y: number } | null => {
+    const w = engine.getRenderWidth();
+    const h = engine.getRenderHeight();
+    const p = Vector3.Project(new Vector3(x, y, z), Matrix.IdentityReadOnly, scene.getTransformMatrix(), camera.viewport.toGlobal(w, h));
+    if (p.z < 0 || p.z > 1) return null;
+    const rect = canvas.getBoundingClientRect();
+    const px = rect.left + (p.x / w) * rect.width;
+    const py = rect.top + (p.y / h) * rect.height;
+    if (px < rect.left + 30 || px > rect.right - 30 || py < rect.top + 70 || py > rect.bottom - 90) return null;
+    return { x: px, y: py };
+  };
+  const guide = new GuideArrow(scene, vertexToon, pal('butter'), pal('candy'));
+  const tutoUi = new TutorialUi(uiHost, TUTORIAL_STEPS.length);
+  // A game started before the lesson existed has nothing left to learn.
+  if (!quests.state.seen.includes('tutorial:on')) {
+    if (saved) for (const st of TUTORIAL_STEPS) quests.markSeen(tutorialFlag(st));
+    quests.markSeen('tutorial:on');
+  }
+  let tutoOn = tutorialStep(quests.state.seen) !== null;
+  let tuto: { step: TutorialStep; spot: { x: number; z: number } | null; picked: boolean; talked: boolean } | null = null;
+  let tutoWait = 0.8;
+  bus.on('item:collected', () => tuto && (tuto.picked = true));
+  bus.on('npc:talk', () => tuto && (tuto.talked = true));
+  const nearestTarget = (kind: 'pickup' | 'npc') => {
+    const ps = player.state.pos;
+    let best: { x: number; z: number } | null = null;
+    let bestD = Infinity;
+    for (const tg of gameplay.allTargets()) {
+      if (!tg.enabled || tg.kind !== kind) continue;
+      const d = Math.hypot(tg.x - ps.x, tg.z - ps.z);
+      if (d < bestD) [best, bestD] = [tg, d];
+    }
+    return best;
+  };
+  const edge = zone.terrainMeters.width / 2 - 3;
+  const tutoFree = (x: number, z: number) =>
+    Math.abs(x) < edge && Math.abs(z) < edge && ground(x, z) > waterLevel + 0.3 && !boxes.some((b) => x > b.minX - 0.7 && x < b.maxX + 0.7 && z > b.minZ - 0.7 && z < b.maxZ + 0.7);
+  const beginStep = () => {
+    const step = tutorialStep(quests.state.seen);
+    tutoUi.setStep(step, step ? TUTORIAL_STEPS.indexOf(step) : 0);
+    if (!step) {
+      tutoOn = false;
+      tuto = null;
+      return;
+    }
+    tuto = { step, spot: null, picked: false, talked: false };
+    narrate(t(`tutorial.${step}`));
+    state.events.push(`tutorial:${step}`);
+  };
+  const endTutorial = () => {
+    for (const st of TUTORIAL_STEPS) quests.markSeen(tutorialFlag(st));
+    tutoOn = false;
+    tuto = null;
+    tutoUi.setStep(null, 0);
+    guide.place(null);
+  };
+  const updateTutorial = (dt: number) => {
+    if (!tutoOn || title.isOpen) return;
+    if (!tuto) {
+      tutoWait -= dt;
+      if (tutoWait <= 0) beginStep();
+      return;
+    }
+    const ps = player.state.pos;
+    let at: { x: number; z: number; above: number } | null = null;
+    if (tuto.step === 'move') {
+      // Straight ahead of the view, so the spot is on screen from the start.
+      tuto.spot ??= walkSpot(ps, { x: ps.x + Math.sin(orbit.yaw) * 20, z: ps.z + Math.cos(orbit.yaw) * 20 }, 5, tutoFree);
+      if (tuto.spot) at = { ...tuto.spot, above: 0.5 };
+    } else {
+      const tg = nearestTarget(tuto.step === 'pick' ? 'pickup' : 'npc');
+      if (tg) at = { x: tg.x, z: tg.z, above: tuto.step === 'pick' ? 0.9 : 2 };
+      if (tuto.step === 'talk' && dialogue.isOpen) tuto.talked = true;
+    }
+    // Nothing to show on this island (no friend here): the step is not held against the child.
+    const done = !at || stepDone(tuto.step, { toSpot: Math.hypot(at.x - ps.x, at.z - ps.z), picked: tuto.picked, talked: tuto.talked });
+    if (!done && at) {
+      const y = Math.max(ground(at.x, at.z), waterLevel);
+      guide.place({ x: at.x, y, z: at.z }, at.above);
+      const on = toScreen(at.x, y + 0.25, at.z);
+      tutoUi.point(goal || panelOpen() || !input.enabled ? null : on);
+      // Out of view: the camera turns towards it by itself (a small child does not look around).
+      if (!on && lookIdle > 0.6 && !goal) orbit.yaw = recenterYaw(orbit.yaw, Math.atan2(at.x - ps.x, at.z - ps.z), dt);
+      return;
+    }
+    quests.markSeen(tutorialFlag(tuto.step));
+    state.events.push(`tutorial:${tuto.step}:done`);
+    const last = tutorialStep(quests.state.seen) === null;
+    if (at) {
+      tutoUi.bravo(last ? '🎉' : '⭐');
+      audio!.play(social.questSound, 0.8);
+      bursts.emit('pickup', ps.x, ps.y + 1.3, ps.z, 22);
+      impact('medium');
+      narrate(t(last ? 'tutorial.done' : 'tutorial.bravo'));
+    }
+    guide.place(null);
+    tutoUi.point(null);
+    tuto = null;
+    tutoWait = at ? 1.6 : 0;
+    saveSoon();
+  };
+  state.tutorial = () => ({ on: tutoOn, step: tuto?.step ?? null, spot: tuto?.spot ?? null });
+  state.endTutorial = endTutorial;
+  // After the lesson the arrow shows who to go and see: a quest to hand in, a message to carry, a new request.
+  let guideNpc: string | null = null;
+  let guideCheck = 0;
+  const questGuide = (): string | null => {
+    for (const id of quests.state.active) {
+      const q = quests.get(id);
+      const { have, need } = quests.progress(id, questCtx());
+      const who = have >= need ? q.giver : q.kind === 'meet' ? (q.target ?? q.giver) : null;
+      if (who && placed.npcs.get(who)?.root.isEnabled()) return who;
+    }
+    for (const [id, rig] of placed.npcs) if (rig.root.isEnabled() && quests.offer(id)) return id;
+    for (const r of openRequests()) if (inv.has(r.item, r.count) && placed.npcs.get(r.npc)?.root.isEnabled()) return r.npc;
+    // Festival island: Pibou's stand, as long as a game has not been won today.
+    if (party && !party.game && placed.npcs.has('pibou') && PARTY_GAMES.some((g) => !dailyDone(quests.state.seen, `party:${g}`, clock.day))) return 'pibou';
+    return null;
+  };
+  const updateGuide = (dt: number, seconds: number) => {
+    updateTutorial(dt);
+    if (!tutoOn) {
+      guideCheck -= dt;
+      if (guideCheck <= 0) {
+        guideCheck = 0.5;
+        guideNpc = questGuide();
+      }
+      const rig = guideNpc && !dialogue.isOpen && !decor.active && !title.isOpen ? placed.npcs.get(guideNpc) : null;
+      guide.place(rig ? { x: rig.root.position.x, y: rig.root.position.y, z: rig.root.position.z } : null, 2);
+    }
+    guide.spin(seconds);
+  };
+  state.guide = () => (guide.shown ? { x: guide.mesh.position.x, z: guide.mesh.position.z, npc: tutoOn ? null : guideNpc } : null);
+
+  // ----- 1.2: toys with no goal (singing stones, bouncy mushroom) and photo mode -----
+  const padRules = data.gameplay.toys;
+  const stonePads: Pad[] = [];
+  const stoneMeshes: Mesh[] = [];
+  let mushroom: (Pad & { mesh: Mesh; squash: number }) | null = null;
+  const flat = (x: number, z: number, r: number) =>
+    [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([ox, oz]) => tutoFree(x + ox!, z + oz!) && Math.abs(ground(x + ox!, z + oz!) - ground(x, z)) < 0.45);
+  const toySpots = [[6, -2], [-6, -2], [0, 7], [7, 5], [-7, 5], [0, -8], [9, 0], [-9, 0], [10, 8], [-10, 8], [4, -10], [-4, 11]] as const;
+  for (const [ox, oz] of zone.id === 'festival' ? [] : toySpots) {
+    const arc = stoneArc({ x: sx + ox, z: sz + oz }, padRules.stones.count, padRules.stones.spacing, Math.atan2(ox, oz));
+    if (!arc.every((s) => flat(s.x, s.z, padRules.stones.radius))) continue;
+    arc.forEach((s, i) => {
+      const mesh = createStone(scene, vertexToon, padRules.stones.radius, pal(padRules.stones.colors[i % padRules.stones.colors.length]!), pal(padRules.stones.rim));
+      mesh.position.set(s.x, ground(s.x, s.z), s.z);
+      stonePads.push({ x: s.x, z: s.z, radius: padRules.stones.radius });
+      stoneMeshes.push(mesh);
+    });
+    break;
+  }
+  for (const [ox, oz] of zone.id === 'festival' ? [] : [...toySpots].reverse()) {
+    const mx = sx + ox;
+    const mz = sz + oz;
+    if (!flat(mx, mz, padRules.mushroom.radius + 0.6) || stonePads.some((s) => Math.hypot(s.x - mx, s.z - mz) < 3.5)) continue;
+    const mesh = createMushroom(scene, vertexToon, padRules.mushroom.radius, pal(padRules.mushroom.colors.cap), pal(padRules.mushroom.colors.dots), pal(padRules.mushroom.colors.stem));
+    mesh.position.set(mx, ground(mx, mz), mz);
+    mushroom = { x: mx, z: mz, radius: padRules.mushroom.radius, mesh, squash: 0 };
+    break;
+  }
+  let lastStone = -1;
+  let bounceNext = 0;
+  const stonesSung = new Set<number>();
+  const stonePulse: number[] = stonePads.map(() => 0);
+  const updatePads = (dt: number) => {
+    const ps = player.state;
+    const grounded = ps.mode === 'ground' && !riding;
+    const step = stepOn(lastStone, padUnder(stonePads, ps.pos, grounded));
+    lastStone = step.last;
+    if (step.play >= 0) {
+      audio!.play(padRules.stones.sound, 0.9, STONE_RATES[step.play % STONE_RATES.length]);
+      stonePulse[step.play] = 1;
+      const st = stonePads[step.play]!;
+      bursts.emit('pickup', st.x, ground(st.x, st.z) + 0.4, st.z, 6);
+      impact('light');
+      state.events.push(`stone:${step.play}`);
+      stonesSung.add(step.play);
+      if (stonesSung.size === stonePads.length) quests.markSeen('did:stones');
+    }
+    stoneMeshes.forEach((m, i) => {
+      stonePulse[i] = Math.max(0, stonePulse[i]! - dt * 3);
+      m.scaling.y = 1 - stonePulse[i]! * 0.45;
+      const w = 1 + stonePulse[i]! * 0.12;
+      m.scaling.x = m.scaling.z = w;
+    });
+    if (mushroom) {
+      if (padUnder([mushroom], ps.pos, grounded) === 0) {
+        bounceNext = padRules.mushroom.jump;
+        mushroom.squash = 1;
+        audio!.play(padRules.mushroom.sound, 0.9, 0.75);
+        impact('medium');
+        state.events.push('mushroom:bounce');
+        quests.markSeen('did:mushroom');
+      }
+      mushroom.squash = Math.max(0, mushroom.squash - dt * 2.5);
+      // Squashed flat, then a wobble back up.
+      mushroom.mesh.scaling.y = 1 - Math.sin(mushroom.squash * Math.PI) * 0.35 * mushroom.squash;
+    }
+  };
+  state.toys = () => ({ stones: stonePads.map((s) => ({ x: s.x, z: s.z })), mushroom: mushroom ? { x: mushroom.x, y: ground(mushroom.x, mushroom.z), z: mushroom.z } : null });
+
+  const photos = new PhotoStore(preferencesStore, `layjou.photos.${saves.slot}`);
+  void photos.load();
+  const photoUi = new PhotoMode(uiHost);
+  const photoCanvas = document.createElement('canvas');
+  let photoWanted = false;
+  let photoYaw = 0;
+  let poseIndex = 0;
+  const openPhoto = () => {
+    if (photoUi.isOpen || panelOpen() || decor.active || riding || title.isOpen || player.state.mode !== 'ground') return;
+    clearGoal();
+    photoYaw = orbit.yaw;
+    // The character turns to the camera: a portrait, not a back.
+    orbit.yaw = player.state.yaw + Math.PI;
+    input.enabled = false;
+    document.exitPointerLock?.();
+    photoUi.open();
+    audio!.play(sfx.menuOpen);
+    state.events.push('photo:open');
+  };
+  const closePhoto = () => {
+    if (!photoUi.isOpen) return;
+    photoUi.close();
+    orbit.yaw = photoYaw;
+    input.enabled = true;
+    audio!.play(sfx.menuClose);
+  };
+  photoUi.onClose = closePhoto;
+  photoUi.onPose = () => {
+    const poses = padRules.photo.poses;
+    player.act(poses[poseIndex++ % poses.length]!);
+  };
+  photoUi.onShoot = () => (photoWanted = true);
+  hud.photoButton.addEventListener('pointerdown', (e) => e.stopPropagation());
+  hud.photoButton.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openPhoto();
+  });
+  const takePhoto = () => {
+    const src = composePhoto(canvas, photoUi.frame, photoCanvas);
+    photoUi.flash(src);
+    audio!.play(padRules.photo.sound);
+    impact('light');
+    if (!src) return;
+    void photos.add({ src, zone: zone.id, day: clock.day });
+    quests.markSeen('did:photo');
+    state.events.push('photo:taken');
+  };
+  albumUi.photos = () => photos.list;
+  albumUi.onRead = narrate;
+  state.photos = () => photos.list.length;
+
+  // ----- 1.4: the festival island. Pibou keeps the stand, ten guests play four party games -----
+  const partyRules = data.story.party;
+  const partyMenu = new PartyMenu(uiHost, data.ui, manifest, input);
+  const partyHud = new PartyHud(uiHost);
+  let party: PartyIsland | null = null;
+  const guestShadows: Array<{ rig: CharacterRig; shadow: ReturnType<BlobShadows['create']> }> = [];
+  const wonToday = () => new Set(PARTY_GAMES.filter((g) => dailyDone(quests.state.seen, `party:${g}`, clock.day)));
+  const partyWins = (g: PartyGame) => puzzleState.progress[`count:party:${g}`] ?? 0;
+  const openParty = () => {
+    if (!party || partyMenu.isOpen) return;
+    faceEachOther('pibou');
+    audio!.play(npcById.get('pibou')?.sound ?? sfx.menuOpen);
+    partyMenu.open(wonToday(), partyWins);
+    narrate(t('party.pick'));
+    state.events.push('party:menu');
+  };
+  const startParty = (game: PartyGame) => {
+    if (!party) return;
+    clearGoal();
+    party.start(game);
+    narrate(t(`party.rule.${game}`));
+    itemsHud.toast(`${PARTY_EMOJI[game]} ${t(`party.rule.${game}`)}`);
+  };
+  partyMenu.onPick = startParty;
+  partyMenu.onTalk = () => talkTo('pibou');
+  partyMenu.onRead = narrate;
+  partyHud.onQuit = () => {
+    party?.stop();
+    audio!.play(sfx.menuClose);
+  };
+  if (zone.id === 'festival' && guestPois.length) {
+    const crate = (drink: Drink) => {
+      const p = zone.pointsOfInterest.find((q) => q.id === `festival-${drink}-box`)?.position ?? [0, 0, 0];
+      return { x: p[0], z: p[2] };
+    };
+    const kiosk = zone.pointsOfInterest.find((q) => q.id === 'festival-kiosk')?.position ?? [0, 0, -4];
+    const guests: Array<{ id: string; rig: CharacterRig; home: { x: number; z: number } }> = [];
+    await Promise.all(
+      guestPois.map(async (p) => {
+        try {
+          const rig = CharacterRig.instantiate(await loader.model(p.model), p.id, await toonForModel(loader, materials, p.model));
+          rig.root.parent = placed.root;
+          guests.push({ id: p.id.slice(6), rig, home: { x: p.position[0], z: p.position[2] } });
+          guestShadows.push({ rig, shadow: shadows.create(p.id) });
+        } catch {
+          state.missing.push(p.model);
+        }
+      }),
+    );
+    // The same order as the data, whatever finished loading first.
+    guests.sort((a, b) => guestPois.findIndex((p) => p.id.slice(6) === a.id) - guestPois.findIndex((p) => p.id.slice(6) === b.id));
+    // Pibou stands behind the counter: the child talks to him across it.
+    gameplay.moveNpc('pibou', kiosk[0], kiosk[2] + 0.95);
+    party = new PartyIsland({
+      scene,
+      material: vertexToon,
+      rules: partyRules,
+      guests,
+      crates: { berry: crate('berry'), mint: crate('mint'), citrus: crate('citrus') },
+      stand: { x: kiosk[0], z: kiosk[2] },
+      ground,
+      free: tutoFree,
+      color: pal,
+      play: (sound, volume, rate) => audio!.play(sound, volume, rate),
+      burst: (kind, x, y, z, count) => bursts.emit(kind, x, y, z, count),
+      onProgress: () => undefined,
+      onEvent: (name) => state.events.push(name),
+      onWin: (game) => {
+        const ps = player.state.pos;
+        const first = !dailyDone(quests.state.seen, `party:${game}`, clock.day);
+        markDaily(quests.state.seen, `party:${game}`, clock.day);
+        quests.markSeen(`won:${game}`);
+        puzzleState.progress[`count:party:${game}`] = partyWins(game) + 1;
+        player.act('cheer');
+        tutoUi.bravo('🎉');
+        bursts.emit('pickup', ps.x, ps.y + 1.6, ps.z, 40);
+        bursts.emit('heart', ps.x, ps.y + 1.2, ps.z, 16);
+        impact('medium');
+        narrate(t('party.win'));
+        // The first win of the day at each game has a prize; on a season festival, the season's treat too.
+        const gifts = first ? [partyPrize(partyRules.prizes, game, clock.day)] : [];
+        const fest = festival();
+        if (fest && !quests.state.seen.includes(`festival:${fest}:party`)) {
+          quests.state.seen.push(`festival:${fest}:party`);
+          gifts.push(data.story.festivals[currentSeason()].item);
+        }
+        for (const item of gifts) {
+          if (inv.add(item, 1)) itemsHud.toast(t('toast.got', { count: 1, item: t(`item.${item}`) }), item);
+          else itemsHud.toast(t('inventory.full'));
+        }
+        if (!gifts.length) itemsHud.toast(`🎉 ${t('party.win')}`);
+        saveSoon();
+      },
+    });
+  }
+  const updateParty = (dt: number, seconds: number) => {
+    if (!party) return;
+    const ps = player.state;
+    party.update(dt, seconds, { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, grounded: ps.mode === 'ground' });
+    const tray = party.game === 'drinks' ? { color: party.tray.drink ? pal(partyRules.colors[party.tray.drink]) : null, left: party.tray.left, size: partyRules.tray } : undefined;
+    partyHud.set(decor.active ? null : party.game, party.done, party.total, tray);
+    for (const g of guestShadows) {
+      const n = g.rig.root.position;
+      shadows.place(g.shadow, n.x, ground(n.x, n.z), n.z, 1.05, ground(n.x, n.z) > waterLevel - 0.05);
+    }
+  };
+  state.party = () => party?.snapshot() ?? null;
+  state.partyStart = (game) => startParty(game as PartyGame);
+  state.partyCrates = () => (party ? Object.fromEntries((['berry', 'mint', 'citrus'] as const).map((k) => [k, zone.pointsOfInterest.find((q) => q.id === `festival-${k}-box`)!.position])) : null);
+
   await scene.whenReadyAsync();
   const loadMs = Math.round(performance.now() - t0);
   hud.hideLoading();
-  hud.showHint(coarse ? 'hint.touch' : 'hint.keyboard');
+  // Launch screen: on a real start only (not when the game reloads itself to change island).
+  // Automated runs skip it unless they ask for it (?title).
+  if (!resuming && (!navigator.webdriver || params.has('title'))) {
+    input.enabled = false;
+    void title.show().then(() => {
+      input.enabled = true;
+      audio!.play(sfx.menuOpen);
+      narrate(t(`zoneName.${zone.id}`));
+    });
+  }
+  if (!coarse) hud.showHint('hint.keyboard');
 
   state.renderedOrigins = (model) => vegetation.renderedOrigins(model);
   state.meshes = () =>
@@ -1984,7 +2477,10 @@ async function boot(): Promise<void> {
   state.decorTap = (x, z) => decorTap(x, z);
   state.decorTool = decorTool;
   state.decorPick = (f) => decorUi.onPick(f);
-  state.skipEncounters = () => zone.triggers.forEach((tr) => quests.markSeen(tr.event));
+  state.skipEncounters = () => {
+    zone.triggers.forEach((tr) => quests.markSeen(tr.event));
+    state.endTutorial?.();
+  };
   state.npcs = () => [...placed.npcs].map(([id, r]) => ({ id, x: r.root.position.x, z: r.root.position.z }));
   bus.on('quest:started', (e) => state.events.push(`quest-start:${e.quest}`));
   bus.on('quest:completed', (e) => state.events.push(`quest-done:${e.quest}`));
@@ -2169,7 +2665,9 @@ async function boot(): Promise<void> {
     if (frame.menuPressed) {
       if (gate.isOpen) {
         // The parental gate answers Escape itself (cancel).
-      } else if (savesUi.isOpen) closeSaves();
+      } else if (photoUi.isOpen) closePhoto();
+      else if (partyMenu.isOpen) partyMenu.close();
+      else if (savesUi.isOpen) closeSaves();
       else if (dialogue.isOpen) dialogue.close();
       else if (shop.isOpen) shop.close();
       else if (travelUi.isOpen) travelUi.close();
@@ -2183,6 +2681,7 @@ async function boot(): Promise<void> {
     if (frame.inventoryPressed) openBag();
     if (frame.device === 'touch' && !decor.active) touch.visible = true;
     applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
+    if (title.isOpen) orbit.yaw += dt * 0.12;
 
     let move = cameraRelative(orbit.yaw, frame.stickX, frame.stickY);
     let run = frame.run;
@@ -2215,10 +2714,12 @@ async function boot(): Promise<void> {
     const carried = !!riding;
     if (carried) stepRide(dt, frame.jumpPressed);
     const events = carried ? [] : player.update(
-      { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive },
+      { moveX: move.x, moveZ: move.z, stickX: frame.stickX, stickY: frame.stickY, run, jumpPressed: frame.jumpPressed, jumpHeld: frame.jumpHeld, dive: frame.dive, bounce: bounceNext },
       env,
       dt,
     );
+    bounceNext = 0;
+    updatePads(dt);
     // Past the middle of a channel (bridge or swimming): the next island takes over.
     const crossed = crossedTo(player.state.pos, others, spacing);
     if (crossed && !travelling) {
@@ -2330,6 +2831,8 @@ async function boot(): Promise<void> {
     updateSurprise(dt, now / 1000);
     checkStickers(dt);
     updateShadows();
+    updateParty(dt, now / 1000);
+    updateGuide(dt, now / 1000);
     if (period) bus.emit('time:period', { period, day: clock.day });
     const changed = weather.update(dt);
     if (changed) bus.emit('weather:changed', { state: changed });
@@ -2373,6 +2876,10 @@ async function boot(): Promise<void> {
     dayMusic?.update(nightMusic ? mix.dayMusic : 1, dt);
     nightMusic?.update(mix.nightMusic, dt);
     scene.render();
+    if (photoWanted) {
+      photoWanted = false;
+      takePhoto();
+    }
     if (thumbWanted) {
       thumbWanted = false;
       captureThumb();

@@ -23,7 +23,7 @@ const css = `
 .lw-dialogue .gifts img{width:100%;height:100%;object-fit:contain}
 .lw-dialogue .gifts span{position:absolute;right:3px;bottom:0;font:800 12px system-ui;color:#123c61}
 .lw-quests{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:max(8px,env(safe-area-inset-left));z-index:9;display:flex;flex-direction:column;gap:4px;pointer-events:none}
-.lw-quests div{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;border-radius:10px;background:#fff8ebd9;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif}
+.lw-quests div{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;border-radius:10px;background:#fff8ebd9;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif;pointer-events:auto;cursor:pointer}
 .lw-quests div.ready{background:#d9f7e6}
 .lw-quests img{width:calc(26px*var(--lw-scale));height:calc(26px*var(--lw-scale));object-fit:contain}
 .lw-quests b{padding:0 6px;border-radius:8px;background:#123c6114;font-weight:800}
@@ -195,6 +195,8 @@ export class DialogueBox {
 export class QuestTracker {
   private readonly root = document.createElement('div');
   private sig = '';
+  /** A row was touched: the game reads it aloud. */
+  onRead: (text: string) => void = () => undefined;
 
   constructor(host: HTMLElement) {
     this.root.className = 'lw-quests';
@@ -221,6 +223,11 @@ export class QuestTracker {
         const count = document.createElement('b');
         count.textContent = `${Math.min(r.have, r.need)}/${r.need}`;
         d.append(r.text, count);
+        d.addEventListener('pointerdown', (e) => e.stopPropagation());
+        d.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.onRead(r.text);
+        });
         return d;
       }),
     );

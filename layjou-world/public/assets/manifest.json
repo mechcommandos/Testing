@@ -1124,6 +1124,126 @@
       "ui.joystick",
       "ui.panel",
       "ui.thumb"
+    ],
+    "festival": [
+      "audio.boil.aac",
+      "audio.boil.ogg",
+      "audio.cast.aac",
+      "audio.cast.ogg",
+      "audio.catch.aac",
+      "audio.catch.ogg",
+      "audio.chop.aac",
+      "audio.chop.ogg",
+      "audio.collect.aac",
+      "audio.collect.ogg",
+      "audio.craft.aac",
+      "audio.craft.ogg",
+      "audio.creak.aac",
+      "audio.creak.ogg",
+      "audio.dig.aac",
+      "audio.dig.ogg",
+      "audio.door.aac",
+      "audio.door.ogg",
+      "audio.equip.aac",
+      "audio.equip.ogg",
+      "audio.gift.aac",
+      "audio.gift.ogg",
+      "audio.glide.aac",
+      "audio.glide.ogg",
+      "audio.grass-step.aac",
+      "audio.grass-step.ogg",
+      "audio.hammer.aac",
+      "audio.hammer.ogg",
+      "audio.jump.aac",
+      "audio.jump.ogg",
+      "audio.land.aac",
+      "audio.land.ogg",
+      "audio.latch.aac",
+      "audio.latch.ogg",
+      "audio.menu-close.aac",
+      "audio.menu-close.ogg",
+      "audio.menu-confirm.aac",
+      "audio.menu-confirm.ogg",
+      "audio.menu-focus.aac",
+      "audio.menu-focus.ogg",
+      "audio.menu-open.aac",
+      "audio.menu-open.ogg",
+      "audio.moon-tide.aac",
+      "audio.moon-tide.ogg",
+      "audio.nibble.aac",
+      "audio.nibble.ogg",
+      "audio.painted-wheel.aac",
+      "audio.painted-wheel.ogg",
+      "audio.pibou-blip.aac",
+      "audio.pibou-blip.ogg",
+      "audio.pour.aac",
+      "audio.pour.ogg",
+      "audio.puzzle-solved.aac",
+      "audio.puzzle-solved.ogg",
+      "audio.rain.aac",
+      "audio.rain.ogg",
+      "audio.recipe-ready.aac",
+      "audio.recipe-ready.ogg",
+      "audio.reel.aac",
+      "audio.reel.ogg",
+      "audio.sand-step.aac",
+      "audio.sand-step.ogg",
+      "audio.sizzle.aac",
+      "audio.sizzle.ogg",
+      "audio.splash.aac",
+      "audio.splash.ogg",
+      "audio.stir.aac",
+      "audio.stir.ogg",
+      "audio.stone-step.aac",
+      "audio.stone-step.ogg",
+      "audio.success.aac",
+      "audio.success.ogg",
+      "audio.sweep.aac",
+      "audio.sweep.ogg",
+      "audio.timber-step.aac",
+      "audio.timber-step.ogg",
+      "audio.unlock.aac",
+      "audio.unlock.ogg",
+      "audio.waves.aac",
+      "audio.waves.ogg",
+      "icon.pibou",
+      "model.festival-berry-box",
+      "model.festival-cerise",
+      "model.festival-citrus-box",
+      "model.festival-garland",
+      "model.festival-kiosk",
+      "model.festival-lilas",
+      "model.festival-litchi",
+      "model.festival-mint-box",
+      "model.festival-myrtille",
+      "model.festival-nougat",
+      "model.festival-perle",
+      "model.festival-pistache",
+      "model.festival-pomelo",
+      "model.festival-praline",
+      "model.festival-sorbet",
+      "model.pibou",
+      "texture.beach-atlas",
+      "texture.bubble",
+      "texture.cloud",
+      "texture.festival-height",
+      "texture.festival-splat",
+      "texture.heart",
+      "texture.leaf",
+      "texture.outline",
+      "texture.park-atlas",
+      "texture.sky",
+      "texture.spark",
+      "texture.star",
+      "texture.toon-ramp",
+      "ui.bar",
+      "ui.button",
+      "ui.cursor",
+      "ui.fill",
+      "ui.inventory",
+      "ui.joystick",
+      "ui.panel",
+      "ui.thumb"
     ]
   },
   "assets": [
@@ -10438,6 +10558,206 @@
       "bytes": 6304,
       "sha256": "0093269ba7473df59909e5913a119c5a7060ba336a78104e3ec2063370300926",
       "biome": "shared",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "model.festival-berry-box",
+      "path": "models/festival-berry-box.glb",
+      "type": "model",
+      "bytes": 4628,
+      "sha256": "88892e897ba3d41bbfb1cc5a95c8ce224b42b3f5c324f8e6e9810e7300116e6f",
+      "biome": "festival",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-cerise",
+      "path": "models/festival-cerise.glb",
+      "type": "model",
+      "bytes": 30516,
+      "sha256": "d2fa6b3b38015ba157f7dd9983dd9ae13a101aa5f6c57a0e6ea4aa58395ed547",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-citrus-box",
+      "path": "models/festival-citrus-box.glb",
+      "type": "model",
+      "bytes": 4812,
+      "sha256": "5541c1d6a03d32961955e4a7915af4225d044c7fb28f629485dccce158b114ef",
+      "biome": "festival",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-garland",
+      "path": "models/festival-garland.glb",
+      "type": "model",
+      "bytes": 4988,
+      "sha256": "3066c4b20b61d2c888c29a9232a87e8554f3f30e7fe94371a16b68af9a902516",
+      "biome": "festival",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-kiosk",
+      "path": "models/festival-kiosk.glb",
+      "type": "model",
+      "bytes": 11992,
+      "sha256": "7f41d393dec2bcbfe5b46798508afaa9f4cfa348619fa3148b33998c0a77bf86",
+      "biome": "festival",
+      "triangleBudget": 2000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-lilas",
+      "path": "models/festival-lilas.glb",
+      "type": "model",
+      "bytes": 30948,
+      "sha256": "5453f8846bc4e5393858624302c60efa5614cc6021d3db5d7ef28c1f5d26079e",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-litchi",
+      "path": "models/festival-litchi.glb",
+      "type": "model",
+      "bytes": 31632,
+      "sha256": "76a729be048c1162364dfc31d72e3f0589d2329de3655a2ff051944278728d22",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-mint-box",
+      "path": "models/festival-mint-box.glb",
+      "type": "model",
+      "bytes": 4820,
+      "sha256": "610974b737084260734e46086ccd30af0f44f9710694c99a19d826d04cc966f4",
+      "biome": "festival",
+      "triangleBudget": 800,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-myrtille",
+      "path": "models/festival-myrtille.glb",
+      "type": "model",
+      "bytes": 31720,
+      "sha256": "4563e3414b132ae5cb9ef7511fa5a4108ca4ad40d79d1ca949db559f5460f94e",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-nougat",
+      "path": "models/festival-nougat.glb",
+      "type": "model",
+      "bytes": 29484,
+      "sha256": "151bbe49c2da59633bd2b064294a102b0765efea248213ed28b3db3e68391eb3",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-perle",
+      "path": "models/festival-perle.glb",
+      "type": "model",
+      "bytes": 30756,
+      "sha256": "5f2ac5e665a4230d0d7b79bcaee559c6f8ecbfc31a21ec03ea9451b691f9c9a4",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-pistache",
+      "path": "models/festival-pistache.glb",
+      "type": "model",
+      "bytes": 30988,
+      "sha256": "88c5879c8a9302b40aafe0fd611fb75a06d1fbbe87b45ed72d1f7f4eff9021c1",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-pomelo",
+      "path": "models/festival-pomelo.glb",
+      "type": "model",
+      "bytes": 30828,
+      "sha256": "58822ecf484d21c91bdb062fcd1cc06949d59f53c10743573ba5b696729063f8",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-praline",
+      "path": "models/festival-praline.glb",
+      "type": "model",
+      "bytes": 29500,
+      "sha256": "fecae7e999607b57812e7520a8cd6b9be4f51561ba1abb59751eca14c94cb86f",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "model.festival-sorbet",
+      "path": "models/festival-sorbet.glb",
+      "type": "model",
+      "bytes": 30528,
+      "sha256": "5680b2aaa24ed9b2e4fb59c138cb64f513f3b8bed69073429125a3eecea768f2",
+      "biome": "festival",
+      "triangleBudget": 6000,
+      "dependencies": [
+        "texture.beach-atlas"
+      ]
+    },
+    {
+      "id": "texture.festival-height",
+      "path": "textures/festival-height.png",
+      "type": "texture",
+      "bytes": 54099,
+      "sha256": "c7d3cab1155ed295b6432499007c4606377dad73e42bdd7d239d0bc01211adbc",
+      "biome": "festival",
+      "triangleBudget": 0,
+      "dependencies": []
+    },
+    {
+      "id": "texture.festival-splat",
+      "path": "textures/festival-splat.png",
+      "type": "texture",
+      "bytes": 31192,
+      "sha256": "bc30184b3f43ffc38721dcbc5d75f1501b7ef8c76f8becce69bcd4f0e1891ca7",
+      "biome": "festival",
       "triangleBudget": 0,
       "dependencies": []
     }

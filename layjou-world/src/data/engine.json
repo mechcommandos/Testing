@@ -264,6 +264,12 @@
         "park": {
           "warm": "rose",
           "macro": 0.18
+        },
+        "festival": {
+          "cliff": "dune",
+          "cliffShade": "wood",
+          "cool": "aqua",
+          "macro": 0.15
         }
       }
     }
@@ -289,6 +295,12 @@
     },
     "park": {
       "levelRatio": 0.06,
+      "swimMargin": 14,
+      "seabedDepth": 3.5,
+      "seabedSlope": 0.6
+    },
+    "festival": {
+      "levelRatio": 0.08,
       "swimMargin": 14,
       "seabedDepth": 3.5,
       "seabedSlope": 0.6
@@ -382,7 +394,8 @@
     ],
     "forest": [],
     "mountain": [],
-    "park": []
+    "park": [],
+    "festival": []
   },
   "collision": {
     "minPropRadius": 0.25,
@@ -474,6 +487,10 @@
       "mountain": [
         1,
         1
+      ],
+      "festival": [
+        -1,
+        0
       ]
     },
     "links": [
@@ -492,6 +509,10 @@
       [
         "park",
         "mountain"
+      ],
+      [
+        "festival",
+        "beach"
       ]
     ],
     "bridge": {
@@ -1604,7 +1625,8 @@
             "seed": 103
           }
         }
-      ]
+      ],
+      "festival": []
     },
     "flora": {
       "seaSway": 0.22,

@@ -19,7 +19,7 @@ describe('0.19: sticker book', () => {
   it('has one sticker per fish, butterfly, friend, island, ride and story, with unique ids', () => {
     const book = stickerBook(sources);
     expect(new Set(book.map((d) => d.id)).size).toBe(book.length);
-    expect(book.length).toBe(6 + 4 + 1 + 5 * 3 + 4 + 7);
+    expect(book.length).toBe(6 + 4 + 1 + 5 * 3 + 5 + 7); // five islands since the festival island (1.4)
     expect(book.every((d) => d.icon || d.emoji)).toBe(true);
   });
 

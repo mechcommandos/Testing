@@ -1,0 +1,238 @@
+{
+  "id": "festival",
+  "atlas": "texture.beach-atlas",
+  "heightmap": "texture.festival-height",
+  "splat": "texture.festival-splat",
+  "splatChannels": [
+    "shore",
+    "sand",
+    "grass",
+    "stone"
+  ],
+  "music": "audio.painted-wheel.ogg",
+  "step": "audio.sand-step.ogg",
+  "water": "audio.splash.ogg",
+  "props": [],
+  "npcs": [
+    {
+      "npc": "pibou",
+      "position": [
+        0,
+        0,
+        -5.15
+      ],
+      "model": "model.pibou",
+      "icon": "icon.pibou",
+      "sound": "audio.pibou-blip.ogg"
+    }
+  ],
+  "pointsOfInterest": [
+    {
+      "id": "festival-kiosk",
+      "model": "model.festival-kiosk",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        0,
+        0,
+        -4
+      ]
+    },
+    {
+      "id": "festival-berry-box",
+      "model": "model.festival-berry-box",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -5,
+        0,
+        -3
+      ]
+    },
+    {
+      "id": "festival-mint-box",
+      "model": "model.festival-mint-box",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        5,
+        0,
+        -3
+      ]
+    },
+    {
+      "id": "festival-citrus-box",
+      "model": "model.festival-citrus-box",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "bunting-0",
+      "model": "model.festival-garland",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "bunting-1",
+      "model": "model.festival-garland",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "bunting-2",
+      "model": "model.festival-garland",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4,
+        0,
+        -7
+      ]
+    },
+    {
+      "id": "bunting-3",
+      "model": "model.festival-garland",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        -7
+      ]
+    },
+    {
+      "id": "guest-praline",
+      "model": "model.festival-praline",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "guest-sorbet",
+      "model": "model.festival-sorbet",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -2,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "guest-lilas",
+      "model": "model.festival-lilas",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "guest-pomelo",
+      "model": "model.festival-pomelo",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        2,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "guest-myrtille",
+      "model": "model.festival-myrtille",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        4,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "guest-nougat",
+      "model": "model.festival-nougat",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        3,
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "guest-cerise",
+      "model": "model.festival-cerise",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "guest-pistache",
+      "model": "model.festival-pistache",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -7,
+        0,
+        5.6
+      ]
+    },
+    {
+      "id": "guest-perle",
+      "model": "model.festival-perle",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "guest-litchi",
+      "model": "model.festival-litchi",
+      "icon": "icon.pibou",
+      "sound": "audio.collect.ogg",
+      "position": [
+        6,
+        0,
+        4.6
+      ]
+    }
+  ],
+  "triggers": [],
+  "terrainMeters": {
+    "width": 64,
+    "depth": 64,
+    "height": 2
+  },
+  "placementHeight": "offset-from-terrain",
+  "nightMusic": "audio.moon-tide.ogg",
+  "ambience": "audio.waves.ogg"
+}

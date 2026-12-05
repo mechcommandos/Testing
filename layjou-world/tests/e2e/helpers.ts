@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Boots the game. Encounter triggers (step 5) are skipped unless asked, so movement tests are not interrupted. */
+/** Boots the game. Encounter triggers (step 5) are skipped unless asked, so movement tests are not interrupted; the lesson is always skipped. */
 export async function boot(page: Page, opts: { encounters?: boolean } = {}): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -11,6 +11,8 @@ export async function boot(page: Page, opts: { encounters?: boolean } = {}): Pro
   await page.waitForFunction(() => window.__layjou?.ready || window.__layjou?.error, null, { timeout: 80_000 });
   expect(await page.evaluate(() => window.__layjou?.error)).toBeUndefined();
   if (!opts.encounters) await page.evaluate(() => window.__layjou!.skipEncounters!());
+  // The first-minute lesson holds the encounters back; it has its own spec (firstminute.spec.ts).
+  else await page.evaluate(() => window.__layjou!.endTutorial!());
   return errors;
 }
 

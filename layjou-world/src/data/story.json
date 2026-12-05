@@ -341,6 +341,9 @@
         },
         {
           "zone": "park"
+        },
+        {
+          "zone": "festival"
         }
       ],
       "pearl-darter": [
@@ -400,6 +403,13 @@
             "autumn",
             "winter"
           ]
+        },
+        {
+          "zone": "festival",
+          "seasons": [
+            "spring",
+            "summer"
+          ]
         }
       ],
       "moon-minnow": [
@@ -415,6 +425,13 @@
           "seasons": [
             "winter"
           ]
+        },
+        {
+          "zone": "festival",
+          "seasons": [
+            "autumn",
+            "winter"
+          ]
         }
       ]
     },
@@ -428,6 +445,12 @@
           "seasons": [
             "spring",
             "summer"
+          ]
+        },
+        {
+          "zone": "festival",
+          "seasons": [
+            "autumn"
           ]
         }
       ],
@@ -455,6 +478,13 @@
         },
         {
           "zone": "beach",
+          "seasons": [
+            "spring",
+            "summer"
+          ]
+        },
+        {
+          "zone": "festival",
           "seasons": [
             "spring",
             "summer"
@@ -751,6 +781,105 @@
         "item": "crate",
         "weight": 1
       }
+    ]
+  },
+  "requests": {
+    "perDay": 3,
+    "wants": [
+      {
+        "item": "shell",
+        "count": 2
+      },
+      {
+        "item": "pebbles",
+        "count": 2
+      },
+      {
+        "item": "starfish",
+        "count": 1
+      },
+      {
+        "item": "apricot",
+        "count": 1
+      },
+      {
+        "item": "apple",
+        "count": 2
+      },
+      {
+        "item": "pear",
+        "count": 1
+      },
+      {
+        "item": "peach",
+        "count": 1
+      },
+      {
+        "item": "lemon",
+        "count": 1
+      }
+    ],
+    "rewards": [
+      "sweet-bun",
+      "oat-cookie",
+      "milk-roll",
+      "rice-cake",
+      "berry-jam",
+      "ginger-biscuit"
+    ]
+  },
+  "party": {
+    "tray": 3,
+    "reach": 1.7,
+    "crateReach": 1.9,
+    "hide": {
+      "count": 6,
+      "findRadius": 2.4
+    },
+    "conga": {
+      "gap": 0.95,
+      "floor": [
+        0,
+        3.5
+      ],
+      "floorRadius": 2.2
+    },
+    "bubbles": {
+      "goal": 12,
+      "max": 7,
+      "every": 1.1,
+      "reach": 0.75,
+      "fieldRadius": 8
+    },
+    "colors": {
+      "berry": "candy",
+      "mint": "mint",
+      "citrus": "butter"
+    },
+    "bubbleColors": [
+      "candy",
+      "lagoon",
+      "butter",
+      "lavender"
+    ],
+    "sounds": {
+      "serve": "audio.gift.ogg",
+      "wrong": "audio.menu-focus.ogg",
+      "refill": "audio.pour.ogg",
+      "found": "audio.success.ogg",
+      "giggle": "audio.pibou-blip.ogg",
+      "join": "audio.collect.ogg",
+      "pop": "audio.menu-confirm.ogg",
+      "win": "audio.puzzle-solved.ogg",
+      "start": "audio.unlock.ogg"
+    },
+    "prizes": [
+      "honey-cake",
+      "sweet-bun",
+      "berry-scone",
+      "apple-tart",
+      "lavender-cream",
+      "fruit-bowl"
     ]
   }
 }

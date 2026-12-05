@@ -108,7 +108,7 @@ export class AudioSystem {
   }
 
   /** Fire-and-forget effect. */
-  play(id: string, volume = 1): void {
+  play(id: string, volume = 1, rate = 1): void {
     this.played.push(id);
     if (this.played.length > 30) this.played.shift();
     const ctx = this.ensure();
@@ -117,6 +117,7 @@ export class AudioSystem {
       if (!buf) return;
       const src = ctx.createBufferSource();
       src.buffer = buf;
+      src.playbackRate.value = rate;
       const g = ctx.createGain();
       g.gain.value = volume;
       src.connect(g).connect(this.sfxGain!);
