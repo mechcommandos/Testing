@@ -801,7 +801,7 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
   // planet goes all the way round: no body skirt nor rim rocks around the modelled centre.
   const d = (await page.evaluate(() => window.__buzz!.dressing!()))!;
   expect(d.rim).toBe(0);
-  expect(d.bodies).toBe(4);
+  expect(d.bodies).toBe(5);
   expect(d.shadows).toBeGreaterThan(10);
   expect(await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('dressing:error')))).toEqual([]);
   await page.waitForTimeout(1500);

@@ -3,12 +3,9 @@ import type { Scene } from '@babylonjs/core/scene';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
-import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
-import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture';
-import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { AssetLoader } from '../core/loader';
@@ -50,7 +47,7 @@ export function scatter(i: number, salt: number): number {
 }
 
 export interface SkyBody {
-  /** Direction from the viewer (unit-ish), size in metres at 100 m. */
+  /** Unit direction from the viewer, and the disc's angular radius (rad). */
   dir: [number, number, number];
   size: number;
   color: string;
@@ -58,16 +55,22 @@ export interface SkyBody {
   ring: boolean;
 }
 
-/** Pure: the neighbour planets shown in the sky of a planet, from the universe order (their own colours). */
+/** The sky shader draws at most this many neighbours (pipelineAdapt.ts). */
+export const SKY_BODIES = 5;
+
+/**
+ * Pure: the other planets of the universe as seen in the sky of a planet (D31): every one of them, spread
+ * all the way round above the horizon, each with its own colours. Deterministic per planet.
+ */
 export function skyBodies(planets: readonly { id: string; color: string; band: string }[], current: string): SkyBody[] {
-  const others = planets.filter((p) => p.id !== current);
+  const others = planets.filter((p) => p.id !== current).slice(0, SKY_BODIES);
   const k = Math.max(0, planets.findIndex((p) => p.id === current));
-  return others.slice(0, 4).map((p, i) => {
-    const az = ((i + 0.35 + k * 0.23) / Math.min(4, others.length)) * Math.PI * 2;
-    const el = 0.1 + scatter(i, k + 1) * 0.3;
+  return others.map((p, i) => {
+    const az = ((i + 0.35 + k * 0.23) / others.length) * Math.PI * 2;
+    const el = 0.2 + scatter(i, k + 1) * 0.42;
     return {
       dir: [Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)],
-      size: 9 + scatter(i, k + 7) * 12,
+      size: 0.045 + scatter(i, k + 7) * 0.06,
       color: p.color,
       band: p.band,
       ring: i % 2 === 0,
@@ -84,7 +87,7 @@ export interface DressingOptions {
   bodies: SkyBody[];
   /** Models never cloned on the rim (puzzle props). */
   exclude: ReadonlySet<string>;
-  /** Rim rocks and sky bodies are skipped on the low quality preset. */
+  /** Rim rocks are skipped on the low quality preset. */
   rich: boolean;
   skyTexture: BaseTexture | null;
   /**
@@ -92,16 +95,6 @@ export interface DressingOptions {
    * square, the generated ground (planetZones.ts) goes on all the way round.
    */
   round?: boolean;
-}
-
-function paint(mesh: Mesh, color: (x: number, y: number, z: number) => Rgb): void {
-  const pos = mesh.getVerticesData(VertexBuffer.PositionKind)!;
-  const out = new Float32Array((pos.length / 3) * 4);
-  for (let i = 0; i < pos.length / 3; i++) {
-    const c = color(pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!);
-    out.set([c[0], c[1], c[2], 1], i * 4);
-  }
-  mesh.setVerticesData(VertexBuffer.ColorKind, out);
 }
 
 async function horizonColor(texture: BaseTexture | null, fallback: string): Promise<Rgb> {
@@ -129,17 +122,15 @@ async function horizonColor(texture: BaseTexture | null, fallback: string): Prom
 
 export class PlanetDressing {
   readonly root: TransformNode;
-  private readonly heavens: TransformNode;
   private shadows: Mesh | null = null;
   private playerShadow: Mesh | null = null;
   private readonly spots: { x: number; y: number; z: number; r: number }[] = [];
   /** Shadows added and removed together (a zone of the planet). */
   private readonly groups = new Map<string, { x: number; y: number; z: number; r: number }[]>();
-  private readonly spin: { node: TransformNode; speed: number }[] = [];
   private shadowMaterial: StandardMaterial | null = null;
-  /** Rim rocks placed, sky bodies shown (tests). */
   /** The sky's colour at the horizon: distant things melt into it (D30). */
   horizon = new Color3(0.72, 0.65, 0.91);
+  /** Rim rocks placed, neighbour planets shown in the sky (tests). */
   rim = 0;
   bodies = 0;
   edgeY = 0;
@@ -150,8 +141,6 @@ export class PlanetDressing {
   ) {
     this.root = new TransformNode(`dressing-${planet.planet}`, scene);
     this.root.parent = planet.root;
-    this.heavens = new TransformNode(`heavens-${planet.planet}`, scene);
-    this.heavens.parent = planet.root;
   }
 
   static async build(
@@ -169,10 +158,8 @@ export class PlanetDressing {
     d.horizon = new Color3(far[0], far[1], far[2]);
     if (!o.round) d.buildBody(toon, rgb(o.ground), rgb(o.shade), far);
     d.buildShadows(zoneProps);
-    if (o.rich) {
-      d.buildHeavens(toon, o.bodies, far);
-      if (!o.round) await d.buildRim(loader, materials, palette, zoneProps, o.exclude);
-    }
+    d.buildHeavens(o.bodies);
+    if (o.rich && !o.round) await d.buildRim(loader, materials, palette, zoneProps, o.exclude);
     return d;
   }
 
@@ -251,33 +238,24 @@ export class PlanetDressing {
     mesh.alwaysSelectAsActiveMesh = true;
   }
 
-  /** Neighbour planets, far away: they follow the camera so they never get closer. */
-  private buildHeavens(toon: ShaderMaterial, bodies: readonly SkyBody[], far: Rgb): void {
-    bodies.forEach((body, i) => {
-      const node = new TransformNode(`sky-body-${i}`, this.scene);
-      node.parent = this.heavens;
-      const dist = 100;
-      node.position.set(body.dir[0] * dist, body.dir[1] * dist, body.dir[2] * dist);
-      const sphere = CreateSphere(`sky-planet-${i}`, { diameter: body.size, segments: 10 }, this.scene);
-      const base = mix(rgb(body.color), far, 0.35);
-      const band = mix(rgb(body.band), far, 0.35);
-      const r = body.size / 2;
-      paint(sphere, (_x, y) => mix(base, band, 0.5 + 0.5 * Math.sin((y / r) * 5 + i * 1.7) > 0.62 ? 1 : 0));
-      sphere.material = toon;
-      sphere.parent = node;
-      sphere.isPickable = false;
-      if (body.ring) {
-        const torus = CreateTorus(`sky-ring-${i}`, { diameter: body.size * 1.9, thickness: body.size * 0.16, tessellation: 28 }, this.scene);
-        torus.scaling.y = 0.06;
-        paint(torus, () => mix(band, [1, 1, 1], 0.35));
-        torus.material = toon;
-        torus.parent = node;
-        torus.isPickable = false;
-      }
-      node.rotation.set(0.35 + scatter(i, 3) * 0.5, 0, 0.25 - scatter(i, 5) * 0.6);
-      this.spin.push({ node, speed: 0.01 + scatter(i, 9) * 0.02 });
-      this.bodies++;
+  /** Neighbour planets: plain discs drawn by the sky shader itself (no mesh, no draw call), on every preset. */
+  private buildHeavens(bodies: readonly SkyBody[]): void {
+    const sky = this.planet.sky.material as ShaderMaterial | null;
+    if (!sky || typeof sky.setArray4 !== 'function') return;
+    const list = bodies.slice(0, SKY_BODIES);
+    const dirs = new Array<number>(SKY_BODIES * 4).fill(0);
+    const tints = new Array<number>(SKY_BODIES * 4).fill(0);
+    const bands = new Array<number>(SKY_BODIES * 3).fill(0);
+    list.forEach((b, i) => {
+      const l = Math.hypot(...b.dir) || 1;
+      dirs.splice(i * 4, 4, b.dir[0] / l, b.dir[1] / l, b.dir[2] / l, b.size);
+      tints.splice(i * 4, 4, ...rgb(b.color), b.ring ? 1 : 0);
+      bands.splice(i * 3, 3, ...rgb(b.band));
     });
+    sky.setArray4('skyBodies', dirs);
+    sky.setArray4('skyTints', tints);
+    sky.setArray3('skyBands', bands);
+    this.bodies = list.length;
   }
 
   /** Big rocks and plants of the planet on the rim, where the player never goes: they hide the seam. */
@@ -409,10 +387,8 @@ export class PlanetDressing {
     this.shadows.setEnabled(all.length > 0);
   }
 
-  /** The sky follows the camera; the player's shadow follows the ground under the player. */
-  update(dt: number, eye: { x: number; y: number; z: number }, player: { x: number; y: number; z: number } | null, visible: boolean): void {
-    this.heavens.position.set(eye.x, eye.y * 0.2, eye.z);
-    for (const s of this.spin) s.node.rotation.y += s.speed * dt;
+  /** The player's shadow follows the ground under the player. */
+  update(_dt: number, _eye: { x: number; y: number; z: number }, player: { x: number; y: number; z: number } | null, visible: boolean): void {
     const ps = this.playerShadow;
     if (!ps) return;
     ps.setEnabled(visible && !!player);
@@ -427,10 +403,8 @@ export class PlanetDressing {
 
   dispose(): void {
     this.root.dispose(false, false);
-    this.heavens.dispose(false, false);
     this.shadowMaterial?.dispose();
     this.spots.length = 0;
     this.groups.clear();
-    this.spin.length = 0;
   }
 }

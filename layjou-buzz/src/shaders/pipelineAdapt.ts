@@ -12,9 +12,13 @@
  *  - a soft look (D30): shade bands that melt into each other, a touch of sky light from above, a darker
  *    foot that anchors each object on the ground (`vLift`, the height above the model's origin), and a
  *    light haze toward the horizon colour with the distance (`haze`: near, far, strength);
+ *  - a gradient in each atlas tile (D31): the tile's colour is a little lighter toward its top and darker
+ *    toward its bottom, so shapes mapped over a tile are no longer one flat colour (its centre is unchanged);
+ *  - the planet sky's neighbours and shooting stars (D31): `skyBodies` (direction, angular radius),
+ *    `skyTints` (colour, ring), `skyBands`, `skyFx` (shooting stars on);
  * Every patch must apply exactly once; a pipeline change that breaks one fails loudly (and in tests).
  */
-export const ADAPTED_UNIFORMS = ['viewProjection', 'sunDir', 'nightTint', 'weatherLight', 'wind', 'horizonColor', 'seaFade', 'eyePos', 'haze'] as const;
+export const ADAPTED_UNIFORMS = ['viewProjection', 'sunDir', 'nightTint', 'weatherLight', 'wind', 'horizonColor', 'seaFade', 'eyePos', 'haze', 'skyBodies', 'skyTints', 'skyBands', 'skyFx'] as const;
 
 interface Patch {
   find: string;
@@ -44,14 +48,14 @@ const FRAGMENT_PATCHES: Patch[] = [
   // terrain shader instead. The wave glints stay, softer.
   { find: 'float edge=smoothstep(.72,.93,texture2D(atlas,vUV).r);', replace: 'float edge=0.0;' },
   { find: 'c=mix(lagoon,foam,clamp(.17*w+', replace: 'c=mix(lagoon,foam,clamp(.06*w+' },
-  { find: 'uniform float time, daylight;', replace: 'uniform float time, daylight, weatherLight;\nuniform vec3 sunDir, nightTint, horizonColor, eyePos;\nuniform vec2 seaFade;\nuniform vec3 haze;' },
+  { find: 'uniform float time, daylight;', replace: 'uniform float time, daylight, weatherLight;\nuniform vec3 sunDir, nightTint, horizonColor, eyePos;\nuniform vec2 seaFade;\nuniform vec3 haze;\nuniform vec4 skyBodies[5];\nuniform vec4 skyTints[5];\nuniform vec3 skyBands[5];\nuniform float skyFx;' },
   { find: 'normalize(vec3(-.4,.85,.35))', replace: 'normalize(sunDir)' },
   // Planet sky (D30): round stars drawn by the shader, sharp at any angle, each with its own slow twinkle.
   // They sit on a grid over the upper half of the sky and fade toward the horizon.
   {
     find: 'c=texture2D(atlas,vUV).rgb*mix(.58,1.0,daylight);',
     replace:
-      'c=texture2D(atlas,vUV).rgb*mix(.58,1.0,daylight);\n  vec3 sd=-normalize(vNormal);\n  vec2 sp=sd.xz/(1.0+abs(sd.y))*34.0;\n  vec2 sc=floor(sp);\n  vec2 sf=fract(sp)-.5-(vec2(hash(sc),hash(sc+7.3))-.5)*.6;\n  float star=step(.86,hash(sc+3.7))*(1.0-smoothstep(.03,.11,length(sf)))*(.55+.45*sin(time*1.3+hash(sc)*40.0));\n  c+=star*smoothstep(.08,.45,sd.y)*mix(1.0,.55,daylight)*vec3(1.0,.96,.86);',
+      'c=texture2D(atlas,vUV).rgb*mix(.58,1.0,daylight);\n  vec3 air=c;\n  vec3 sd=-normalize(vNormal);\n  vec2 sp=sd.xz/(1.0+abs(sd.y))*34.0;\n  vec2 sc=floor(sp);\n  vec2 sf=fract(sp)-.5-(vec2(hash(sc),hash(sc+7.3))-.5)*.6;\n  float star=step(.86,hash(sc+3.7))*(1.0-smoothstep(.03,.11,length(sf)))*(.55+.45*sin(time*1.3+hash(sc)*40.0));\n  c+=star*smoothstep(.08,.45,sd.y)*mix(1.0,.55,daylight)*vec3(1.0,.96,.86);\n  // Neighbour planets (D31): plain discs with a soft day side, a pale band and sometimes a ring.\n  for(int i=0;i<5;i++){\n    vec4 pb=skyBodies[i];\n    if(pb.w<=0.0)continue;\n    vec3 po=(sd-pb.xyz)/pb.w;\n    float pa=length(po);\n    if(pa>2.2)continue;\n    vec3 px=normalize(cross(vec3(0.0,1.0,0.0),pb.xyz));\n    vec3 py=cross(pb.xyz,px);\n    vec2 pq=vec2(dot(po,px),dot(po,py));\n    float disc=1.0-smoothstep(.93,1.0,pa);\n    vec3 pn=normalize(po-pb.xyz*sqrt(max(0.0,1.0-pa*pa)));\n    float lit=.66+.34*smoothstep(-.4,.6,dot(pn,normalize(sunDir)));\n    float stripe=smoothstep(.5,.72,.5+.5*sin(pq.y*4.6+float(i)*1.7));\n    vec3 pc=mix(skyTints[i].rgb,skyBands[i],stripe*.55)*lit*mix(.74,1.0,daylight);\n    vec2 rq=vec2(pq.x*.93+pq.y*.37,(pq.y*.93-pq.x*.37)/.3);\n    float rr=length(rq);\n    float ring=skyTints[i].a*smoothstep(1.32,1.4,rr)*(1.0-smoothstep(1.86,1.94,rr))*(1.0-disc*step(0.0,rq.y));\n    c=mix(c,mix(pc,air,.26),disc);\n    c=mix(c,mix(skyBands[i]*mix(.62,1.0,daylight),air,.3),ring*.85);\n  }\n  // A shooting star now and then: a short bright streak that fades behind its head.\n  float slot=floor(time/5.0);\n  float su=fract(time/5.0)*5.0/.85;\n  if(skyFx>.5&&su<1.0&&hash(vec2(slot,2.2))>.45){\n    float saz=hash(vec2(slot,1.7))*6.2832;\n    float sel=.4+.7*hash(vec2(slot,5.1));\n    vec3 s0=vec3(cos(saz)*cos(sel),sin(sel),sin(saz)*cos(sel));\n    vec3 sx=normalize(cross(s0,vec3(0.0,1.0,0.0)));\n    vec3 sv=normalize(sx*(hash(vec2(slot,9.4))-.5)*2.4+cross(s0,sx)*.8);\n    vec3 sh=normalize(s0+sv*su*.42);\n    sv=normalize(sv-sh*dot(sv,sh));\n    vec3 sq=sd-sh;\n    sq-=sh*dot(sq,sh);\n    float along=dot(sq,-sv);\n    float across=length(sq+sv*along);\n    float streak=step(.9,dot(sd,sh))*(1.0-smoothstep(.0014,.0055,across))*smoothstep(-.005,0.0,along)*(1.0-smoothstep(0.0,.16,along))*sin(su*3.14159);\n    c+=streak*mix(1.0,.6,daylight)*vec3(1.0,.97,.9);\n  }',
   },
   { find: 'varying vec3 vWorld,vNormal;', replace: 'varying vec3 vWorld,vNormal;\nvarying float vLift;' },
   // Soft bands: each shade band melts into the next one over its last third instead of a hard step.

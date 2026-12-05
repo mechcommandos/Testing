@@ -490,6 +490,7 @@ export class BuzzGame {
         horizon: outside && this.dressing ? this.dressing.horizon : horizon,
         eye: this.camera.position,
         haze: outside ? this.engineSettings.look.haze : undefined,
+        shootingStars: !this.reducedMotion,
       });
       const light = {
         time: (now - start) / 1000,

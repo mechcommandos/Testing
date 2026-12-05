@@ -18,15 +18,16 @@ describe('planet dressing (D25)', () => {
     expect(b).toBeLessThan(a * 4);
   });
 
-  it('the sky shows the other planets, never the one you stand on, above the horizon', () => {
+  it('the sky shows every other planet, never the one you stand on, above the horizon', () => {
     const planets = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, color: '#ffffff', band: '#000000' }));
     for (const current of ['a', 'd', 'f']) {
       const bodies = skyBodies(planets, current);
-      expect(bodies).toHaveLength(4);
+      expect(bodies).toHaveLength(5);
       for (const body of bodies) {
-        expect(body.dir[1]).toBeGreaterThan(0.05);
+        expect(body.dir[1]).toBeGreaterThan(0.15);
         expect(Math.hypot(...body.dir)).toBeCloseTo(1, 5);
-        expect(body.size).toBeGreaterThanOrEqual(9);
+        expect(body.size).toBeGreaterThanOrEqual(0.04);
+        expect(body.size).toBeLessThanOrEqual(0.11);
       }
     }
     expect(skyBodies(planets.slice(0, 1), 'a')).toEqual([]);

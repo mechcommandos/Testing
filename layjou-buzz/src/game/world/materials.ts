@@ -30,6 +30,8 @@ export interface Lighting {
   eye?: { x: number; y: number; z: number };
   /** Haze toward the horizon colour: starts at `near` m, full at `far` m, `strength` 0..1 (none when omitted). */
   haze?: { near: number; far: number; strength: number };
+  /** Shooting stars cross the planet sky now and then (off when omitted, and for reduced motion). */
+  shootingStars?: boolean;
 }
 
 /**
@@ -113,6 +115,7 @@ export class WorldMaterials {
       m.setFloat('wind', l.wind);
       m.setColor3('horizonColor', l.horizon);
       m.setVector3('haze', this.haze);
+      m.setFloat('skyFx', l.shootingStars ? 1 : 0);
     }
   }
 
