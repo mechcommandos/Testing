@@ -23,9 +23,9 @@ export function configureDraco(baseUrl: string): void {
   };
 }
 
-/** How much sharp edges are rounded in the light (D31), and the atlas tiles of the face touches (rose, porcelain). */
+/** How much sharp edges are rounded in the light (D31), and the atlas tiles of the face touches (rose, porcelain, coral). */
 const EDGE_SOFTEN = 0.3;
-const FACE = { cheekUv: [7.5 / 8, 0.5 / 8] as [number, number], glintUv: [0.5 / 8, 0.5 / 8] as [number, number] };
+const FACE = { cheekUv: [7.5 / 8, 0.5 / 8] as [number, number], glintUv: [0.5 / 8, 0.5 / 8] as [number, number], mouthUv: [6.5 / 8, 2.5 / 8] as [number, number] };
 
 const LOAD_KINDS = ['model', 'texture', 'bytes'] as const;
 type LoadKind = (typeof LOAD_KINDS)[number];

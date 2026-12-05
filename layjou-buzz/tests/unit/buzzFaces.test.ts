@@ -65,6 +65,33 @@ describe('faces (D31): cheeks and glints added to a head', () => {
     expect(Array.from(out.positions.slice(0, h.positions.length))).toEqual(Array.from(new Float32Array(h.positions)));
   });
 
+  it('draws a readable smile over a hairline mouth, and leaves a full mouth alone', () => {
+    const eyes = [disc(0.13, 0.35, 0.36, 0.08), disc(-0.13, 0.35, 0.36, 0.08)];
+    const smile = { ...OPTIONS, mouthUv: [0.8, 0.3] as [number, number] };
+    // A thin flat line under the eyes: 0.12 m wide, 4 mm thick, in a 0.12 × 0.05 outline (two slanted strokes).
+    const line = {
+      positions: [-0.06, 0.24, 0.36, 0, 0.19, 0.36, 0, 0.194, 0.36, -0.06, 0.244, 0.36, 0.06, 0.24, 0.36, 0.06, 0.244, 0.36],
+      indices: [0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2],
+    };
+    const thin = head([visor, ...eyes, line]);
+    const out = faceDetails(thin.positions, thin.normals, thin.uvs, thin.indices, smile)!;
+    const mouth: number[] = [];
+    for (let v = thin.positions.length / 3; v < out.positions.length / 3; v++) if (Math.abs(out.uvs[v * 2]! - 0.8) < 1e-6) mouth.push(v);
+    expect(mouth.length).toBe(12);
+    for (const v of mouth) {
+      // Over the line (same place, at least as wide), in front of it.
+      expect(Math.abs(out.positions[v * 3]!)).toBeLessThanOrEqual(0.06);
+      expect(out.positions[v * 3 + 1]!).toBeLessThanOrEqual(0.244 + 1e-6);
+      expect(out.positions[v * 3 + 1]!).toBeGreaterThan(0.18);
+      expect(out.positions[v * 3 + 2]!).toBeGreaterThan(0.36);
+    }
+    // A full mouth (a filled shape) is kept as the model made it; no option, no smile.
+    const full = head([visor, ...eyes, disc(0, 0.2, 0.36, 0.05)]);
+    const kept = faceDetails(full.positions, full.normals, full.uvs, full.indices, smile)!;
+    expect((kept.positions.length - full.positions.length) / 3).toBe(4 * 13);
+    expect((faceDetails(thin.positions, thin.normals, thin.uvs, thin.indices, OPTIONS)!.positions.length - thin.positions.length) / 3).toBe(4 * 13);
+  });
+
   it('leaves a head without a pair of eyes alone', () => {
     const one = head([visor, disc(0.13, 0.35, 0.36, 0.08), disc(0, 0.2, 0.36, 0.04)]);
     expect(faceDetails(one.positions, one.normals, one.uvs, one.indices, OPTIONS)).toBeNull();

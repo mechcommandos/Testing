@@ -390,6 +390,6 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Corrigé : après un voyage, la cabine perdait ses murs et son sol, et une planète déjà visitée perdait son décor et son ciel (texture libérée alors qu'elle servait encore).
 - Cabine : une vraie pièce autour du mobilier (murs, plafond, pare-brise étoilé, hublots, fanions, lampe, tapis), en un draw call.
 - Ciel : les 5 autres planètes visibles partout, dans toutes les qualités, dessinées par le shader ; étoiles filantes de temps en temps.
-- Personnages : joues roses et second reflet dans les yeux, ajoutés au chargement. Objets : arêtes adoucies par la lumière, dégradé dans chaque couleur.
+- Personnages : joues roses et second reflet dans les yeux, ajoutés au chargement ; le joueur a un vrai sourire à la place de son trait de bouche, lisible de loin. Objets : arêtes adoucies par la lumière, dégradé dans chaque couleur.
 - Tests : `tests/unit/buzzFaces.test.ts` (visages, arêtes, pièce), `manifest.test.ts` (dépendances gardées), e2e « D31 » (aller-retour Pastelia–Cristallis, cabine, ciel).
 - À vérifier sur téléphone : la cabine vue de près des murs, le dosage des joues et du dégradé, la fréquence des étoiles filantes.
