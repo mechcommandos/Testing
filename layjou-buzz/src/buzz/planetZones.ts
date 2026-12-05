@@ -6,7 +6,6 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
-import type { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { AssetLoader } from '../core/loader';
 import type { BuzzEngine } from '../data/buzzSchemas';
@@ -18,7 +17,8 @@ import { groundShader, lightGround } from './planetGround';
 import { placeModel } from './planetScene';
 import type { PickupSpot } from './items';
 import { hills, type PlanetSurface } from './surface';
-import { groundMesh, planetZones, streamPlan, zoneCells, zoneContent, type DecorModel, type Zone, type ZoneContent } from './zones';
+import { groundMesh, planetZones, streamPlan, zoneCells, zoneContent, zoneCover, type DecorModel, type Zone, type ZoneContent } from './zones';
+import { coverGeometry, type CoverColors } from './groundCover';
 
 /**
  * The whole planet, streamed (D28). The planet is a closed world repeating every `period` metres, bent into a
@@ -29,6 +29,7 @@ import { groundMesh, planetZones, streamPlan, zoneCells, zoneContent, type Decor
  * - one ground mesh per zone (1 m grid) on World's splat shader, with a splat generated for the disc;
  * - decor: the planet's own models, one thin-instance mesh per model for all loaded zones (a draw call per
  *   model, whatever the number of zones);
+ * - ground cover: clumps of blades, flowers and pebbles, one thin-instance mesh for all loaded zones (D30);
  * - items to pick up (clones of a prepared template), their colliders and soft shadows.
  * A coarse ground of the whole period (4 m grid), always there and slightly lower, fills the distance.
  * Building happens in the frame loop within a time budget, one zone at a time: no long frame.
@@ -60,6 +61,7 @@ interface Loaded {
   ox: number;
   oz: number;
   content: ZoneContent;
+  cover: ReturnType<typeof zoneCover>;
   ground: Mesh;
   pickups: { key: string; item: string; node: TransformNode; x: number; z: number }[];
   colliders: CircleCollider[];
@@ -80,6 +82,9 @@ export class PlanetZones {
   private readonly materials: ShaderMaterial[] = [];
   private splat: RawTexture | null = null;
   private far: Mesh | null = null;
+  /** Ground cover: one clump drawn for every spot of the loaded zones (null: none on this preset). */
+  private cover: Mesh | null = null;
+  private coverDirty = false;
   private planTimer = 0;
   /** Where the player was at the last update. */
   private at = { x: 0, z: 0 };
@@ -132,6 +137,8 @@ export class PlanetZones {
       items: { item: string; model: string }[];
       collision: { radiusScale: number; minPropRadius: number };
       hooks: ZoneHooks;
+      /** Ground cover: its colours and a vertex-colour toon material with instancing (omitted: no cover). */
+      cover?: { colors: CoverColors; material: ShaderMaterial };
     },
   ): Promise<PlanetZones> {
     // Decor templates: small and medium props of the planet, baked for thin instances.
@@ -163,6 +170,21 @@ export class PlanetZones {
       z.pickupTemplates.set(it.model, node);
     }
     z.buildGround(o.looks, o.weights, o.ground, o.terrain, o.palette, o.ramp);
+    if (o.cover && o.world.cover > 0) {
+      const g = coverGeometry(o.cover.colors);
+      const mesh = new Mesh(`zone-cover-${o.planet}`, scene);
+      const data = new VertexData();
+      data.positions = g.positions;
+      data.normals = g.normals;
+      data.colors = g.colors;
+      data.indices = g.indices;
+      data.applyToMesh(mesh);
+      mesh.material = o.cover.material;
+      mesh.isPickable = false;
+      mesh.parent = z.root;
+      mesh.setEnabled(false);
+      z.cover = mesh;
+    }
     // Keep the templates (disabled) with the zones so that they are released with the planet.
     temp.parent = z.root;
     return z;
@@ -249,6 +271,7 @@ export class PlanetZones {
       l.ox = ox;
       l.oz = oz;
       l.ground.position.set(ox, 0, oz);
+      this.coverDirty ||= l.cover.length > 0;
       for (const p of l.content.props) this.dirty.add(p.model);
       for (const c of l.colliders) {
         c.x += dx;
@@ -304,6 +327,8 @@ export class PlanetZones {
     ground.position.set(ox, 0, oz);
     const free = (x: number, z: number, clearance: number) => !s.inHub(x, z, 1.5 + clearance);
     const content = zoneContent(zone, this.world.cell, this.seed, this.decor, this.items, { props: this.world.props, pickups: this.world.pickups }, free, this.planet);
+    const cover = this.cover ? zoneCover(zone, this.world.cell, this.seed, this.world.cover, (x, z) => !s.inHub(x, z, 0.3)) : [];
+    this.coverDirty ||= cover.length > 0;
     const colliders: CircleCollider[] = [];
     const shadows: { x: number; z: number; r: number }[] = [];
     for (const p of content.props) {
@@ -334,7 +359,7 @@ export class PlanetZones {
       pickups.push({ key: p.key, item: p.item, node, x: p.x + ox, z: p.z + oz });
       added.push({ spot: { key: p.key, item: p.item, prop: -1, x: p.x + ox, z: p.z + oz }, node });
     }
-    this.loaded.set(id, { zone, ox, oz, content, ground, pickups, colliders });
+    this.loaded.set(id, { zone, ox, oz, content, cover, ground, pickups, colliders });
     if (added.length) this.hooks.pickups(added, []);
     this.shadowSpots.set(id, shadows);
     if (shadows.length) this.hooks.shadows(`zone:${id}`, shadows.map((sh) => ({ ...sh, x: sh.x + ox, z: sh.z + oz })));
@@ -348,6 +373,7 @@ export class PlanetZones {
     if (!l) return;
     this.loaded.delete(id);
     l.ground.dispose();
+    this.coverDirty ||= l.cover.length > 0;
     for (const p of l.content.props) this.dirty.add(p.model);
     for (const p of l.pickups) p.node.dispose();
     if (l.pickups.length) this.hooks.pickups([], l.pickups.map((p) => p.key));
@@ -374,13 +400,29 @@ export class PlanetZones {
       }
     }
     this.dirty.clear();
+    if (this.cover && this.coverDirty) {
+      this.coverDirty = false;
+      const list = [...this.loaded.values()].flatMap((l) => l.cover.map((c) => ({ c, ox: l.ox, oz: l.oz })));
+      const buffer = new Float32Array(list.length * 16);
+      list.forEach(({ c, ox, oz }, i) =>
+        Matrix.Compose(new Vector3(c.scale, c.scale, c.scale), Quaternion.FromEulerAngles(0, c.yaw, 0), new Vector3(c.x + ox, this.surface.heightAt(c.x, c.z) - 0.01, c.z + oz)).copyToArray(buffer, i * 16),
+      );
+      this.cover.thinInstanceSetBuffer('matrix', list.length ? buffer : null, 16, true);
+      this.cover.setEnabled(list.length > 0);
+      if (list.length) this.cover.thinInstanceRefreshBoundingInfo(false);
+    }
+  }
+
+  /** Clumps of ground cover drawn now. */
+  get coverCount(): number {
+    return this.cover ? [...this.loaded.values()].reduce((n, l) => n + l.cover.length, 0) : 0;
   }
 
   colliders(): CircleCollider[] {
     return [...this.loaded.values()].flatMap((l) => l.colliders);
   }
 
-  updateLighting(l: { sunDir: { x: number; y: number; z: number }; daylight: number; nightTint: Color3; weatherLight: number; time: number; eye: Vector3 }): void {
+  updateLighting(l: Parameters<typeof lightGround>[1]): void {
     for (const m of this.materials) lightGround(m, l, this.sun);
   }
 

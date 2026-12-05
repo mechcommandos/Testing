@@ -176,6 +176,8 @@ export class BuzzGame {
   readonly speech: SpeechVoice;
   readonly guide: Guide;
   private readonly bodyToon: ShaderMaterial;
+  /** Ground cover of the planets (D30): vertex colours, thin instances, both faces drawn. */
+  private readonly coverToon: ShaderMaterial;
   readonly minigames: MinigamePanel;
   /** Rides restored, best stars per mini-game, keepsakes won (D20). */
   readonly playora: { rides: string[]; scores: Record<string, { best: number; plays: number }>; cosmetics: string[] };
@@ -251,6 +253,8 @@ export class BuzzGame {
     this.bodyToon = materials.register(createVertexToon(scene, data.ramp as Texture));
     // The planet's sky bodies stay in the sky (not bent with the ground).
     this.bodyToon.metadata = { flat: true };
+    this.coverToon = materials.register(createVertexToon(scene, data.ramp as Texture));
+    this.coverToon.backFaceCulling = false;
     this.hyperspace = new Hyperspace(scene, materials, uiHost, data.ramp);
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
     this.collection = new Collection(uiHost, data.world, data.buzz, index, input, this.audio, data.save, data.engine.pickups.respawnHours);
@@ -474,6 +478,7 @@ export class BuzzGame {
         this.hud.debug.textContent = `${t('debug.fps')} ${Math.round(st.fps)} · ${t('debug.drawCalls')} ${st.drawCalls} · ${this.tickMs.toFixed(2)} ms · ${t('debug.missing')} ${this.hooks.placeholders.length}`;
       }
       const inside = this.place === 'ship';
+      const outside = this.place === 'planet' && !this.hyperspace.active;
       this.materials.update({
         time: (now - start) / 1000,
         daylight: inside ? 1 : this.clock.daylight,
@@ -481,8 +486,10 @@ export class BuzzGame {
         nightTint: inside ? white : this.nightTint,
         weatherLight: inside ? 1 : this.weather.mix.light,
         wind: this.weather.mix.wind,
-        horizon,
+        // On a planet, distant things melt into that planet's own horizon colour (D30).
+        horizon: outside && this.dressing ? this.dressing.horizon : horizon,
         eye: this.camera.position,
+        haze: outside ? this.engineSettings.look.haze : undefined,
       });
       const light = {
         time: (now - start) / 1000,
@@ -491,6 +498,8 @@ export class BuzzGame {
         nightTint: this.nightTint,
         weatherLight: this.weather.mix.light,
         eye: this.camera.position,
+        horizon: this.dressing?.horizon,
+        groundHaze: this.engineSettings.look.groundHaze,
       };
       this.ground?.update(light);
       this.zones?.updateLighting(light);
@@ -832,6 +841,7 @@ export class BuzzGame {
         exclude: new Set(p ? [...('mirrors' in p ? p.mirrors.flatMap((m) => [m.model, m.receiver]) : [...p.items, p.target, p.result])] : []),
         items,
         collision: this.world.engine.collision,
+        cover: this.richScene ? { colors: this.coverColors(looks), material: this.coverToon } : undefined,
         hooks: {
           pickups: (added, removed) => {
             for (const key of removed) this.pickupNodes.delete(key);
@@ -850,6 +860,15 @@ export class BuzzGame {
       console.warn('zones', e);
       this.hooks.events.push(`zones:error:${planetId}`);
     }
+  }
+
+  /** Ground cover in the planet's own colours: blades in its first shade, flowers in its accent, pebbles in its rock. */
+  private coverColors(looks: readonly { base: string; shade: string; accent: string }[]): { blade: [number, number, number]; flower: [number, number, number]; heart: [number, number, number]; pebble: [number, number, number] } {
+    const rgb = (name: string | undefined, fallback: string): [number, number, number] => {
+      const c = Color3.FromHexString(this.world.palette[name ?? ''] ?? fallback);
+      return [c.r, c.g, c.b];
+    };
+    return { blade: rgb(looks[0]?.shade, '#5fae8a'), flower: rgb(looks[0]?.accent, '#f7a8c8'), heart: rgb('butter', '#f7d77a'), pebble: rgb(looks[3]?.base, '#b9a7e8') };
   }
 
   /** The planet's round body, rim rocks, neighbour planets in the sky and soft shadows (D25). */

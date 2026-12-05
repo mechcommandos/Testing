@@ -55,7 +55,7 @@ declare global {
       voice?: () => { npc: string; text: string; pitch: number; rate: number } | null;
       guide?: () => { goal: string | null; marker: boolean; arrow: boolean; hand: boolean };
       dressing?: () => { rim: number; bodies: number; shadows: number; edgeY: number } | null;
-      zones?: () => { loaded: string[]; pending: number; built: number; released: number; slowest: number; instances: number; models: string[]; colliders: number; period: number } | null;
+      zones?: () => { loaded: string[]; pending: number; built: number; released: number; slowest: number; instances: number; models: string[]; colliders: number; period: number; cover: number } | null;
     };
   }
 }
@@ -95,7 +95,7 @@ async function boot(): Promise<void> {
   hooks.dressing = () => (game.dressing ? { rim: game.dressing.rim, bodies: game.dressing.bodies, shadows: game.dressing.shadowCount, edgeY: game.dressing.edgeY } : null);
   hooks.zones = () => {
     const z = game.zones;
-    return z ? { loaded: z.loadedIds, pending: z.pending, built: z.built, released: z.released, slowest: z.slowest, instances: z.instances, models: z.decorModels, colliders: z.colliders().length, period: game.engineSettings.world.period } : null;
+    return z ? { loaded: z.loadedIds, pending: z.pending, built: z.built, released: z.released, slowest: z.slowest, instances: z.instances, models: z.decorModels, colliders: z.colliders().length, cover: z.coverCount, period: game.engineSettings.world.period } : null;
   };
   hooks.focus = () => game.focus;
   hooks.hull = () => (game.hull ? { x: game.hull.spot.x, z: game.hull.spot.z, model: String((game.hull.root.metadata as { restored: boolean }).restored ? 'restored' : 'dormant') } : null);

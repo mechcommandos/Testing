@@ -12,18 +12,23 @@ import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import type { Axis } from './archipelago';
 import type { BoxCollider } from '../player/controller';
 import { rng } from './weather';
+// Thin instances (the planets' ground cover, D30) use Babylon's instancing includes.
+import '@babylonjs/core/Shaders/ShadersInclude/instancesDeclaration';
+import '@babylonjs/core/Shaders/ShadersInclude/instancesVertex';
 
 /** Toon shading with per-vertex colors (procedural props); same lighting uniforms as the pipeline shaders. */
 const vertex = `
 precision highp float;
 attribute vec3 position, normal;
 attribute vec4 color;
-uniform mat4 world, worldViewProjection;
+uniform mat4 viewProjection;
+#include<instancesDeclaration>
 varying vec3 vNormal, vColor;
 void main(){
-  vNormal = normalize(mat3(world) * normal);
+#include<instancesVertex>
+  vNormal = normalize(mat3(finalWorld) * normal);
   vColor = color.rgb;
-  gl_Position = worldViewProjection * vec4(position, 1.0);
+  gl_Position = viewProjection * finalWorld * vec4(position, 1.0);
 }`;
 const fragment = `
 precision highp float;
@@ -33,15 +38,17 @@ uniform vec3 sunDir, nightTint;
 uniform float daylight, weatherLight;
 void main(){
   float l = clamp(dot(normalize(vNormal), normalize(sunDir)) * 0.5 + 0.5, 0.0, 0.999);
-  vec3 tone = texture2D(ramp, vec2((floor(l * 4.0) + 0.5) / 4.0, 0.5)).rgb;
-  vec3 c = vColor * mix(vec3(1.0), tone, 0.45);
+  // Soft bands (D30): each shade band melts into the next over its last third.
+  float band = floor(l * 4.0);
+  vec3 tone = mix(texture2D(ramp, vec2((band + 0.5) / 4.0, 0.5)).rgb, texture2D(ramp, vec2((min(band + 1.0, 3.0) + 0.5) / 4.0, 0.5)).rgb, smoothstep(0.6, 1.0, fract(l * 4.0)));
+  vec3 c = vColor * mix(vec3(1.0), tone, 0.45) * (0.94 + 0.06 * normalize(vNormal).y);
   gl_FragColor = vec4(c * mix(nightTint, vec3(1.0), daylight) * weatherLight, 1.0);
 }`;
 
 export function createVertexToon(scene: Scene, ramp: Texture): ShaderMaterial {
   const m = new ShaderMaterial('vertex-toon', scene, { vertexSource: vertex, fragmentSource: fragment }, {
     attributes: ['position', 'normal', 'color'],
-    uniforms: ['world', 'worldViewProjection', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'time', 'wind'],
+    uniforms: ['world', 'viewProjection', 'sunDir', 'nightTint', 'daylight', 'weatherLight', 'time', 'wind'],
     samplers: ['ramp'],
   });
   m.setTexture('ramp', ramp);

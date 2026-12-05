@@ -140,6 +140,22 @@ export function groundMesh(cells: readonly [number, number][], step: number, sur
   return { positions: Float32Array.from(pos), normals: Float32Array.from(nrm), uvs: Float32Array.from(uv), indices: Uint32Array.from(idx) };
 }
 
+/**
+ * Pure: the ground cover of a zone (D30): small clumps of blades, flowers and pebbles scattered over its
+ * square, always the same for a planet. Nothing in the hub square.
+ */
+export function zoneCover(zone: Zone, cell: number, seed: number, count: number, free: (x: number, z: number) => boolean): { x: number; z: number; yaw: number; scale: number }[] {
+  const out: { x: number; z: number; yaw: number; scale: number }[] = [];
+  for (let n = 0; n < count; n++) {
+    const r = (k: number) => hash2(zone.i * 53 + n * 7 + k, zone.j * 71 + n * 13 + k * 3, seed + 977);
+    const x = zone.x + (r(0) - 0.5) * cell;
+    const z = zone.z + (r(1) - 0.5) * cell;
+    if (!free(x, z)) continue;
+    out.push({ x, z, yaw: r(2) * Math.PI * 2, scale: 0.7 + r(3) * 0.7 });
+  }
+  return out;
+}
+
 export interface DecorModel {
   model: string;
   /** Footprint radius at scale 1 (m). */

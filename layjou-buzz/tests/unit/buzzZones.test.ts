@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GroundSampler } from '../../src/buzz/groundSampler';
 import { PlanetSurface, hills, seedOf, wrap } from '../../src/buzz/surface';
-import { groundMesh, planetZones, streamPlan, wrapDistance, zoneAt, zoneCells, zoneContent } from '../../src/buzz/zones';
+import { groundMesh, planetZones, streamPlan, wrapDistance, zoneAt, zoneCells, zoneContent, zoneCover } from '../../src/buzz/zones';
+import { coverGeometry } from '../../src/buzz/groundCover';
 import { bendPoint, bendVertex } from '../../src/buzz/curve';
 
 /** A 24 x 24 m hub, 1 m grid, with a bump in the middle and a tilted border. */
@@ -166,5 +167,30 @@ describe('whole planet (D28): round planet', () => {
     expect(out.indexOf('curveApply(gl_Position);')).toBeGreaterThan(out.indexOf('gl_Position = m'));
     expect(out.trimEnd().endsWith('}')).toBe(true);
     expect(bendVertex(out)).toBe(out);
+  });
+});
+
+describe('soft look (D30): ground cover', () => {
+  it('scatters the same clumps in a zone every time, inside its square and out of the hub', () => {
+    const zn = planetZones(P, 16).find((z) => z.id === '4,3')!;
+    const free = (x: number, z: number) => !surface.inHub(x, z, 0.3);
+    const a = zoneCover(zn, 16, 5, 56, free);
+    expect(a).toEqual(zoneCover(zn, 16, 5, 56, free));
+    expect(a.length).toBeGreaterThan(5);
+    expect(a.length).toBeLessThan(56);
+    for (const c of a) {
+      expect(free(c.x, c.z)).toBe(true);
+      expect(zoneAt(c.x, c.z, 16, P).id).toBe(zn.id);
+    }
+    expect(zoneCover(planetZones(P, 16).find((z) => z.id === '0,0')!, 16, 5, 56, free).length).toBe(56);
+  });
+
+  it('is one light clump in the planet colours', () => {
+    const g = coverGeometry({ blade: [0.3, 0.6, 0.4], flower: [1, 0.6, 0.8], heart: [1, 0.9, 0.5], pebble: [0.7, 0.6, 0.9] });
+    expect(g.indices.length / 3).toBeLessThanOrEqual(32);
+    expect(g.positions.length).toBe(g.normals.length);
+    expect(g.colors.length / 4).toBe(g.positions.length / 3);
+    expect(Math.max(...g.indices)).toBe(g.positions.length / 3 - 1);
+    for (let i = 1; i < g.positions.length; i += 3) expect(g.positions[i]!).toBeGreaterThanOrEqual(0);
   });
 });
