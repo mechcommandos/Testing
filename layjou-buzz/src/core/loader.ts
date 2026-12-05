@@ -9,6 +9,8 @@ import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_draco_mesh_compression';
 import type { AssetType } from '../data/schemas';
 import type { EventBus, GameEvents } from './events';
 import type { ManifestIndex } from './manifest';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+import { smoothNormals } from './smoothNormals';
 
 /** Points the Draco decoder at the copy shipped in public/vendor/draco (no CDN: the APK must work offline). */
 export function configureDraco(baseUrl: string): void {
@@ -75,6 +77,14 @@ export class AssetLoader {
         LoadAssetContainerAsync(asset.url, this.scene, {
           pluginExtension: '.glb',
           pluginOptions: { gltf: { skipMaterials: asset.dependencies.length > 0 } },
+        }).then((container) => {
+          // Soft shapes (D30): faceted models get rounded normals, sharp edges stay sharp.
+          for (const mesh of container.meshes) {
+            const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
+            const normals = mesh.getVerticesData(VertexBuffer.NormalKind);
+            if (positions && normals) mesh.setVerticesData(VertexBuffer.NormalKind, smoothNormals(positions, normals, mesh.getIndices()), false);
+          }
+          return container;
         }),
       (c) => c.dispose(),
     );
