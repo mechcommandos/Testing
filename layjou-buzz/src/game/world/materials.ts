@@ -42,7 +42,7 @@ export class WorldMaterials {
 
   constructor(
     private readonly scene: Scene,
-    private readonly ramp: BaseTexture,
+    readonly ramp: BaseTexture,
     private readonly palette: Record<string, string>,
   ) {}
 

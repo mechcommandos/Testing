@@ -13,6 +13,10 @@ import type { WorldEffect } from '../shaders/materials.js';
 import { CharacterRig } from '../game/player/rig';
 import type { BuzzData } from './data';
 import { GroundSampler } from './groundSampler';
+import type { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
+import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
+import type { Texture } from '@babylonjs/core/Materials/Textures/texture';
+import { createVertexToon } from '../game/world/bridge';
 
 export interface PlanetScene {
   planet: string;
@@ -53,14 +57,56 @@ function placeholder(scene: Scene, name: string, palette: Record<string, string>
   return node;
 }
 
+const toons = new WeakMap<Scene, ShaderMaterial>();
+const glasses = new WeakMap<Scene, Map<string, StandardMaterial>>();
+
+/**
+ * A standalone model (no atlas, D27) keeps its glTF materials, but the scene has no lights: PBR would
+ * be black. Opaque parts get their colour baked into the vertices and the shared vertex-toon shader;
+ * see-through parts (a cockpit glass) a flat translucent material.
+ */
+function repaint(scene: Scene, materials: WorldMaterials, mesh: Mesh): void {
+  const pbr = mesh.material as PBRMaterial | null;
+  if (!pbr || pbr.getClassName() !== 'PBRMaterial') return;
+  const base = pbr.albedoColor.toGammaSpace();
+  if (pbr.alpha < 0.9) {
+    const key = base.toHexString();
+    const cache = glasses.get(scene) ?? new Map<string, StandardMaterial>();
+    glasses.set(scene, cache);
+    let glass = cache.get(key);
+    if (!glass) {
+      glass = new StandardMaterial(`glass-${key}`, scene);
+      glass.disableLighting = true;
+      glass.emissiveColor = base;
+      glass.alpha = Math.max(0.3, pbr.alpha);
+      glass.backFaceCulling = true;
+      cache.set(key, glass);
+    }
+    mesh.material = glass;
+    return;
+  }
+  const c = base.add(pbr.emissiveColor.toGammaSpace().scale(0.6));
+  const n = mesh.getTotalVertices();
+  const colors = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) colors.set([Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b), 1], i * 4);
+  mesh.setVerticesData(VertexBuffer.ColorKind, colors);
+  let toon = toons.get(scene);
+  if (!toon) {
+    toon = materials.register(createVertexToon(scene, materials.ramp as Texture));
+    toons.set(scene, toon);
+  }
+  mesh.material = toon;
+}
+
 /** Instantiates a model as clones: geometry is shared with the cached container, one draw call per mesh. */
-async function instantiate(scene: Scene, loader: AssetLoader, material: Material | null, modelId: string, name: string): Promise<TransformNode> {
+async function instantiate(scene: Scene, loader: AssetLoader, material: Material | null, modelId: string, name: string, materials?: WorldMaterials): Promise<TransformNode> {
   const container = await loader.model(modelId);
   const entries = container.instantiateModelsToScene((n) => `${name}:${n}`, false, { doNotInstantiate: true });
   const node = new TransformNode(name, scene);
   for (const r of entries.rootNodes) r.parent = node;
   for (const m of node.getChildMeshes()) {
     if (material) m.material = material;
+    else if (materials) repaint(scene, materials, m as Mesh);
     m.isPickable = false;
   }
   return node;
@@ -81,7 +127,7 @@ export async function placeModel(
     const material = loader.manifest.get(modelId).dependencies.length
       ? await materialFor(loader, materials, modelId, effect)
       : null;
-    return await instantiate(scene, loader, material, modelId, name);
+    return await instantiate(scene, loader, material, modelId, name, materials);
   } catch {
     onPlaceholder?.(modelId);
     return placeholder(scene, name, palette);
