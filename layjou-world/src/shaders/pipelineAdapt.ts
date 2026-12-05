@@ -46,13 +46,13 @@ const FRAGMENT_PATCHES: Patch[] = [
   { find: 'vec3 tone=texture2D(ramp,vec2((floor(l*4.0)+.5)/4.0,.5)).rgb;', replace: 'vec3 tone=softTone(ramp,l);' },
   {
     find: 'c=texture2D(atlas,vUV).rgb*mix(vec3(1.0),tone,.36);',
-    replace: 'c=texture2D(atlas,vUV).rgb*mix(vec3(1.0),tone,.36);\n  c=softShade(c,normalize(vNormal),eye-vWorld,vFoot);',
+    replace: 'c=texture2D(atlas,vUV).rgb*mix(vec3(1.0),tone,.36);\n  c=softShade(c,normalize(vNormal),eye-vWorld,vFoot);\n#ifdef GRASS\n  c*=softTip(vFoot);\n#endif',
   },
   { find: 'normalize(vec3(-.4,.85,.35))', replace: 'normalize(sunDir)' },
   {
     find: 'gl_FragColor=vec4(c,alpha);',
     replace:
-      'vec3 lit=vec3(weatherLight);\n#ifndef SKY\n  lit*=withLamps(mix(nightTint,vec3(1.0),daylight),vWorld);\n#endif\n  c*=lit;\n#if !defined(OUTLINE)&&!defined(WATER)&&!defined(SKY)&&!defined(CLOUD)&&!defined(MIST)\n  c=softGrade(softHaze(c,horizonColor*lit,eye-vWorld));\n#endif\n#ifdef WATER\n  c=mix(c,horizonColor,smoothstep(seaFade.x,seaFade.y,length(vWorld.xz)));\n#endif\n  gl_FragColor=vec4(c,alpha);',
+      'vec3 lit=vec3(weatherLight);\n#ifndef SKY\n  lit*=withLamps(mix(nightTint,vec3(1.0),daylight),vWorld);\n#endif\n  c*=lit;\n#if !defined(OUTLINE)&&!defined(WATER)&&!defined(SKY)&&!defined(CLOUD)&&!defined(MIST)\n  c=softGrade(softHaze(c,horizonColor*lit,eye-vWorld));\n#endif\n#ifdef WATER\n  c=softWater(c,horizonColor,foam*lit,eye-vWorld,w,daylight);\n  c=mix(c,horizonColor,smoothstep(seaFade.x,seaFade.y,length(vWorld.xz)));\n#endif\n  gl_FragColor=vec4(c,alpha);',
   },
 ];
 

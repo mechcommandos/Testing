@@ -367,7 +367,17 @@
         "rim": "cream",
         "deep": "plum"
       },
-      "vignette": 0.16
+      "vignette": 0.16,
+      "water": {
+        "reflection": 0.45,
+        "sparkle": 0.5
+      },
+      "grassTip": 0.14,
+      "fireflies": {
+        "count": 36,
+        "color": "butter",
+        "size": 0.14
+      }
     },
     "drawCallBudget": 150,
     "toonRamp": "texture.toon-ramp",

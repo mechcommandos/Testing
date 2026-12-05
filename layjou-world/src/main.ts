@@ -163,6 +163,7 @@ declare global {
       skipEncounters?: () => void;
       party?: () => ReturnType<PartyIsland['snapshot']> | null;
       partyStart?: (game: string) => void;
+      fireflyRate?: number;
       floodlights?: () => { power: number[]; pools: Array<{ x: number; z: number; strength: number }>; colliders: number } | null;
       partyCrates?: () => Record<string, readonly number[]> | null;
       requests?: () => Array<{ npc: string; item: string; count: number; reward: string; done: boolean }>;
@@ -718,7 +719,8 @@ async function boot(): Promise<void> {
   const weather = new WeatherSystem(data.engine.weather, params.get('weather') ?? undefined);
   const rainTexture = await loader.texture(data.engine.weather.rainTexture).catch(() => null);
   const leafTexture = manifest.has('texture.leaf') ? await loader.texture('texture.leaf').catch(() => null) : null;
-  const sky = new SkyWeather(scene, data.engine.weather, rainTexture, leafTexture);
+  const flyRules = data.engine.render.soft.fireflies;
+  const sky = new SkyWeather(scene, data.engine.weather, rainTexture, leafTexture, { ...flyRules, color: data.palette[flyRules.color] ?? '#f8d773' });
   const white = Color3.White();
   const nightTint = Color3.Lerp(white, Color3.FromHexString(data.palette[data.engine.time.nightTint] ?? '#000000'), data.engine.time.nightStrength);
 
@@ -2897,6 +2899,9 @@ async function boot(): Promise<void> {
     vegetation.update(camera.position.x, camera.position.z);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
     sky.update(weather.mix, camera.position);
+    // Fireflies: on land, on clear nights, and not on the low graphics preset.
+    sky.updateFireflies({ x: player.state.pos.x, y: ground(player.state.pos.x, player.state.pos.z), z: player.state.pos.z }, clock.daylight, weather.mix.rain, qualityRules.presets[qualityLevel].softDetail && player.state.mode === 'ground');
+    state.fireflyRate = sky.fireflyRateNow;
     hud.setClock(season ? `${festival() ? '🎉' : SEASON_ICON[season]} ${clock.label}` : clock.label, sky.snowing ? 'weather.snow' : `weather.${weather.state}`);
     const mix = soundMix({ daylight: clock.daylight, underwater: underwaterNow, rain: weather.mix.rain });
     rainLoop.update(mix.rain, dt, 1.5);

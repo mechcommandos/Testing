@@ -6,16 +6,19 @@
  *  - softShade: a hint of sky on faces looking up and of warm ground on faces looking down, a
  *    thin cream rim light around silhouettes, and a slightly darker foot that sits props on the ground;
  *  - softHaze: props and characters fade into the horizon with distance, like the terrain already does;
- *  - softGrade: the darkest tones lean towards the palette's plum instead of grey.
+ *  - softGrade: the darkest tones lean towards the palette's plum instead of grey;
+ *  - step 3: the sea mirrors the sky where it is seen at a low angle and glints in the sun (softWater),
+ *    and grass, flowers and bushes are darker at the foot and lighter at the tip (softTip).
  *
  * Everything is a few instructions per pixel in shaders that already run: no extra texture, pass
  * or draw call. Strengths are uniforms (engine.json → render.soft), so 0 switches an effect off.
  */
-export const SOFT_UNIFORMS = ['softA', 'softB', 'softSky', 'softBounce', 'softRim', 'softDeep'] as const;
+export const SOFT_UNIFORMS = ['softA', 'softB', 'softC', 'softSky', 'softBounce', 'softRim', 'softDeep'] as const;
 
 export const SOFT_GLSL = `
 uniform vec4 softA; // x band softness, y ambient tint, z rim light, w haze density
 uniform vec4 softB; // x grounding, y grade
+uniform vec4 softC; // x water sky reflection, y water sparkle, z grass tip
 uniform vec3 softSky, softBounce, softRim, softDeep;
 vec3 softTone(sampler2D r, float l){
   // One bilinear fetch between the centres of two neighbouring bands (the ramp is 4 texels, clamped).
@@ -38,6 +41,17 @@ vec3 softShade(vec3 c, vec3 n, vec3 d, float footY){
 }
 vec3 softHaze(vec3 c, vec3 haze, vec3 d){
   return mix(c, haze, (1.0 - exp(-length(d) * softA.w)) * 0.85);
+}
+// d: from the water to the camera; wave: the 0..1 swell the water shader already computes.
+// The sea takes the sky's colour at a low angle; the crests glint by day.
+vec3 softWater(vec3 c, vec3 skyColor, vec3 glint, vec3 d, float wave, float daylight){
+  float f = 1.0 - abs(d.y) * inversesqrt(dot(d, d));
+  f *= f;
+  c = mix(c, skyColor, f * f * softC.x);
+  return c + (glint - c) * smoothstep(0.9, 1.0, wave) * (softC.y * daylight);
+}
+float softTip(float footY){
+  return mix(1.0 - softC.z, 1.0 + softC.z * 0.5, smoothstep(0.0, 0.5, footY));
 }
 vec3 softGrade(vec3 c){
   float lum = dot(c, vec3(0.299, 0.587, 0.114));
@@ -62,11 +76,18 @@ export interface SoftRules {
   colors: { sky: string; bounce: string; rim: string; deep: string };
   /** Screen vignette: opacity at the corners (0 = none). */
   vignette: number;
+  /** Step 3. Sea: how much it mirrors the sky at a low angle, and the strength of the sun glints. */
+  water: { reflection: number; sparkle: number };
+  /** Plants that sway: how much darker the foot and lighter the tip are. */
+  grassTip: number;
+  /** Fireflies on clear nights: how many at once, palette colour, size in meters. */
+  fireflies: { count: number; color: string; size: number };
 }
 
 export interface SoftUniforms {
   a: [number, number, number, number];
   b: [number, number, number, number];
+  c: [number, number, number, number];
   sky: [number, number, number];
   bounce: [number, number, number];
   rim: [number, number, number];
@@ -86,13 +107,14 @@ export function tintOf(hex: string): [number, number, number] {
 }
 
 /**
- * Uniform values for the rules. `detail` false (low graphics preset) drops the rim light and the
- * distance haze on props; `hazeDensity` is the terrain's, so props and ground fade alike.
+ * Uniform values for the rules. `detail` false (low graphics preset) drops the rim light, the
+ * distance haze on props and the sea glints; `hazeDensity` is the terrain's, so props and ground fade alike.
  */
 export function softUniforms(rules: SoftRules, color: (key: string) => string, hazeDensity: number, detail = true): SoftUniforms {
   return {
     a: [Math.max(0.001, Math.min(0.5, rules.bandSoftness)), rules.ambient, detail ? rules.rim : 0, detail ? hazeDensity * rules.haze : 0],
     b: [rules.grounding, rules.grade, 0, 0],
+    c: [rules.water.reflection, detail ? rules.water.sparkle : 0, rules.grassTip, 0],
     sky: tintOf(color(rules.colors.sky)),
     bounce: tintOf(color(rules.colors.bounce)),
     rim: rgb(color(rules.colors.rim)),

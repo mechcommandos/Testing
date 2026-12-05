@@ -15,6 +15,8 @@ export class SkyWeather {
   /** Seasonal petals, leaves or flakes drifting around the camera. */
   private readonly drift: ParticleSystem;
   private driftRate = 0;
+  /** 1.5: fireflies wandering near the ground on clear nights (one more particle system, additive). */
+  private readonly fireflies: ParticleSystem | null;
   private snow = false;
 
   constructor(
@@ -22,6 +24,7 @@ export class SkyWeather {
     private readonly w: WeatherSettings,
     private readonly rainTexture: Texture | null,
     private readonly leafTexture: Texture | null = null,
+    private readonly flies: { count: number; color: string; size: number } | null = null,
   ) {
     this.rain = new ParticleSystem('rain', Math.max(1, w.rainParticles), scene);
     if (rainTexture) this.rain.particleTexture = rainTexture;
@@ -66,6 +69,51 @@ export class SkyWeather {
     this.drift.emitter = new Vector3(0, 0, 0);
     this.drift.emitRate = 0;
     this.drift.start();
+
+    this.fireflies = flies && flies.count > 0 ? new ParticleSystem('fireflies', flies.count, scene) : null;
+    if (this.fireflies && flies) {
+      const f = this.fireflies;
+      if (rainTexture) f.particleTexture = rainTexture;
+      const c = Color3.FromHexString(flies.color);
+      f.minEmitBox = new Vector3(-9, 0.3, -9);
+      f.maxEmitBox = new Vector3(9, 1.9, 9);
+      f.direction1 = new Vector3(-1, -0.25, -1);
+      f.direction2 = new Vector3(1, 0.35, 1);
+      f.minEmitPower = 0.1;
+      f.maxEmitPower = 0.35;
+      f.minLifeTime = 4;
+      f.maxLifeTime = 7;
+      f.minSize = flies.size * 0.7;
+      f.maxSize = flies.size * 1.3;
+      // Fade in, glow, fade out: a slow blink.
+      f.addColorGradient(0, new Color4(c.r, c.g, c.b, 0));
+      f.addColorGradient(0.25, new Color4(c.r, c.g, c.b, 1));
+      f.addColorGradient(0.6, new Color4(c.r, c.g, c.b, 0.35));
+      f.addColorGradient(0.8, new Color4(c.r, c.g, c.b, 1));
+      f.addColorGradient(1, new Color4(c.r, c.g, c.b, 0));
+      f.blendMode = ParticleSystem.BLENDMODE_ADD;
+      f.emitter = new Vector3(0, 0, 0);
+      f.emitRate = 0;
+      f.start();
+    }
+  }
+
+  /** How many fireflies are born per second for the given light (0 by day, in the rain or when switched off). */
+  static fireflyRate(count: number, daylight: number, rain: number, on: boolean): number {
+    if (!on) return 0;
+    const night = Math.max(0, Math.min(1, (0.3 - daylight) / 0.2));
+    return (count / 5.5) * night * Math.max(0, 1 - rain * 2);
+  }
+
+  /** Fireflies gather around `at` (the child, at ground level). */
+  updateFireflies(at: { x: number; y: number; z: number }, daylight: number, rain: number, on: boolean): void {
+    if (!this.fireflies || !this.flies) return;
+    (this.fireflies.emitter as Vector3).set(at.x, at.y, at.z);
+    this.fireflies.emitRate = SkyWeather.fireflyRate(this.flies.count, daylight, rain, on);
+  }
+
+  get fireflyRateNow(): number {
+    return this.fireflies?.emitRate ?? 0;
   }
 
   /** Season look: drifting colour and rate (null = none), and rain falling as snow. */
@@ -120,5 +168,6 @@ export class SkyWeather {
   dispose(): void {
     this.rain.dispose();
     this.drift.dispose();
+    this.fireflies?.dispose();
   }
 }

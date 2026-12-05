@@ -4,6 +4,7 @@ import { ADAPTED_UNIFORMS, adaptSource } from '../../src/shaders/pipelineAdapt';
 import { shaderSource } from '../../src/shaders/materials.js';
 import { terrainFragment } from '../../src/shaders/terrain';
 import { loadGameData } from '../../src/data';
+import { SkyWeather } from '../../src/game/world/sky';
 
 describe('soft look (1.5)', () => {
   it('ramp bands melt over a narrow edge and are untouched in their middle', () => {
@@ -47,5 +48,25 @@ describe('soft look (1.5)', () => {
     for (const u of SOFT_UNIFORMS) expect(ADAPTED_UNIFORMS).toContain(u);
     // One texture fetch for the tone, as before.
     expect(SOFT_GLSL.match(/texture2D\(/g)).toHaveLength(1);
+  });
+
+  it('step 3: the sea mirrors the sky and glints, swaying plants are lighter at the tip', async () => {
+    const data = await loadGameData();
+    const rules = data.engine.render.soft;
+    const water = adaptSource(shaderSource('water')).fragmentSource;
+    expect(water).toContain('softWater(c,horizonColor,foam*lit,eye-vWorld,w,daylight)');
+    expect(adaptSource(shaderSource('grass')).fragmentSource).toContain('softTip(vFoot)');
+    const color = (k: string) => data.palette[k]!;
+    expect(softUniforms(rules, color, 0.006, true).c.slice(0, 3)).toEqual([rules.water.reflection, rules.water.sparkle, rules.grassTip]);
+    // The low preset keeps the reflection (free) and drops the glints.
+    expect(softUniforms(rules, color, 0.006, false).c[1]).toBe(0);
+  });
+
+  it('fireflies come out on clear nights only', () => {
+    expect(SkyWeather.fireflyRate(36, 1, 0, true)).toBe(0);
+    expect(SkyWeather.fireflyRate(36, 0.3, 0, true)).toBe(0);
+    expect(SkyWeather.fireflyRate(36, 0.05, 0, true)).toBeGreaterThan(5);
+    expect(SkyWeather.fireflyRate(36, 0.05, 1, true)).toBe(0);
+    expect(SkyWeather.fireflyRate(36, 0.05, 0, false)).toBe(0);
   });
 });

@@ -43,7 +43,7 @@ export class WorldMaterials {
   private readonly sun = new Vector3(-0.4, 0.85, 0.35);
   private lamps = packLamps([]);
   /** Soft look (see shaders/soft.ts); neutral until `setSoft`: hard bands, no tint, rim or haze. */
-  private readonly soft = { a: new Vector4(0.001, 0, 0, 0), b: new Vector4(0, 0, 0, 0), sky: Color3.White(), bounce: Color3.White(), rim: Color3.White(), deep: Color3.White() };
+  private readonly soft = { a: new Vector4(0.001, 0, 0, 0), b: new Vector4(0, 0, 0, 0), c: new Vector4(0, 0, 0, 0), sky: Color3.White(), bounce: Color3.White(), rim: Color3.White(), deep: Color3.White() };
 
   constructor(
     private readonly scene: Scene,
@@ -103,6 +103,7 @@ export class WorldMaterials {
   setSoft(soft: SoftUniforms): void {
     this.soft.a.set(...soft.a);
     this.soft.b.set(...soft.b);
+    this.soft.c.set(...soft.c);
     this.soft.sky.set(...soft.sky);
     this.soft.bounce.set(...soft.bounce);
     this.soft.rim.set(...soft.rim);
@@ -116,6 +117,7 @@ export class WorldMaterials {
     const s = this.soft;
     m.setVector4('softA', s.a);
     m.setVector4('softB', s.b);
+    m.setVector4('softC', s.c);
     m.setColor3('softSky', s.sky);
     m.setColor3('softBounce', s.bounce);
     m.setColor3('softRim', s.rim);

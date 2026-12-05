@@ -36,6 +36,19 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.5.1 : rendu doux (étape 3 : eau, plantes, lucioles)
+
+![Lucioles la nuit dans la forêt](release/apercu-lucioles.png)
+
+- **Mer** : vue de biais, elle prend la couleur du ciel, et la crête des vagues scintille le jour.
+- **Plantes qui bougent au vent** (herbes, fleurs, buissons, champignons) : pied un peu plus sombre, pointe un peu plus claire.
+- **Lucioles** : par nuit claire, de petites lumières dorées errent près du sol autour de l'enfant. Pas sous la pluie, ni dans l'eau, ni sur le préréglage graphique « bas ».
+- Réglages dans [`src/data/engine.json`](src/data/engine.json), clé `render.soft` : `water.reflection`, `water.sparkle`, `grassTip`, `fireflies` (0 coupe).
+- **Performances** : les lucioles ajoutent un appel de rendu, la nuit seulement. Temps par image en rendu logiciel, sans puis avec l'étape 3 : plage 139 → 131 ms, forêt 109 → 105 ms, île des Fêtes 134 → 131 ms (écart dans le bruit de la mesure).
+- **Étape 2 abandonnée** : mesure faite, les modèles ont déjà des surfaces arrondies ; recalculer leurs normales ne changeait rien à l'écran. Les ondulations du sable existaient déjà dans le shader du sol.
+- **Comment tester** : `npm test` (`soft.test.ts`). En version web : `?zone=forest&hour=23&weather=clear` pour les lucioles, `?zone=beach&hour=11` pour la mer.
+- **Limites** : mesuré en rendu logiciel, pas sur un vrai téléphone.
+
 ## 1.5.0 : rendu doux (étape 1 : lumière)
 
 Mêmes modèles, mêmes textures, mêmes couleurs : seule la lumière change. Avant à gauche, après à droite.
@@ -53,7 +66,7 @@ Mêmes modèles, mêmes textures, mêmes couleurs : seule la lumière change. Av
 - **Performances** : aucune texture, passe ou appel de rendu en plus (67 appels sur la plage, avant comme après). Temps moyen par image en rendu logiciel, avant → après : plage 126 à 144 ms → 137 à 139 ms, forêt 171 à 191 → 160 à 169, île des Fêtes 145 à 149 → 125 à 138. L'écart est dans le bruit de la mesure.
 - **Critères d'acceptation** : les couleurs de la palette sont inchangées ; plus de marche nette entre deux tons sur une forme ronde ; même nombre d'appels de rendu ; aucun fichier `.glb` ni `tools/assets/` modifié.
 - **Comment tester** : `npm test` (`soft.test.ts`), puis comparer à l'œil sur l'APK. Pour revenir à l'ancien rendu, mettre `bandSoftness`, `ambient`, `rim`, `haze`, `grounding`, `grade` et `vignette` à 0.
-- **Limites** : mesuré en rendu logiciel seulement, pas sur un vrai téléphone. Les étapes 2 (feuillages et personnages arrondis) et 3 (eau, sol, lucioles) ne sont pas faites.
+- **Limites** : mesuré en rendu logiciel seulement, pas sur un vrai téléphone. Les étapes suivantes sont décrites en 1.5.1.
 
 ## 1.4.1 : projecteurs de l'île des Fêtes
 
