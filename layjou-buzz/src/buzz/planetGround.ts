@@ -51,6 +51,36 @@ export function edgeWeights(pixels: ArrayLike<number>, width: number, height: nu
   return [sum[0] / total, sum[1] / total, sum[2] / total, sum[3] / total];
 }
 
+/** World's splat terrain shader with a planet's 4 looks (also used by the generated zones, D28). */
+export function groundShader(
+  scene: Scene,
+  name: string,
+  looks: TerrainLook[],
+  ground: BuzzEngine['ground'],
+  terrain: EngineSettings['terrain'],
+  palette: Record<string, string>,
+  splat: Texture | RawTexture,
+  ramp: Texture,
+): ShaderMaterial {
+  // Slopes show the planet's 4th look (its rock), not World's brown cliffs.
+  const rock = looks[3]!;
+  const buzz = { warm: ground.warm, cool: ground.cool, macro: ground.macro, cliff: rock.base, cliffShade: rock.shade };
+  const realism = { ...terrain.realism, zones: { ...terrain.realism.zones, buzz } };
+  const settings = { ...terrain, blendSharpness: ground.sharpness, realism } as EngineSettings['terrain'];
+  return createTerrainMaterial(scene, name, looks, settings, 'buzz', { splat, ramp }, palette, NO_WATER, 1);
+}
+
+/** Sets the lighting uniforms of a ground shader (once per frame). */
+export function lightGround(material: ShaderMaterial, l: { sunDir: { x: number; y: number; z: number }; daylight: number; nightTint: Color3; weatherLight: number; time: number; eye: Vector3 }, sun: Vector3): void {
+  sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
+  material.setVector3('lightDir', sun);
+  material.setFloat('daylight', l.daylight);
+  material.setColor3('nightTint', l.nightTint);
+  material.setFloat('weatherLight', l.weatherLight);
+  material.setFloat('time', l.time);
+  material.setVector3('eye', l.eye);
+}
+
 export interface PlanetGround {
   material: ShaderMaterial;
   /** Looks and their weights along the terrain border: the colour of the planet's body beyond it. */
@@ -78,12 +108,7 @@ export async function buildGround(
   const response = await fetch(index.get(zone.splat).url);
   if (!response.ok) throw new Error(`${zone.splat}: HTTP ${response.status}`);
   const splat = splatTexture(scene, await response.arrayBuffer(), zone.splat);
-  // Slopes show the planet's 4th look (its rock), not World's brown cliffs.
-  const rock = looks[3]!;
-  const buzz = { warm: ground.warm, cool: ground.cool, macro: ground.macro, cliff: rock.base, cliffShade: rock.shade };
-  const realism = { ...terrain.realism, zones: { ...terrain.realism.zones, buzz } };
-  const settings = { ...terrain, blendSharpness: ground.sharpness, realism } as EngineSettings['terrain'];
-  const material = createTerrainMaterial(scene, `ground-${zone.planet}`, looks, settings, 'buzz', { splat, ramp }, palette, NO_WATER, 1);
+  const material = groundShader(scene, `ground-${zone.planet}`, looks, ground, terrain, palette, splat, ramp);
   const previous = meshes.map((m) => m.material);
   for (const m of meshes) m.material = material;
   const sun = new Vector3();
@@ -93,13 +118,7 @@ export async function buildGround(
     material,
     edge,
     update(l) {
-      sun.set(l.sunDir.x, l.sunDir.y, l.sunDir.z);
-      material.setVector3('lightDir', sun);
-      material.setFloat('daylight', l.daylight);
-      material.setColor3('nightTint', l.nightTint);
-      material.setFloat('weatherLight', l.weatherLight);
-      material.setFloat('time', l.time);
-      material.setVector3('eye', l.eye);
+      lightGround(material, l, sun);
     },
     dispose() {
       meshes.forEach((m, i) => (m.material = previous[i] ?? null));
