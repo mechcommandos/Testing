@@ -410,3 +410,6 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 ## Messages repliables (D35)
 - Les messages en haut à droite ne s'empilent plus : deux au plus, plus étroits. Vérifié à 740×360.
+
+## Ciel visible en jouant (D36)
+- Étoiles, planètes voisines et étoiles filantes sont visibles sans lever les yeux (vérifié en taille téléphone sur quatre planètes).

@@ -18,17 +18,19 @@ describe('planet dressing (D25)', () => {
     expect(b).toBeLessThan(a * 4);
   });
 
-  it('the sky shows every other planet, never the one you stand on, above the horizon', () => {
+  it('the sky shows every other planet, never the one you stand on, around and above the horizon', () => {
     const planets = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, color: '#ffffff', band: '#000000' }));
     for (const current of ['a', 'd', 'f']) {
       const bodies = skyBodies(planets, current);
       expect(bodies).toHaveLength(5);
       for (const body of bodies) {
-        expect(body.dir[1]).toBeGreaterThan(0.15);
+        expect(body.dir[1]).toBeGreaterThan(-0.06);
         expect(Math.hypot(...body.dir)).toBeCloseTo(1, 5);
         expect(body.size).toBeGreaterThanOrEqual(0.04);
-        expect(body.size).toBeLessThanOrEqual(0.11);
+        expect(body.size).toBeLessThanOrEqual(0.12);
       }
+      // Three of them sit in the thin band of sky the play camera shows, just over the horizon (D36).
+      expect(bodies.filter((body) => body.dir[1] < 0.02)).toHaveLength(3);
     }
     expect(skyBodies(planets.slice(0, 1), 'a')).toEqual([]);
     expect(skyBodies(planets, 'a')).toEqual(skyBodies(planets, 'a'));

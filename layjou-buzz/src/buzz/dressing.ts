@@ -67,13 +67,15 @@ export function skyBodies(planets: readonly { id: string; color: string; band: s
   const k = Math.max(0, planets.findIndex((p) => p.id === current));
   return others.map((p, i) => {
     const az = ((i + 0.35 + k * 0.23) / others.length) * Math.PI * 2;
-    const el = 0.2 + scatter(i, k + 1) * 0.42;
+    // Three sit low, rising over the horizon: the play camera only shows a thin band of sky there (D36).
+    // The two others are higher, for when the player looks up.
+    const el = i % 2 === 0 ? -0.05 + scatter(i, k + 1) * 0.06 : 0.24 + scatter(i, k + 1) * 0.34;
     return {
       dir: [Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)],
-      size: 0.045 + scatter(i, k + 7) * 0.06,
+      size: (i % 2 === 0 ? 0.06 : 0.045) + scatter(i, k + 7) * 0.06,
       color: p.color,
       band: p.band,
-      ring: i % 2 === 0,
+      ring: i % 4 === 0 || i % 4 === 3,
     };
   });
 }
