@@ -22,11 +22,18 @@ const css = `
 .lw-dialogue .gifts button{width:52px;height:52px;padding:2px;border-radius:10px;background:#e4f7f5;border:0;cursor:pointer;position:relative}
 .lw-dialogue .gifts img{width:100%;height:100%;object-fit:contain}
 .lw-dialogue .gifts span{position:absolute;right:3px;bottom:0;font:800 12px system-ui;color:#123c61}
-.lw-quests{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:max(8px,env(safe-area-inset-left));z-index:9;display:flex;flex-direction:column;gap:4px;pointer-events:none}
-.lw-quests div{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;border-radius:10px;background:#fff8ebd9;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif;pointer-events:auto;cursor:pointer}
-.lw-quests div.ready{background:#d9f7e6}
+.lw-quests{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:max(8px,env(safe-area-inset-left));z-index:9;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.lw-quests .toggle{display:flex;align-items:center;gap:4px;min-width:44px;height:44px;padding:0 10px 0 8px;border:2px solid #fffdf6;border-radius:22px;background:#fff8ebe6;color:#123c61;font:800 calc(15px*var(--lw-scale)) system-ui,sans-serif;box-shadow:0 3px 8px rgba(18,60,97,.25);pointer-events:auto;cursor:pointer;touch-action:none}
+.lw-quests .toggle.ready{background:#d9f7e6}
+.lw-quests .toggle.pulse{animation:lw-quest-pulse .5s 3}
+.lw-quests .toggle:focus-visible{outline:3px solid #f268ac;outline-offset:2px}
+.lw-quests .list{display:none;flex-direction:column;gap:4px;max-height:50vh;overflow:hidden}
+.lw-quests.open .list{display:flex}
+.lw-quests .list div{display:flex;align-items:center;gap:6px;padding:2px 10px 2px 4px;border-radius:10px;background:#fff8ebd9;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif;pointer-events:auto;cursor:pointer}
+.lw-quests .list div.ready{background:#d9f7e6}
 .lw-quests img{width:calc(26px*var(--lw-scale));height:calc(26px*var(--lw-scale));object-fit:contain}
-.lw-quests b{padding:0 6px;border-radius:8px;background:#123c6114;font-weight:800}
+.lw-quests .list b{padding:0 6px;border-radius:8px;background:#123c6114;font-weight:800}
+@keyframes lw-quest-pulse{50%{transform:scale(1.18)}}
 `;
 
 let styled = false;
@@ -191,25 +198,76 @@ export class DialogueBox {
   }
 }
 
-/** Active quests under the top bar. */
+// The folded list: a small scroll.
+const SCROLL =
+  '<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' +
+  '<rect x="10" y="7" width="28" height="34" rx="5"/><path d="M17 17h14M17 24h14M17 31h8"/></svg>';
+
+/** Seconds the list stays unfolded after a touch. */
+const QUESTS_OPEN_SECONDS = 6;
+
+/**
+ * Active quests under the top bar. Folded by default into one small button (a scroll and how many
+ * quests there are), so a long list never covers the part of the screen used to move. A touch unfolds
+ * it; it folds back by itself, or on a second touch. The button bounces when something changes.
+ */
 export class QuestTracker {
   private readonly root = document.createElement('div');
+  private readonly toggle = document.createElement('button');
+  private readonly list = document.createElement('div');
   private sig = '';
+  private timer = 0;
   /** A row was touched: the game reads it aloud. */
   onRead: (text: string) => void = () => undefined;
 
   constructor(host: HTMLElement) {
     this.root.className = 'lw-quests';
-    this.root.setAttribute('aria-live', 'polite');
+    this.toggle.type = 'button';
+    this.toggle.className = 'toggle';
+    this.toggle.hidden = true;
+    this.toggle.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.open(!this.isOpen);
+    });
+    this.toggle.addEventListener('animationend', () => this.toggle.classList.remove('pulse'));
+    this.list.className = 'list';
+    this.list.setAttribute('aria-live', 'polite');
+    this.root.append(this.toggle, this.list);
     host.append(this.root);
+    this.open(false);
+  }
+
+  get isOpen(): boolean {
+    return this.root.classList.contains('open');
+  }
+
+  /** Unfolds the list for a few seconds, or folds it. */
+  open(on: boolean): void {
+    window.clearTimeout(this.timer);
+    this.root.classList.toggle('open', on);
+    this.toggle.setAttribute('aria-expanded', String(on));
+    if (on) this.timer = window.setTimeout(() => this.open(false), QUESTS_OPEN_SECONDS * 1000);
   }
 
   /** One row per quest: a picture (the item or the friend to see), the name, and how far it is. */
   set(rows: Array<{ quest: string; icon: string | null; text: string; have: number; need: number }>): void {
     const sig = JSON.stringify(rows) + document.documentElement.lang;
     if (sig === this.sig) return;
+    const first = this.sig === '';
     this.sig = sig;
-    this.root.replaceChildren(
+    this.toggle.hidden = rows.length === 0;
+    if (rows.length === 0) this.open(false);
+    const ready = rows.filter((r) => r.have >= r.need).length;
+    this.toggle.classList.toggle('ready', ready > 0);
+    this.toggle.innerHTML = SCROLL;
+    const n = document.createElement('span');
+    n.textContent = String(rows.length);
+    this.toggle.append(n);
+    this.toggle.setAttribute('aria-label', t('quests.toggle', { count: rows.length }));
+    this.toggle.title = this.toggle.getAttribute('aria-label')!;
+    if (!first && rows.length > 0) this.toggle.classList.add('pulse');
+    this.list.replaceChildren(
       ...rows.map((r) => {
         const d = document.createElement('div');
         if (r.have >= r.need) d.className = 'ready';
@@ -227,6 +285,8 @@ export class QuestTracker {
         d.addEventListener('click', (e) => {
           e.stopPropagation();
           this.onRead(r.text);
+          // Still being read: stay unfolded a little longer.
+          this.open(true);
         });
         return d;
       }),

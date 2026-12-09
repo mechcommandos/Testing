@@ -22,6 +22,18 @@ test('meet LayJou, finish "first tide", give a present, friendship grows', async
   await box.locator('[data-choice="bye"]').click();
   await expect(box).toBeHidden();
 
+  // The list is folded into one small button so it never covers the screen; a touch unfolds it, a second folds it.
+  const fold = page.locator('.lw-quests .toggle');
+  const questRow = page.locator('.lw-quests [data-quest="first-tide"]');
+  await expect(fold).toBeVisible();
+  expect(Number(await fold.textContent())).toBe(await page.locator('.lw-quests .list > div').count());
+  await expect(questRow).toBeHidden();
+  await fold.click();
+  await expect(questRow).toBeVisible();
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+  await fold.click();
+  await expect(questRow).toBeHidden();
+
   // Bring 3 shells: the tracker turns ready, talking offers to hand them in.
   await page.evaluate(() => window.__layjou!.give!('shell', 3));
   await expect(page.locator('.lw-quests [data-quest="first-tide"]')).toHaveClass(/ready/);

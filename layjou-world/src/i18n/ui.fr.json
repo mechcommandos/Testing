@@ -60,6 +60,7 @@
   "button.tool": "Outil",
   "button.bag": "Sac",
   "button.craft": "Fabriquer",
+  "quests.toggle": "Choses à faire : {count}",
   "button.close": "Fermer",
   "prompt.pickup": "Ramasser",
   "prompt.station": "Fabriquer",

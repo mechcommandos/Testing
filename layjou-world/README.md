@@ -36,6 +36,17 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.5.3 : liste des objectifs repliable
+
+![La liste repliée, puis dépliée](release/apercu-objectifs.png)
+
+- La liste des objectifs (sous le nom du lieu) est maintenant **repliée** en un petit bouton : un parchemin et le nombre d'objectifs. Elle ne couvre plus la zone de l'écran qui sert à se déplacer, même quand elle grandit.
+- Un appui sur le bouton **déplie** la liste ; elle se replie toute seule après 6 secondes, ou sur un second appui. Toucher une ligne la lit à voix haute et garde la liste ouverte 6 secondes de plus.
+- Le bouton **rebondit** quand un objectif arrive ou avance, et passe au vert quand au moins un objectif est prêt à être rendu.
+- Code : `QuestTracker` dans [`src/ui/dialogueUi.ts`](src/ui/dialogueUi.ts).
+- **Critères d'acceptation** : liste repliée au lancement ; un appui la déplie, un second la replie ; le nombre du bouton est celui des lignes.
+- **Comment tester** : test de bout en bout de `tests/e2e/npcs.spec.ts`. Sur l'APK : prendre plusieurs objectifs et vérifier qu'on peut toujours se déplacer du côté gauche de l'écran.
+
 ## 1.5.2 : la bouche du joueur
 
 ![Le visage du joueur, avant et après](release/apercu-bouche.png)

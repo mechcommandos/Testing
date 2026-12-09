@@ -60,6 +60,7 @@
   "button.tool": "Tool",
   "button.bag": "Bag",
   "button.craft": "Craft",
+  "quests.toggle": "Things to do: {count}",
   "button.close": "Close",
   "prompt.pickup": "Pick up",
   "prompt.station": "Craft",
