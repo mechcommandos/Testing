@@ -413,3 +413,6 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 ## Ciel visible en jouant (D36)
 - Étoiles, planètes voisines et étoiles filantes sont visibles sans lever les yeux (vérifié en taille téléphone sur quatre planètes).
+
+## Joues retirées (D37)
+- Plus de joues roses sur les amis ni sur le joueur ; reflets des yeux et sourire conservés.

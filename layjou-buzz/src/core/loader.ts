@@ -25,7 +25,8 @@ export function configureDraco(baseUrl: string): void {
 
 /** How much sharp edges are rounded in the light (D31), and the atlas tiles of the face touches (rose, porcelain, coral). */
 const EDGE_SOFTEN = 0.3;
-const FACE = { cheekUv: [7.5 / 8, 0.5 / 8] as [number, number], glintUv: [0.5 / 8, 0.5 / 8] as [number, number], mouthUv: [6.5 / 8, 2.5 / 8] as [number, number] };
+// No rosy cheeks (D37, Hamza's choice): only the second glint and the readable smile.
+const FACE = { glintUv: [0.5 / 8, 0.5 / 8] as [number, number], mouthUv: [6.5 / 8, 2.5 / 8] as [number, number] };
 
 const LOAD_KINDS = ['model', 'texture', 'bytes'] as const;
 type LoadKind = (typeof LOAD_KINDS)[number];
@@ -90,7 +91,7 @@ export class AssetLoader {
             if (!positions || !normals) continue;
             const smooth = smoothNormals(positions, normals, mesh.getIndices(), 50, EDGE_SOFTEN);
             mesh.setVerticesData(VertexBuffer.NormalKind, smooth, false);
-            // Faces (D31): rosy cheeks and a second glint in the eyes, added to the head's own geometry.
+            // Faces (D31): a second glint in the eyes (and a smile where the mouth is a hairline), added to the head's own geometry.
             const uvs = mesh.getVerticesData(VertexBuffer.UVKind);
             if (!/(^|-)head$/.test(mesh.name) || !uvs || !asset.dependencies.length || mesh.isVerticesDataPresent(VertexBuffer.ColorKind)) continue;
             const face = faceDetails(positions, smooth, uvs, mesh.getIndices(), FACE);

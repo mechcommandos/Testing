@@ -16,7 +16,7 @@ export interface FaceGeometry {
 
 export interface FaceOptions {
   /** Atlas coordinates of the cheek colour and of the glint colour (tile centres). */
-  cheekUv: [number, number];
+  cheekUv?: [number, number];
   glintUv: [number, number];
   /** Colour of the smile drawn when the head's own mouth is missing or too thin to read (omitted: none). */
   mouthUv?: [number, number];
@@ -151,7 +151,8 @@ export function faceDetails(positions: ArrayLike<number>, normals: ArrayLike<num
     const dy = old ? -(old.cy - eye.cy) * 0.9 : -eye.r * 0.3;
     const g = eye.r * 0.13;
     ellipse(eye.cx + dx, eye.cy + dy, g, g, () => top + 0.004, o.glintUv);
-    // The cheek: under the eye, a little to the outside, lying on the head's surface.
+    // The cheek (off since D37, when no colour is given): under the eye, a little to the outside, on the head's surface.
+    if (!o.cheekUv) continue;
     const kx = eye.cx + side * eye.r * 0.55;
     const ky = eye.cy - eye.r * 1.5;
     const centre = surfaceAt(kx, ky);

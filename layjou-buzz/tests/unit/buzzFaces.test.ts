@@ -65,6 +65,13 @@ describe('faces (D31): cheeks and glints added to a head', () => {
     expect(Array.from(out.positions.slice(0, h.positions.length))).toEqual(Array.from(new Float32Array(h.positions)));
   });
 
+  it('without a cheek colour only the glints are added (D37)', () => {
+    const h = head([visor, disc(0.13, 0.35, 0.36, 0.08), disc(-0.13, 0.35, 0.36, 0.08), disc(0.15, 0.38, 0.37, 0.02), disc(-0.11, 0.38, 0.37, 0.02), disc(0, 0.2, 0.36, 0.04)]);
+    const out = faceDetails(h.positions, h.normals, h.uvs, h.indices, { glintUv: OPTIONS.glintUv })!;
+    expect((out.positions.length - h.positions.length) / 3).toBe(2 * 13);
+    expect(out.indices.length - h.indices.length).toBe(2 * 12 * 3);
+  });
+
   it('draws a readable smile over a hairline mouth, and leaves a full mouth alone', () => {
     const eyes = [disc(0.13, 0.35, 0.36, 0.08), disc(-0.13, 0.35, 0.36, 0.08)];
     const smile = { ...OPTIONS, mouthUv: [0.8, 0.3] as [number, number] };

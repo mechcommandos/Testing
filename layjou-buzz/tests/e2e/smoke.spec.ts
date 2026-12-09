@@ -993,7 +993,7 @@ test('D31: after a round trip the planet keeps its scenery and the ship its room
     return Number((await page.evaluate(() => window.__buzz!.stats!())).drawCalls);
   };
   const outside = await calls();
-  // Faces: the head of the player and of a friend carry their cheeks and glints (4 fans of 12 triangles).
+  // Faces: the head of the player and of a friend carry their eye glints (no cheeks since D37).
   const heads = await page.evaluate(() => {
     const s = (window as unknown as { __scene: { meshes: { name: string; getTotalIndices(): number }[] } }).__scene;
     return s.meshes.filter((m) => /-head$/.test(m.name)).map((m) => m.getTotalIndices());
