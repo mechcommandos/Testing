@@ -20,7 +20,8 @@ const css = `
 .lw-bag{color:#7a4fc0;background:radial-gradient(circle at 32% 26%,#fbe2f6 0,#e59bd8 34%,#a46ad6 70%,#6a4fc4);box-shadow:0 4px 0 #563fa6,0 7px 14px rgba(18,60,97,.32)}
 .lw-album-btn{color:#3c9fd8;background:radial-gradient(circle at 32% 26%,#eaf8ff 0,#a9defa 38%,#6fc3ef 78%,#4aaee3);box-shadow:0 4px 0 #3792c6,0 7px 14px rgba(18,60,97,.32)}
 .lw-toasts{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 52px);z-index:11;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
-.lw-toast{display:flex;gap:6px;align-items:center;padding:3px 10px;border-radius:12px;background:#fff8ebee;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;animation:lw-toast 2.6s forwards}
+.lw-toast{display:flex;gap:6px;align-items:center;padding:3px 10px;border-radius:12px;background:#fff8ebee;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;animation:lw-toast 2.6s forwards;max-width:min(46vw,340px);box-sizing:border-box;overflow:hidden;max-height:4.2em;transition:max-height .25s,opacity .25s,padding .25s}
+.lw-toast.old{max-height:0;opacity:0;padding-top:0;padding-bottom:0;animation:none}
 .lw-toast img{width:28px;height:28px}
 @keyframes lw-toast{0%{opacity:0;transform:translateY(-6px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .lw-modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#123c6155}
@@ -158,8 +159,13 @@ export class ItemsHud {
     el.className = 'lw-toast';
     if (item) el.append(icon(this.manifest, this.items.get(item)));
     el.append(text);
+    // The list never grows (D35): a new message folds the ones before the last away, two lines at most stay.
+    const shown = [...this.toasts.children].filter((c) => !c.classList.contains('old'));
+    for (const c of shown.slice(0, -1)) {
+      c.classList.add('old');
+      setTimeout(() => c.remove(), 300);
+    }
     this.toasts.append(el);
-    while (this.toasts.children.length > 4) this.toasts.firstElementChild?.remove();
     setTimeout(() => el.remove(), 2700);
   }
 

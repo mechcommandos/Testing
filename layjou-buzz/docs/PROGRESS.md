@@ -407,3 +407,6 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 ## Sol d'Aquarion (D34)
 - Aquarion a le même type de sol texturé que les autres planètes (turquoise et sable) ; il ne se confond plus avec le ciel.
+
+## Messages repliables (D35)
+- Les messages en haut à droite ne s'empilent plus : deux au plus, plus étroits. Vérifié à 740×360.

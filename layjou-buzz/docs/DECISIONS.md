@@ -234,3 +234,6 @@ Demande de Hamza (5 décembre) : le ciel est trop clair. Options : (A) repeindre
 
 ## D34. Aquarion : un vrai sol à la place de la gelée
 Retour de Hamza (9 décembre) : sur Aquarion, le sol se confond avec le ciel. La gelée du pipeline est une couleur unie sans relief, pensée pour être vue en transparence ; étendue à toute la planète (D32) et sous un ciel bleu nuit (D33), elle prenait la teinte du ciel. Options : (A) éclaircir la gelée ; (B) donner à Aquarion le même sol texturé que les cinq autres planètes, avec ses quatre aspects déjà définis (coquillage, hauts-fonds, sable, algues). **Choix : B** : un sol turquoise et sable, avec du relief, net contre le ciel. L'effet gelée ne sert plus au sol ; le code qui l'étendait à la planète est retiré.
+
+## D35. Les messages en haut à droite se replient
+Retour de Hamza (9 décembre) : la liste des objectifs en haut à droite gêne le jeu quand elle s'allonge. Ces messages (objectif du guide, objets ramassés) s'empilaient jusqu'à quatre, sur toute la largeur, et descendaient sur les boutons d'action d'un téléphone. Désormais un nouveau message replie ceux d'avant le dernier : deux au plus restent, sur 46 % de la largeur au plus (`src/ui/itemsUi.ts`). Ils s'effacent toujours seuls après 2,7 s et ne captent aucun toucher.
