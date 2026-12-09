@@ -27,6 +27,10 @@ export function createEngine(canvas: HTMLCanvasElement, settings: EngineSettings
   scene.skipPointerMovePicking = true;
   scene.autoClear = true;
   scene.autoClearDepthAndStencil = true;
+  // The sky is drawn after everything solid (D36): the depth test then skips every pixel of it the ground
+  // hides, which is most of the screen. The order of the other meshes is unchanged (the sort is stable).
+  const isSky = (m: { getMesh(): { name: string } }) => (m.getMesh().name.startsWith('sky-') ? 1 : 0);
+  scene.setRenderingOrder(0, (a, b) => isSky(a) - isSky(b));
 
   const instrumentation = new SceneInstrumentation(scene);
   instrumentation.captureFrameTime = false;

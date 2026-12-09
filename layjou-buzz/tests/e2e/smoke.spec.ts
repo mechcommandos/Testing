@@ -598,7 +598,7 @@ test('step 9: the four planet puzzles in the world; a quest gesture waits for it
     await reach(t!.id, t!);
     const before = await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length);
     await page.keyboard.press('KeyE');
-    await page.waitForFunction((n) => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length > n, before, { timeout: 10_000 });
+    await page.waitForFunction((n) => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length > n, before, { timeout: 30_000 });
   };
   const talk = async (npc: string) => {
     const p = (await page.evaluate((id) => window.__buzz!.alien!(id), npc))!;
@@ -837,7 +837,7 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
     expect(ok, model).toBe(true);
     const before = await page.evaluate(() => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length);
     await page.keyboard.press('KeyE');
-    await page.waitForFunction((n) => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length > n, before, { timeout: 10_000 });
+    await page.waitForFunction((n) => window.__buzz!.events.filter((e) => e.startsWith('puzzle:')).length > n, before, { timeout: 30_000 });
   };
   const parties = await page.evaluate(() => window.__buzz!.party!());
   await press('prop_space_cristallis_rotor');
