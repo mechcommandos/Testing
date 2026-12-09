@@ -800,10 +800,10 @@ export class BuzzGame {
     void this.persist({});
   }
 
-  /** World's splat terrain shader on the planet ground (D19); the jelly ground of Aquarion keeps its effect. */
+  /** World's splat terrain shader on the planet ground (D19); Aquarion too since D34: its see-through jelly melted into the sky. */
   private async setupGround(planetId: string): Promise<void> {
     const zone = this.buzz.zones.get(planetId);
-    if (!zone || !this.planet || zone.surfaceEffect === 'jelly') return;
+    if (!zone || !this.planet) return;
     const meshes = this.planet.terrain.getChildMeshes().filter((m) => m.getTotalVertices() > 0);
     try {
       this.ground = await buildGround(this.scene, this.index, meshes, zone, this.engineSettings.ground, this.world.engine.terrain, this.world.palette, this.ramp);
@@ -838,7 +838,6 @@ export class BuzzGame {
         // The whole planet keeps the mix of grounds of its modelled centre (D32).
         weights: mean ? looks.map((_l, i) => mean[i] ?? 0) : [1, 0, 0, 0],
         hub: terrain,
-        shared: zone.surfaceEffect === 'jelly' ? (terrain[0]?.material ?? undefined) : undefined,
         ground: this.engineSettings.ground,
         terrain: this.world.engine.terrain,
         ramp: this.ramp,
@@ -882,7 +881,6 @@ export class BuzzGame {
     if (!zone || !this.planet) return;
     const pal = (k: string | undefined, fallback: string) => this.world.palette[k ?? ''] ?? fallback;
     const looks = (id: string) => this.engineSettings.ground.planets[id];
-    const jelly = zone.surfaceEffect === 'jelly';
     const blend = (key: 'base' | 'shade'): string => {
       const edge = this.ground?.edge ?? (looks(planetId) ?? []).slice(0, 1).map((look) => ({ look, weight: 1 }));
       const c = new Color3(0, 0, 0);
@@ -893,9 +891,8 @@ export class BuzzGame {
     const p = planetPuzzle(this.buzz, planetId);
     try {
       this.dressing = await PlanetDressing.build(this.scene, this.planet, this.loader, this.materials, this.world.palette, this.bodyToon, zone.props, {
-        // A jelly ground (Aquarion) has no splat: its body is the lagoon seen through it.
-        ground: jelly ? pal('lagoon', '#3fc4c4') : blend('base'),
-        shade: jelly ? pal('lagoon', '#3fc4c4') : blend('shade'),
+        ground: blend('base'),
+        shade: blend('shade'),
         horizon: pal('lavender', '#b9a7e8'),
         bodies: skyBodies(planets, planetId),
         exclude: new Set(p ? [...('mirrors' in p ? p.mirrors.flatMap((m) => [m.model, m.receiver]) : [...p.items, p.target, p.result])] : []),

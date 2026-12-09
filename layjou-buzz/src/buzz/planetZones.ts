@@ -149,8 +149,6 @@ export class PlanetZones {
        * ground's material and its world-wide pattern, so nothing shows where the centre ends.
        */
       hub?: readonly AbstractMesh[];
-      /** A planet whose ground is an effect of its own (Aquarion's jelly): the generated ground wears it too. */
-      shared?: Material;
       /** Ground cover: its colours and a vertex-colour toon material with instancing (omitted: no cover). */
       cover?: { colors: CoverColors; material: ShaderMaterial };
     },
@@ -183,8 +181,8 @@ export class PlanetZones {
       node.parent = temp;
       z.pickupTemplates.set(it.model, node);
     }
-    z.buildGround(o.looks, o.weights, o.ground, o.terrain, o.palette, o.ramp, o.shared);
-    if (!o.shared) for (const m of o.hub ?? []) z.adopt(m);
+    z.buildGround(o.looks, o.weights, o.ground, o.terrain, o.palette, o.ramp);
+    for (const m of o.hub ?? []) z.adopt(m);
     if (o.cover && o.world.cover > 0) {
       const g = coverGeometry(o.cover.colors);
       const mesh = new Mesh(`zone-cover-${o.planet}`, scene);
@@ -206,7 +204,7 @@ export class PlanetZones {
   }
 
   /** The ground materials (near zones, and the far ground pushed back in depth) and the coarse far mesh. */
-  private buildGround(looks: TerrainLook[], weights: number[], ground: BuzzEngine['ground'], terrain: EngineSettings['terrain'], palette: Record<string, string>, ramp: Texture, shared?: Material): void {
+  private buildGround(looks: TerrainLook[], weights: number[], ground: BuzzEngine['ground'], terrain: EngineSettings['terrain'], palette: Record<string, string>, ramp: Texture): void {
     const P = this.world.period;
     const px = new Uint8Array(SPLAT * SPLAT * 4);
     const base = weights.length === 4 && weights.some((w) => w > 0) ? weights : [1, 0, 0, 0];
@@ -220,26 +218,16 @@ export class PlanetZones {
         for (let c = 0; c < 4; c++) px[(j * SPLAT + i) * 4 + c] = Math.round((w[c]! / sum) * 255);
       }
     }
-    let far: Material;
-    if (shared) {
-      // The planet's own ground effect everywhere (it belongs to the shared materials: never disposed here).
-      shared.backFaceCulling = false;
-      // Opaque: the see-through jelly showed every layer of ground under it (hub over zones over the far mesh).
-      shared.needAlphaBlending = () => false;
-      shared.forceDepthWrite = true;
-      this.near = far = shared;
-    } else {
-      this.splat = RawTexture.CreateRGBATexture(px, SPLAT, SPLAT, this.scene, false, false);
-      const near = groundShader(this.scene, `zone-ground-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
-      const back = groundShader(this.scene, `zone-far-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
-      for (const m of [near, back]) m.backFaceCulling = false;
-      // The far ground loses every depth tie with the zones and the hub drawn over it.
-      back.zOffset = 2;
-      back.zOffsetUnits = 8;
-      this.materials.push(near, back);
-      this.near = near;
-      far = back;
-    }
+    this.splat = RawTexture.CreateRGBATexture(px, SPLAT, SPLAT, this.scene, false, false);
+    const near = groundShader(this.scene, `zone-ground-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
+    const back = groundShader(this.scene, `zone-far-${this.planet}`, looks, ground, terrain, palette, this.splat, ramp);
+    for (const m of [near, back]) m.backFaceCulling = false;
+    // The far ground loses every depth tie with the zones and the hub drawn over it.
+    back.zOffset = 2;
+    back.zOffsetUnits = 8;
+    this.materials.push(near, back);
+    this.near = near;
+    const far: Material = back;
     const fs = this.world.farStep;
     const hub = this.surface.hub;
     // One period of cells on the grid of the hub's corner (one more row and column overlap the seam).

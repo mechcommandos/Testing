@@ -609,6 +609,8 @@ test('step 9: the four planet puzzles in the world; a quest gesture waits for it
 
   // Aquarion: Ondélie's quest stops at its middle gesture until three bubbles reach the bell.
   await travel('planet_aquarion');
+  // Its ground is the textured one of every planet (D34), not the see-through jelly.
+  expect(await page.evaluate(() => window.__buzz!.ground!())).toBe('ground-planet_aquarion');
   expect(await page.evaluate(() => window.__buzz!.puzzle!())).toMatchObject({ kind: 'carry', solved: false, result: false });
   await talk('npc_ondelie');
   await page.locator('.lw-dialogue [data-choice=bye]').click();

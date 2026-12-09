@@ -404,3 +404,6 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 ## Ciel bleu nuit (D33)
 - Ciel assombri vers le bleu nuit sur les six planètes, plus d'étoiles, quelques-unes scintillent par moments.
 - À vérifier sur téléphone : la lisibilité du décor à l'horizon, le dosage des étoiles.
+
+## Sol d'Aquarion (D34)
+- Aquarion a le même type de sol texturé que les autres planètes (turquoise et sable) ; il ne se confond plus avec le ciel.
