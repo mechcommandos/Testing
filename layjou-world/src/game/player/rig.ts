@@ -29,9 +29,6 @@ export class CharacterRig {
     this.baseScale = { x: root.scaling.x, y: root.scaling.y, z: root.scaling.z };
   }
 
-  /** Called with every rig built (the game adds the ink outlines here). */
-  static onCreate: ((rig: CharacterRig) => void) | null = null;
-
   static instantiate(container: AssetContainer, name: string, material: Material): CharacterRig {
     const entries = container.instantiateModelsToScene((n) => n, false, { doNotInstantiate: true });
     const top = entries.rootNodes[0] as TransformNode | undefined;
@@ -46,7 +43,6 @@ export class CharacterRig {
       group.blendingSpeed = 0.12;
       rig.animations.set(group.name, group);
     }
-    CharacterRig.onCreate?.(rig);
     return rig;
   }
 

@@ -337,24 +337,21 @@
           "vegetationDistance": 32,
           "horizonVegetation": false,
           "fishSchools": 3,
-          "softDetail": false,
-          "ink": 0
+          "softDetail": false
         },
         "medium": {
           "pixelRatio": 1.5,
           "vegetationDistance": 45,
           "horizonVegetation": true,
           "fishSchools": 4,
-          "softDetail": true,
-          "ink": 6
+          "softDetail": true
         },
         "high": {
           "pixelRatio": 2,
           "vegetationDistance": 55,
           "horizonVegetation": true,
           "fishSchools": 5,
-          "softDetail": true,
-          "ink": 12
+          "softDetail": true
         }
       },
       "adaptive": {
@@ -390,14 +387,6 @@
         "color": "butter",
         "size": 0.14
       }
-    },
-    "ink": {
-      "width": 0.014,
-      "push": 0.12,
-      "shade": 0.45,
-      "mix": 0.8,
-      "distance": 16,
-      "minPart": 0.3
     },
     "drawCallBudget": 150,
     "toonRamp": "texture.toon-ramp",

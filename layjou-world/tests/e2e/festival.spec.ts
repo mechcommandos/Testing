@@ -38,12 +38,6 @@ test.describe('festival island (1.4)', () => {
     const p = await party(page);
     expect(p.guests).toHaveLength(10);
     expect(p.game).toBeNull();
-    // 1.6: the characters near the camera have an outline, never more than the preset allows.
-    await expect.poll(() => page.evaluate(() => window.__layjou!.ink!().outlined), { timeout: 5000 }).toBeGreaterThan(0);
-    const ink = await page.evaluate(() => window.__layjou!.ink!());
-    expect(ink.outlined).toBeLessThanOrEqual(12);
-    // The player and the ten guests are outlined, the faces are not (their small parts are skipped).
-    expect(new Set(ink.parts.filter((x) => x.inked).map((x) => x.root)).size).toBeGreaterThanOrEqual(11);
     // Guests are solid like the other characters: one collider each, where the guest stands.
     const bodies = await page.evaluate(() => window.__layjou!.guestCircles!());
     expect(bodies).toHaveLength(10);
