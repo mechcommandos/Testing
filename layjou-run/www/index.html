@@ -343,26 +343,8 @@ h2 { font-size: 30px; }
 }
 </style>
 <!--/head-->
-  <link rel="preload" as="image" href="./arcade/splash.webp">
-  <link rel="stylesheet" href="./arcade/launch.css">
 </head>
 <body>
-  <div id="arcade-launch" aria-hidden="true"><div class="arcade-loader"><i></i></div></div>
-  <script>
-    (() => {
-      const splash = document.getElementById('arcade-launch');
-      const started = performance.now();
-      const finish = () => {
-        splash.classList.add('is-ready');
-        setTimeout(() => splash.remove(), 220);
-      };
-      const fallback = setTimeout(finish, 12000);
-      document.addEventListener('layjou:ready', () => {
-        clearTimeout(fallback);
-        setTimeout(finish, Math.max(0, 620 - (performance.now() - started)));
-      }, { once: true });
-    })();
-  </script>
 <!--body-->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-heart" viewBox="0 0 24 24"><path fill="#ff5fa2" d="M12 21s-8.5-5.3-8.5-11.2A4.8 4.8 0 0 1 12 6.9a4.8 4.8 0 0 1 8.5 2.9C20.500 15.700 12 21 12 21z"/></symbol>

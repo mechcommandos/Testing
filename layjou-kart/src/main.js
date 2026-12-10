@@ -23,8 +23,9 @@ async function boot() {
   await Native.init({ onPause: appPause, onResume: appResume, onBack: handleBack });
   Ads.setHooks({ before: () => Audio.mute(true), after: () => Audio.mute(false) });
   if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
-  await Native.hideSplash();
-  document.dispatchEvent(new Event('layjou:ready'));
+  const b = document.getElementById('boot');
+  if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 400); }
+  Native.hideSplash();
   onAppOpen();
   // services en arrière-plan : ne bloquent jamais l'entrée dans le jeu
   Ads.init();
@@ -35,6 +36,6 @@ if (import.meta.env.DEV) { import('./core/state.js').then((m) => { window.__S = 
 
 boot().catch((err) => {
   console.error('[boot]', err);
-  void Native.hideSplash();
-  document.dispatchEvent(new Event('layjou:ready'));
+  const b = document.getElementById('boot'); if (b) b.remove();
+  Native.hideSplash();
 });

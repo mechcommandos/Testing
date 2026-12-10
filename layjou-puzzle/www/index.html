@@ -31,26 +31,8 @@
 <meta name="theme-color" content="#e8f4fb">
 <title>Layjou Puzzle</title>
 <link rel="stylesheet" href="style.css">
-  <link rel="preload" as="image" href="./arcade/splash.webp">
-  <link rel="stylesheet" href="./arcade/launch.css">
 </head>
 <body>
-  <div id="arcade-launch" aria-hidden="true"><div class="arcade-loader"><i></i></div></div>
-  <script>
-    (() => {
-      const splash = document.getElementById('arcade-launch');
-      const started = performance.now();
-      const finish = () => {
-        splash.classList.add('is-ready');
-        setTimeout(() => splash.remove(), 220);
-      };
-      const fallback = setTimeout(finish, 12000);
-      document.addEventListener('layjou:ready', () => {
-        clearTimeout(fallback);
-        setTimeout(finish, Math.max(0, 620 - (performance.now() - started)));
-      }, { once: true });
-    })();
-  </script>
 
 <!-- ===== Accueil ===== -->
 <section id="home" class="screen active">
