@@ -39,6 +39,7 @@ import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { createEnvironment } from './game/world/environment';
 import { ColorVisionFilter } from './game/world/colorVision';
 import { WorldMaterials } from './game/world/materials';
+import { InkOutlines } from './game/world/ink';
 import { placeZone, toonForModel, zoneRequirements } from './game/world/zone';
 import { boxFor, circleFor } from './game/world/colliders';
 import { CharacterRig } from './game/player/rig';
@@ -167,6 +168,7 @@ declare global {
       fireflyRate?: number;
       guestCircles?: () => Array<{ x: number; z: number; radius: number }>;
       mouth?: () => { mood: string; visible: boolean };
+      ink?: () => { outlined: number; hulls: number; parts: Array<{ root: string; part: string; radius: number; inked: boolean }> };
       floodlights?: () => { power: number[]; pools: Array<{ x: number; z: number; strength: number }>; colliders: number } | null;
       partyCrates?: () => Record<string, readonly number[]> | null;
       requests?: () => Array<{ npc: string; item: string; count: number; reward: string; done: boolean }>;
@@ -399,6 +401,9 @@ async function boot(): Promise<void> {
   const ramp = await loader.texture(data.engine.render.toonRamp, { nearest: true });
   const atlas = await loader.texture(zone.atlas);
   const materials = new WorldMaterials(scene, ramp, data.palette);
+  // 1.6: coloured outlines around every character built from now on (see world/ink.ts).
+  const ink = new InkOutlines(materials, data.engine.render.ink);
+  CharacterRig.onCreate = (rig) => ink.add(rig.root);
   // 1.5: soft look. The low graphics preset drops the rim light and the haze on props.
   const softRules = data.engine.render.soft;
   const applySoft = () => materials.setSoft(softUniforms(softRules, (k) => data.palette[k] ?? '#ffffff', data.engine.terrain.realism.hazeDensity, qualityRules.presets[qualityLevel].softDetail));
@@ -2446,6 +2451,7 @@ async function boot(): Promise<void> {
   };
   state.party = () => party?.snapshot() ?? null;
   state.guestCircles = () => guestCircles.map((g) => ({ ...g.circle }));
+  state.ink = () => ({ outlined: ink.outlined, hulls: ink.hulls, parts: ink.parts.slice() });
   state.floodlights = () => (floodlights ? { power: [...floodlights.power], pools: floodlights.pools.map((p) => ({ x: p.x, z: p.z, strength: p.strength })), colliders: floodlights.colliders.length } : null);
   state.partyStart = (game) => startParty(game as PartyGame);
   state.partyCrates = () => (party ? Object.fromEntries((['berry', 'mint', 'citrus'] as const).map((k) => [k, zone.pointsOfInterest.find((q) => q.id === `festival-${k}-box`)!.position])) : null);
@@ -2695,6 +2701,7 @@ async function boot(): Promise<void> {
     vegetation.setMaxDistance(p.vegetationDistance);
     for (const v of impostorVegetation) v.setEnabled(p.horizonVegetation);
     fishSchools.maxSchools = p.fishSchools;
+    ink.setMax(p.ink);
     applySoft();
   };
   applyWorldQuality();
@@ -2930,6 +2937,7 @@ async function boot(): Promise<void> {
     }
     fishSchools.update(dt, lighting.time, player.state.pos, pm === 'swim' || pm === 'dive');
     vegetation.update(camera.position.x, camera.position.z);
+    ink.update(camera.position);
     for (const v of impostorVegetation) v.update(camera.position.x, camera.position.z);
     face.update(dt, pm === 'air' || pm === 'glide' || pm === 'dive' ? 'wow' : 'smile');
     sky.update(weather.mix, camera.position);

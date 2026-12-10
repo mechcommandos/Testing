@@ -36,6 +36,22 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.6.0 : rendu maximal, étape 1 : contours des personnages
+
+![Le joueur, avant et après](release/apercu-contours-joueur.png)
+![L'île des Fêtes, avant et après](release/apercu-contours-fete.png)
+
+- Les personnages (joueur, amis, visiteurs, invités de la fête) ont maintenant un **contour coloré** : une teinte foncée de leur propre couleur plutôt qu'un trait noir, pour rester doux. Ils se détachent mieux du décor, ce qui aide les petits à repérer qui est qui.
+- **Visage propre** : la coque du contour est légèrement reculée par rapport à la caméra. Le trait reste autour de la silhouette mais n'entoure plus les yeux ni les reliefs du visage. Les petites pièces (moins de 30 % de la plus grande) n'ont pas de contour.
+- Le trait suit la nuit, la brume au loin et les projecteurs, comme le reste.
+- Technique : l'effet `outline` du pipeline (coque inversée), sur une copie de chaque pièce qui **partage sa géométrie** ([`src/game/world/ink.ts`](src/game/world/ink.ts)). Aucun modèle modifié, `tools/assets/` intact.
+- **Coût maîtrisé** : seuls les personnages les plus proches de la caméra (moins de 16 m) ont un contour, et leur nombre dépend de la qualité graphique : **0 en basse, 6 en moyenne, 12 en haute**.
+- Réglages dans [`src/data/engine.json`](src/data/engine.json) : `render.ink` (épaisseur, recul, teinte, distance, taille minimale des pièces) et `ink` dans chaque préréglage de qualité.
+- **Critères d'acceptation** : contour visible autour des personnages proches, absent sur le visage ; aucun contour en qualité basse ; jamais plus de personnages détourés que le préréglage ne le permet.
+- **Comment tester** : `npm test` (`ink.test.ts`) et le premier test de `tests/e2e/festival.spec.ts`. Sur l'APK : regarder le joueur de face, de jour et de nuit, puis l'île des Fêtes ; passer en qualité basse dans les réglages : les contours disparaissent.
+- **Mesures** (rendu logiciel, temps moyen d'une image) : plage et forêt, pas de différence mesurable ; île des Fêtes avec 12 personnages détourés, environ +8 % (137 → 147 ms). En qualité moyenne (6 personnages), le surcoût est environ deux fois moindre.
+- **Risques** : 6 appels de dessin de plus par personnage détouré (jusqu'à 72 en qualité haute) ; à confirmer sur un vrai téléphone. Les accessoires de la garde-robe n'ont pas de contour.
+
 ## 1.5.3 : liste des objectifs repliable
 
 ![La liste repliée, puis dépliée](release/apercu-objectifs.png)

@@ -15,6 +15,10 @@ export interface QualityPreset {
   horizonVegetation: boolean;
   /** Fish schools around a diver. */
   fishSchools: number;
+  /** Rim light, prop haze and sea glints (see shaders/soft.ts). */
+  softDetail: boolean;
+  /** How many characters near the camera get a coloured outline (0 = none, see world/ink.ts). */
+  ink: number;
 }
 
 export interface AdaptiveRules {
