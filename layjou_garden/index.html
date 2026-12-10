@@ -9,27 +9,15 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <title>LayJou Garden</title>
     <link rel="icon" href="/favicon.png" />
-    <link rel="preload" as="image" href="./arcade/splash.webp">
-  <link rel="stylesheet" href="./arcade/launch.css">
-</head>
+  </head>
   <body>
     <div id="app"></div>
-    <div id="arcade-launch" aria-hidden="true"><div class="arcade-loader"><i></i></div></div>
-  <script>
-    (() => {
-      const splash = document.getElementById('arcade-launch');
-      const started = performance.now();
-      const finish = () => {
-        splash.classList.add('is-ready');
-        setTimeout(() => splash.remove(), 220);
-      };
-      const fallback = setTimeout(finish, 12000);
-      document.addEventListener('layjou:ready', () => {
-        clearTimeout(fallback);
-        setTimeout(finish, Math.max(0, 620 - (performance.now() - started)));
-      }, { once: true });
-    })();
-  </script>
+    <div id="boot">
+      <div>
+        <div class="logo"><img class="logo-a" src="./layjou-logo.png" alt="Layjou" draggable="false"><span class="logo-b">GARDEN</span></div>
+        <div class="boot-bar"><i></i></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
