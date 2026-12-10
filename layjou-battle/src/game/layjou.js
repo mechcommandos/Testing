@@ -26,11 +26,12 @@ export function basePose() {
     ffx: 15, ffy: 0, ffr: 0, fbx: -15, fby: 0, fbr: 0,
     wAngle: 0, shield: 0, glow: 0, lookX: 0, lookY: 0, blink: 0,
     eyes: 'open', mouth: 'smile', fistF: 0, fistB: 0, weaponOn: 1, hsF: 1, hsB: 1, fsF: 1, fsB: 1,
+    splay: 0, hrF: 0, // pieds en éventail (vue de face) ; rotation de la main avant par rapport au bras
   };
 }
 
 const NUM_KEYS = ['rootRot', 'rootX', 'rootY', 'bob', 'lean', 'headTilt', 'turn', 'squash', 'hfx', 'hfy', 'hbx', 'hby', 'bendF', 'bendB',
-  'ffx', 'ffy', 'ffr', 'fbx', 'fby', 'fbr', 'wAngle', 'shield', 'glow', 'lookX', 'lookY', 'fistF', 'fistB', 'weaponOn', 'hsF', 'hsB', 'fsF', 'fsB'];
+  'ffx', 'ffy', 'ffr', 'fbx', 'fby', 'fbr', 'wAngle', 'shield', 'glow', 'lookX', 'lookY', 'fistF', 'fistB', 'weaponOn', 'hsF', 'hsB', 'fsF', 'fsB', 'splay', 'hrF'];
 
 /** Interpolation douce d'une pose vers une autre (k = 0..1). */
 export function blendPose(cur, target, k) {
@@ -44,15 +45,18 @@ export function blendPose(cur, target, k) {
  */
 export function poseOf(name, t = 0, p = 0) {
   const o = basePose();
-  const breathe = Math.sin(t * 3.2);
-  const blink = (t % 3.7) > 3.55 ? 1 : 0;
+  // rythmes calés sur des diviseurs de 4 s : l'animation d'accueil boucle sans à-coup
+  const breathe = Math.sin(t * Math.PI);
+  const blink = (t % 4) > 3.85 ? 1 : 0;
   o.blink = blink;
   switch (name) {
-    case 'wave': { // menu : salut joyeux (pose de l'illustration d'origine)
-      o.turn = 0.05; o.headTilt = -0.1 + Math.sin(t * 1.6) * 0.03; o.bob = breathe * 1.6;
-      o.hfx = 70 + Math.sin(t * 7) * 6; o.hfy = -108 + Math.cos(t * 7) * 3; o.bendF = 9;
-      o.hbx = -46; o.hby = -44 + breathe; o.fbx = -22; o.fby = -3 - Math.max(0, Math.sin(t * 1.6)) * 3; o.fbr = -0.25;
-      o.ffx = 14; o.eyes = 'open'; o.mouth = 'smile'; o.lookX = Math.sin(t * 0.7) * 0.4; o.weaponOn = 0;
+    case 'wave': { // menu : salut joyeux, de face comme la mascotte officielle (les deux pieds à plat, bien droits)
+      const w = Math.sin(t * TAU);
+      o.turn = 0.04; o.headTilt = -0.07 + Math.sin(t * TAU / 4) * 0.03; o.bob = breathe * 1.6;
+      o.hfx = 68 + w * 6; o.hfy = -112 + Math.cos(t * TAU) * 3; o.bendF = 9; o.hrF = -0.72 + w * 0.3;
+      o.hbx = -47; o.hby = -45 + breathe; o.bendB = -7;
+      o.ffx = 19.5; o.fbx = -19.5; o.splay = 1;
+      o.eyes = 'open'; o.mouth = 'open'; o.lookX = Math.sin(t * TAU / 4) * 0.4; o.weaponOn = 0;
       break;
     }
     case 'proud': { // hangar : présente son équipement
@@ -177,19 +181,29 @@ function heartPath(ctx, x, y, s) {
 }
 export { heartPath };
 
-/** Membre rayé (bras / jambe) : trait épais blanc + anneaux de couleur. */
-function limb(ctx, x0, y0, x1, y1, w, bend, pal, dashOffset = 0) {
+const ARM_BANDS = [[0.14, 0.56]], LEG_BANDS = [[0, 0.42]];
+
+/** Membre (bras / jambe) : trait épais blanc + large bande de couleur (`bands` : portions 0..1 de la longueur). */
+function limb(ctx, x0, y0, x1, y1, w, bend, pal, bands = ARM_BANDS) {
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
   const cx = mx + (-dy / len) * bend, cy = my + (dx / len) * bend;
   const path = () => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx, cy, x1, y1); };
+  // longueur de la courbe (pour placer les bandes)
+  let L = 0, px = x0, py = y0;
+  for (let i = 1; i <= 8; i++) {
+    const u = i / 8, v = 1 - u, qx = v * v * x0 + 2 * v * u * cx + u * u * x1, qy = v * v * y0 + 2 * v * u * cy + u * u * y1;
+    L += Math.hypot(qx - px, qy - py); px = qx; py = qy;
+  }
   ctx.lineCap = 'round';
   path(); ctx.strokeStyle = pal.shellShade; ctx.lineWidth = w + 2.2; ctx.stroke();
   path(); ctx.strokeStyle = pal.shell; ctx.lineWidth = w; ctx.stroke();
   ctx.lineCap = 'butt';
-  ctx.setLineDash([w * 0.5, w * 0.62]); ctx.lineDashOffset = dashOffset;
-  path(); ctx.strokeStyle = pal.main; ctx.lineWidth = w; ctx.stroke();
-  ctx.setLineDash([]);
+  for (const [a, b] of bands) {
+    ctx.setLineDash([Math.max(0.01, (b - a) * L), L * 4]); ctx.lineDashOffset = -a * L;
+    path(); ctx.strokeStyle = pal.main; ctx.lineWidth = w; ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
   // ombre douce sous le membre
   ctx.lineCap = 'round';
   ctx.globalAlpha = 0.16; ctx.strokeStyle = pal.mainDark; ctx.lineWidth = w * 0.3;
@@ -200,10 +214,18 @@ function limb(ctx, x0, y0, x1, y1, w, bend, pal, dashOffset = 0) {
 export function hand(ctx, x, y, pal, fist, ang = -Math.PI / 2, k = 1) {
   const r = (10 + fist * 1.2) * k;
   if (fist <= 0.5) {
-    // doigts de moufle, orientés dans le prolongement du bras
-    ctx.fillStyle = pal.main;
-    for (const [da, rr, d] of [[-1.25, 4.6, 0.92], [-0.42, 4.5, 1.0], [0.2, 4.6, 1.02], [0.8, 4.2, 0.96]]) {
-      circle(ctx, x + Math.cos(ang + da) * r * d, y + Math.sin(ang + da) * r * d, rr * k); ctx.fill();
+    // gant ouvert : pouce + trois doigts écartés, dans le prolongement de la main (contour puis couleur)
+    const fingers = [[-1.32, 13.4, 7.8], [-0.54, 17.6, 7.8], [0.02, 19, 8], [0.57, 17, 7.6]]; // [angle, longueur, épaisseur]
+    ctx.lineCap = 'round';
+    for (const pass of [0, 1]) {
+      // le contour de la paume est posé avant la couleur des doigts : pas de trait entre paume et doigts
+      if (!pass) { circle(ctx, x, y, r + 1.1 * k); ctx.fillStyle = pal.mainDark; ctx.fill(); }
+      ctx.strokeStyle = pass ? pal.main : pal.mainDark;
+      for (const [da, d, wd] of fingers) {
+        const c = Math.cos(ang + da), sn = Math.sin(ang + da);
+        ctx.lineWidth = (wd + (pass ? 0 : 2.2)) * k;
+        ctx.beginPath(); ctx.moveTo(x + c * r * 0.45, y + sn * r * 0.45); ctx.lineTo(x + c * d * k, y + sn * d * k); ctx.stroke();
+      }
     }
   }
   if (fist > 0.5) {
@@ -214,9 +236,9 @@ export function hand(ctx, x, y, pal, fist, ang = -Math.PI / 2, k = 1) {
       circle(ctx, bx, by, r * 0.37); ctx.fillStyle = pal.main; ctx.fill();
     }
   }
-  circle(ctx, x, y, r + 1.1 * k); ctx.fillStyle = pal.mainDark; ctx.fill();
+  if (fist > 0.5) { circle(ctx, x, y, r + 1.1 * k); ctx.fillStyle = pal.mainDark; ctx.fill(); }
   const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, 1, x, y, r);
-  g.addColorStop(0, lighten(pal.main)); g.addColorStop(0.55, pal.main); g.addColorStop(1, pal.mainDark);
+  g.addColorStop(0, lighten(pal.main)); g.addColorStop(0.55, pal.main); g.addColorStop(1, fist > 0.5 ? pal.mainDark : pal.main);
   circle(ctx, x, y, r); ctx.fillStyle = g; ctx.fill();
   if (fist > 0.5) {
     ctx.strokeStyle = pal.mainDark; ctx.lineWidth = 1.2 * k; ctx.globalAlpha = 0.55;
@@ -238,16 +260,23 @@ function lighten(c) {
   return c;
 }
 
-function shoe(ctx, x, y, rot, pal, k = 1) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+/** Botte ronde à grosse semelle. `dir` : 1 = pointe vers l'avant (+x), -1 = pointe vers l'arrière (pieds en éventail, vue de face). */
+function shoe(ctx, x, y, rot, pal, k = 1, dir = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k * dir, k);
   // tige
-  ctx.beginPath(); ctx.moveTo(-12, -6); ctx.bezierCurveTo(-13, -19, -4, -22, 3, -21); ctx.bezierCurveTo(12, -20, 17, -14, 17, -6); ctx.closePath();
-  const g = ctx.createLinearGradient(0, -22, 0, -4); g.addColorStop(0, lighten(pal.main)); g.addColorStop(0.5, pal.main); g.addColorStop(1, pal.mainDark);
+  ctx.beginPath(); ctx.moveTo(-13.5, -5); ctx.bezierCurveTo(-15.5, -16.5, -8, -22.6, 1, -22.2); ctx.bezierCurveTo(12, -21.8, 20.5, -15.5, 20.5, -5); ctx.closePath();
+  ctx.fillStyle = pal.mainDark; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-12.4, -5); ctx.bezierCurveTo(-14.3, -16, -7.5, -21.5, 1, -21.1); ctx.bezierCurveTo(11.4, -20.7, 19.4, -15, 19.4, -5); ctx.closePath();
+  const g = ctx.createLinearGradient(0, -22, 0, -4); g.addColorStop(0, lighten(pal.main)); g.addColorStop(0.45, pal.main); g.addColorStop(1, pal.mainDark);
   ctx.fillStyle = g; ctx.fill();
-  ctx.globalAlpha = 0.5; ell(ctx, 4, -16, 5, 2.2, 0.2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1;
+  // reflets
+  ctx.fillStyle = '#fff';
+  ctx.globalAlpha = 0.55; ell(ctx, 9.2, -15.6, 5.2, 2.2, 0.6); ctx.fill();
+  ctx.globalAlpha = 0.4; ell(ctx, 15.2, -10.4, 1.4, 2, 0.2); ctx.fill(); ctx.globalAlpha = 1;
   // semelle
-  ctx.beginPath(); ctx.roundRect(-14, -7.5, 33, 8, 4); ctx.fillStyle = pal.shell; ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-15.5, -8.6, 38, 9.6, 4.8); ctx.fillStyle = pal.shell; ctx.fill();
   ctx.strokeStyle = pal.shellShade; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(-10, -1.6); ctx.lineTo(17, -1.6); ctx.lineCap = 'round'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1;
   ctx.restore();
 }
 
@@ -484,8 +513,12 @@ function drawEye(ctx, x, y, r, pal, state, p, side) {
   circle(ctx, x, y, r * 0.76); ctx.fillStyle = g; ctx.fill();
   const px = x + p.lookX * r * 0.16, py = y + p.lookY * r * 0.16;
   circle(ctx, px, py, r * 0.46); ctx.fillStyle = pal.visor; ctx.fill();
-  circle(ctx, px + r * 0.3, py - r * 0.34, r * 0.25); ctx.fillStyle = '#fff'; ctx.fill();
-  circle(ctx, px - r * 0.28, py + r * 0.3, r * 0.1); ctx.fill();
+  // lueur claire en bas de l'iris
+  ctx.save(); circle(ctx, x, y, r * 0.76); ctx.clip();
+  ctx.globalAlpha = 0.55; ell(ctx, x, y + r * 0.62, r * 0.62, r * 0.3); ctx.fillStyle = pal.eyeRing; ctx.fill(); ctx.restore();
+  circle(ctx, px - r * 0.3, py - r * 0.36, r * 0.27); ctx.fillStyle = '#fff'; ctx.fill();
+  circle(ctx, px - r * 0.42, py + r * 0.02, r * 0.09); ctx.fill();
+  starPath(ctx, px + r * 0.36, py + r * 0.36, r * 0.2, r * 0.07, 4); ctx.fill();
   if (state === 'angry' || state === 'focus') {
     // paupière inclinée (couleur visière)
     const d = state === 'angry' ? 0.75 : 0.42;
@@ -570,21 +603,23 @@ export function drawLayjou(ctx, o) {
 
   // 2. bras arrière (passe devant le corps quand il croise vers l'avant)
   const backArm = () => {
-    limb(ctx, sbx, sby, p.hbx, p.hby, 12.5, p.bendB, pal);
+    limb(ctx, sbx, sby, p.hbx, p.hby, 14, p.bendB, pal);
     hand(ctx, p.hbx, p.hby, pal, p.fistB, Math.atan2(p.hby - sby, p.hbx - sbx), p.hsB ?? 1);
   };
   const backArmFront = p.hbx > 6;
   if (!backArmFront) backArm();
 
   // 3. jambes + chaussures (jambe arrière d'abord)
-  const legs = [[hipBx, hipBy, p.fbx, p.fby, p.fbr, p.fsB ?? 1], [hipFx, hipFy, p.ffx, p.ffy, p.ffr, p.fsF ?? 1]];
-  for (const [hx, hy, fx, fy, fr, fs] of legs) {
-    const ax = fx - 2 * Math.cos(fr) * fs + 14 * Math.sin(fr) * fs, ay = fy - 14 * Math.cos(fr) * fs - 2 * Math.sin(fr) * fs; // cheville : suit la rotation du pied
-    limb(ctx, hx, hy, ax, ay, 16.5, 2.5, pal, 5);
-    const kx = lerp(hx, ax, 0.5) + 2.5 + turn * 2, ky = lerp(hy, ay, 0.5);
-    circle(ctx, kx, ky, 6.6); ctx.fillStyle = pal.accent; ctx.fill();
-    ctx.globalAlpha = 0.5; circle(ctx, kx - 1.6, ky - 2, 2.2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1;
-    shoe(ctx, fx, fy, fr, pal, fs);
+  const splay = p.splay ?? 0, dirB = 1 - 2 * splay; // vue de face : le pied arrière pointe de l'autre côté
+  const legs = [[hipBx, hipBy, p.fbx, p.fby, p.fbr, p.fsB ?? 1, dirB], [hipFx, hipFy, p.ffx, p.ffy, p.ffr, p.fsF ?? 1, 1]];
+  for (const [hx, hy, fx, fy, fr, fs, dir] of legs) {
+    const ax = fx - 2 * dir * Math.cos(fr) * fs + 14 * Math.sin(fr) * fs, ay = fy - 14 * Math.cos(fr) * fs - 2 * dir * Math.sin(fr) * fs; // cheville : suit la rotation du pied
+    limb(ctx, hx, hy, ax, ay, 18.5, 2.5 * dir, pal, LEG_BANDS);
+    if (Math.abs(dir) > 0.02) shoe(ctx, fx, fy, fr, pal, fs, dir);
+    // genou : juste au-dessus de la botte, comme sur la mascotte
+    const kx = lerp(hx, ax, 0.4) + (2.5 + turn * 2) * dir * (1 - splay * 0.6), ky = lerp(hy, ay, 0.4);
+    circle(ctx, kx, ky, 7); ctx.fillStyle = pal.accent; ctx.fill();
+    ctx.globalAlpha = 0.5; circle(ctx, kx - 1.8, ky - 2.3, 2.4); ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1;
   }
 
   // 4. torse
@@ -597,15 +632,15 @@ export function drawLayjou(ctx, o) {
   blob(ctx, tx, -61.5, 26.4, 24.6, 0.7); ctx.fillStyle = tg; ctx.fill();
   ctx.save(); ctx.clip();
   // bassin coloré
-  const hg = ctx.createLinearGradient(0, -52, 0, -34); hg.addColorStop(0, pal.main); hg.addColorStop(1, pal.mainDark);
-  ctx.beginPath(); ctx.moveTo(tx - 32, -47); ctx.quadraticCurveTo(tx, -57, tx + 32, -47); ctx.lineTo(tx + 32, -30); ctx.lineTo(tx - 32, -30); ctx.closePath();
+  const hg = ctx.createLinearGradient(0, -54, 0, -34); hg.addColorStop(0, pal.main); hg.addColorStop(1, pal.mainDark);
+  ctx.beginPath(); ctx.moveTo(tx - 32, -56); ctx.quadraticCurveTo(tx, -39, tx + 32, -56); ctx.lineTo(tx + 32, -30); ctx.lineTo(tx - 32, -30); ctx.closePath();
   ctx.fillStyle = hg; ctx.fill();
   ctx.restore();
   // bretelles
   for (const sgn of [-1, 1]) {
-    ctx.save(); ctx.translate(tx + sgn * 20 + turn * 2, -78); ctx.rotate(sgn * 0.3);
-    ctx.beginPath(); ctx.roundRect(-4.2, -9, 8.4, 20, 4); ctx.fillStyle = pal.accent; ctx.fill();
-    ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.roundRect(-2.6, -7, 2.4, 12, 1.2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(tx + sgn * 21 + turn * 2, -78); ctx.rotate(sgn * 0.34);
+    ctx.beginPath(); ctx.roundRect(-5.4, -9.5, 10.8, 21, 5.4); ctx.fillStyle = pal.accent; ctx.fill();
+    ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.roundRect(-3.2, -7, 2.6, 12, 1.3); ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1;
     ctx.restore();
   }
   // cœur
@@ -615,7 +650,7 @@ export function drawLayjou(ctx, o) {
     gg.addColorStop(0, 'rgba(255,150,195,' + clamp(0.5 * p.glow) + ')'); gg.addColorStop(1, 'rgba(255,140,190,0)');
     circle(ctx, hx, hy, 26 + p.glow * 12); ctx.fillStyle = gg; ctx.fill();
   }
-  const hs = 7.2 * (1 + 0.06 * Math.sin(t * 6) + 0.12 * clamp(p.glow));
+  const hs = 7.2 * (1 + 0.06 * Math.sin(t * TAU) + 0.12 * clamp(p.glow));
   heartPath(ctx, hx, hy, hs); ctx.fillStyle = pal.accent; ctx.fill();
   ctx.globalAlpha = 0.55; ell(ctx, hx - hs * 0.42, hy - hs * 0.42, hs * 0.26, hs * 0.16, -0.7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1;
   // cou
@@ -625,7 +660,7 @@ export function drawLayjou(ctx, o) {
   // 5. tête
   ctx.translate(tx + turn * 3, -84); ctx.rotate(p.headTilt); ctx.translate(0, -44);
   // antenne
-  const sway = Math.sin(t * 4.3) * 0.08 - p.lean * 0.5 - p.headTilt * 0.4;
+  const sway = Math.sin(t * TAU * 0.75) * 0.08 - p.lean * 0.5 - p.headTilt * 0.4;
   ctx.save(); ctx.translate(-turn * 2, -44); ctx.rotate(sway);
   ctx.beginPath(); ctx.roundRect(-2.2, -14, 4.4, 16, 2); ctx.fillStyle = pal.main; ctx.fill();
   const ag = ctx.createRadialGradient(-3, -24, 1, 0, -21, 10);
@@ -680,14 +715,14 @@ export function drawLayjou(ctx, o) {
 
   // 6. bras avant + arme
   if (backArmFront) backArm();
-  limb(ctx, sfx, sfy, p.hfx, p.hfy, 12.5, p.bendF, pal);
+  limb(ctx, sfx, sfy, p.hfx, p.hfy, 14, p.bendF, pal);
   if (o.weapon && p.weaponOn > 0.5) {
     ctx.save(); ctx.translate(p.hfx, p.hfy); ctx.rotate(p.wAngle); ctx.scale(1.35, 1.35); ctx.translate(4, 0);
     drawWeapon(ctx, o.weapon, t, o.weaponColor);
     ctx.restore();
     hand(ctx, p.hfx, p.hfy, pal, 1, p.wAngle, p.hsF ?? 1);
   } else {
-    hand(ctx, p.hfx, p.hfy, pal, p.fistF, Math.atan2(p.hfy - sfy, p.hfx - sfx), p.hsF ?? 1);
+    hand(ctx, p.hfx, p.hfy, pal, p.fistF, Math.atan2(p.hfy - sfy, p.hfx - sfx) + (p.hrF ?? 0), p.hsF ?? 1);
   }
 
   // 7. bouclier d'énergie
