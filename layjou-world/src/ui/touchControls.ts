@@ -76,7 +76,7 @@ body.lw-left-handed .lw-bubble .lbl{transform:translateX(-50%) scaleX(-1)}
 @keyframes lw-ready{from{transform:scale(.9);opacity:.95}to{transform:scale(1.25);opacity:0}}
 .lw-bubble .pop{animation:lw-pop .25s ease-out}
 @keyframes lw-pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-body.lw-touch-on .lw-hotbar{left:max(8px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 196px*var(--lw-pad-scale,1));transform:none;justify-content:flex-end;flex-wrap:wrap-reverse}
+body.lw-touch-on .lw-hotbar{left:max(8px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 196px*var(--lw-pad-scale,1));transform:none;justify-content:flex-start;flex-wrap:wrap-reverse}
 body.lw-touch-on.lw-left-handed .lw-hotbar{right:max(8px,env(safe-area-inset-right));left:calc(max(12px,env(safe-area-inset-left)) + 196px*var(--lw-pad-scale,1));justify-content:flex-start}
 @media (prefers-reduced-motion: reduce){.lw-bubble.ready::after{animation:none;opacity:.8}.lw-bubble .pop{animation:none}}
 `;

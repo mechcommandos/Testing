@@ -474,7 +474,7 @@ export const EngineSettings = z.strictObject({
     quality: z.strictObject({
       presets: z.record(
         z.enum(['low', 'medium', 'high']),
-        z.strictObject({ pixelRatio: Positive, vegetationDistance: Positive, horizonVegetation: z.boolean(), fishSchools: z.number().int().min(0), softDetail: z.boolean() }),
+        z.strictObject({ pixelRatio: Positive, vegetationDistance: Positive, horizonVegetation: z.boolean(), fishSchools: z.number().int().min(0), softDetail: z.boolean(), ink: z.number().int().min(0) }),
       ),
       adaptive: z.strictObject({ targetFps: Positive, lowerAfter: Positive, raiseAfter: Positive, headroom: z.number().min(0), step: Positive, minRatio: Positive }),
     }),
@@ -492,6 +492,8 @@ export const EngineSettings = z.strictObject({
       grassTip: z.number().min(0).max(0.5),
       fireflies: z.strictObject({ count: z.number().int().min(0).max(200), color: z.string(), size: Positive }),
     }),
+    /** 1.6: coloured outlines on characters (see src/game/world/ink.ts). */
+    ink: z.strictObject({ pixels: z.number().min(0).max(8), push: z.number().min(0).max(1), shade: z.number().min(0).max(1), mix: z.number().min(0).max(1), distance: Positive, minPart: z.number().min(0).max(1) }),
     drawCallBudget: z.number().int().positive(),
     toonRamp: TextureId,
     clearColor: z.string(),

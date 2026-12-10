@@ -39,6 +39,9 @@ export interface Lighting {
  */
 export class WorldMaterials {
   private readonly toon = new Map<string, ShaderMaterial>();
+  /** Atlas of each shared toon material, so an outline material can match it. */
+  private readonly inks = new Set<ShaderMaterial>();
+  private readonly atlasOf = new Map<ShaderMaterial, { id: string; atlas: BaseTexture }>();
   private readonly all = new Set<ShaderMaterial>();
   private readonly sun = new Vector3(-0.4, 0.85, 0.35);
   private lamps = packLamps([]);
@@ -62,6 +65,9 @@ export class WorldMaterials {
     m.setColor3('nightTint', Color3.White());
     m.setFloat('weatherLight', 1);
     m.setFloat('wind', 1);
+    m.setFloat('inkPush', 0);
+    m.setFloat('inkPixels', 0);
+    m.setVector2('inkScreen', new Vector2(1, 1));
     m.setColor3('horizonColor', Color3.White());
     m.setVector2('seaFade', new Vector2(1e5, 2e5));
     m.setVector3('eye', Vector3.Zero());
@@ -85,8 +91,31 @@ export class WorldMaterials {
     if (!m) {
       m = this.create(effect, atlas);
       this.toon.set(key, m);
+      this.atlasOf.set(m, { id: atlasId, atlas });
     }
     return m;
+  }
+
+  /**
+   * The outline material matching a shared toon material (same atlas), or null for any other material.
+   * pixels: line width on screen (CSS pixels); shade/mix: see the `inkShade` patch in pipelineAdapt.ts.
+   */
+  inkFor(toon: unknown, pixels: number, shade: number, mix: number, push: number): ShaderMaterial | null {
+    const a = toon instanceof ShaderMaterial ? this.atlasOf.get(toon) : undefined;
+    if (!a) return null;
+    const m = this.shared('outline', a.id, a.atlas);
+    // The pipeline widens the hull in model units; the line is widened on screen instead (inkPixels).
+    m.setFloat('outlineWidth', 0);
+    m.setFloat('inkPixels', pixels);
+    this.inks.add(m);
+    m.setVector2('inkShade', new Vector2(shade, mix));
+    m.setFloat('inkPush', push);
+    return m;
+  }
+
+  /** Screen size in CSS pixels, for the outline width (call on resize; cheap, only outline materials). */
+  setInkScreen(width: number, height: number): void {
+    for (const m of this.inks) m.setVector2('inkScreen', new Vector2(Math.max(1, width), Math.max(1, height)));
   }
 
   /** Adds a custom shader material that uses the same lighting uniforms (procedural props). */

@@ -9,7 +9,7 @@ import { nineSlice, roundClose } from './hud';
 const css = `
 .lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 38px);transform:translateX(-50%);z-index:9;padding:0 10px;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.8 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .lw-prompt kbd{font:700 calc(13px*var(--lw-scale)) ui-monospace,monospace;background:#e4f7f5;border-radius:6px;padding:1px 6px;margin-right:6px}
-.lw-hotbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center}
+.lw-hotbar{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:9;display:flex;gap:6px;align-items:center;justify-content:flex-start}
 .lw-slot{position:relative;width:calc(56px*var(--lw-scale));height:calc(56px*var(--lw-scale));padding:0;background:#fff8ebf2;border:3px solid #fff;border-radius:16px;box-shadow:0 3px 0 #123c6133;transition:transform .15s;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .lw-slot img{width:96%;height:96%;object-fit:contain;image-rendering:auto;pointer-events:none}
 .lw-hotbar .lw-slot{width:calc(58px*var(--lw-scale));height:calc(58px*var(--lw-scale));border-radius:50%;border:3px solid #fffdf6;box-shadow:0 4px 0 var(--lw-slot-edge,#123c6133),0 7px 14px rgba(18,60,97,.26);overflow:hidden}
