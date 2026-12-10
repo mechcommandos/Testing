@@ -39,4 +39,24 @@ if (kind === 'splash' || kind === 'splashdark') {
   for (const [txt, y, col] of [['LayJou', 0.76, '#ffffff'], ['GARDEN', 0.825, '#ffb3cf']]) { x.lineWidth = S * 0.014; x.strokeStyle = '#143820'; x.strokeText(txt, S / 2, S * y); x.fillStyle = col; x.fillText(txt, S / 2, S * y); }
   x.fillStyle = '#ff5c9d'; heartPath(x, S * 0.5, S * 0.86, S * 0.012); x.fill();
 }
+if (kind === 'feature') {
+  // Bannière Google Play 1024 × 500 : logo + pastille à gauche, illustration à droite
+  const W = 1024, H = 500; cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  x.save(); x.translate(0, -230); bg(false); x.restore();
+  const logo = new Image(); logo.src = '/layjou-logo.png'; await logo.decode();
+  const lw = 400, lh = lw * logo.height / logo.width;
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.drawImage(logo, 70, 95, lw, lh); x.restore();
+  const by = 95 + lh + 28;
+  x.save(); x.translate(270, by + 48); x.rotate(-0.05);
+  const pg = x.createLinearGradient(-190, 0, 190, 0); pg.addColorStop(0, ['#ff8fc0', '#ff5c9d', '#6b1240'][0]); pg.addColorStop(1, ['#ff8fc0', '#ff5c9d', '#6b1240'][1]);
+  x.fillStyle = 'rgba(0,0,0,0.28)'; x.beginPath(); x.roundRect(-190, -44, 380, 100, 26); x.fill();
+  x.fillStyle = pg; x.beginPath(); x.roundRect(-190, -52, 380, 100, 26); x.fill();
+  x.font = 'italic 700 76px "Fredoka Variable"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  x.lineWidth = 12; x.strokeStyle = ['#ff8fc0', '#ff5c9d', '#6b1240'][2]; x.strokeText('GARDEN', 0, 2); x.fillStyle = '#fff'; x.fillText('GARDEN', 0, 2);
+  x.restore();
+  x.font = '700 30px "Fredoka Variable"'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
+  x.lineWidth = 8; x.strokeStyle = ['#ff8fc0', '#ff5c9d', '#6b1240'][2]; x.strokeText((q.get('lg') === 'en' ? 'Grow, sell, build your garden!' : 'Cultive, vends, agrandis ton jardin !'), 74, by + 158); x.fillStyle = '#fff'; x.fillText((q.get('lg') === 'en' ? 'Grow, sell, build your garden!' : 'Cultive, vends, agrandis ton jardin !'), 74, by + 158);
+  flowerRing(800, 345, 225, 9, 3.4);
+  drawLayjou(x, { x: 800, y: 380, scale: 1.45, pose: poseOf('wave', 0.6, 0), skin: 'classic', accessory: 'none', t: 0.6 });
+}
 document.title = 'done';

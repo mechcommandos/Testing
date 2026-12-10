@@ -30,7 +30,7 @@ export class Fx {
     for (const r of this.rings) {
       const k = 1 - r.life / r.max;
       ctx.globalAlpha = clamp(1 - k); ctx.strokeStyle = r.color; ctx.lineWidth = r.width * (1 - k * 0.6);
-      ctx.beginPath(); ctx.arc(r.x, r.y, r.r0 + (r.r1 - r.r0) * (1 - Math.pow(1 - k, 2)), 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(r.x, r.y, Math.max(0.01, r.r0 + (r.r1 - r.r0) * (1 - Math.pow(1 - k, 2))), 0, TAU); ctx.stroke();
     }
     for (const q of this.p) {
       const a = clamp(q.life / q.max * 1.6);
@@ -39,7 +39,7 @@ export class Fx {
         ctx.strokeStyle = q.color; ctx.lineWidth = q.size * 0.7; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * 0.045, q.y - q.vy * 0.045); ctx.stroke();
       } else if (q.type === 'smoke') {
-        ctx.globalAlpha = a * 0.5; ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (2 - a), 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * 0.5; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(0.01, q.size * (2 - a)), 0, TAU); ctx.fill();
       } else if (q.type === 'star') {
         ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); starPath(ctx, 0, 0, q.size * 1.6, q.size * 0.7, 5); ctx.fill(); ctx.restore();
       } else if (q.type === 'heart') {
@@ -48,7 +48,7 @@ export class Fx {
         ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.beginPath(); ctx.moveTo(-q.size, q.size * 0.6); ctx.lineTo(0, -q.size); ctx.lineTo(q.size, q.size * 0.7); ctx.closePath(); ctx.fill(); ctx.restore();
       } else if (q.type === 'coin') {
         ctx.beginPath(); ctx.ellipse(q.x, q.y, q.size * Math.abs(Math.cos(q.rot)), q.size, 0, 0, TAU); ctx.fill();
-      } else { ctx.beginPath(); ctx.arc(q.x, q.y, q.size, 0, TAU); ctx.fill(); }
+      } else { ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(0.01, q.size), 0, TAU); ctx.fill(); }
     }
     ctx.globalAlpha = 1;
   }

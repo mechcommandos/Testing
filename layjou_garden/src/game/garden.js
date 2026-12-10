@@ -474,6 +474,7 @@ export class GardenGame {
     for (const d of this.decor) if (d.k === 'tree') things.push({ y: d.y, f: () => this.drawTree(ctx, d) });
     things.sort((a, b) => a.y - b.y).forEach((o) => o.f());
     this.fx.draw(ctx);
+    this.fx.drawTexts(ctx); // chiffres de dégâts, gains
     ctx.restore();
     if (this.fx.flash > 0) { ctx.fillStyle = this.fx.flashColor; ctx.globalAlpha = this.fx.flash * 0.4; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; }
     if (this.boostT > 0) { ctx.strokeStyle = `rgba(255,210,74,${0.35 + 0.15 * Math.sin(this.t * 6)})`; ctx.lineWidth = 10; ctx.strokeRect(5, 5, w - 10, h - 10); }

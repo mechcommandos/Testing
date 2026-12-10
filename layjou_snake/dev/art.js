@@ -45,4 +45,23 @@ if (kind === 'splash' || kind === 'splashdark') {
   for (const [txt, y, col] of [['LayJou', 0.71, '#b5fbff'], ['SNAKE', 0.775, '#8be33a']]) { x.lineWidth = S * 0.014; x.strokeStyle = '#031416'; x.strokeText(txt, S / 2, S * y); x.fillStyle = col; x.fillText(txt, S / 2, S * y); }
   x.fillStyle = '#ff5c9d'; heartPath(x, S * 0.5, S * 0.81, S * 0.012); x.fill();
 }
+if (kind === 'feature') {
+  // Bannière Google Play 1024 × 500 : logo + pastille à gauche, illustration à droite
+  const W = 1024, H = 500; cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  x.save(); x.translate(0, -230); bg(false); x.restore();
+  const logo = new Image(); logo.src = '/layjou-logo.png'; await logo.decode();
+  const lw = 400, lh = lw * logo.height / logo.width;
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.drawImage(logo, 70, 95, lw, lh); x.restore();
+  const by = 95 + lh + 28;
+  x.save(); x.translate(270, by + 48); x.rotate(-0.05);
+  const pg = x.createLinearGradient(-190, 0, 190, 0); pg.addColorStop(0, ['#8be33a', '#1fc9a0', '#063b33'][0]); pg.addColorStop(1, ['#8be33a', '#1fc9a0', '#063b33'][1]);
+  x.fillStyle = 'rgba(0,0,0,0.28)'; x.beginPath(); x.roundRect(-190, -44, 380, 100, 26); x.fill();
+  x.fillStyle = pg; x.beginPath(); x.roundRect(-190, -52, 380, 100, 26); x.fill();
+  x.font = 'italic 700 76px "Fredoka Variable"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  x.lineWidth = 12; x.strokeStyle = ['#8be33a', '#1fc9a0', '#063b33'][2]; x.strokeText('SNAKE', 0, 2); x.fillStyle = '#fff'; x.fillText('SNAKE', 0, 2);
+  x.restore();
+  x.font = '700 30px "Fredoka Variable"'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
+  x.lineWidth = 8; x.strokeStyle = ['#8be33a', '#1fc9a0', '#063b33'][2]; x.strokeText((q.get('lg') === 'en' ? 'Grow, shoot, beat the guardians!' : 'Grandis, tire, bats les gardiens !'), 74, by + 158); x.fillStyle = '#fff'; x.fillText((q.get('lg') === 'en' ? 'Grow, shoot, beat the guardians!' : 'Grandis, tire, bats les gardiens !'), 74, by + 158);
+  coiled(770, 270, 175, 38, 2.05);
+}
 document.title = 'done';

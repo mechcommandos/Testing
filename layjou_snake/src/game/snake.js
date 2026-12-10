@@ -629,6 +629,7 @@ export class SnakeGame {
     for (const s of this.foeShots) if (inView(s.x, s.y)) { ctx.fillStyle = s.color; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 1.8, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(s.x - 3, s.y - 3, 3, 0, TAU); ctx.fill(); }
     for (const b of this.bolts) { ctx.strokeStyle = `rgba(210,184,255,${b.life / 0.22})`; ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.beginPath(); b.pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke(); }
     this.fx.draw(ctx);
+    this.fx.drawTexts(ctx); // chiffres de dégâts, gains
     ctx.restore();
     if (this.fx.flash > 0) { ctx.fillStyle = this.fx.flashColor; ctx.globalAlpha = this.fx.flash * 0.4; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; }
     // flèche vers le gardien hors écran
@@ -687,7 +688,7 @@ export class SnakeGame {
     const meta = MONSTER_META[e.type] || MONSTER_META.blob;
     drawMonster(ctx, e.type, { x: 0, y: meta.fly ? -4 : 0, scale: e.scale * (e.dead ? 1 + (1 - a) * 0.4 : 1), pal: e.pal, t: e.t, wind: e.wind, strike: e.strike, kind: e.wind > 0 || e.strike > 0 ? (e.role.shoot ? 'shot' : 'swipe') : null, stun: false, enraged: e.boss && e.hp < e.maxHp * 0.4, hurt: e.hurt });
     ctx.restore();
-    if (e.burn > 0 && !e.dead) { ctx.fillStyle = 'rgba(125,255,90,0.7)'; for (let k = 0; k < 2; k++) { const q = (this.t * 2 + k * 0.5) % 1; ctx.beginPath(); ctx.arc(e.x + (k ? 8 : -8), e.y - q * e.r, 4 * (1 - q), 0, TAU); ctx.fill(); } }
+    if (e.burn > 0 && !e.dead) { ctx.fillStyle = 'rgba(125,255,90,0.7)'; for (let k = 0; k < 2; k++) { const q = (this.t * 2 + k * 0.5) % 1; ctx.beginPath(); ctx.arc(e.x + (k ? 8 : -8), e.y - q * e.r, Math.max(0.01, 4 * (1 - q)), 0, TAU); ctx.fill(); } }
     // barre de vie (élites et dégâts subis)
     if (!e.dead && !e.big && e.hp < e.maxHp) {
       const wv = e.r * 1.6; ctx.fillStyle = 'rgba(20,10,50,0.7)'; ctx.fillRect(e.x - wv / 2, e.y - e.r - 12, wv, 5);
@@ -775,7 +776,7 @@ export function drawSnakePreview(ctx, w, h, t, look) {
     const sg = ctx.createRadialGradient(p.x - R * 0.35, p.y - R * 0.4, 2, p.x, p.y, R * 1.1);
     sg.addColorStop(0, pal.shell); sg.addColorStop(0.75, pal.shell); sg.addColorStop(1, pal.shellShade);
     ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill();
-    ctx.strokeStyle = i % 2 ? pal.main : pal.accent; ctx.lineWidth = 5 * scale; ctx.beginPath(); ctx.arc(p.x, p.y, R - 3 * scale, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+    ctx.strokeStyle = i % 2 ? pal.main : pal.accent; ctx.lineWidth = 5 * scale; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.01, R - 3 * scale), Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
     if (i === 1 && look.weapon) { ctx.save(); ctx.translate(p.x, p.y - 4 * scale); ctx.rotate(-0.4); ctx.scale(0.62 * scale, 0.62 * scale); ctx.translate(-6, 0); drawWeapon(ctx, look.weapon, t); ctx.restore(); }
     else if (i === 1 || i === 3) { ctx.fillStyle = pal.accent; heartPath(ctx, p.x, p.y - 2 * scale, 5 * scale); ctx.fill(); }
   }
