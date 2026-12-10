@@ -36,6 +36,15 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.6.1 : outils ronds, sans contours
+
+![La barre d'outils ronde](release/apercu-outils-ronds.png)
+
+- **Boutons d'outils ronds** : les emplacements de la barre d'outils sont maintenant des cercles, dans le même style que les boutons sac, album et actions (dégradé doux, bord crème, petite ombre de la même couleur). Chaque outil garde sa couleur pastel ; l'outil en main est blanc, cerclé de rose, et monte un peu. Les cases du sac restent carrées.
+- **Contours des personnages retirés** (essai de la 1.6.0, abandonné) : le rendu revient à celui de la 1.5.
+- **Critères d'acceptation** : outils ronds et lisibles, outil choisi bien visible ; aucun contour autour des personnages.
+- **Comment tester** : sur l'APK, toucher chaque outil de la barre ; regarder le joueur de près.
+
 ## 1.5.3 : liste des objectifs repliable
 
 ![La liste repliée, puis dépliée](release/apercu-objectifs.png)
