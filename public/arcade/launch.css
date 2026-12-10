@@ -44,3 +44,4 @@
   box-shadow: 0 4px 0 #103c34, 0 7px 22px #ffe48e55;
 }
 .screen.home .home-best { background:#15362bf0; color:white; } .screen.home .home-actions .link { color:white; }
+.screen.home .pill, .screen.home .bubble, .screen.home .speech { color: var(--ink); } /* pastilles blanches : texte sombre */
