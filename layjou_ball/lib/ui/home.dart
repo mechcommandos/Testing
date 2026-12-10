@@ -163,7 +163,9 @@ class _HomeTabState extends State<HomeTab> {
                         Sfx.play('click');
                         shell?.go(1);
                       },
-                      child: HeroView(skin: s.skin, accessory: s.accessory, height: heroH),
+                      child: s.skin == 'classic' && s.accessory == 'none'
+                          ? Image.asset('assets/images/home/battle-wave.webp', height: heroH, fit: BoxFit.contain, semanticLabel: 'Layjou')
+                          : HeroView(skin: s.skin, accessory: s.accessory, height: heroH),
                     ),
                   ),
                   // côté gauche : cadeau du jour, missions
