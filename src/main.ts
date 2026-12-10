@@ -10,7 +10,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { detectLang, setLang } from './i18n';
 import { ads } from './services/ads';
-import { suspendAudio, unlockAudio } from './services/audio';
+import { haptic, suspendAudio, unlockAudio } from './services/audio';
 import { iap } from './services/iap';
 import { store } from './state/store';
 import { initFx } from './ui/fx';
@@ -76,9 +76,11 @@ async function boot(): Promise<void> {
       if (game) game.pause();
       else void App.exitApp();
     });
-    void App.addListener('pause', () => void store.flush());
+    void App.addListener('pause', () => { haptic.stopAll(); void store.flush(); });
     await SplashScreen.hide({ fadeOutDuration: 250 });
   }
+
+  document.dispatchEvent(new Event('layjou:ready'));
 
   // services en arrière-plan : ne bloquent jamais le démarrage du jeu
   void ads.init();
@@ -88,4 +90,8 @@ async function boot(): Promise<void> {
   if (store.p.tutorialDone && store.dailyAvailable()) setTimeout(openDaily, 900);
 }
 
-void boot();
+void boot().catch((err) => {
+  console.error('[boot]', err);
+  document.dispatchEvent(new Event('layjou:ready'));
+  if (Capacitor.isNativePlatform()) void SplashScreen.hide().catch(() => {});
+});

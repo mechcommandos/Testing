@@ -1,0 +1,46 @@
+/* Layjou Arcade · Battle */
+#arcade-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #2b1539 url("./splash.webp") center / auto 100% no-repeat;
+  transition: opacity .2s ease;
+}
+#arcade-launch.is-ready { opacity: 0; pointer-events: none; }
+.arcade-loader {
+  position: absolute;
+  bottom: max(8%, calc(env(safe-area-inset-bottom) + 18px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(36vw, 150px);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #100e26cf;
+  box-shadow: 0 0 0 1px #ffffff42;
+}
+.arcade-loader i {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffb18d;
+  animation: arcade-loader 850ms ease-in-out infinite alternate;
+}
+@keyframes arcade-loader { to { transform: translateX(138%); } }
+@media (prefers-reduced-motion: reduce) {
+  #arcade-launch { transition: none; }
+  .arcade-loader i { animation: none; }
+}
+.home {
+  background: linear-gradient(180deg, #2b1539f2 0%, #2b153928 41%, #2b1539b8 72%, #2b1539 100%),
+              url("./home.webp") center / cover no-repeat, #2b1539;
+  color: #fff;
+}
+.home .logo img, .home .logo-a {
+  filter: drop-shadow(0 0 1px white) drop-shadow(0 0 2px white) drop-shadow(0 4px 8px #170f38bb);
+}
+.home .btn-play, .home .btn.primary.big, .home .btn.play {
+  box-shadow: 0 4px 0 #2b1539, 0 7px 22px #ffb18d55;
+}
+.home .stage-card { background:#23152be8; } .home .hero-wrap canvas { filter: drop-shadow(0 10px 12px #100920b5); }

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script>
+  /* Tablettes et iPad : la mise en page du téléphone est agrandie pour remplir l'écran, avec les mêmes proportions.
+     On change l'échelle de la page (balise viewport) : clics, toucher et canvas restent justes, sans rien changer au jeu. */
+  (function () {
+    var REF_W = 390, REF_H = 844, last = 0;
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'viewport'; document.head.appendChild(meta); }
+    function fit() {
+      var sw = screen.width, sh = screen.height, small = Math.min(sw, sh), big = Math.max(sw, sh);
+      var land = window.innerWidth > window.innerHeight;
+      var w = land ? big : small, h = land ? small : big;
+      var s = small >= 600 ? Math.min(2.2, Math.max(1, Math.min(w / REF_W, h / REF_H))) : 1;
+      s = Math.floor(s * 100) / 100;
+      if (s === last) return;
+      last = s;
+      meta.setAttribute('content', s > 1
+        ? 'width=' + Math.round(w / s) + ', initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s + ', user-scalable=no, viewport-fit=cover'
+        : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+      document.documentElement.classList.toggle('tablet', s > 1);
+      window.__layjouScale = s;
+    }
+    fit();
+    window.addEventListener('orientationchange', function () { last = 0; setTimeout(fit, 60); });
+  })();
+  </script>
+  <meta name="theme-color" content="#E6F4FB">
+  <title>Layjou Bubble</title>
+  <link rel="icon" href="img/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="./arcade/splash.webp">
+  <link rel="stylesheet" href="./arcade/launch.css">
+</head>
+<body>
+  <div id="arcade-launch" aria-hidden="true"><div class="arcade-loader"><i></i></div></div>
+  <script>
+    (() => {
+      const splash = document.getElementById('arcade-launch');
+      const started = performance.now();
+      const finish = () => {
+        splash.classList.add('is-ready');
+        setTimeout(() => splash.remove(), 220);
+      };
+      const fallback = setTimeout(finish, 12000);
+      document.addEventListener('layjou:ready', () => {
+        clearTimeout(fallback);
+        setTimeout(finish, Math.max(0, 620 - (performance.now() - started)));
+      }, { once: true });
+    })();
+  </script>
+  <div class="sky" aria-hidden="true"></div>
+
+  <!-- Home -->
+  <section id="home" class="screen active">
+    <h1 class="logo"><img src="img/layjou-logo.png" alt="Layjou"><em>Bubble</em></h1>
+    <img class="mascot hero" src="img/layjou.png" alt="Layjou">
+    <button class="btn primary big" id="btnPlay"></button>
+    <button class="btn" id="btnLevels"></button>
+    <button class="btn ghost" id="btnSound"></button>
+      <button class="btn ghost" id="btnVibe"></button>
+    <p class="legal"><a id="lnkPolicy" href="#"></a><button id="btnAdPrivacy" type="button" hidden></button></p>
+  </section>
+
+  <!-- Level select -->
+  <section id="map" class="screen">
+    <header class="bar">
+      <button class="icon-btn" data-go="home" aria-label="Retour">‹</button>
+      <h2 id="mapTitle"></h2>
+      <div class="total-stars"><span>★</span><b id="totalStars">0</b></div>
+    </header>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="screen">
+    <header class="hud">
+      <button class="icon-btn" id="btnPause" aria-label="Pause">❚❚</button>
+      <div class="hud-box moves"><small id="lblMoves"></small><b id="moves">0</b></div>
+      <div class="hud-box goal"><small id="lblGoal"></small><b id="goal"></b></div>
+      <div class="hud-box score"><small id="lblScore"></small><b id="score">0</b></div>
+    </header>
+    <div class="progress">
+      <div class="progress-fill" id="starBar"></div>
+      <span class="pstar" id="ps0">★</span><span class="pstar" id="ps1">★</span><span class="pstar" id="ps2">★</span>
+    </div>
+    <div class="board-wrap" id="boardWrap">
+      <div class="board" id="board"></div>
+    </div>
+    <footer class="coach">
+      <img class="mascot small" id="coach" src="img/layjou.png" alt="">
+      <div class="speech" id="speech"></div>
+    </footer>
+  </section>
+
+  <!-- Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <!-- Simulated ad (browser preview only) -->
+  <div class="fake-ad" id="fakeAd">
+    <p id="fakeAdText"></p>
+    <b id="fakeAdCount"></b>
+  </div>
+
+  <script src="vendor/capacitor.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/haptique.js"></script>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
