@@ -15,6 +15,7 @@ const D = {
   play: ['JOUER', 'PLAY'], h_stage: ['Monde {w} · Niveau {n}', 'World {w} · Stage {n}'], h_boss: ['BOSS', 'BOSS'],
   h_clear: ['Tous les mondes sont libérés !', 'All worlds are free!'], h_replay: ['REJOUER', 'REPLAY'],
   h_arena: ['Arène infinie', 'Endless Arena'], h_arena_best: ['Record : vague {n}', 'Best: wave {n}'], h_arena_lock: ['Bats le boss du monde 1', 'Beat the world 1 boss'],
+  home_rewards: ['Récompenses', 'Rewards'],
   h_daily: ['Cadeau', 'Gift'], h_wheel: ['Roue', 'Wheel'], h_missions: ['Missions', 'Missions'], h_chest: ['Coffre', 'Chest'], h_ready: ['Prêt !', 'Ready!'],
   h_power: ['Puissance', 'Power'], h_streak: ['Série ×{m}', 'Streak ×{m}'], h_boost: ['Boost Super', 'Super boost'],
   h_boost_tip: ['Ton prochain combat démarre avec le Super chargé', 'Your next battle starts with a full Super'],

@@ -121,12 +121,15 @@ function renderHome(node) {
           <button class="side-btn" data-act="cups">${IC.flag}<span>${t('home_tracks')}</span></button>
         </div>
       </div>
-      <div class="home-tools">
+      <details class="home-rewards">
+        <summary>${IC.gift}<span>${t('home_rewards')}</span></summary>
+        <div class="home-tools">
         <button class="side-btn utility" data-act="daily">${IC.gift}<span>${t('h_daily')}</span><i class="dot" id="dot-daily" hidden></i></button>
         <button class="side-btn utility" data-act="wheel">${IC.wheel}<span>${t('h_wheel')}</span><i class="dot" id="dot-wheel" hidden></i></button>
         <button class="side-btn utility" data-act="missions">${IC.list}<span>${t('h_missions')}</span><i class="dot" id="dot-missions" hidden></i></button>
         <button class="side-btn utility" data-act="chest">${IC.chest}<span id="chest-label">${t('h_chest')}</span><i class="dot" id="dot-chest" hidden></i></button>
       </div>
+      </details>
       ${goal ? `<button class="goal" data-act="goal" data-go="${goal.go}">${IC.target}<span>${goalText(goal)}</span>${IC.arrow}</button>` : ''}
       <div class="event-card" data-act="cups" style="--wc:${w.color}">
         <div class="event-badge">${ev.kind === 'race' ? IC.flag : ev.kind === 'duel' ? IC.skull : IC.clock}</div>

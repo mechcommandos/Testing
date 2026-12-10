@@ -1,5 +1,5 @@
 .screen.home {
-  background: linear-gradient(180deg,rgba(9,18,44,.4),transparent 30%,transparent 60%,rgba(5,14,39,.8)), url("./scene.webp") center / cover no-repeat;
+  background: linear-gradient(180deg, #0d183d66, #18213c0d 29%, transparent 52%, #111832b8 81%, #11162fee), url("./scene.webp") center / cover no-repeat;
 }
 .home .logo-img {
   width: min(45vw, 22dvh, 220px);
@@ -10,12 +10,12 @@
 }
 .home .arcade-title {
   background: none;
-  color: #ffde65;
+  color: #E1D9FF;
   text-transform: uppercase;
-  font-size: clamp(24px, 5dvh, 40px);
+  font-size: clamp(21px, 3.8dvh, 33px);
   font-style: normal;
   font-weight: 900;
-  letter-spacing: .025em;
+  letter-spacing: .075em;
   line-height: 1;
   text-shadow: 0 2px 2px #102345;
   -webkit-text-stroke: 3px #102345;
@@ -29,18 +29,26 @@
   rotate: 0deg;
 }
 .home .btn.play {
-  background: linear-gradient(#83ffe1,#34e7c7 52%,#21ceb4);
-  color: #093d4c;
-  border: 2px solid #cffff0;
-  border-radius: 24px;
-  box-shadow: 0 4px 0 #006876;
+  background: linear-gradient(165deg, #E1D9FF, #C1ACFF 80%);
+  color: #322454;
+  border: 1px solid #E1D9FF;
+  border-radius: 18px;
+  min-height: 48px;
+  box-shadow: inset 0 2px 0 #ffffff80, 0 4px 0 #322454, 0 8px 18px #090e294d;
   text-shadow: none;
   font-weight: 900;
+  font-style: normal;
+  letter-spacing: .045em;
+  animation: none;
+}
+.home .btn.play:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 3px #0002, 0 2px 0 #322454;
 }
 .home .nav {
-  background: #102345f2;
+  background: linear-gradient(145deg, #343d62f5, #171d3aef);
   color: white;
-  border: 1px solid #c8efffa6;
+  border: 1px solid #dfe7ff5c;
   border-radius: 17px;
   text-shadow: none;
   box-shadow: 0 3px 8px #101c3638;
@@ -52,9 +60,9 @@
   border: 0;
 }
 .home .topbar .pill, .home .topbar .round {
-  background: #102345f2;
+  background: linear-gradient(145deg, #343d62f5, #171d3aef);
   color: white;
-  border: 1px solid #c8efffa6;
+  border: 1px solid #dfe7ff5c;
   border-radius: 17px;
   text-shadow: none;
   box-shadow: 0 3px 8px #101c3638;
@@ -62,4 +70,20 @@
 .home .link {
   color: white;
   text-shadow: 0 1px 3px #102345;
+}
+
+.screen.home button:focus-visible, .screen.home summary:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.home .btn.play .btn-ic {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background-color: #ffffffa6;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 #ffffffbf;
+  flex: none;
 }

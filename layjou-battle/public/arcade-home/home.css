@@ -1,17 +1,17 @@
 #app.arcade-home #menu-bg {
-  background: linear-gradient(180deg,rgba(9,18,44,.4),transparent 30%,transparent 60%,rgba(5,14,39,.8)), url("./scene.webp") center / cover no-repeat;
+  background: linear-gradient(180deg, #0d183d66, #18213c0d 29%, transparent 52%, #111832b8 81%, #11162fee), url("./scene.webp") center / cover no-repeat;
 }
 #app.arcade-home #menu-bg > * {
   display: none;
 }
 #scr-home .logo-b {
   background: none;
-  color: #ffde65;
+  color: #FFD6CA;
   text-transform: uppercase;
-  font-size: clamp(24px, 5dvh, 40px);
+  font-size: clamp(21px, 3.8dvh, 33px);
   font-style: normal;
   font-weight: 900;
-  letter-spacing: .025em;
+  letter-spacing: .075em;
   line-height: 1;
   text-shadow: 0 2px 2px #102345;
   -webkit-text-stroke: 3px #102345;
@@ -31,26 +31,34 @@
   content: none;
 }
 #scr-home .btn-play {
-  background: linear-gradient(#83ffe1,#34e7c7 52%,#21ceb4);
-  color: #093d4c;
-  border: 2px solid #cffff0;
-  border-radius: 24px;
-  box-shadow: 0 4px 0 #006876;
+  background: linear-gradient(165deg, #FFD6CA, #FFA184 80%);
+  color: #4B2029;
+  border: 1px solid #FFD6CA;
+  border-radius: 18px;
+  min-height: 48px;
+  box-shadow: inset 0 2px 0 #ffffff80, 0 4px 0 #4B2029, 0 8px 18px #090e294d;
   text-shadow: none;
   font-weight: 900;
+  font-style: normal;
+  letter-spacing: .045em;
+  animation: none;
+}
+#scr-home .btn-play:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 3px #0002, 0 2px 0 #4B2029;
 }
 #scr-home .side-btn, #app.arcade-home .chip, #app.arcade-home #topbar .icon-btn {
-  background: #102345f2;
+  background: linear-gradient(145deg, #343d62f5, #171d3aef);
   color: white;
-  border: 1px solid #c8efffa6;
+  border: 1px solid #dfe7ff5c;
   border-radius: 17px;
   text-shadow: none;
   box-shadow: 0 3px 8px #101c3638;
 }
 #app.arcade-home #tabbar {
-  background: #102345f2;
+  background: linear-gradient(145deg, #343d62f5, #171d3aef);
   color: white;
-  border: 1px solid #c8efffa6;
+  border: 1px solid #dfe7ff5c;
   border-radius: 17px;
   text-shadow: none;
   box-shadow: 0 3px 8px #101c3638;
@@ -79,15 +87,45 @@
   background-color: #102345eb;
 }
 
-#scr-home .arcade-hero {
-  width: 100%; height: 94%; object-fit: contain;
-  animation: arcade-wave 3s ease-in-out infinite;
-}
-@keyframes arcade-wave { 50% { transform: translateY(-4px) rotate(1deg); } }
-@media (prefers-reduced-motion: reduce) { #scr-home .arcade-hero { animation: none; } }
+
 
 #scr-home .home-tools { display: flex; justify-content: center; gap: 6px; }
 #scr-home .utility { flex: 1; width: auto; min-height: 36px; padding: 3px; flex-direction: row; justify-content: center; font-size: 11px; }
 #scr-home .utility .ic { width: 18px; height: 18px; }
 #scr-home .home { gap: clamp(4px, 1vh, 8px); }
 #scr-home .hero-wrap { inset-inline: 8%; }
+
+#scr-home button:focus-visible, #scr-home summary:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+#scr-home .btn-play::after { content: none; }
+#scr-home .side-btn:not(.utility) { padding: 8px 4px; min-height: 52px; border-radius: 16px; }
+#scr-home .home-rewards { position: relative; z-index: 3; align-self: center; }
+#scr-home .home-rewards summary {
+  display: flex; align-items: center; gap: 7px; cursor: pointer;
+  padding: 6px 14px; min-height: 36px; border-radius: 20px;
+  background: #19213feb; border: 1px solid #ffffff47; color: #fff; font-weight: 650;
+}
+#scr-home .home-rewards summary::-webkit-details-marker { display: none; }
+#scr-home .home-rewards summary .ic { width: 20px; height: 20px; }
+#scr-home .home-rewards summary::after { content: '⌃'; }
+#scr-home .home-rewards[open] summary::after { transform: rotate(180deg); }
+#scr-home .home-rewards .home-tools {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  width: min(320px, 88vw); padding: 8px; border-radius: 18px; background: #171d39;
+  box-shadow: 0 6px 22px #080f2880;
+}
+#scr-home .home-tools .utility { flex-direction: column; min-height: 46px; }
+
+#scr-home .btn-play > .ic {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background-color: #ffffffa6;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 #ffffffbf;
+  flex: none;
+}
