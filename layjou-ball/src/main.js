@@ -45,8 +45,8 @@ async function boot() {
   App.init();
   await nativeInit();
   if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
-  const b = document.getElementById('boot');
-  if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 400); }
+  // écran de lancement : au moins 3 s, puis l'accueil s'ouvre
+  await window.__layjouLaunch?.finish();
   if (native) { try { const { SplashScreen } = await import('@capacitor/splash-screen'); await SplashScreen.hide({ fadeOutDuration: 250 }); } catch { /* plugin absent */ } }
   App.welcome();
   // services en arrière-plan : ne bloquent jamais l'entrée dans le jeu
@@ -57,5 +57,5 @@ async function boot() {
 
 boot().catch((err) => {
   console.error('[boot]', err);
-  document.getElementById('boot')?.remove();
+  window.__layjouLaunch?.finish();
 });

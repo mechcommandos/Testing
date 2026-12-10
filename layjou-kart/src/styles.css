@@ -305,10 +305,6 @@ h1, h2, h3, p { margin: 0; }
 .res-btns { display: flex; gap: 8px; width: 100%; max-width: 380px; margin-top: auto; } .res-btns .btn-play { flex: 1; min-width: 0; min-height: 56px; font-size: 16px; letter-spacing: 0.02em; padding: 0 10px; } .res-btns .btn-play span { overflow: hidden; text-overflow: ellipsis; } .res-btns .btn-ghost { padding: 0 14px; }
 
 /* ------------------------------- écran de démarrage ------------------------------- */
-#boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(120% 80% at 50% 20%, #4a2cb8, #160d44 70%); transition: opacity 0.4s; }
-#boot.out { opacity: 0; pointer-events: none; }
-#boot .logo-a { width: 240px; }
-.boot-bar { width: 160px; height: 8px; margin: 26px auto 0; border-radius: 4px; background: rgba(255, 255, 255, 0.15); overflow: hidden; } .boot-bar i { display: block; height: 100%; width: 40%; border-radius: 4px; background: linear-gradient(90deg, var(--yellow), var(--pink)); animation: load 1s ease-in-out infinite alternate; }
 @keyframes load { from { transform: translateX(-60%); } to { transform: translateX(210%); } }
 
 @media (max-height: 680px) { .home-mid { min-height: 130px; } .logo-b { font-size: 26px; } .btn-play { min-height: 54px; } }

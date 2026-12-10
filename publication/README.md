@@ -103,6 +103,11 @@ Puis ouvrir `ios/App/App.xcodeproj` dans Xcode : choisir votre équipe (Signing 
 - **APK de démonstration** (`*-debug.apk`, `*-demo.apk`) : ce sont des versions de test, avec des pubs de test ; elles ne contiennent pas encore les derniers correctifs. Seuls les AAB sont à publier.
 - Les captures sont de vrais écrans des jeux, joués automatiquement ; les légendes s'ajoutent par-dessus. Pour les refaire après une mise à jour : `node publication/outils/captures.cjs` puis `node publication/outils/render-storeshots.cjs`.
 
+- Icônes et écran de lancement : les images de référence sont dans `brand/layjou-<jeu>/` (`icon-only.png`, `icon-background.png`, `launch.webp`). Pour les réinstaller dans un jeu (icônes Android, iOS et web, splash natif, écran de lancement avec son loader) :
+  `python3 publication/outils/layjou_launch_assets.py layjou-kart --icon publication/brand/layjou-kart/icon-only.png --icon-bg publication/brand/layjou-kart/icon-background.png --art publication/brand/layjou-kart/launch.webp --web public` (`--web www` pour Bubble, Puzzle et Run ; `.` à la place de `layjou-kart` pour Blocks).
+  Ne relancez pas `npm run assets` dans les jeux : cette commande remet les anciennes icônes dessinées par le code.
+- L'illustration de lancement fait 540 × 960 px : elle est un peu floue sur tablette. Une version plus grande (1080 × 1920 ou plus) peut la remplacer telle quelle.
+
 ## Sources et vérifications
 
 - Vérifié sur developer.apple.com (novembre 2026) : tailles de captures obligatoires (iPhone « Dynamic Island medium » 1179 × 2556 ou 1206 × 2622 ; iPad 13" si l'app fonctionne sur iPad ; 1 à 10 images ; sans transparence), nouveaux niveaux d'âge 4+/9+/13+/16+/18+ et rubriques du questionnaire (publicité, coffres à butin…), obligation de déclarer les données collectées par les SDK tiers, règle ATT (5.1.2), lien de confidentialité dans l'app (5.1.1).

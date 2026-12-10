@@ -343,8 +343,39 @@ h2 { font-size: 30px; }
 }
 </style>
 <!--/head-->
+  <link rel="stylesheet" href="./launch/launch.css" />
 </head>
 <body>
+<div id="layjou-launch" aria-hidden="true"><i class="ll-bg"></i><i class="ll-art"></i><i class="ll-spin"></i></div>
+<script>
+/* Écran de lancement : illustration + loader circulaire, affichés 3 s au minimum (comptées à partir de l'affichage de l'image).
+   L'écran se retire une fois la page chargée (window.__layjouLaunch.finish() renvoie une promesse résolue à ce moment-là). */
+(function () {
+  var el = document.getElementById('layjou-launch'), t0 = 0, done = null;
+  /* outils de capture automatisés : pas d'attente, sauf avec ?launch=1 */
+  var auto = navigator.webdriver && !/[?&]launch=1/.test(location.search);
+  var MIN = auto ? 0 : 3000, MAX = 15000;
+  var img = new Image();
+  var shown = new Promise(function (res) { img.onload = img.onerror = res; setTimeout(res, 2500); });
+  img.src = './launch/splash.webp';
+  shown.then(function () {
+    t0 = Date.now();
+    /* l'illustration est prête : le splash natif (même image) peut laisser la place */
+    try { var p = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen; if (p) p.hide({ fadeOutDuration: 200 }); } catch (e) {}
+  });
+  function finish() {
+    if (!done) done = shown.then(function () {
+      return new Promise(function (res) {
+        setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 450); res(); }, Math.max(0, MIN - (Date.now() - t0)));
+      });
+    });
+    return done;
+  }
+  window.__layjouLaunch = { finish: finish };
+  window.addEventListener('load', finish);
+  setTimeout(finish, MAX); /* sécurité : ne jamais rester bloqué sur l'écran de lancement */
+})();
+</script>
 <!--body-->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-heart" viewBox="0 0 24 24"><path fill="#ff5fa2" d="M12 21s-8.5-5.3-8.5-11.2A4.8 4.8 0 0 1 12 6.9a4.8 4.8 0 0 1 8.5 2.9C20.500 15.700 12 21 12 21z"/></symbol>

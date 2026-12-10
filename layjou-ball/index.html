@@ -32,12 +32,41 @@
     <meta name="color-scheme" content="dark" />
     <title>LayJou Ball</title>
     <link rel="icon" href="./icon.png" />
+    <link rel="stylesheet" href="./launch/launch.css" />
   </head>
   <body>
+    <div id="layjou-launch" aria-hidden="true"><i class="ll-bg"></i><i class="ll-art"></i><i class="ll-spin"></i></div>
+    <script>
+    /* Écran de lancement : illustration + loader circulaire, affichés 3 s au minimum (comptées à partir de l'affichage de l'image).
+       Le jeu appelle window.__layjouLaunch.finish() quand il est prêt ; la promesse se résout quand l'écran se retire. */
+    (function () {
+      var el = document.getElementById('layjou-launch'), t0 = 0, done = null;
+      /* outils de capture automatisés : pas d'attente, sauf avec ?launch=1 */
+      var auto = navigator.webdriver && !/[?&]launch=1/.test(location.search);
+      var MIN = auto ? 0 : 3000, MAX = 15000;
+      var img = new Image();
+      var shown = new Promise(function (res) { img.onload = img.onerror = res; setTimeout(res, 2500); });
+      img.src = './launch/splash.webp';
+      shown.then(function () {
+        t0 = Date.now();
+        /* l'illustration est prête : le splash natif (même image) peut laisser la place */
+        try { var p = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen; if (p) p.hide({ fadeOutDuration: 200 }); } catch (e) {}
+      });
+      function finish() {
+        if (!done) done = shown.then(function () {
+          return new Promise(function (res) {
+            setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 450); res(); }, Math.max(0, MIN - (Date.now() - t0)));
+          });
+        });
+        return done;
+      }
+      window.__layjouLaunch = { finish: finish };
+      setTimeout(finish, MAX); /* sécurité : ne jamais rester bloqué sur l'écran de lancement */
+    })();
+    </script>
     <div id="app"></div>
     <div id="pops"></div>
     <div id="toasts"></div>
-    <div id="boot"><div class="logo"><span class="lj" data-t="LayJou">LayJou</span><span class="lb" data-t="BALL">BALL</span></div></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

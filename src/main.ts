@@ -80,6 +80,9 @@ async function boot(): Promise<void> {
     await SplashScreen.hide({ fadeOutDuration: 250 });
   }
 
+  // écran de lancement (index.html) : au moins 3 s, puis l'accueil apparaît
+  await (window as unknown as { __layjouLaunch?: { finish(): Promise<void> } }).__layjouLaunch?.finish();
+
   // services en arrière-plan : ne bloquent jamais le démarrage du jeu
   void ads.init();
   void iap.init();
