@@ -1,0 +1,16 @@
+/* Écran de lancement Layjou : illustration plein écran + loader circulaire (voir le script de index.html). */
+#layjou-launch { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #24212a; transition: opacity .4s ease; }
+#layjou-launch.out { opacity: 0; pointer-events: none; }
+#layjou-launch i { position: absolute; display: block; }
+/* fond : la même illustration, floutée, pour les écrans plus larges que l'image */
+#layjou-launch .ll-bg { inset: -12%; background: url("./splash.webp") center / cover no-repeat; filter: blur(26px) brightness(.6); }
+/* téléphone : l'illustration 9:16 occupe toute la hauteur, centrée (les bords dépassent sur les écrans étroits) */
+#layjou-launch .ll-art { top: 0; left: 50%; height: 100%; width: 56.25vh; width: 56.25dvh; transform: translateX(-50%);
+  background: url("./splash.webp") center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+/* tablette : cadrage haut de l'illustration, pour garder le logo entier (même cadrage que le splash natif iPad) */
+html.tablet #layjou-launch .ll-art { top: -3.334%; height: 133.34%; width: 75vh; width: 75dvh; }
+#layjou-launch .ll-spin { left: 50%; bottom: calc(7% + env(safe-area-inset-bottom, 0px)); width: 50px; height: 50px; margin-left: -25px; box-sizing: border-box;
+  border-radius: 50%; border: 5px solid rgba(255, 255, 255, .28); border-top-color: #fff; background: rgba(12, 10, 40, .62);
+  box-shadow: 0 0 0 9px rgba(12, 10, 40, .62), 0 8px 22px rgba(0, 0, 0, .4); animation: ll-spin .85s linear infinite; }
+@keyframes ll-spin { to { transform: rotate(360deg); } }

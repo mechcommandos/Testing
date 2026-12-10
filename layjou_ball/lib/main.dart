@@ -7,6 +7,7 @@ import 'core/iap.dart';
 import 'core/retention.dart';
 import 'core/sfx.dart';
 import 'core/store.dart';
+import 'ui/launch.dart';
 import 'ui/shell.dart';
 import 'ui/theme.dart';
 
@@ -37,5 +38,12 @@ const _devStage = int.fromEnvironment('DEV_STAGE', defaultValue: -1);
 class LayJouBall extends StatelessWidget {
   const LayJouBall({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(title: AppConfig.appName, debugShowCheckedModeBanner: false, theme: buildTheme(), home: const Shell());
+  Widget build(BuildContext context) => MaterialApp(
+    title: AppConfig.appName,
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    // écran de lancement (3 s minimum) par-dessus le jeu, lui-même agrandi sur tablette
+    builder: (context, child) => LaunchGate(minimum: _devStage >= 0 ? Duration.zero : const Duration(seconds: 3), child: TabletScale(child: child!)),
+    home: const Shell(),
+  );
 }

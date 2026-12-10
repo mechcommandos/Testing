@@ -3,21 +3,70 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <script>
+    /* Tablettes et iPad : la mise en page du téléphone est agrandie pour remplir l'écran, avec les mêmes proportions.
+       On change l'échelle de la page (balise viewport) : clics, toucher et canvas restent justes, sans rien changer au jeu. */
+    (function () {
+      var REF_W = 390, REF_H = 844, last = 0;
+      var meta = document.querySelector('meta[name="viewport"]');
+      if (!meta) { meta = document.createElement('meta'); meta.name = 'viewport'; document.head.appendChild(meta); }
+      function fit() {
+        var sw = screen.width, sh = screen.height, small = Math.min(sw, sh), big = Math.max(sw, sh);
+        var land = window.innerWidth > window.innerHeight;
+        var w = land ? big : small, h = land ? small : big;
+        var s = small >= 600 ? Math.min(2.2, Math.max(1, Math.min(w / REF_W, h / REF_H))) : 1;
+        s = Math.floor(s * 100) / 100;
+        if (s === last) return;
+        last = s;
+        meta.setAttribute('content', s > 1
+          ? 'width=' + Math.round(w / s) + ', initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s + ', user-scalable=no, viewport-fit=cover'
+          : 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+        document.documentElement.classList.toggle('tablet', s > 1);
+        window.__layjouScale = s;
+      }
+      fit();
+      window.addEventListener('orientationchange', function () { last = 0; setTimeout(fit, 60); });
+    })();
+    </script>
     <meta name="theme-color" content="#062a2a" />
     <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <title>LayJou Snake</title>
     <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href="./launch/launch.css" />
   </head>
   <body>
     <div id="app"></div>
-    <div id="boot">
-      <div>
-        <div class="logo"><img class="logo-a" src="./layjou-logo.png" alt="Layjou" draggable="false"><span class="logo-b">SNAKE</span></div>
-        <div class="boot-bar"><i></i></div>
-      </div>
-    </div>
+    <div id="layjou-launch" aria-hidden="true"><i class="ll-bg"></i><i class="ll-art"></i><i class="ll-spin"></i></div>
+    <script>
+    /* Écran de lancement : illustration + loader circulaire, affichés 3 s au minimum (comptées à partir de l'affichage de l'image).
+       Le jeu appelle window.__layjouLaunch.finish() quand il est prêt ; la promesse se résout quand l'écran se retire. */
+    (function () {
+      var el = document.getElementById('layjou-launch'), t0 = 0, done = null;
+      /* outils de capture automatisés : pas d'attente, sauf avec ?launch=1 */
+      var auto = navigator.webdriver && !/[?&]launch=1/.test(location.search);
+      var MIN = auto ? 0 : 3000, MAX = 15000;
+      var img = new Image();
+      var shown = new Promise(function (res) { img.onload = img.onerror = res; setTimeout(res, 2500); });
+      img.src = './launch/splash.webp';
+      shown.then(function () {
+        t0 = Date.now();
+        /* l'illustration est prête : le splash natif (même image) peut laisser la place */
+        try { var p = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen; if (p) p.hide({ fadeOutDuration: 200 }); } catch (e) {}
+      });
+      function finish() {
+        if (!done) done = shown.then(function () {
+          return new Promise(function (res) {
+            setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 450); res(); }, Math.max(0, MIN - (Date.now() - t0)));
+          });
+        });
+        return done;
+      }
+      window.__layjouLaunch = { finish: finish };
+      setTimeout(finish, MAX); /* sécurité : ne jamais rester bloqué sur l'écran de lancement */
+    })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

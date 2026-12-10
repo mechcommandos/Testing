@@ -10,7 +10,8 @@
   "ios": {
     "backgroundColor": "#143820",
     "contentInset": "never",
-    "scrollEnabled": false
+    "scrollEnabled": false,
+    "preferredContentMode": "mobile"
   },
   "plugins": {
     "SplashScreen": {
