@@ -56,9 +56,9 @@ class TopBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           if (title != null) Expanded(child: title!) else const Spacer(),
-          CurrencyPill(icon: const CoinIcon(size: 24), value: short(s.coins), onPlus: () => Shell.of(context)?.go(0)),
+          CurrencyPill(icon: Image.asset('assets/images/home/coin.png', width: 24), value: short(s.coins), onPlus: () => Shell.of(context)?.go(0)),
           const SizedBox(width: 6),
-          CurrencyPill(icon: const GemIcon(size: 24), value: short(s.credits), onPlus: () => Shell.of(context)?.go(0)),
+          CurrencyPill(icon: Image.asset('assets/images/home/gem.png', width: 24), value: short(s.credits), onPlus: () => Shell.of(context)?.go(0)),
         ],
       ),
     );
@@ -110,7 +110,11 @@ class _HomeTabState extends State<HomeTab> {
     final chestMs = FlowEngine.chestReadyInMs();
     final daily = FlowEngine.dailyStatus();
     final arenaOpen = s.stage >= 5;
-    return Column(
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        image: DecorationImage(image: AssetImage('assets/images/home/scene.webp'), fit: BoxFit.cover),
+      ),
+      child: Column(
       children: [
         TopBar(
           title: Align(
@@ -125,13 +129,14 @@ class _HomeTabState extends State<HomeTab> {
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white30),
                 ),
-                child: const Icon(Icons.settings_rounded, color: C.white),
+                child: Image.asset('assets/images/home/gear.png', scale: 3),
               ),
             ),
           ),
         ),
         const SizedBox(height: 4),
-        const Logo(size: 44),
+        Image.asset('assets/images/home/layjou.webp', height: MediaQuery.sizeOf(context).height * 0.076, semanticLabel: 'Layjou'),
+        Text('BALL', style: fx(32, color: C.gold)),
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
@@ -283,7 +288,7 @@ class _HomeTabState extends State<HomeTab> {
               JellyButton(
                 label: allDone ? t('ARÈNE INFINIE', 'ENDLESS ARENA') : fmt(t('JOUER  ·  NIVEAU {n}', 'PLAY  ·  STAGE {n}'), {'n': stage + 1}),
                 icon: Icons.play_arrow_rounded,
-                color: C.green,
+                color: const Color(0xFF25D5B6),
                 height: 70,
                 fontSize: 26,
                 expand: true,
@@ -294,6 +299,7 @@ class _HomeTabState extends State<HomeTab> {
           ),
         ),
       ],
+      ),
     );
   }
 }
@@ -322,11 +328,17 @@ class _SideBtn extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, C.white, 0.25)!, color]),
+                color: const Color(0xF2102345),
                 border: Border.all(color: C.white, width: 2.5),
                 boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 12, offset: const Offset(0, 4))],
               ),
-              child: Icon(icon, color: C.white, size: 32),
+              child: Center(child: switch (icon) {
+                Icons.card_giftcard_rounded => Image.asset('assets/images/home/gift.png', width: 32),
+                Icons.task_alt_rounded => Image.asset('assets/images/home/list.png', width: 32),
+                Icons.inventory_2_rounded => Image.asset('assets/images/home/chest.png', width: 32),
+                Icons.lock_rounded => Image.asset('assets/images/home/lock.png', width: 32),
+                _ => Icon(icon, color: C.white, size: 32),
+              }),
             ),
             const SizedBox(height: 3),
             Text(label, style: fx(12)),

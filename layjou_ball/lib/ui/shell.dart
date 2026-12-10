@@ -188,7 +188,10 @@ class _Dock extends StatelessWidget {
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(items[i].$1, color: C.white, size: tab == i ? 30 : 26),
+                          if (tab == 2)
+                            Image.asset('assets/images/home/${const ['shop', 'hanger', 'play', 'flask', 'map'][i]}.png', width: tab == i ? 30 : 26)
+                          else
+                            Icon(items[i].$1, color: C.white, size: tab == i ? 30 : 26),
                           const SizedBox(height: 2),
                           Text(
                             items[i].$2,

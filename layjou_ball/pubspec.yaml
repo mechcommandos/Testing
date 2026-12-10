@@ -61,6 +61,7 @@ flutter:
     - assets/images/hero/
     - assets/images/faces/
     - assets/images/launch/
+    - assets/images/home/
     - assets/sfx/
   fonts:
     - family: Fredoka
