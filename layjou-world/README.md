@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (1.5.3, boutique de test)** : [`release/LayjouWorld-1.5.3-debug.apk`](release/LayjouWorld-1.5.3-debug.apk)
+- **APK de test (1.6.0, boutique de test)** : [`release/LayjouWorld-1.6.0-debug.apk`](release/LayjouWorld-1.6.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
