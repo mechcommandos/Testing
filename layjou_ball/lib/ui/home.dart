@@ -288,11 +288,11 @@ class _HomeTabState extends State<HomeTab> {
               JellyButton(
                 label: allDone ? t('ARÈNE INFINIE', 'ENDLESS ARENA') : fmt(t('JOUER  ·  NIVEAU {n}', 'PLAY  ·  STAGE {n}'), {'n': stage + 1}),
                 icon: Icons.play_arrow_rounded,
-                color: const Color(0xFF25D5B6),
-                height: 70,
+                color: const Color(0xFF9861BC),
+                height: 58,
                 fontSize: 26,
                 expand: true,
-                pulse: true,
+                pulse: false,
                 onTap: () => allDone ? shell?.play(0, arena: true) : shell?.play(stage),
               ),
             ],
@@ -328,8 +328,8 @@ class _SideBtn extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                color: const Color(0xF2102345),
-                border: Border.all(color: C.white, width: 2.5),
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFA343D62), Color(0xF2171D3A)]),
+                border: Border.all(color: Colors.white38),
                 boxShadow: [BoxShadow(color: color.withValues(alpha: 0.5), blurRadius: 12, offset: const Offset(0, 4))],
               ),
               child: Center(child: switch (icon) {

@@ -15,6 +15,7 @@ const D = {
   play: ['JOUER', 'PLAY'], h_stage: ['Jardin {w} · Niveau {n}', 'Garden {w} · Stage {n}'], h_boss: ['FÊTE', 'PARTY'],
   h_clear: ['Tous les jardins sont en fleurs !', 'Every garden is in bloom!'], h_replay: ['REJOUER', 'REPLAY'],
   h_arena: ['Jardin infini', 'Endless Garden'], h_arena_best: ['Record : {n} emplacements', 'Best: {n} spots'], h_arena_lock: ['Termine la fête du jardin 1', 'Finish the garden 1 party'],
+  home_rewards: ['Récompenses', 'Rewards'],
   h_daily: ['Cadeau', 'Gift'], h_wheel: ['Roue', 'Wheel'], h_missions: ['Missions', 'Missions'], h_chest: ['Coffre', 'Chest'], h_ready: ['Prêt !', 'Ready!'],
   h_power: ['Puissance', 'Power'], h_streak: ['Série ×{m}', 'Streak ×{m}'], h_boost: ['Départ boosté', 'Boosted start'],
   h_boost_tip: ['Ta prochaine partie démarre avec une compétence en plus', 'Your next run starts with an extra skill'],

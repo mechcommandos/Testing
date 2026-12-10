@@ -114,17 +114,20 @@ function renderHome(node) {
         <div class="side">
           <button class="side-btn" data-act="map">${IC.heart}<span>${t('tab_map')}</span></button>
         </div>
-        <div class="hero-wrap">${d.equip.skin === 'classic' && d.equip.accessory === 'none' ? '<img class="arcade-hero" src="./arcade-home/mascot.webp" alt="Layjou">' : '<canvas id="hero-home"></canvas>'}<div class="power">${IC.bolt}<span>${t('h_power')}</span><b>${fmt(powerScore())}</b></div></div>
+        <div class="hero-wrap"><canvas id="hero-home"></canvas><div class="power">${IC.bolt}<span>${t('h_power')}</span><b>${fmt(powerScore())}</b></div></div>
         <div class="side">
           <button class="side-btn" data-act="shop">${IC.shop}<span>${t('tab_shop')}</span></button>
         </div>
       </div>
-      <div class="home-tools">
+      <details class="home-rewards">
+        <summary>${IC.gift}<span>${t('home_rewards')}</span></summary>
+        <div class="home-tools">
         <button class="side-btn utility" data-act="daily">${IC.gift}<span>${t('h_daily')}</span><i class="dot" id="dot-daily" hidden></i></button>
         <button class="side-btn utility" data-act="wheel">${IC.wheel}<span>${t('h_wheel')}</span><i class="dot" id="dot-wheel" hidden></i></button>
         <button class="side-btn utility" data-act="missions">${IC.list}<span>${t('h_missions')}</span><i class="dot" id="dot-missions" hidden></i></button>
         <button class="side-btn utility" data-act="chest">${IC.chest}<span id="chest-label">${t('h_chest')}</span><i class="dot" id="dot-chest" hidden></i></button>
       </div>
+      </details>
       ${goal ? `<button class="goal" data-act="goal" data-go="${goal.go}">${IC.target}<span>${goalText(goal)}</span>${IC.arrow}</button>` : ''}
       <div class="stage-card ${st.boss ? 'is-boss' : ''}" data-act="map" style="--wc:${w.color}">
         <canvas class="stage-thumb" id="home-thumb"></canvas>
@@ -145,10 +148,8 @@ function renderHome(node) {
       </div>
     </div>`;
   renderGardenThumb($('#home-thumb'), st);
-  if ($('#hero-home')) {
-    heroHome = new HeroView($('#hero-home'), () => ({ ...S.data.equip, pose: 'wave' }));
-    heroHome.start();
-  }
+  heroHome = new HeroView($('#hero-home'), () => ({ ...S.data.equip, pose: 'wave' }));
+  heroHome.start();
   if (!node.dataset.bound) {
     node.dataset.bound = '1';
     bindActions(node, {
