@@ -72,6 +72,9 @@ test.describe('step 4: interactions, inventory, tools, crafting', () => {
     await page.locator('canvas').click();
     await page.evaluate(() => window.__layjou!.equip!('tool-shovel'));
     await expect(page.locator('.lw-slot[data-tool="tool-shovel"]')).toHaveAttribute('aria-pressed', 'true');
+    // The leaf glider works by itself (jump twice): it is in the bag but has no button in the toolbar.
+    expect((await page.evaluate(() => window.__layjou!.inventory!())).slots.some((s) => s?.item === 'tool-leaf-glider')).toBe(true);
+    await expect(page.locator('.lw-hotbar [data-tool="tool-leaf-glider"]')).toHaveCount(0);
     // The equipped tool is carried in the hand.
     await expect.poll(() => page.evaluate(() => window.__layjou!.heldTool!()), { timeout: 40_000 }).toEqual({ item: 'tool-shovel', visible: true });
     const start = (await inv(page)).slots.filter(Boolean).length;

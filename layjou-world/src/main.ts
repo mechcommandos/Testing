@@ -880,7 +880,7 @@ async function boot(): Promise<void> {
   const touch = new TouchControls(uiHost, data.ui, manifest, input);
   applyInputSettings(settings);
   touch.visible = coarse;
-  touch.onNextTool = () => equip(inv.cycleTool());
+  touch.onNextTool = () => equip(inv.cycleTool(inHand));
   const panel = new SettingsPanel(uiHost, data.ui, manifest, input, settings, (s) => {
     settings = s;
     applySettings(s);
@@ -895,10 +895,13 @@ async function boot(): Promise<void> {
   const bag = new InventoryPanel(uiHost, data.ui, manifest, input, data.items, gameplay.inventory);
   const crafting = new CraftPanel(uiHost, data.ui, manifest, input, data.items, gameplay.inventory);
   const inv = gameplay.inventory;
+  // Passive tools work just by being owned (the leaf glider: jump, then press jump again in the air): no button, not in hand.
+  const inHand = (tool: string) => data.gameplay.tools[tool]?.action !== 'glide';
+  const hotbarTools = () => inv.tools().filter(inHand);
   const equip = (tool: string | null) => {
     if (!inv.equip(tool)) return false;
     audio!.play(sfx.equip);
-    itemsHud.setTools(inv.tools(), inv.state.equipped);
+    itemsHud.setTools(hotbarTools(), inv.state.equipped);
     return true;
   };
   itemsHud.onEquip = equip;
@@ -1129,7 +1132,7 @@ async function boot(): Promise<void> {
     bursts.emit('pickup', node.position.x, node.position.y + 1.2, node.position.z, 30);
     player.act('cheer');
     itemsHud.toast(t('ride.repaired', { ride: t(`ride.${id}`), done, total: rideDefs.size }));
-    itemsHud.setTools(inv.tools(), inv.state.equipped);
+    itemsHud.setTools(hotbarTools(), inv.state.equipped);
     bus.emit('puzzle:solved', { puzzle: `park:${id}` });
     state.events.push(`ride:${id}`);
     if (done === rideDefs.size && !puzzleState.solved.includes('park')) {
@@ -1343,7 +1346,7 @@ async function boot(): Promise<void> {
       itemsHud.toast(t(res.reason === 'full' ? 'craft.full' : 'craft.missing'));
     }
   };
-  itemsHud.setTools(inv.tools(), inv.state.equipped);
+  itemsHud.setTools(hotbarTools(), inv.state.equipped);
 
   // ----- step 5: NPCs, dialogues, friendship, quests -----
   const social = data.gameplay.social;
@@ -1570,7 +1573,7 @@ async function boot(): Promise<void> {
       itemsHud.toast(t('quest.done', { quest: t(`quest.${questId}`) }), q.reward);
       bus.emit('quest:completed', { quest: questId });
       levelToast(npc.id, friendship.questDone(npc.id));
-      itemsHud.setTools(inv.tools(), inv.state.equipped);
+      itemsHud.setTools(hotbarTools(), inv.state.equipped);
       dialogue.say(npc, friendship.level(npc.id), { key: 'talk.questThanks', params: { reward: `item.${q.reward}` } }, () => talkTo(npc.id));
     }
   };
@@ -2510,7 +2513,7 @@ async function boot(): Promise<void> {
   state.inventory = () => JSON.parse(JSON.stringify(inv.state)) as ReturnType<NonNullable<typeof state.inventory>>;
   state.give = (item, count) => {
     const ok = inv.add(item, count);
-    itemsHud.setTools(inv.tools(), inv.state.equipped);
+    itemsHud.setTools(hotbarTools(), inv.state.equipped);
     return ok;
   };
   state.equip = equip;
@@ -2843,7 +2846,7 @@ async function boot(): Promise<void> {
     }
     if ((frame.interactPressed || tapUse) && canAct) showOutcome(gameplay.interact(nowHours()));
     if (frame.useToolPressed && canAct) showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
-    if (frame.nextToolPressed) equip(inv.cycleTool());
+    if (frame.nextToolPressed) equip(inv.cycleTool(inHand));
     gameplay.tick(nowHours());
     checkTriggers();
     swarm.update(dt, now / 1000, bugsFor(bugPool, zone.id, dayPart(clock.hour, data.engine.time)), ps.pos);

@@ -12,7 +12,7 @@ const css = `
 .lw-hotbar{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:9;display:flex;gap:6px;align-items:center;justify-content:flex-start}
 .lw-slot{position:relative;width:calc(56px*var(--lw-scale));height:calc(56px*var(--lw-scale));padding:0;background:#fff8ebf2;border:3px solid #fff;border-radius:16px;box-shadow:0 3px 0 #123c6133;transition:transform .15s;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .lw-slot img{width:96%;height:96%;object-fit:contain;image-rendering:auto;pointer-events:none}
-.lw-hotbar .lw-slot{width:calc(58px*var(--lw-scale));height:calc(58px*var(--lw-scale));border-radius:50%;border:3px solid #fffdf6;box-shadow:0 4px 0 var(--lw-slot-edge,#123c6133),0 7px 14px rgba(18,60,97,.26);overflow:hidden}
+.lw-hotbar .lw-slot{width:calc(52px*var(--lw-scale));height:calc(52px*var(--lw-scale));border-radius:50%;border:3px solid #fffdf6;box-shadow:0 4px 0 var(--lw-slot-edge,#123c6133),0 7px 14px rgba(18,60,97,.26);overflow:hidden}
 .lw-hotbar .lw-slot img{width:76%;height:76%}
 .lw-hotbar .lw-slot:nth-child(6n+1){background:radial-gradient(circle at 32% 26%,#fff3f8 0,#ffd9e8 45%,#f7b8d2);--lw-slot-edge:#e79bbc}
 .lw-hotbar .lw-slot:nth-child(6n+2){background:radial-gradient(circle at 32% 26%,#fffbe8 0,#ffe9b0 45%,#f8d27c);--lw-slot-edge:#e1b55c}
