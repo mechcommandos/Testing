@@ -36,14 +36,20 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
-## 1.6.1 : outils ronds, sans contours
+## 1.6.1 : outils ronds à gauche, contour très fin
 
-![La barre d'outils ronde](release/apercu-outils-ronds.png)
+![La barre d'outils ronde, alignée à gauche](release/apercu-outils-ronds.png)
+![Le joueur, sans et avec le contour fin](release/apercu-contour-fin.png)
 
-- **Boutons d'outils ronds** : les emplacements de la barre d'outils sont maintenant des cercles, dans le même style que les boutons sac, album et actions (dégradé doux, bord crème, petite ombre de la même couleur). Chaque outil garde sa couleur pastel ; l'outil en main est blanc, cerclé de rose, et monte un peu. Les cases du sac restent carrées.
-- **Contours des personnages retirés** (essai de la 1.6.0, abandonné) : le rendu revient à celui de la 1.5.
-- **Critères d'acceptation** : outils ronds et lisibles, outil choisi bien visible ; aucun contour autour des personnages.
-- **Comment tester** : sur l'APK, toucher chaque outil de la barre ; regarder le joueur de près.
+- **Boutons d'outils ronds** : les emplacements de la barre d'outils sont des cercles, dans le même style que les boutons sac, album et actions (dégradé doux, bord crème, petite ombre de la même couleur). Chaque outil garde sa couleur pastel ; l'outil en main est blanc, cerclé de rose, et monte un peu. Les cases du sac restent carrées.
+- **Alignés à gauche** : la barre d'outils part du bord gauche de l'écran, sur téléphone comme sur ordinateur (avant : centrée, ou collée au pavé de droite sur téléphone). En mode gaucher, elle part juste après le pavé.
+- **Contour des personnages très fin** (remplace le trait épais essayé en 1.6.0) : **1 pixel** à l'écran, quelle que soit la distance, d'une teinte à peine plus foncée que le personnage. Le trait entoure la silhouette, pas le visage.
+- Technique : l'effet `outline` du pipeline (coque inversée) sur une copie de chaque pièce qui partage sa géométrie, élargie à l'écran et non dans le monde ([`src/game/world/ink.ts`](src/game/world/ink.ts)). Aucun modèle modifié.
+- Seuls les personnages proches de la caméra (moins de 16 m) ont un contour ; leur nombre dépend de la qualité graphique : **0 en basse, 6 en moyenne, 12 en haute**.
+- Réglages dans `render.ink` de [`src/data/engine.json`](src/data/engine.json) : `pixels` (largeur), `shade` (1 = même couleur, plus bas = plus foncé), `distance`, `minPart`, et `ink` dans chaque préréglage de qualité.
+- **Critères d'acceptation** : outils ronds, alignés à gauche, outil choisi bien visible ; contour de 1 pixel, pâle, absent du visage, absent en qualité basse.
+- **Comment tester** : `npm test` (`ink.test.ts`) et `tests/e2e/festival.spec.ts`. Sur l'APK : toucher chaque outil ; regarder le joueur de près puis de loin ; passer en qualité basse.
+- **Mesures** (rendu logiciel) : plage et forêt, pas de différence ; île des Fêtes avec 12 personnages, environ +8 % de temps par image.
 
 ## 1.5.3 : liste des objectifs repliable
 
