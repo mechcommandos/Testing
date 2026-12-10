@@ -11,8 +11,8 @@ import {
   AdMob,
   AdmobConsentStatus,
   MaxAdContentRating,
-  RewardAdPluginEvents,
   InterstitialAdPluginEvents,
+  RewardAdPluginEvents,
 } from '@capacitor-community/admob';
 import { ADMOB, SANDBOX } from '../config';
 import { t } from '../i18n';
@@ -27,6 +27,8 @@ let loading: Promise<boolean> | null = null;
 let privacyOptions = false;
 let retry = 0;
 
+const testAds = platform === 'ios' ? import.meta.env.MODE !== 'production' : ADMOB.testing;
+
 function unitId(): string {
   return platform === 'ios' ? ADMOB.rewarded.ios : ADMOB.rewarded.android;
 }
@@ -35,7 +37,7 @@ async function preload(): Promise<boolean> {
   if (!ready) return false;
   if (loaded) return true;
   if (loading) return loading;
-  loading = AdMob.prepareRewardVideoAd({ adId: unitId(), isTesting: ADMOB.testing })
+  loading = AdMob.prepareRewardVideoAd({ adId: unitId(), isTesting: testAds })
     .then(() => {
       loaded = true;
       retry = 0;
@@ -61,8 +63,8 @@ let interSince = 0;
 let interLast = Date.now();
 function preloadInter(): void {
   const I = ADMOB.interstitial;
-  if (!native || !ready || !I.enabled || interLoaded) return;
-  AdMob.prepareInterstitial({ adId: platform === 'ios' ? I.ios : I.android, isTesting: ADMOB.testing })
+  if (platform !== 'ios' || !native || !ready || !I.enabled || interLoaded) return;
+  AdMob.prepareInterstitial({ adId: I.ios, isTesting: testAds })
     .then(() => { interLoaded = true; })
     .catch((e) => console.warn('[ads] interstitiel', e));
 }
@@ -72,7 +74,7 @@ export const ads = {
   async maybeInterstitial(): Promise<void> {
     const I = ADMOB.interstitial;
     interGames++; interSince++;
-    if (!native || !ready || !I.enabled) return;
+    if (platform !== 'ios' || !native || !ready || !I.enabled) return;
     if (!interLoaded) { preloadInter(); return; }
     if (interGames <= I.skipFirstGames || interSince < I.everyNGames || Date.now() - interLast < I.minSecondsBetween * 1000) return;
     await new Promise<void>((resolve) => {
@@ -88,7 +90,7 @@ export const ads = {
     if (!native) return;
     try {
       await AdMob.initialize({
-        initializeForTesting: ADMOB.testing,
+        initializeForTesting: testAds,
         tagForChildDirectedTreatment: ADMOB.childDirected,
         maxAdContentRating: MaxAdContentRating.General,
       });

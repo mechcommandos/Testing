@@ -15,21 +15,16 @@ export const PRIVACY_URL = 'https://layjou.com/confidentialite/';
 
 export const ADMOB = {
   /**
-   * Compte AdMob pub-6003645213510535. L'identifiant d'APPLICATION (ca-app-pub-6003645213510535~4833816740)
-   * est dans android/app/src/main/res/values/strings.xml et ios/App/App/Info.plist.
+   * ⚠️ Identifiants de TEST officiels de Google. Remplace-les par les tiens (AdMob > Blocs d'annonces)
+   * et passe `testing` à false pour la production. Les identifiants d'APPLICATION AdMob se règlent,
+   * eux, dans android/app/src/main/res/values/strings.xml et ios/App/App/Info.plist.
    */
   rewarded: {
-    android: 'ca-app-pub-6003645213510535/3309442507',
-    ios: 'ca-app-pub-6003645213510535/3309442507',
+    android: 'ca-app-pub-3940256099942544/5224354917',
+    ios: 'ca-app-pub-6003645213510535/3100058515',
   },
-  /**
-   * Annonces de test en développement et dans l'APK de démo (`npm run android:debug`),
-   * vraies annonces dans le build de production (`npm run build`, `npm run android:release`).
-   * Ne cliquez jamais sur vos propres annonces réelles : déclarez votre téléphone dans AdMob › Paramètres › Appareils de test.
-   */
-  /** Interstitiels : rares (jamais avant la 4ᵉ partie, au plus une fois toutes les 3 parties, 150 s minimum entre deux). */
-  interstitial: { android: 'ca-app-pub-6003645213510535/6710677647', ios: 'ca-app-pub-6003645213510535/6710677647', enabled: true, skipFirstGames: 3, everyNGames: 3, minSecondsBetween: 150 },
-  testing: import.meta.env.MODE !== 'production',
+  interstitial: { ios: 'ca-app-pub-6003645213510535/7450814174', enabled: true, skipFirstGames: 3, everyNGames: 3, minSecondsBetween: 150 },
+  testing: true,
   /** Mets true si ton public cible inclut les enfants (programme Familles / COPPA). */
   childDirected: false,
 };
