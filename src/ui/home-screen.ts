@@ -22,7 +22,7 @@ export function logo(): HTMLElement {
 }
 
 export function createHomeScreen(play: (resume: boolean) => void, rebuild: () => void): HomeScreen {
-  const mascot = new Mascot(store.p.equipped as never);
+  const mascot = new Mascot(store.p.equipped as never, true);
   const top = h('div', { class: 'topbar' });
   const bestEl = h('div', { class: 'home-best' });
   const actions = h('div', { class: 'home-actions' });

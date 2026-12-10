@@ -65,7 +65,9 @@ export const Home = {
       <div class="logo"><img src="./arcade-home/layjou.webp" alt="Layjou"><strong>BALL</strong></div>
       <div class="home-mid">
         <div class="pedestal" style="--c:${S.skinDef.main}"></div>
-        <button class="hero-tap" data-act="hangar">${heroView(d.skin, d.acc, 280)}</button>
+        <button class="hero-tap" data-act="hangar">${d.skin === 'classic' && d.acc === 'none'
+          ? '<div class="hero-view battle-wave"><img src="./arcade-home/battle-wave.webp" alt="Layjou" draggable="false"></div>'
+          : heroView(d.skin, d.acc, 280)}</button>
         <div class="side left">${sideBtn('gift', t('Cadeau', 'Gift'), C.pink, 'daily', daily.claimable ? 1 : 0)}${sideBtn('tasks', t('Missions', 'Missions'), C.violet, 'missions', Flow.missionsBadge())}</div>
         <div class="side right">${sideBtn('chest', chestMs > 0 ? hms(chestMs) : t('Ouvrir !', 'Open!'), '#ffb13d', 'chest', chestMs > 0 ? 0 : 1)}${sideBtn(arenaOpen ? 'infinity' : 'lock', t('Arène', 'Arena'), C.red, 'arena')}</div>
         ${goal ? `<button class="goal tap" data-act="goal" data-go="${goal.go}">${icon('flag')}<span>${esc(goal.text)}</span></button>` : ''}

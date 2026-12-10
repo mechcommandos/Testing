@@ -87,3 +87,7 @@
   box-shadow: inset 0 1px 0 #ffffffbf;
   flex: none;
 }
+
+.home .battle-wave .mascot-img { object-fit: contain; }
+.home .battle-wave .mascot-layer { display: none; }
+.home .battle-wave .mascot-body:not(.hop):not(.cheer):not(.shake):not(.fire) { animation: none; }
