@@ -19,7 +19,7 @@ import { pickVisitor, visiting } from './game/home/visitors';
 import { SEASONS, SEASON_ICON, seasonOf, type Season } from './game/world/seasons';
 import { HeightField, withSeabed } from './game/world/heightfield';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
-import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
+import { arrivalPoint, crossedTo, deckProfile, nearCrossing, otherIslands, planBridge, type Axis, type Island } from './game/world/archipelago';
 import { buildDistantLandmarks, cabinOrigin } from './game/world/landmarks';
 import { buildBridge, createVertexToon } from './game/world/bridge';
 import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
@@ -309,6 +309,8 @@ async function boot(): Promise<void> {
   const savesUi = new SavesScreen(uiHost);
   const seasonIcon = (day: number) => SEASON_ICON[seasonOf(day, data.gameplay.seasons.daysPerSeason)];
   const RESUME_FLAG = 'layjou.resume';
+  /** Same key as the inline script of index.html. */
+  const CROSSING_KEY = 'lw-crossing';
   let resuming = false;
   try {
     resuming = sessionStorage.getItem(RESUME_FLAG) === '1';
@@ -316,6 +318,47 @@ async function boot(): Promise<void> {
   } catch {
     /* no session storage: always offer the choice */
   }
+  /** 1.6.1: crossing to the next island (see `travel` and index.html). */
+  let crossingShot: ((img: string | null) => void) | null = null;
+  const dropCrossing = () => {
+    try {
+      sessionStorage.removeItem(CROSSING_KEY);
+    } catch {
+      /* nothing stored */
+    }
+    const curtain = document.querySelector<HTMLElement>('.lw-crossing');
+    if (curtain) {
+      curtain.classList.add('gone');
+      window.setTimeout(() => curtain.remove(), 600);
+    }
+    window.setTimeout(() => document.getElementById('launch-screen')?.classList.remove('crossing'), 600);
+  };
+  const prefetched = new Set<string>();
+  /** Warms the browser cache with the files of an island, one at a time, at low priority. */
+  const prefetchZone = (id: string) => {
+    const z = data.zones[id as BiomeId];
+    if (!z) return;
+    const urls = new Set<string>();
+    for (const a of zoneRequirements(z, data.engine)) {
+      if (!manifest.has(a)) continue;
+      const entry = manifest.get(a);
+      urls.add(entry.url);
+      for (const d of entry.dependencies) if (manifest.has(d)) urls.add(manifest.get(d).url);
+    }
+    const list = [...urls];
+    let i = 0;
+    const next = () => {
+      const url = list[i++];
+      if (!url) {
+        state.events.push(`prefetch:${id}`);
+        return;
+      }
+      void fetch(url, { priority: 'low' } as RequestInit)
+        .catch(() => undefined)
+        .finally(() => window.setTimeout(next, 30));
+    };
+    next();
+  };
   /** Reloads the page into the selected slot without showing the picker again. */
   const reloadIntoGame = (query = '') => {
     try {
@@ -1029,19 +1072,33 @@ async function boot(): Promise<void> {
   travelUi.onTravel = (to) => void travel(to);
   /** Saves with the new zone and reloads: the old zone's assets and GPU memory are released all at once. */
   let travelling = false;
-  /** `at`: where the player appears (island frame); null = the island's usual spawn point. */
-  const travel = async (to: string, at: { x: number; z: number; yaw: number } | null = null) => {
+  /**
+   * `at`: where the player appears (island frame); null = the island's usual spawn point.
+   * `crossing`: walked or swum over (bridge, sea): no loading screen, the last frame stays on screen
+   * while the next island loads (index.html), and it fades away once the island is there.
+   */
+  const travel = async (to: string, at: { x: number; z: number; yaw: number } | null = null, crossing = false) => {
     if (travelling) return;
     travelling = true;
-    audio!.play(travelRules.sound);
-    travelUi.close();
-    hud.showTravel(to);
+    if (crossing) {
+      const img = await new Promise<string | null>((resolve) => (crossingShot = resolve));
+      try {
+        if (img) sessionStorage.setItem(CROSSING_KEY, JSON.stringify({ img, zone: to, t: Date.now() }));
+      } catch {
+        /* no room or no session storage: the usual splash shows */
+      }
+    } else {
+      audio!.play(travelRules.sound);
+      travelUi.close();
+      hud.showTravel(to);
+    }
     state.events.push(`travel:${to}`);
     const savedDestination = saveNow('travel', { ...snapshot(), zone: to, player: at });
     wiping = true;
     if (!await savedDestination) {
       wiping = false;
       travelling = false;
+      dropCrossing();
       hud.hideLoading();
       hud.showHint('loading.travelFailed');
       return;
@@ -2462,6 +2519,8 @@ async function boot(): Promise<void> {
   await scene.whenReadyAsync();
   const loadMs = Math.round(performance.now() - t0);
   hud.hideLoading();
+  // Arrived by bridge or swimming: the last frame of the previous island fades into this one.
+  dropCrossing();
   // Launch screen: on a real start only (not when the game reloads itself to change island).
   // Automated runs skip it unless they ask for it (?title).
   if (!resuming && (!navigator.webdriver || params.has('title'))) {
@@ -2585,6 +2644,20 @@ async function boot(): Promise<void> {
       thumb = thumbCanvas.toDataURL('image/jpeg', 0.72);
     } catch {
       /* canvas not readable: the card shows a plain picture */
+    }
+  };
+  /** The last frame before a crossing, screen-sized but light (JPEG, at most 960 px wide). */
+  const captureCrossing = (): string | null => {
+    if (!canvas.width || !canvas.height) return null;
+    const scale = Math.min(1, 960 / canvas.width);
+    const out = document.createElement('canvas');
+    out.width = Math.round(canvas.width * scale);
+    out.height = Math.round(canvas.height * scale);
+    try {
+      out.getContext('2d')?.drawImage(canvas, 0, 0, out.width, out.height);
+      return out.toDataURL('image/jpeg', 0.7);
+    } catch {
+      return null;
     }
   };
   window.setTimeout(() => (thumbWanted = true), 2500);
@@ -2788,7 +2861,13 @@ async function boot(): Promise<void> {
     const crossed = crossedTo(player.state.pos, others, spacing);
     if (crossed && !travelling) {
       const arrive = arrivalPoint(player.state.pos, crossed, spacing, bridgeRules.inset);
-      void travel(crossed.zone, { ...arrive, yaw: player.state.yaw });
+      void travel(crossed.zone, { ...arrive, yaw: player.state.yaw }, true);
+    }
+    // Heading into a channel: the next island's files are fetched quietly, one at a time.
+    const ahead = nearCrossing(player.state.pos, others, spacing, worldRules.prefetch);
+    if (ahead && !prefetched.has(ahead.zone)) {
+      prefetched.add(ahead.zone);
+      prefetchZone(ahead.zone);
     }
     // Interactions and tools (step 4).
     env.canGlide = inv.has('tool-leaf-glider');
@@ -2965,6 +3044,11 @@ async function boot(): Promise<void> {
       thumbWanted = false;
       captureThumb();
     }
+    if (crossingShot) {
+      const done = crossingShot;
+      crossingShot = null;
+      done(captureCrossing());
+    }
 
     hud.setMode(player.state.mode);
     if (settings.showDebug && now - lastHud > 500) {
@@ -3047,7 +3131,9 @@ boot().catch((error: unknown) => {
   const splash = ui?.querySelector('#launch-screen');
   const label = splash?.querySelector('p');
   if (splash && label) {
-    splash.classList.remove('hidden');
+    // An error is shown in full, even after a crossing.
+    splash.classList.remove('hidden', 'crossing');
+    document.querySelector('.lw-crossing')?.remove();
     splash.querySelector('.lw-spinner')?.remove();
     splash.querySelector('.lw-loading-track')?.remove();
     label.textContent = t('loading.error', { error: message });

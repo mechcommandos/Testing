@@ -542,6 +542,7 @@
         0
       ]
     },
+    "prefetch": 30,
     "links": [
       [
         "beach",

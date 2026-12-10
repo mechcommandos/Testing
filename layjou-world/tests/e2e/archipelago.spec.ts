@@ -13,6 +13,9 @@ test.describe('archipelago & sea life', () => {
     await page.evaluate((b) => window.__layjou!.teleport!(38.5, b.lateral), toPark);
     const onDeck = await player(page);
     expect(onDeck.y).toBeGreaterThan(await page.evaluate(() => window.__layjou!.waterLevel!));
+    // 1.6.1: near the middle of the channel, the park's files are fetched quietly beforehand.
+    await page.waitForFunction(() => window.__layjou!.events.includes('prefetch:park'), null, { timeout: 30_000 });
+    // Walking over: no loading screen on the way out...
     await page.evaluate(() => {
       const splash = document.querySelector('#launch-screen')!;
       new MutationObserver(() => {
@@ -25,11 +28,17 @@ test.describe('archipelago & sea life', () => {
     const loaded = page.waitForEvent('domcontentloaded', { timeout: 30_000 });
     await page.keyboard.down('KeyD');
     await loaded;
-    expect(await page.evaluate(() => sessionStorage.getItem('test-departure-splash'))).toBe('visible');
-    await expect(page.locator('#launch-screen .lw-spinner')).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem('test-departure-splash'))).toBeNull();
+    // ...and on the way in, the last picture of the beach instead of the splash (no logo, a small spinner).
+    await expect(page.locator('.lw-crossing')).toBeVisible();
+    await expect(page.locator('#launch-screen')).toHaveClass(/crossing/);
+    await expect(page.locator('#launch-screen .lw-splash-logo')).toBeHidden();
     resumeLoad();
     await page.waitForFunction(() => window.__layjou?.ready, null, { timeout: 80_000 });
     expect(await page.evaluate(() => window.__layjou!.world!().zone)).toBe('park');
+    // Once the park is there, the picture fades away and is forgotten.
+    await expect(page.locator('.lw-crossing')).toHaveCount(0, { timeout: 5000 });
+    expect(await page.evaluate(() => sessionStorage.getItem('lw-crossing'))).toBeNull();
     const p = await player(page);
     // Arrived on the park side of the same bridge, a little past the middle line.
     expect(p.x).toBeLessThan(-35);

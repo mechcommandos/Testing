@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrivalPoint, crossedTo, deckProfile, otherIslands, planBridge, type Island, type WorldLayout } from '../../src/game/world/archipelago';
+import { arrivalPoint, crossedTo, deckProfile, nearCrossing, otherIslands, planBridge, type Island, type WorldLayout } from '../../src/game/world/archipelago';
 import { clusterNoise } from '../../src/game/world/scatter';
 import engine from '../../src/data/engine.json';
 
@@ -83,6 +83,13 @@ describe('crossing', () => {
     expect(crossedTo({ x: 41, z: 3 }, others, 80)?.zone).toBe('park');
     expect(crossedTo({ x: 2, z: 41 }, others, 80)?.zone).toBe('forest');
     expect(crossedTo({ x: -41, z: 0 }, others, 80)).toBeNull();
+  });
+  it('knows a crossing is coming a little before the line (quiet preloading)', () => {
+    expect(nearCrossing({ x: 0, z: 0 }, others, 80, 30)).toBeNull();
+    expect(nearCrossing({ x: 11, z: 0 }, others, 80, 30)?.zone).toBe('park');
+    expect(nearCrossing({ x: 0, z: 12 }, others, 80, 30)?.zone).toBe('forest');
+    // Not towards an island without a link.
+    expect(nearCrossing({ x: -30, z: 0 }, others, 80, 30)).toBeNull();
   });
   it('arrives on the far side of the line, same lateral position, without bouncing back', () => {
     const park = others.find((o) => o.zone === 'park')!;

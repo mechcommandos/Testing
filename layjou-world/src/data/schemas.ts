@@ -444,6 +444,8 @@ export const EngineSettings = z.strictObject({
   /** Step 8+: the archipelago (island grid, bridges between linked islands, horizon impostors). */
   world: z.strictObject({
     spacing: Positive,
+    /** 1.6.1: the next island is loaded quietly when the player is this close to the middle of a channel (m). */
+    prefetch: z.number().min(0),
     cells: z.partialRecord(BiomeId, z.tuple([z.number().int(), z.number().int()])),
     links: z.array(z.tuple([BiomeId, BiomeId])),
     bridge: z.strictObject({

@@ -114,6 +114,20 @@ export function crossedTo(pos: { x: number; z: number }, others: readonly OtherI
   return null;
 }
 
+/**
+ * The linked island whose channel the player is heading into: within `margin` meters of the middle
+ * line (where `crossedTo` hands over). Used to load the next island quietly before the crossing.
+ */
+export function nearCrossing(pos: { x: number; z: number }, others: readonly OtherIsland[], spacing: number, margin: number): OtherIsland | null {
+  for (const o of others) {
+    if (!o.linked || !o.axis) continue;
+    const off = o.axis === 'x' ? o.offset.x : o.offset.z;
+    const s = (o.axis === 'x' ? pos.x : pos.z) * Math.sign(off);
+    if (s > spacing / 2 - margin) return o;
+  }
+  return null;
+}
+
 /** Where the player appears on the other island: the same spot, a little past the middle line. */
 export function arrivalPoint(pos: { x: number; z: number }, other: OtherIsland, spacing: number, inset: number): { x: number; z: number } {
   const p = { x: pos.x - other.offset.x, z: pos.z - other.offset.z };

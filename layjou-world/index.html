@@ -32,7 +32,13 @@
       .lw-loading-track { height:4px; border-radius:3px; overflow:hidden; background:#c6e7e2; margin-top:5px; }
       .lw-loading-track div { height:100%; width:0; background:#16899b; transition:width .15s; }
       @keyframes lw-spin { to { transform:rotate(360deg); } }
-      @media (prefers-reduced-motion:reduce) { .lw-spinner { animation:none; } .lw-overlay,.lw-loading-track div { transition:none; } }
+      /* 1.6.1: after a bridge or a swim to the next island, the last picture of the game stays on screen
+         while the new island loads (no splash), then fades away. */
+      .lw-crossing { position:fixed; inset:0; z-index:29; width:100%; height:100%; object-fit:cover; pointer-events:none; transition:opacity .5s; }
+      .lw-crossing.gone { opacity:0; }
+      .lw-overlay.crossing { background:none; place-items:end start; padding:0 0 max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); }
+      .lw-overlay.crossing .lw-splash-logo, .lw-overlay.crossing .lw-loading-track, .lw-overlay.crossing p { display:none; }
+      @media (prefers-reduced-motion:reduce) { .lw-spinner { animation:none; } .lw-overlay,.lw-loading-track div,.lw-crossing { transition:none; } }
     </style>
   </head>
   <body>
@@ -44,6 +50,21 @@
           <div class="lw-loading-track" hidden><div></div></div>
         </div>
       </div>
+      <script>
+        // Crossing to the next island (bridge, swim): show the last frame instead of the splash.
+        try {
+          var c = JSON.parse(sessionStorage.getItem('lw-crossing') || 'null');
+          if (c && c.img && Date.now() - c.t < 60000) {
+            var img = document.createElement('img');
+            img.className = 'lw-crossing';
+            img.alt = '';
+            img.src = c.img;
+            var ui = document.getElementById('ui');
+            ui.insertBefore(img, ui.firstChild);
+            document.getElementById('launch-screen').classList.add('crossing');
+          } else sessionStorage.removeItem('lw-crossing');
+        } catch (e) { /* no session storage: the usual splash */ }
+      </script>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
