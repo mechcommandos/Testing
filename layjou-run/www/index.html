@@ -344,6 +344,7 @@ h2 { font-size: 30px; }
 </style>
 <!--/head-->
   <link rel="stylesheet" href="./launch/launch.css" />
+  <link rel="stylesheet" href="./arcade-home/home.css">
 </head>
 <body>
 <div id="layjou-launch" aria-hidden="true"><i class="ll-bg"></i><i class="ll-art"></i><i class="ll-spin"></i></div>
@@ -417,22 +418,22 @@ h2 { font-size: 30px; }
     <div class="pill streak" aria-label="Jours de suite"><svg><use href="#i-flame"/></svg><span><small>Série</small><b id="mStreak">1</b></span></div>
     <div class="top-r">
       <div class="pill" aria-label="Cœurs"><svg><use href="#i-heart"/></svg><b id="mHearts">0</b></div>
-      <button class="round" id="setBtn" aria-label="Réglages"><svg><use href="#i-gear"/></svg></button>
+      <button class="round" id="setBtn" aria-label="Réglages"><img src="./arcade-home/gear.svg" width="26" height="26" alt=""></button>
     </div>
   </header>
-  <h1 class="logo"><img class="logo-a" src="assets/layjou-logo.png" alt="Layjou" draggable="false"><span class="logo-b">RUN</span></h1>
+  <h1 class="logo"><img class="logo-a" src="arcade-home/layjou.webp" alt="Layjou" draggable="false"><span class="logo-b">RUN</span></h1>
   <div class="home-mid">
     <div class="side">
-      <button class="side-btn" id="dailyBtn"><svg><use href="#i-gift"/></svg><span>Cadeau</span><i class="dot" id="dotDaily" hidden></i></button>
-      <button class="side-btn" id="missionsBtn"><svg><use href="#i-list"/></svg><span>Missions</span><i class="dot" id="dotMissions" hidden></i></button>
+      <button class="side-btn" id="dailyBtn"><img src="./arcade-home/gift.svg" width="26" height="26" alt=""><span>Cadeau</span><i class="dot" id="dotDaily" hidden></i></button>
+      <button class="side-btn" id="missionsBtn"><img src="./arcade-home/list.svg" width="26" height="26" alt=""><span>Missions</span><i class="dot" id="dotMissions" hidden></i></button>
     </div>
     <div class="hero">
       <div class="halo"></div>
-      <img src="assets/robot.png" alt="Le petit robot qui salue" draggable="false">
+      <img src="arcade-home/mascot.webp" alt="Le petit robot qui salue" draggable="false">
       <div class="plinth"></div>
     </div>
     <div class="side">
-      <button class="side-btn" id="shopBtn"><svg><use href="#i-bolt"/></svg><span>Bonus</span><i class="dot" id="dotShop" hidden></i></button>
+      <button class="side-btn" id="shopBtn"><img src="./arcade-home/gift.svg" width="26" height="26" alt=""><span>Bonus</span><i class="dot" id="dotShop" hidden></i></button>
       <button class="side-btn" id="musicBtn" aria-pressed="true"><svg><use href="#i-note"/></svg><span id="musicLbl">Musique</span></button>
     </div>
   </div>
@@ -442,7 +443,7 @@ h2 { font-size: 30px; }
     <div class="best-info"><small>Ton record</small><b id="mBest">0</b></div>
     <div class="best-lanes" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
-  <button class="btn-play" id="playBtn"><svg><use href="#i-play"/></svg><span>Courir</span></button>
+  <button class="btn-play" id="playBtn"><img src="./arcade-home/play.svg" width="26" height="26" alt=""><span>Courir</span></button>
   <p class="home-hint">Glisse ← → pour changer de voie, ↑ pour sauter, ↓ pour passer dessous</p>
 </div>
 

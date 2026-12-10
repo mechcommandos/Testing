@@ -32,6 +32,7 @@
 <title>Layjou Puzzle</title>
 <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="./launch/launch.css" />
+  <link rel="stylesheet" href="./arcade-home/home.css">
 </head>
 <body>
 <div id="layjou-launch" aria-hidden="true"><i class="ll-bg"></i><i class="ll-art"></i><i class="ll-spin"></i></div>
@@ -68,14 +69,14 @@
 <!-- ===== Accueil ===== -->
 <section id="home" class="screen active">
   <div class="home-top">
-    <div class="pill coins"><span>🪙</span><b data-bind="coins">0</b></div>
+    <div class="pill coins"><img src="./arcade-home/coin.svg" width="24" height="24" alt=""><b data-bind="coins">0</b></div>
     <button class="round-btn" id="btn-vibe" aria-label="Vibrations">📳</button>
     <button class="round-btn" id="btn-sound" aria-label="Son">🔊</button>
   </div>
-  <h1 class="logo"><img class="logo-img" src="assets/logo.png" alt="Layjou"><span class="l2">Puzzle</span></h1>
+  <h1 class="logo"><img class="logo-img" src="arcade-home/layjou.webp" alt="Layjou"><span class="l2">Puzzle</span></h1>
   <div class="mascot-wrap">
     <div class="bubble" id="home-bubble"></div>
-    <img class="mascot float" src="assets/mascot.png" alt="Layjou">
+    <img class="mascot float" src="arcade-home/mascot.webp" alt="Layjou">
     <div class="shadow"></div>
   </div>
   <button class="btn big primary" id="btn-play"></button>

@@ -1,0 +1,86 @@
+#app.arcade-home #menu-bg {
+  background: linear-gradient(180deg,rgba(9,18,44,.4),transparent 30%,transparent 60%,rgba(5,14,39,.8)), url("./scene.webp") center / cover no-repeat;
+}
+#app.arcade-home #menu-bg > * {
+  display: none;
+}
+#scr-home .logo-b {
+  background: none;
+  color: #ffde65;
+  text-transform: uppercase;
+  font-size: clamp(24px, 5dvh, 40px);
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: .025em;
+  line-height: 1;
+  text-shadow: 0 2px 2px #102345;
+  -webkit-text-stroke: 3px #102345;
+  paint-order: stroke fill;
+  transform: none;
+  box-shadow: none;
+  border: 0;
+}
+#scr-home .logo-a {
+  width: min(45vw, 22dvh, 220px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 3px 4px #10234580);
+}
+#scr-home .logo-b::before, #scr-home .logo-b::after {
+  content: none;
+}
+#scr-home .btn-play {
+  background: linear-gradient(#83ffe1,#34e7c7 52%,#21ceb4);
+  color: #093d4c;
+  border: 2px solid #cffff0;
+  border-radius: 24px;
+  box-shadow: 0 4px 0 #006876;
+  text-shadow: none;
+  font-weight: 900;
+}
+#scr-home .side-btn, #app.arcade-home .chip, #app.arcade-home #topbar .icon-btn {
+  background: #102345f2;
+  color: white;
+  border: 1px solid #c8efffa6;
+  border-radius: 17px;
+  text-shadow: none;
+  box-shadow: 0 3px 8px #101c3638;
+}
+#app.arcade-home #tabbar {
+  background: #102345f2;
+  color: white;
+  border: 1px solid #c8efffa6;
+  border-radius: 17px;
+  text-shadow: none;
+  box-shadow: 0 3px 8px #101c3638;
+}
+#app.arcade-home #tabbar .tab.on {
+  background: #26627b;
+  border-radius: 15px;
+  color: white;
+}
+#scr-home .home-mid {
+  position: relative;
+  isolation: isolate;
+}
+#scr-home .hero-wrap {
+  position: absolute;
+  inset: 0 6%;
+  z-index: -1;
+}
+#scr-home .side:last-child {
+  margin-left: auto;
+}
+#scr-home .side {
+  align-self: flex-start;
+}
+#scr-home .goal, #scr-home .stage-card, #scr-home .event-card {
+  background-color: #102345eb;
+}
+
+#scr-home .home-tools { display: flex; justify-content: center; gap: 6px; }
+#scr-home .utility { flex: 1; width: auto; min-height: 36px; padding: 3px; flex-direction: row; justify-content: center; font-size: 11px; }
+#scr-home .utility .ic { width: 18px; height: 18px; }
+#scr-home .home { gap: clamp(4px, 1vh, 8px); }
+#scr-home .hero-wrap { inset-inline: 8%; }

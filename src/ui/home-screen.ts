@@ -12,14 +12,12 @@ export interface HomeScreen {
   destroy: () => void;
 }
 
-const LOGO_TILES = ['B', 'L', 'O', 'C', 'K', 'S'];
-
 export function logo(): HTMLElement {
   return h(
     'div',
     { class: 'logo', role: 'img', 'aria-label': 'Layjou Blocks' },
-    h('img', { class: 'logo-img', src: './layjou-logo.png', alt: 'Layjou', draggable: 'false' }),
-    h('div', { class: 'logo-tiles' }, LOGO_TILES.map((l, i) => h('i', { class: `blk c${[1, 2, 3, 4, 6, 5][i]}` }, l))),
+    h('img', { class: 'logo-img', src: './arcade-home/layjou.webp', alt: 'Layjou', draggable: 'false' }),
+    h('strong', { class: 'arcade-title' }, 'BLOCKS'),
   );
 }
 
@@ -62,10 +60,10 @@ export function createHomeScreen(play: (resume: boolean) => void, rebuild: () =>
         : null,
     );
     fill(nav, 
-      navBtn(t('shop'), ic.bag, 'n1', store.giftReady(), () => openShop()),
-      navBtn(t('style'), ic.shirt, 'n2', false, openWardrobe),
-      navBtn(t('missions'), ic.target, 'n3', store.missionsClaimable(), openMissions),
-      navBtn(t('gift'), ic.gift, 'n4', store.dailyAvailable(), openDaily),
+      navBtn(t('shop'), '<img src="./arcade-home/shop.svg" width="30" height="30" alt="">', 'n1', store.giftReady(), () => openShop()),
+      navBtn(t('style'), '<img src="./arcade-home/hanger.svg" width="30" height="30" alt="">', 'n2', false, openWardrobe),
+      navBtn(t('missions'), '<img src="./arcade-home/list.svg" width="30" height="30" alt="">', 'n3', store.missionsClaimable(), openMissions),
+      navBtn(t('gift'), '<img src="./arcade-home/gift.svg" width="30" height="30" alt="">', 'n4', store.dailyAvailable(), openDaily),
     );
     mascot.equip(p.equipped as never);
   };

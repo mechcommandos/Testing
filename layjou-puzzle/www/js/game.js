@@ -337,7 +337,7 @@
 
   function goHome() {
     stopTimer(); S = null;
-    $('#btn-play').textContent = '▶ ' + t('play', { n: save.level });
+    $('#btn-play').textContent = t('play', { n: save.level });
     $('#home-bubble').textContent = t('hello');
     updateHud();
     show('home');

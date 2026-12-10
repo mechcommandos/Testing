@@ -10,8 +10,8 @@ const D = {
   ad_none: ['Aucune vidéo disponible pour le moment', 'No video available right now'], get_more: ['En obtenir', 'Get more'],
   watch: ['Regarder', 'Watch'], videos: ['{n}/{m} vidéos', '{n}/{m} videos'], stars_need: ['{n} étoiles', '{n} stars'],
 
-  tab_shop: ['Boutique', 'Shop'], tab_garage: ['Garage', 'Garage'], tab_race: ['Course', 'Race'], tab_cups: ['Coupes', 'Cups'],
-  play: ['COURIR', 'RACE'], h_event: ['{w} · {e}', '{w} · {e}'], h_cup: ['Coupe {w}', '{w} Cup'],
+  tab_shop: ['Boutique', 'Shop'], home_tracks: ['Circuits', 'Tracks'], tab_garage: ['Garage', 'Garage'], tab_race: ['Course', 'Race'], tab_cups: ['Coupes', 'Cups'],
+  play: ['JOUER', 'PLAY'], h_event: ['{w} · {e}', '{w} · {e}'], h_cup: ['Coupe {w}', '{w} Cup'],
   h_daily: ['Cadeau', 'Gift'], h_wheel: ['Roue', 'Wheel'], h_missions: ['Missions', 'Missions'], h_chest: ['Coffre', 'Chest'], h_ready: ['Prêt !', 'Ready!'],
   h_streak: ['Série ×{m}', 'Streak ×{m}'], h_turbo: ['Turbo de départ', 'Starting turbo'], h_turbo_tip: ['Ta prochaine course démarre avec un Triple Turbo', 'Your next race starts with a Triple Turbo'],
   h_stars: ['{n} étoiles', '{n} stars'],

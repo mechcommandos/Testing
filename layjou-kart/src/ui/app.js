@@ -46,7 +46,7 @@ export class KartView {
 /* ------------------------------- coque ------------------------------- */
 let current = 'home', heroHome = null, homeTimer = null;
 const SCREENS = ['shop', 'garage', 'home', 'cups'];
-const TAB_IC = { shop: IC.shop, garage: IC.kart, home: IC.flag, cups: IC.trophy };
+const TAB_IC = { shop: IC.shop, garage: IC.kart, home: IC.play, cups: IC.trophy };
 const TAB_KEY = { shop: 'tab_shop', garage: 'tab_garage', home: 'tab_race', cups: 'tab_cups' };
 
 export function initApp() {
@@ -85,6 +85,7 @@ export function refreshTop() {
 
 export function go(name, arg) {
   current = name;
+  $('#app').classList.toggle('arcade-home', name === 'home');
   $('#menu').hidden = false; $('#race').hidden = true;
   for (const s of SCREENS) $('#scr-' + s).hidden = s !== name;
   for (const b of $$('#tabbar .tab')) b.classList.toggle('on', b.dataset.tab === name);
@@ -110,17 +111,21 @@ function renderHome(node) {
   const stars = d.stars[ev.key] || 0;
   node.innerHTML = `
     <div class="home">
-      <div class="logo"><img class="logo-a" src="./layjou-logo.png" alt="Layjou" draggable="false"><span class="logo-b">KART</span></div>
+      <div class="logo"><img class="logo-a" src="./arcade-home/layjou.webp" alt="Layjou" draggable="false"><span class="logo-b">KART</span></div>
       <div class="home-mid">
         <div class="side">
-          <button class="side-btn" data-act="daily">${IC.gift}<span>${t('h_daily')}</span><i class="dot" id="dot-daily" hidden></i></button>
-          <button class="side-btn" data-act="wheel">${IC.wheel}<span>${t('h_wheel')}</span><i class="dot" id="dot-wheel" hidden></i></button>
+          <button class="side-btn" data-act="garage">${IC.kart}<span>${t('tab_garage')}</span></button>
         </div>
         <div class="hero-wrap"><canvas id="hero-home"></canvas></div>
         <div class="side">
-          <button class="side-btn" data-act="missions">${IC.list}<span>${t('h_missions')}</span><i class="dot" id="dot-missions" hidden></i></button>
-          <button class="side-btn" data-act="chest">${IC.chest}<span id="chest-label">${t('h_chest')}</span><i class="dot" id="dot-chest" hidden></i></button>
+          <button class="side-btn" data-act="cups">${IC.flag}<span>${t('home_tracks')}</span></button>
         </div>
+      </div>
+      <div class="home-tools">
+        <button class="side-btn utility" data-act="daily">${IC.gift}<span>${t('h_daily')}</span><i class="dot" id="dot-daily" hidden></i></button>
+        <button class="side-btn utility" data-act="wheel">${IC.wheel}<span>${t('h_wheel')}</span><i class="dot" id="dot-wheel" hidden></i></button>
+        <button class="side-btn utility" data-act="missions">${IC.list}<span>${t('h_missions')}</span><i class="dot" id="dot-missions" hidden></i></button>
+        <button class="side-btn utility" data-act="chest">${IC.chest}<span id="chest-label">${t('h_chest')}</span><i class="dot" id="dot-chest" hidden></i></button>
       </div>
       ${goal ? `<button class="goal" data-act="goal" data-go="${goal.go}">${IC.target}<span>${goalText(goal)}</span>${IC.arrow}</button>` : ''}
       <div class="event-card" data-act="cups" style="--wc:${w.color}">
@@ -132,7 +137,7 @@ function renderHome(node) {
         </div>
         ${IC.arrow}
       </div>
-      <button class="btn btn-play" data-act="race">${IC.flag}<span>${t('play')}</span></button>
+      <button class="btn btn-play" data-act="race">${IC.play}<span>${t('play')}</span></button>
       <div class="mini-chips">
         ${session.streak > 0 ? `<span class="mini mini-streak">${IC.flame}${t('h_streak', { m: Flow.streakMul().toFixed(1) })}</span>` : ''}
         ${d.turbos > 0 ? `<span class="mini mini-boost" data-act="turbo">${IC.bolt}${t('h_turbo')} ×${d.turbos}</span>` : ''}
@@ -142,6 +147,7 @@ function renderHome(node) {
   if (!node.dataset.bound) {
     node.dataset.bound = '1';
     bindActions(node, {
+      garage: () => go('garage'),
       race: raceNext, cups: () => go('cups'), daily: openDaily, wheel: openWheel, missions: openMissions,
       chest: () => { const r = Flow.openFreeChest(); if (r) showChest('c_title', r).then(() => go('home')); else openChestWait(); },
       goal: (n) => { const g = n.dataset.go; if (g === 'missions') openMissions(); else if (g === 'race') raceNext(); else go(g); },

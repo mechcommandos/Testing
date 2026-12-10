@@ -46,7 +46,7 @@ export function topBar(title = '') {
   </header>`;
 }
 
-const sideBtn = (ic, label, color, act, n = 0) => `<button class="side-btn tap" data-act="${act}" style="--c:${color}"><span class="sb-ic">${icon(ic)}</span><small>${esc(label)}</small>${badge(n)}</button>`;
+const sideBtn = (ic, label, color, act, n = 0) => `<button class="side-btn tap" data-act="${act}" style="--c:${color}"><span class="sb-ic">${['gift', 'tasks', 'chest', 'lock'].includes(ic) ? `<img src="./arcade-home/${ic === 'tasks' ? 'list' : ic}.svg" width="32" height="32" alt="">` : icon(ic)}</span><small>${esc(label)}</small>${badge(n)}</button>`;
 
 /* --------------------------------- Accueil --------------------------------- */
 export const Home = {
@@ -62,7 +62,7 @@ export const Home = {
     const daily = Flow.dailyStatus();
     const arenaOpen = d.stage >= 5;
     node.innerHTML = `${topBar(`<button class="round-btn tap" data-act="settings">${icon('settings')}</button>`)}
-      <div class="logo"><span class="lj" data-t="LayJou">LayJou</span><span class="lb" data-t="BALL">BALL</span></div>
+      <div class="logo"><img src="./arcade-home/layjou.webp" alt="Layjou"><strong>BALL</strong></div>
       <div class="home-mid">
         <div class="pedestal" style="--c:${S.skinDef.main}"></div>
         <button class="hero-tap" data-act="hangar">${heroView(d.skin, d.acc, 280)}</button>

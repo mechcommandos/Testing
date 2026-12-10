@@ -43,7 +43,7 @@ export class HeroView {
 /* ------------------------------- coque ------------------------------- */
 let current = 'home', heroHome = null, homeTimer = null;
 const SCREENS = ['shop', 'hangar', 'home', 'lab', 'map'];
-const TAB_IC = { shop: IC.shop, hangar: IC.hanger, home: IC.swords, lab: IC.flask, map: IC.map };
+const TAB_IC = { shop: IC.shop, hangar: IC.hanger, home: IC.play, lab: IC.flask, map: IC.map };
 const TAB_KEY = { shop: 'tab_shop', hangar: 'tab_hangar', home: 'tab_fight', lab: 'tab_lab', map: 'tab_map' };
 
 export function initApp() {
@@ -81,6 +81,7 @@ export function refreshTop() {
 
 export function go(name, arg) {
   current = name;
+  $('#app').classList.toggle('arcade-home', name === 'home');
   for (const s of SCREENS) $('#scr-' + s).hidden = s !== name;
   for (const b of $$('#tabbar .tab')) b.classList.toggle('on', b.dataset.tab === name);
   if (heroHome) heroHome.stop(); clearInterval(homeTimer);
@@ -109,17 +110,21 @@ function renderHome(node) {
   const goal = Flow.nextGoals()[0];
   node.innerHTML = `
     <div class="home">
-      <div class="logo"><img class="logo-a" src="./layjou-logo.png" alt="Layjou" draggable="false"><span class="logo-b">BATTLE</span></div>
+      <div class="logo"><img class="logo-a" src="./arcade-home/layjou.webp" alt="Layjou" draggable="false"><span class="logo-b">BATTLE</span></div>
       <div class="home-mid">
         <div class="side">
-          <button class="side-btn" data-act="daily">${IC.gift}<span>${t('h_daily')}</span><i class="dot" id="dot-daily" hidden></i></button>
-          <button class="side-btn" data-act="wheel">${IC.wheel}<span>${t('h_wheel')}</span><i class="dot" id="dot-wheel" hidden></i></button>
+          <button class="side-btn" data-act="hangar">${IC.hanger}<span>${t('tab_hangar')}</span></button>
         </div>
-        <div class="hero-wrap"><canvas id="hero-home"></canvas><div class="power">${IC.bolt}<span>${t('h_power')}</span><b>${fmt(powerScore())}</b></div></div>
+        <div class="hero-wrap">${d.equip.skin === 'classic' && d.equip.accessory === 'none' ? '<img class="arcade-hero" src="./arcade-home/mascot.webp" alt="Layjou">' : '<canvas id="hero-home"></canvas>'}<div class="power">${IC.bolt}<span>${t('h_power')}</span><b>${fmt(powerScore())}</b></div></div>
         <div class="side">
-          <button class="side-btn" data-act="missions">${IC.list}<span>${t('h_missions')}</span><i class="dot" id="dot-missions" hidden></i></button>
-          <button class="side-btn" data-act="chest">${IC.chest}<span id="chest-label">${t('h_chest')}</span><i class="dot" id="dot-chest" hidden></i></button>
+          <button class="side-btn" data-act="arena">${IC.swords}<span>${t('h_arena')}</span></button>
         </div>
+      </div>
+      <div class="home-tools">
+        <button class="side-btn utility" data-act="daily">${IC.gift}<span>${t('h_daily')}</span><i class="dot" id="dot-daily" hidden></i></button>
+        <button class="side-btn utility" data-act="wheel">${IC.wheel}<span>${t('h_wheel')}</span><i class="dot" id="dot-wheel" hidden></i></button>
+        <button class="side-btn utility" data-act="missions">${IC.list}<span>${t('h_missions')}</span><i class="dot" id="dot-missions" hidden></i></button>
+        <button class="side-btn utility" data-act="chest">${IC.chest}<span id="chest-label">${t('h_chest')}</span><i class="dot" id="dot-chest" hidden></i></button>
       </div>
       ${goal ? `<button class="goal" data-act="goal" data-go="${goal.go}">${IC.target}<span>${goalText(goal)}</span>${IC.arrow}</button>` : ''}
       <div class="stage-card ${st.boss ? 'is-boss' : ''}" data-act="map" style="--wc:${w.color}">
@@ -131,7 +136,7 @@ function renderHome(node) {
         </div>
         ${st.boss ? `<span class="tag tag-boss">${IC.skull}${t('h_boss')}</span>` : ''}
       </div>
-      <button class="btn btn-play" data-act="fight">${IC.swords}<span>${allClear ? t('h_replay') : t('play')}</span></button>
+      <button class="btn btn-play" data-act="fight">${IC.play}<span>${allClear ? t('h_replay') : t('play')}</span></button>
       <div class="home-row">
         <button class="btn-arena ${arenaOpen ? '' : 'is-locked'}" data-act="arena">${arenaOpen ? IC.flame : IC.lock}<span><b>${t('h_arena')}</b><small>${arenaOpen ? t('h_arena_best', { n: d.arenaBest }) : t('h_arena_lock')}</small></span></button>
         <div class="mini-chips">
@@ -141,10 +146,14 @@ function renderHome(node) {
       </div>
     </div>`;
   renderMonsterThumb($('#home-thumb'), st.m, MONSTER_PALS[st.pal]);
-  heroHome = new HeroView($('#hero-home'), () => ({ ...S.data.equip, weapon: null, pose: 'wave' })); heroHome.start();
+  if ($('#hero-home')) {
+    heroHome = new HeroView($('#hero-home'), () => ({ ...S.data.equip, weapon: null, pose: 'wave' }));
+    heroHome.start();
+  }
   if (!node.dataset.bound) {
     node.dataset.bound = '1';
     bindActions(node, {
+      hangar: () => go('hangar'),
       fight: fightNext, map: () => go('map'), daily: openDaily, wheel: openWheel, missions: openMissions,
       chest: () => { const r = Flow.openFreeChest(); if (r) showChest('ch_free', r).then(() => go('home')); else toast(fmtTime(Flow.chestReadyIn()), IC.clock); },
       arena: () => { if (S.data.stage >= 5) startArena(); else toast(t('h_arena_lock'), IC.lock); },

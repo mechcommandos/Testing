@@ -12,7 +12,7 @@ const D = {
 
   tab_shop: ['Boutique', 'Shop'], tab_hangar: ['Hangar', 'Hangar'], tab_fight: ['Combat', 'Battle'], tab_lab: ['Labo', 'Lab'], tab_map: ['Carte', 'Map'],
 
-  play: ['COMBATTRE', 'FIGHT'], h_stage: ['Monde {w} · Niveau {n}', 'World {w} · Stage {n}'], h_boss: ['BOSS', 'BOSS'],
+  play: ['JOUER', 'PLAY'], h_stage: ['Monde {w} · Niveau {n}', 'World {w} · Stage {n}'], h_boss: ['BOSS', 'BOSS'],
   h_clear: ['Tous les mondes sont libérés !', 'All worlds are free!'], h_replay: ['REJOUER', 'REPLAY'],
   h_arena: ['Arène infinie', 'Endless Arena'], h_arena_best: ['Record : vague {n}', 'Best: wave {n}'], h_arena_lock: ['Bats le boss du monde 1', 'Beat the world 1 boss'],
   h_daily: ['Cadeau', 'Gift'], h_wheel: ['Roue', 'Wheel'], h_missions: ['Missions', 'Missions'], h_chest: ['Coffre', 'Chest'], h_ready: ['Prêt !', 'Ready!'],
