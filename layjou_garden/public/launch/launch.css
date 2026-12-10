@@ -13,4 +13,5 @@ html.tablet #layjou-launch .ll-art { top: -3.334%; height: 133.34%; width: 75vh;
 #layjou-launch .ll-spin { left: 50%; bottom: calc(7% + env(safe-area-inset-bottom, 0px)); width: 50px; height: 50px; margin-left: -25px; box-sizing: border-box;
   border-radius: 50%; border: 5px solid rgba(255, 255, 255, .28); border-top-color: #fff; background: rgba(12, 10, 40, .62);
   box-shadow: 0 0 0 9px rgba(12, 10, 40, .62), 0 8px 22px rgba(0, 0, 0, .4); animation: ll-spin .85s linear infinite; }
+html.tablet #layjou-launch .ll-spin { bottom: calc(4.5% + env(safe-area-inset-bottom, 0px)); }
 @keyframes ll-spin { to { transform: rotate(360deg); } }
