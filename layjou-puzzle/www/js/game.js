@@ -561,7 +561,9 @@
   $('#btn-ad-privacy').addEventListener('click', () => Ads.showPrivacyOptions());
   Promise.resolve(Ads.init()).then(() => { $('#btn-ad-privacy').hidden = !Ads.hasPrivacyOptions(); });
   const Splash = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen;
-  if (Splash && Splash.hide) Splash.hide();
+  Promise.resolve(Splash?.hide?.()).catch(() => {}).finally(() => {
+    document.dispatchEvent(new Event('layjou:ready'));
+  });
 
   // accès pour les tests automatisés
   window.__layjou = { get state() { return S; }, save, startLevel, generate, move, useBooster };

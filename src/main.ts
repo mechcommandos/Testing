@@ -80,6 +80,8 @@ async function boot(): Promise<void> {
     await SplashScreen.hide({ fadeOutDuration: 250 });
   }
 
+  document.dispatchEvent(new Event('layjou:ready'));
+
   // services en arrière-plan : ne bloquent jamais le démarrage du jeu
   void ads.init();
   void iap.init();
@@ -88,4 +90,8 @@ async function boot(): Promise<void> {
   if (store.p.tutorialDone && store.dailyAvailable()) setTimeout(openDaily, 900);
 }
 
-void boot();
+void boot().catch((err) => {
+  console.error('[boot]', err);
+  document.dispatchEvent(new Event('layjou:ready'));
+  if (Capacitor.isNativePlatform()) void SplashScreen.hide().catch(() => {});
+});

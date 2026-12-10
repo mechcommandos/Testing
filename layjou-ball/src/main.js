@@ -45,9 +45,8 @@ async function boot() {
   App.init();
   await nativeInit();
   if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
-  const b = document.getElementById('boot');
-  if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 400); }
   if (native) { try { const { SplashScreen } = await import('@capacitor/splash-screen'); await SplashScreen.hide({ fadeOutDuration: 250 }); } catch { /* plugin absent */ } }
+  document.dispatchEvent(new Event('layjou:ready'));
   App.welcome();
   // services en arrière-plan : ne bloquent jamais l'entrée dans le jeu
   Ads.init();
@@ -57,5 +56,6 @@ async function boot() {
 
 boot().catch((err) => {
   console.error('[boot]', err);
-  document.getElementById('boot')?.remove();
+  if (native) void import('@capacitor/splash-screen').then(({ SplashScreen }) => SplashScreen.hide()).catch(() => {});
+  document.dispatchEvent(new Event('layjou:ready'));
 });

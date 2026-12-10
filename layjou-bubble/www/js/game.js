@@ -565,5 +565,7 @@ $('btnAdPrivacy').addEventListener('click', () => showPrivacyOptions());
 
 initAds().then(() => { $('btnAdPrivacy').hidden = !hasPrivacyOptions(); });
 
+document.dispatchEvent(new Event('layjou:ready'));
+
 // Debug/test hook (used by tests/ui.test.mjs).
 window.__layjou = { get board() { return board; }, get busy() { return busy; }, startLevel };

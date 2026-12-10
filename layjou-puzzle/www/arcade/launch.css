@@ -1,0 +1,46 @@
+/* Layjou Arcade · Puzzle */
+#arcade-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #381e42 url("./splash.webp") center / auto 100% no-repeat;
+  transition: opacity .2s ease;
+}
+#arcade-launch.is-ready { opacity: 0; pointer-events: none; }
+.arcade-loader {
+  position: absolute;
+  bottom: max(8%, calc(env(safe-area-inset-bottom) + 18px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(36vw, 150px);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #100e26cf;
+  box-shadow: 0 0 0 1px #ffffff42;
+}
+.arcade-loader i {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffd3e4;
+  animation: arcade-loader 850ms ease-in-out infinite alternate;
+}
+@keyframes arcade-loader { to { transform: translateX(138%); } }
+@media (prefers-reduced-motion: reduce) {
+  #arcade-launch { transition: none; }
+  .arcade-loader i { animation: none; }
+}
+#home.screen {
+  background: linear-gradient(180deg, #381e42f2 0%, #381e4228 41%, #381e42b8 72%, #381e42 100%),
+              url("./home.webp") center / cover no-repeat, #381e42;
+  color: #fff;
+}
+#home.screen .logo img, #home.screen .logo-a {
+  filter: drop-shadow(0 0 1px white) drop-shadow(0 0 2px white) drop-shadow(0 4px 8px #170f38bb);
+}
+#home.screen .btn-play, #home.screen .btn.primary.big, #home.screen .btn.play {
+  box-shadow: 0 4px 0 #381e42, 0 7px 22px #ffd3e455;
+}
+#home .logo .l2 { color:#ffd3e4; } #home .tagline, #home .legal a, #home .legal button { color:white; } #home .mascot-wrap .mascot { filter:drop-shadow(0 10px 18px #291422); }

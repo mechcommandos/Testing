@@ -980,6 +980,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 setState('menu');
+document.dispatchEvent(new Event('layjou:ready'));
 // Cadeau du jour à récupérer : la fenêtre s'ouvre d'elle-même au lancement
 if (dailyStatus().claimable) { renderDaily(); openModal('dailyModal'); }
 requestAnimationFrame(frame);
