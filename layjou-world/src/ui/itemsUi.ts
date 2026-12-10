@@ -20,7 +20,7 @@ const css = `
 .lw-hotbar .lw-slot:nth-child(6n+4){background:radial-gradient(circle at 32% 26%,#f2fbff 0,#cdeeff 45%,#9fd8f6);--lw-slot-edge:#7cbfe2}
 .lw-hotbar .lw-slot:nth-child(6n+5){background:radial-gradient(circle at 32% 26%,#f6f2ff 0,#e2d9ff 45%,#c3b4f4);--lw-slot-edge:#a594dc}
 .lw-hotbar .lw-slot:nth-child(6n+6){background:radial-gradient(circle at 32% 26%,#fff6ee 0,#ffe0c7 45%,#f8c39a);--lw-slot-edge:#e0a678}
-.lw-hotbar .lw-slot[aria-pressed=true]{border-color:#f268ac;background:radial-gradient(circle at 32% 26%,#fff 0,#fff 55%,#ffe3ef);transform:translateY(-8px) scale(1.14);box-shadow:0 5px 0 #f268ac88,0 9px 16px rgba(18,60,97,.3)}
+.lw-hotbar .lw-slot[aria-pressed=true]{border:2px solid #36393e;background:radial-gradient(circle at 32% 26%,#fff 0,#fff 55%,#ffe3ef);transform:translateY(-8px) scale(1.14);box-shadow:0 5px 0 #36393e55,0 9px 16px rgba(18,60,97,.3)}
 .lw-hotbar .lw-slot .n{right:50%;bottom:2px;transform:translateX(50%)}
 .lw-slot .n{position:absolute;right:3px;bottom:1px;font:800 calc(12px*var(--lw-scale)) system-ui,sans-serif;color:#123c61}
 .lw-slot:focus-visible{outline:3px solid #16c3c6}

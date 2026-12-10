@@ -41,7 +41,7 @@ L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prére
 ![La barre d'outils ronde, alignée à gauche](release/apercu-outils-ronds.png)
 ![Le joueur, sans et avec le contour fin](release/apercu-contour-fin.png)
 
-- **Boutons d'outils ronds** : les emplacements de la barre d'outils sont des cercles, dans le même style que les boutons sac, album et actions (dégradé doux, bord crème, petite ombre de la même couleur). Chaque outil garde sa couleur pastel ; l'outil en main est blanc, cerclé de rose, et monte un peu. Les cases du sac restent carrées.
+- **Boutons d'outils ronds** : les emplacements de la barre d'outils sont des cercles, dans le même style que les boutons sac, album et actions (dégradé doux, bord crème, petite ombre de la même couleur). Chaque outil garde sa couleur pastel ; l'outil en main est blanc, cerclé de gris anthracite (2 px), et monte un peu. Les cases du sac restent carrées.
 - **Alignés à gauche** : la barre d'outils part du bord gauche de l'écran, sur téléphone comme sur ordinateur (avant : centrée, ou collée au pavé de droite sur téléphone). En mode gaucher, elle part juste après le pavé.
 - **Contour des personnages très fin** (remplace le trait épais essayé en 1.6.0) : **1 pixel** à l'écran, quelle que soit la distance, d'une teinte à peine plus foncée que le personnage. Le trait entoure la silhouette, pas le visage.
 - Technique : l'effet `outline` du pipeline (coque inversée) sur une copie de chaque pièce qui partage sa géométrie, élargie à l'écran et non dans le monde ([`src/game/world/ink.ts`](src/game/world/ink.ts)). Aucun modèle modifié.
