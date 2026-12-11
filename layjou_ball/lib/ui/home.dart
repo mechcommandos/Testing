@@ -140,13 +140,18 @@ class _HomeTabState extends State<HomeTab> {
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
-              final heroH = (box.maxHeight * 0.78).clamp(160.0, 340.0);
+              // Layjou agrandi et remonté d'environ 2 cm (76 px logiques), sans que l'antenne sorte de la zone :
+              // le haut de l'image est transparent sur 8,5 % de sa hauteur.
+              final heroH = (box.maxHeight * 0.8).clamp(160.0, 368.0);
+              final base = box.maxHeight * 0.08;
+              final lift = (box.maxHeight - base - heroH * 0.915 - 4).clamp(0.0, 76.0);
               return Stack(
                 alignment: Alignment.center,
+                clipBehavior: Clip.none,
                 children: [
                   // socle lumineux
                   Positioned(
-                    bottom: box.maxHeight * 0.06,
+                    bottom: box.maxHeight * 0.06 + lift,
                     child: Container(
                       width: heroH * 0.9,
                       height: heroH * 0.16,
@@ -157,7 +162,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                   ),
                   Positioned(
-                    bottom: box.maxHeight * 0.08,
+                    bottom: base + lift,
                     child: GestureDetector(
                       onTap: () {
                         Sfx.play('click');
