@@ -2,6 +2,25 @@ import type { ManifestIndex } from './manifest';
 
 export type Bus = 'sfx' | 'music' | 'ambience';
 
+/** What the index knows of a looping sound: its exact length, and the margin its AAC twin carries. */
+export interface LoopLength {
+  /** Length of one turn, in seconds. */
+  seconds: number;
+  /** Seconds of the loop's own end and start written around it in the AAC twin (0 when none). */
+  preroll: number;
+}
+
+/**
+ * Pure: the part of a decoded buffer to loop. A file as long as the loop plays whole (null). A file
+ * that also holds the margin (an AAC twin: its decoder starts a few tens of ms early or late,
+ * depending on the phone) loops a window of exactly one turn, taken in the middle of the margin:
+ * the sound being the same one turn later, the window is seamless wherever the decoder started.
+ */
+export function loopWindow(bufferSeconds: number, info: LoopLength | undefined): { start: number; length: number } | null {
+  if (!info || info.preroll <= 0 || bufferSeconds < info.seconds + info.preroll) return null;
+  return { start: info.preroll / 2, length: info.seconds };
+}
+
 /**
  * Small Web Audio layer with three buses (music, effects, ambience), each with its own volume:
  * one-shot effects, looping ambience and music.
@@ -21,6 +40,7 @@ export class AudioSystem {
   private volumes = { music: 0.6, sfx: 0.8, ambience: 0.8 };
   /** Sound id -> the id that plays instead (Galaxy's own sound pack over the pipeline's sounds). */
   private aliases = new Map<string, string>();
+  private loopLengths: ReadonlyMap<string, LoopLength> = new Map();
   private readonly lastPlay = new Map<string, number>();
   played: string[] = [];
 
@@ -107,6 +127,11 @@ export class AudioSystem {
     this.aliases = new Map(Object.entries(pairs).filter(([, to]) => this.manifest.has(to)));
   }
 
+  /** Exact lengths of the looping sounds, by id (see `loopWindow`). */
+  setLoopLengths(lengths: ReadonlyMap<string, LoopLength>): void {
+    this.loopLengths = lengths;
+  }
+
   /** The id that really plays for `id`. */
   resolve(id: string): string {
     return this.aliases.get(id) ?? id;
@@ -176,10 +201,15 @@ export class AudioSystem {
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
+    const window = loopWindow(buf.duration, this.loopLengths.get(this.resolve(id)));
+    if (window) {
+      src.loopStart = window.start;
+      src.loopEnd = window.start + window.length;
+    }
     src.connect(loop.gain);
     // Every loop starts where the clock is in its cycle: two tracks of the same length (a planet's
     // day and night music) stay on the same bar and cross-fade inside the song.
-    src.start(0, this.ctx.currentTime % buf.duration);
+    src.start(0, (window?.start ?? 0) + (this.ctx.currentTime % (window?.length ?? buf.duration)));
     loop.source = src;
   }
 

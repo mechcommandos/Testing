@@ -237,11 +237,19 @@ test('step 4: Pastelia day and night, wildlife by period, weather particles, mus
   expect(await page.evaluate(() => window.__buzz!.resolveSound!('audio_prairie_night'))).toBe('audio_galaxy_music_pastelia_night');
   const decoded = await page.evaluate(async () => {
     const ctx = new OfflineAudioContext(2, 1, 44100);
-    const read = async (path: string) => (await ctx.decodeAudioData(await (await fetch(path)).arrayBuffer())).duration;
-    return [await read('assets/buzz/sound/music/pastelia-day.ogg'), await read('assets/buzz/sound/music/pastelia-night.ogg')];
+    const read = async (path: string) => {
+      const b = await ctx.decodeAudioData(await (await fetch(path)).arrayBuffer());
+      return { seconds: b.duration, channels: b.numberOfChannels };
+    };
+    return { day: await read('assets/buzz/sound/music/pastelia-day.ogg'), night: await read('assets/buzz/sound/music/pastelia-night.ogg'), twin: await read('assets/buzz/sound/music/pastelia-day.aac') };
   });
-  expect(decoded[0]).toBeCloseTo(65.4545, 2);
-  expect(decoded[1]).toBeCloseTo(decoded[0]!, 3);
+  expect(decoded.day.seconds).toBeCloseTo(65.4545, 2);
+  expect(decoded.night.seconds).toBeCloseTo(decoded.day.seconds, 3);
+  // D40: the AAC twin (iPhones before iOS 18.4) is stereo and holds the loop with half a second of
+  // itself on each side: the game loops one exact turn inside it, whatever the decoder adds at the start.
+  expect(decoded.twin.channels).toBe(2);
+  expect(decoded.twin.seconds).toBeGreaterThan(decoded.day.seconds + 0.9);
+  expect(decoded.twin.seconds).toBeLessThan(decoded.day.seconds + 1.2);
   await page.evaluate(() => window.__buzz!.setWeather!('petals'));
   await page.waitForFunction(() => window.__buzz!.particles!() > 5, null, { timeout: 15_000 });
   await page.waitForTimeout(1500);
@@ -822,6 +830,10 @@ test('step 11: settings panel with the options Buzz applies, saved on reload', a
 
 test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, take-off and landing, daily present', async ({ page }) => {
   test.setTimeout(360_000);
+  const missingSounds: string[] = [];
+  page.on('response', (r) => {
+    if (r.status() >= 400 && /\.(ogg|aac)(\?|$)/.test(r.url())) missingSounds.push(r.url());
+  });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -881,6 +893,10 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
   expect(await page.evaluate(() => window.__buzz!.events)).toContain('landing');
   // D38: the trip is heard and felt (engine, hyperspace, touch-down).
   expect(await page.evaluate(() => window.__buzz!.feedback!())).toEqual(expect.arrayContaining(['ignition', 'hyperspace', 'landing']));
+  // D40: the tunnel's hum was held for the whole trip and is silent again; no sound file was missing,
+  // though the pipeline sounds that Galaxy replaces are left out of the build.
+  expect(await page.evaluate(() => window.__buzz!.loopLevel!('audio_galaxy_warp'))).toBe(0);
+  expect(missingSounds).toEqual([]);
   expect(await page.evaluate(() => window.__buzz!.planet!())).toBe('planet_pastelia');
   await page.screenshot({ path: 'test-results/polish-landed.png' });
 

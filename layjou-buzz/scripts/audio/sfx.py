@@ -141,6 +141,19 @@ def jet(seed):
     return y * (0.4 / np.max(np.abs(y)))
 
 
+def warp(seed):
+    """Hyperspace tunnel, a two-second loop that holds for as long as the trip lasts: rushing air,
+    a low engine fifth and a slow shimmer. Every pulse fits the loop a whole number of times."""
+    noise = Noise(seed)
+    n = 2 * SR
+    t = tt(n)
+    air = noise.band(n, 260, 2400) * (0.75 + 0.25 * np.cos(TAU * 1.5 * t))
+    shimmer = noise.band(n, 4200, 9000) * 0.22 * (0.6 + 0.4 * np.cos(TAU * 3.5 * t + 1.0))
+    hum = 0.3 * np.sin(TAU * 55 * t) + 0.18 * np.sin(TAU * 82.5 * t) + 0.1 * np.sin(TAU * 110 * t)
+    y = air + shimmer + hum * (0.85 + 0.15 * np.cos(TAU * 0.5 * t))
+    return y * (0.4 / np.max(np.abs(y)))
+
+
 def splash(seed):
     fx = Fx(0.6, seed)
     n = int(0.5 * SR)
@@ -500,5 +513,5 @@ EFFECTS = {
     'voice-cleodie': (lambda s: babble(s, (659, 784, 880, 1047), 'reed', 0.07, 0.09, 1.08, level=0.4), 187),
     'voice-pomplin': (lambda s: babble(s, (294, 370, 440), 'reed', 0.12, 0.14, 1.22), 188),
 }
-LOOPS = {'jet': (jet, 125)}
+LOOPS = {'jet': (jet, 125), 'warp': (warp, 126)}
 AMBIENCES = {name: 300 + i for i, name in enumerate(('pastelia', 'cristallis', 'aquarion', 'nebuleuse', 'ferraille', 'playora'))}

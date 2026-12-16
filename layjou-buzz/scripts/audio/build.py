@@ -7,7 +7,13 @@ code (no samples, nothing downloaded).
 
 Needs numpy and ffmpeg (libvorbis, aac). Writes public/assets/buzz/sound/**.ogg with their .aac
 twins (iOS before 18.4 has no Ogg Vorbis) and the pack index src/data/game/buzz-sound.json.
-The output only depends on this code: a rerun on the same machine gives the same files."""
+The output only depends on this code: a rerun on the same machine gives the same files.
+
+An AAC decoder adds or trims a few tens of milliseconds at the start of a file, and how much depends
+on the phone: a looped .aac would stumble at each turn. So the twin of a loop is written with
+PREROLL seconds of the loop's own end before it and of its own start after it. The game then loops
+a window of the exact length inside that file (src/core/audio.ts): wherever the decoder starts,
+the window holds one whole turn."""
 import hashlib
 import json
 import os
@@ -16,6 +22,8 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import music  # noqa: E402
@@ -26,6 +34,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'public', 'assets', 'buzz', 'sound')
 INDEX = os.path.join(ROOT, 'src', 'data', 'game', 'buzz-sound.json')
 MUSIC_LUFS, AMBIENCE_LUFS, SFX_GAIN = -15.0, -21.0, 1.3
+PREROLL = 0.5
+# AAC twin per group: bitrate, channels (music and ambiences keep their stereo image).
+AAC = {'music': ('96k', '2'), 'ambience': ('64k', '2'), 'sfx': ('64k', '1')}
 FFMPEG = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-y']
 EXACT = ['-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact']
 
@@ -59,6 +70,7 @@ def build(name: str) -> dict:
     folder = os.path.join(OUT, group)
     os.makedirs(folder, exist_ok=True)
     ogg = os.path.join(folder, f'{name}.ogg')
+    loop = group != 'sfx' or name in sfx.LOOPS
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'a.wav')
         S.write_wav(wav, x)
@@ -66,7 +78,11 @@ def build(name: str) -> dict:
             x = S.limit(x * 10 ** ((target - lufs(wav)) / 20))
             S.write_wav(wav, x)
         subprocess.run([*FFMPEG, '-i', wav, '-c:a', 'libvorbis', '-q:a', str(quality), *EXACT, ogg], check=True)
-        subprocess.run([*FFMPEG, '-i', wav, '-c:a', 'aac', '-b:a', '64k', '-ac', '1', *EXACT, '-f', 'adts', ogg[:-4] + '.aac'], check=True)
+        if loop:
+            p = int(PREROLL * S.SR)
+            S.write_wav(wav, np.concatenate([x[-p:], x, x[:p]]))
+        rate, channels = AAC[group]
+        subprocess.run([*FFMPEG, '-i', wav, '-c:a', 'aac', '-b:a', rate, '-ac', channels, *EXACT, '-f', 'adts', ogg[:-4] + '.aac'], check=True)
     data = open(ogg, 'rb').read()
     return {
         'id': 'audio_galaxy_' + ('' if group == 'sfx' else group + '_') + name.replace('-', '_'),
@@ -77,8 +93,10 @@ def build(name: str) -> dict:
         'bytes': len(data),
         'triangleBudget': 0,
         'dependencies': [],
-        'seconds': round(len(x) / S.SR, 3),
-        'loop': group != 'sfx' or name in sfx.LOOPS,
+        # To the microsecond: the game loops a window of exactly this length inside the AAC twin.
+        'seconds': round(len(x) / S.SR, 6),
+        'loop': loop,
+        **({'preroll': PREROLL} if loop else {}),
     }
 
 

@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AudioSystem } from '../../src/core/audio';
+import { AudioSystem, loopWindow } from '../../src/core/audio';
 import { cancelHaptics, haptic, hapticSteps, setHaptics, vibrationPattern } from '../../src/core/haptics';
 import { ManifestIndex } from '../../src/core/manifest';
-import { BuzzFeedback, CUES, Feedback, SoundPack, soundPackEntries, type CueName } from '../../src/buzz/feedback';
+import { BuzzFeedback, CUES, Feedback, SoundPack, loopLengths, soundPackEntries, type CueName } from '../../src/buzz/feedback';
 import { loadBuzzData } from '../../src/buzz/data';
 import { BuzzEngine } from '../../src/data/buzzSchemas';
 import { parseData } from '../../src/data/parse';
@@ -59,6 +59,34 @@ describe("Galaxy's sound pack (D38)", () => {
     }
   });
 
+  it('a loop has a twin made to loop on an old iPhone: stereo music, a margin on both sides (D40)', () => {
+    const loops = pack.assets.filter((a) => a.loop);
+    expect(loops.map((a) => a.id)).toEqual(expect.arrayContaining(['audio_galaxy_jet', 'audio_galaxy_warp', 'audio_galaxy_ambience_aquarion']));
+    expect(loops).toHaveLength(13 + 6 + 2);
+    for (const a of pack.assets) expect(a.preroll, a.id).toBe(a.loop ? 0.5 : undefined);
+    for (const a of loops.filter((l) => l.id.startsWith('audio_galaxy_music_'))) {
+      // 96 kb/s over the loop and its two margins: a mono 64 kb/s copy of the Ogg would weigh a third less.
+      const bitrate = (readFileSync(join(assets, `${a.path.slice(0, -4)}.aac`)).length * 8) / (a.seconds + 2 * a.preroll!);
+      expect(bitrate, a.id).toBeGreaterThan(88_000);
+      expect(bitrate, a.id).toBeLessThan(104_000);
+    }
+    expect(loopLengths(pack).get('audio_galaxy_music_ship')).toEqual({ seconds: 66.666667, preroll: 0.5 });
+    expect(loopLengths(pack).has('audio_galaxy_tap')).toBe(false);
+  });
+
+  it('the looped part of a decoded file: all of an Ogg, one exact turn inside an AAC twin', () => {
+    const info = { seconds: 60, preroll: 0.5 };
+    // The Ogg decodes to the loop itself.
+    expect(loopWindow(60, info)).toBeNull();
+    // The twin holds the margins, plus what its decoder adds or trims at the start.
+    expect(loopWindow(61.045, info)).toEqual({ start: 0.25, length: 60 });
+    expect(loopWindow(60.98, info)).toEqual({ start: 0.25, length: 60 });
+    // A plain copy without margin (or a sound the index does not know) loops whole, as before.
+    expect(loopWindow(60.046, info)).toBeNull();
+    expect(loopWindow(60.046, { seconds: 60, preroll: 0 })).toBeNull();
+    expect(loopWindow(12, undefined)).toBeNull();
+  });
+
   it('merges into the manifest index without touching the pipeline packs', () => {
     const index = new ManifestIndex({ version: 1, base: '/assets/', initialZone: 'x', zones: {}, assets: [] } as never, 'http://localhost/assets/');
     expect(index.addPack('galaxy-sound', soundPackEntries(pack))).toBe(pack.assets.length);
@@ -102,6 +130,7 @@ describe('feedback rules (D38)', () => {
       }
     }
     expect(loops.has(feedback.jet.sound)).toBe(true);
+    expect(loops.has(feedback.warp.sound)).toBe(true);
     expect(packIds.has(feedback.decor.place) && packIds.has(feedback.decor.fail)).toBe(true);
   });
 

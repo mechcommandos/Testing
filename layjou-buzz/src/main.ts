@@ -36,6 +36,8 @@ declare global {
       sounds?: () => string[];
       /** What really plays for a sound id (Galaxy's pack replaces the pipeline's sounds). */
       resolveSound?: (id: string) => string;
+      /** Target level of a declared loop (0 = silent), null when it was never declared. */
+      loopLevel?: (id: string) => number | null;
       particles?: () => number;
       bag?: () => Record<string, number>;
       albumState?: () => Record<string, { count: number }>;
@@ -124,6 +126,7 @@ async function boot(): Promise<void> {
   hooks.feedback = () => [...game.feedback.log];
   hooks.sounds = () => [...game.audio.played];
   hooks.resolveSound = (id) => game.audio.resolve(id);
+  hooks.loopLevel = (id) => game.audio.loopLevel(id);
   hooks.particles = () => game.weatherFxRate;
   hooks.bag = () => {
     const out: Record<string, number> = {};

@@ -10,8 +10,9 @@
       "bytes": 750105,
       "triangleBudget": 0,
       "dependencies": [],
-      "seconds": 65.455,
-      "loop": true
+      "seconds": 65.454535,
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_pastelia_night",
@@ -22,8 +23,9 @@
       "bytes": 678559,
       "triangleBudget": 0,
       "dependencies": [],
-      "seconds": 65.455,
-      "loop": true
+      "seconds": 65.454535,
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_cristallis_day",
@@ -35,7 +37,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 60.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_cristallis_night",
@@ -47,7 +50,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 60.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_aquarion_day",
@@ -59,7 +63,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 72.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_aquarion_night",
@@ -71,7 +76,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 72.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_nebuleuse_day",
@@ -82,8 +88,9 @@
       "bytes": 760514,
       "triangleBudget": 0,
       "dependencies": [],
-      "seconds": 66.207,
-      "loop": true
+      "seconds": 66.206893,
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_nebuleuse_night",
@@ -94,8 +101,9 @@
       "bytes": 735530,
       "triangleBudget": 0,
       "dependencies": [],
-      "seconds": 66.207,
-      "loop": true
+      "seconds": 66.206893,
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_ferraille_day",
@@ -106,8 +114,9 @@
       "bytes": 672359,
       "triangleBudget": 0,
       "dependencies": [],
-      "seconds": 62.609,
-      "loop": true
+      "seconds": 62.608685,
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_ferraille_night",
@@ -118,8 +127,9 @@
       "bytes": 672900,
       "triangleBudget": 0,
       "dependencies": [],
-      "seconds": 62.609,
-      "loop": true
+      "seconds": 62.608685,
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_playora_day",
@@ -131,7 +141,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 60.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_playora_night",
@@ -143,7 +154,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 60.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_music_ship",
@@ -154,8 +166,9 @@
       "bytes": 712513,
       "triangleBudget": 0,
       "dependencies": [],
-      "seconds": 66.667,
-      "loop": true
+      "seconds": 66.666667,
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_ambience_pastelia",
@@ -167,7 +180,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 20.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_ambience_cristallis",
@@ -179,7 +193,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 20.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_ambience_aquarion",
@@ -191,7 +206,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 20.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_ambience_nebuleuse",
@@ -203,7 +219,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 20.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_ambience_ferraille",
@@ -215,7 +232,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 20.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_ambience_playora",
@@ -227,7 +245,8 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 20.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
     },
     {
       "id": "audio_galaxy_tap",
@@ -851,7 +870,21 @@
       "triangleBudget": 0,
       "dependencies": [],
       "seconds": 1.0,
-      "loop": true
+      "loop": true,
+      "preroll": 0.5
+    },
+    {
+      "id": "audio_galaxy_warp",
+      "path": "buzz/sound/sfx/warp.ogg",
+      "type": "audio",
+      "planet": "shared",
+      "sha256": "288f169f4aad57c885db02c4824e8303279424452ffcdbc2b120ba8fc3c33c65",
+      "bytes": 21241,
+      "triangleBudget": 0,
+      "dependencies": [],
+      "seconds": 2.0,
+      "loop": true,
+      "preroll": 0.5
     }
   ]
 }

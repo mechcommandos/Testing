@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { HapticPattern } from '../core/haptics';
+import type { LoopLength } from '../core/audio';
 import type { PackAssetEntry } from '../core/manifest';
 
 /** Every moment the game answers with a sound, a vibration, or both (buzz-feedback.json `cues`). */
@@ -36,6 +37,8 @@ export const BuzzFeedback = z.strictObject({
   replace: z.record(z.string(), SoundId),
   /** Jetpack: a looping thrust and a tick in the hand every `everyMs` while it lifts. */
   jet: z.strictObject({ sound: SoundId, volume: z.number().min(0).max(1), everyMs: z.number().positive(), haptic: Haptic }),
+  /** Hyperspace: a tunnel loop under the one-shot, held until the planet is there (a slow phone loads longer). */
+  warp: z.strictObject({ sound: SoundId, volume: z.number().min(0).max(1), fadeIn: z.number().positive(), fadeOut: z.number().positive() }),
   /** Cabin decoration: a piece put down, a place that is taken. */
   decor: z.strictObject({ place: SoundId, fail: SoundId }),
   cues: z.strictObject(Object.fromEntries(CUES.map((c) => [c, Cue])) as Record<CueName, typeof Cue>),
@@ -57,14 +60,21 @@ export const SoundPack = z.strictObject({
       dependencies: z.array(z.string()).length(0),
       seconds: z.number().positive(),
       loop: z.boolean(),
+      /** Loops only: seconds of wrap-around margin in the .aac twin (scripts/audio/build.py). */
+      preroll: z.number().positive().optional(),
     }),
   ),
 });
 export type SoundPack = z.infer<typeof SoundPack>;
 
-/** The pack as manifest entries (the index ignores the two fields it does not know). */
+/** The pack as manifest entries (without the fields the index does not know). */
 export function soundPackEntries(pack: SoundPack): PackAssetEntry[] {
-  return pack.assets.map(({ seconds: _seconds, loop: _loop, ...entry }) => entry);
+  return pack.assets.map(({ seconds: _seconds, loop: _loop, preroll: _preroll, ...entry }) => entry);
+}
+
+/** Exact length of every loop of the pack, for the audio engine. */
+export function loopLengths(pack: SoundPack): Map<string, LoopLength> {
+  return new Map(pack.assets.filter((a) => a.loop).map((a) => [a.id, { seconds: a.seconds, preroll: a.preroll ?? 0 }]));
 }
 
 export interface FeedbackPorts {

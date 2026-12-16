@@ -36,7 +36,7 @@ import { BuzzEngine, type PlanetPhysics } from '../data/buzzSchemas';
 import buzzEngineJson from '../data/game/buzz-engine.json';
 import buzzFeedbackJson from '../data/game/buzz-feedback.json';
 import buzzSoundJson from '../data/game/buzz-sound.json';
-import { BuzzFeedback, Feedback, SoundPack, soundPackEntries, type CueName } from './feedback';
+import { BuzzFeedback, Feedback, SoundPack, loopLengths, soundPackEntries, type CueName } from './feedback';
 import { parseData } from '../data/parse';
 import { loadBuzzData, type BuzzData } from './data';
 import { PlanetStreamer } from './planetStreamer';
@@ -236,6 +236,7 @@ export class BuzzGame {
     // D38: Galaxy's own sound pack plays in place of the pipeline's sounds (music, ambiences, effects).
     this.feedbackData = parseData('game/buzz-feedback.json', BuzzFeedback, buzzFeedbackJson);
     this.audio.setAliases(this.feedbackData.replace);
+    this.audio.setLoopLengths(loopLengths(parseData('game/buzz-sound.json', SoundPack, buzzSoundJson)));
     this.feedback = new Feedback(this.feedbackData, {
       play: (id, volume, rate) => this.audio.play(id, volume, rate),
       haptic: (pattern) => void haptic(pattern),
@@ -1292,6 +1293,7 @@ export class BuzzGame {
     this.busy = true;
     const started = performance.now();
     const cacheBefore = this.loader.size;
+    const warp = this.feedbackData.warp;
     try {
       await this.flyHull(true);
       const result = await this.hyperspace.run(
@@ -1301,11 +1303,15 @@ export class BuzzGame {
           this.planet?.root.setEnabled(false);
           this.hooks.events.push(`warp:${planetId}`);
           this.feedback.cue('hyperspace');
+          // The tunnel hums under the whoosh and holds until the planet is there, however long it loads.
+          this.audio.loop(warp.sound, 'sfx', 0);
+          this.audio.setLoopLevel(warp.sound, warp.volume, warp.fadeIn);
           this.hud.hideHint();
           return this.enterPlanet(planetId);
         },
         { reducedMotion: this.reducedMotion, minMs: 2600, label: t('warp.to', { zone: t(`zone.${planetId}`) }) },
       );
+      this.audio.setLoopLevel(warp.sound, 0, warp.fadeOut);
       this.useCamera('planet');
       // Saved before the landing is shown: closing the app during it keeps the trip.
       const visited = this.save.visited.includes(planetId) ? this.save.visited : [...this.save.visited, planetId];
@@ -1313,6 +1319,7 @@ export class BuzzGame {
       await this.flyHull(false);
       return { from, to: planetId, ms: performance.now() - started, released: result.released, failed: result.failed, cacheBefore, cacheAfter: this.loader.size };
     } finally {
+      this.audio.setLoopLevel(warp.sound, 0, warp.fadeOut);
       this.busy = false;
     }
   }

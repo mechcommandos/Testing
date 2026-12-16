@@ -74,6 +74,7 @@
     "audio_prairie_scan": "audio_galaxy_scan"
   },
   "jet": { "sound": "audio_galaxy_jet", "volume": 0.6, "everyMs": 110, "haptic": "tick" },
+  "warp": { "sound": "audio_galaxy_warp", "volume": 0.45, "fadeIn": 1.2, "fadeOut": 0.7 },
   "decor": {
     "place": "audio_galaxy_place",
     "fail": "audio_galaxy_nope"
