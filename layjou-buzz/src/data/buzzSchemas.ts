@@ -456,6 +456,21 @@ export const BuzzWeatherState = z.strictObject({
   tint: z.string().regex(/^[a-z]+$/),
 });
 export type BuzzWeatherState = z.infer<typeof BuzzWeatherState>;
+/** One limb of a clip written at load: a base pose and a sway around it, in degrees around x, y, z. */
+export const DerivedLimb = z.strictObject({
+  base: z.tuple([z.number(), z.number(), z.number()]),
+  swing: z.tuple([z.number(), z.number(), z.number()]),
+  /** Whole sways per loop (0 holds the base pose). */
+  cycles: z.number().int().nonnegative(),
+  /** Where the sway starts, in turns (0.5 = opposite). */
+  phase: z.number(),
+});
+export type DerivedLimb = z.infer<typeof DerivedLimb>;
+export const DerivedClip = z.strictObject({
+  seconds: z.number().positive(),
+  limbs: z.partialRecord(z.enum(['arm-left', 'arm-right', 'head', 'leg-left', 'leg-right']), DerivedLimb),
+});
+export type DerivedClip = z.infer<typeof DerivedClip>;
 export const BuzzEngine = z
   .strictObject({
   version: z.literal(1),
@@ -531,6 +546,8 @@ export const BuzzEngine = z
     PuzzleId,
     z.strictObject({ step: z.string(), solved: z.string(), carry: z.strictObject({ model: z.string(), scale: z.number().positive() }).optional() }),
   ),
+  /** Player clips the models lack, written at load (derivedClips.ts): clip name -> limbs. */
+  derivedClips: z.record(z.enum(['fall']), DerivedClip),
 })
   .superRefine((e, ctx) => {
     for (const [planet, p] of Object.entries(e.planets)) {

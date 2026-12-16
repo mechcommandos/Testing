@@ -8,8 +8,9 @@ test('step 1: Pastelia test scene loads through the manifests, then travels and 
   expect(await page.evaluate(() => window.__buzz?.error ?? null)).toBeNull();
   expect(await page.evaluate(() => window.__buzz?.planet?.())).toBe('planet_pastelia');
   expect(await page.evaluate(() => window.__buzz?.placeholders)).toEqual([]);
-  // Same three fallbacks as Layjou World's smoke test (MISSING_ASSETS M-09).
-  expect([...(await page.evaluate(() => window.__buzz!.missingClips))].sort()).toEqual(['model.skin-berry#climb', 'model.skin-berry#dive', 'model.skin-berry#fall']);
+  // The models have no clip to climb or dive, and Galaxy has nothing to climb nor water deep enough to
+  // swim in. The fall is written at load (D41, MISSING_ASSETS M-09).
+  expect([...(await page.evaluate(() => window.__buzz!.missingClips))].sort()).toEqual(['model.skin-berry#climb', 'model.skin-berry#dive']);
   await page.waitForTimeout(1500);
   const stats = await page.evaluate(() => window.__buzz!.stats!());
   console.log('pastelia', JSON.stringify(stats));
@@ -116,6 +117,12 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
   // The physics gives a ratio of 1.20 (v²/2g: 1.58 m against 1.32 m); frame steps move it a little on a slow machine.
   expect(nebuleuse).toBeGreaterThan(pastelia * 1.1);
   await page.screenshot({ path: 'test-results/step2-nebuleuse.png' });
+  // D41: a fall has its own clip (arms up, legs paddling) instead of the jump clip looped; back on the
+  // ground the model's clips take over.
+  await page.waitForFunction(() => window.__buzz!.player!().mode === 'ground');
+  await page.evaluate(() => window.__buzz!.lift!(40));
+  await page.waitForFunction(() => window.__buzz!.player!().anim === 'fall' && window.__buzz!.player!().clip === 'fall');
+  await page.waitForFunction(() => window.__buzz!.player!().mode === 'ground' && window.__buzz!.player!().clip !== 'fall', null, { timeout: 60_000 });
   // D38: the body is heard and felt. A jump and its landing play Galaxy's own sounds.
   const cues = await page.evaluate(() => window.__buzz!.feedback!());
   expect(cues).toContain('jump');

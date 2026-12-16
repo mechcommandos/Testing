@@ -104,5 +104,17 @@
     "puzzle_aquarion_bulles": {"step": "audio_aquarion_bubble", "solved": "audio_aquarion_garden", "carry": {"model": "prop_space_aquarion_pearl_1", "scale": 0.6}},
     "puzzle_ferraille_engrenages": {"step": "audio_ferraille_windup", "solved": "audio_ferraille_sprinkle"},
     "puzzle_nebuleuse_courants": {"step": "audio_nebuleuse_glide", "solved": "audio_nebuleuse_land", "carry": {"model": "prop_space_nebuleuse_sugar_1", "scale": 0.4}}
+  },
+  "derivedClips": {
+    "fall": {
+      "seconds": 0.8,
+      "limbs": {
+        "arm-left": {"base": [0, 0, -115], "swing": [0, 0, 10], "cycles": 3, "phase": 0},
+        "arm-right": {"base": [0, 0, 115], "swing": [0, 0, -10], "cycles": 3, "phase": 0},
+        "leg-left": {"base": [8, 0, -14], "swing": [14, 0, 0], "cycles": 2, "phase": 0},
+        "leg-right": {"base": [8, 0, 14], "swing": [14, 0, 0], "cycles": 2, "phase": 0.5},
+        "head": {"base": [8, 0, 0], "swing": [0, 0, 4], "cycles": 1, "phase": 0}
+      }
+    }
   }
 }

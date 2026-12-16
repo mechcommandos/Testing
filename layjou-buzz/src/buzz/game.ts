@@ -43,6 +43,7 @@ import { PlanetStreamer } from './planetStreamer';
 import { buildPlanetScene, materialFor, type PlanetScene } from './planetScene';
 import { movementFor } from './movement';
 import { BOARD_DISTANCE, buildShipExterior, buildShipInterior, parkingSpot, type ShipExterior, type ShipInterior } from './ship';
+import { addDerivedClips } from './derivedClips';
 import { Hyperspace } from './hyperspace';
 import { StarMapPanel } from './starMapUi';
 import { canTravel, starMap } from './progress';
@@ -360,6 +361,7 @@ export class BuzzGame {
     this.wardrobe.onChange = () => void this.persist({});
     this.wardrobe.onSkin = async (skin, model) => {
       const next = CharacterRig.instantiate(await this.loader.model(model), 'player', await materialFor(this.loader, this.materials, model));
+      addDerivedClips(next, this.engineSettings.derivedClips, this.scene);
       const old = this.player.rig;
       this.player.setRig(next);
       old.dispose();
@@ -451,6 +453,7 @@ export class BuzzGame {
   private async init(skinModel: string): Promise<void> {
     await this.enterPlanet(this.save.planet);
     const rig = CharacterRig.instantiate(await this.loader.model(skinModel), 'player', await materialFor(this.loader, this.materials, skinModel));
+    addDerivedClips(rig, this.engineSettings.derivedClips, this.scene);
     const landing = this.landing(this.save.planet);
     this.player = new PlayerAvatar(rig, this.settings, { x: landing.x, y: this.env.terrainHeight(landing.x, landing.z), z: landing.z }, Math.PI);
     for (const key of this.player.missingClips) this.hooks.missingClips.push(`${skinModel}#${key}`);

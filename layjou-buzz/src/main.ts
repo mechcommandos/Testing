@@ -11,8 +11,11 @@ declare global {
       planet?: () => string | null;
       stats?: () => Record<string, number>;
       travel?: (planet: string) => Promise<{ released: number; failed: string[] }>;
-      player?: () => { mode: string; x: number; y: number; z: number; anim: string; fuel: number };
+      /** `anim` is the logical animation, `clip` the clip of the rig that plays for it. */
+      player?: () => { mode: string; x: number; y: number; z: number; anim: string; clip: string | null; fuel: number };
       teleport?: (x: number, z: number) => void;
+      /** Puts the player `height` m higher, in the air (a fall to watch). */
+      lift?: (height: number) => void;
       gravity?: () => { gravity: number; jumpSpeed: number };
       place?: () => string;
       board?: () => Promise<void>;
@@ -85,13 +88,19 @@ async function boot(): Promise<void> {
   hooks.travel = (id) => game.enterPlanet(id);
   hooks.player = () => {
     const s = game.player.state;
-    return { mode: s.mode, x: s.pos.x, y: s.pos.y, z: s.pos.z, anim: game.player.key, fuel: s.fuel };
+    return { mode: s.mode, x: s.pos.x, y: s.pos.y, z: s.pos.z, anim: game.player.key, clip: game.player.rig.playing, fuel: s.fuel };
   };
   hooks.teleport = (x, z) => {
     const s = game.player.state;
     s.pos.x = x;
     s.pos.z = z;
     s.pos.y = game.env.terrainHeight(x, z);
+  };
+  hooks.lift = (height) => {
+    const s = game.player.state;
+    s.pos.y += height;
+    s.vel.y = 0;
+    s.mode = 'air';
   };
   hooks.gravity = () => ({ gravity: game.settings.movement.gravity, jumpSpeed: game.settings.movement.jumpSpeed });
   hooks.place = () => game.place;
