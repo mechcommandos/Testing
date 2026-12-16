@@ -19,6 +19,9 @@ export class AudioSystem {
   private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
   private readonly loops = new Map<string, { gain: GainNode; source: AudioBufferSourceNode | null; level: number; bus: Bus }>();
   private volumes = { music: 0.6, sfx: 0.8, ambience: 0.8 };
+  /** Sound id -> the id that plays instead (Galaxy's own sound pack over the pipeline's sounds). */
+  private aliases = new Map<string, string>();
+  private readonly lastPlay = new Map<string, number>();
   played: string[] = [];
 
   constructor(private readonly manifest: ManifestIndex) {
@@ -41,7 +44,14 @@ export class AudioSystem {
     this.filter = this.ctx.createBiquadFilter();
     this.filter.type = 'lowpass';
     this.filter.frequency.value = 22000;
-    this.filter.connect(this.ctx.destination);
+    // A gentle limiter last: several effects over the music never clip the speaker.
+    const limiter = this.ctx.createDynamicsCompressor();
+    limiter.threshold.value = -8;
+    limiter.knee.value = 8;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+    this.filter.connect(limiter).connect(this.ctx.destination);
     this.sfxGain.connect(this.filter);
     this.musicGain.connect(this.filter);
     this.ambienceGain.connect(this.filter);
@@ -92,7 +102,23 @@ export class AudioSystem {
     return this.loops.get(id)?.level ?? null;
   }
 
-  private buffer(id: string): Promise<AudioBuffer | null> {
+  /** Replaces sounds by others (`from` id -> `to` id); pairs whose target is unknown are ignored. */
+  setAliases(pairs: Readonly<Record<string, string>>): void {
+    this.aliases = new Map(Object.entries(pairs).filter(([, to]) => this.manifest.has(to)));
+  }
+
+  /** The id that really plays for `id`. */
+  resolve(id: string): string {
+    return this.aliases.get(id) ?? id;
+  }
+
+  /** True when `id` (or its replacement) can be played. */
+  has(id: string): boolean {
+    return this.manifest.has(this.resolve(id));
+  }
+
+  private buffer(requested: string): Promise<AudioBuffer | null> {
+    const id = this.resolve(requested);
     let p = this.buffers.get(id);
     if (!p) {
       const ctx = this.ctx!;
@@ -107,16 +133,22 @@ export class AudioSystem {
     return p;
   }
 
-  /** Fire-and-forget effect. */
-  play(id: string, volume = 1): void {
+  /**
+   * Fire-and-forget effect. `rate` shifts speed and pitch (1 = as recorded): a little variation
+   * keeps repeated sounds alive. The same sound never restarts within 30 ms of itself.
+   */
+  play(id: string, volume = 1, rate = 1): void {
     this.played.push(id);
     if (this.played.length > 30) this.played.shift();
     const ctx = this.ensure();
-    if (!ctx || ctx.state !== 'running' || !this.manifest.has(id)) return;
+    if (!ctx || ctx.state !== 'running' || !this.has(id)) return;
+    if (ctx.currentTime - (this.lastPlay.get(id) ?? -1) < 0.03) return;
+    this.lastPlay.set(id, ctx.currentTime);
     void this.buffer(id).then((buf) => {
       if (!buf) return;
       const src = ctx.createBufferSource();
       src.buffer = buf;
+      src.playbackRate.value = rate;
       const g = ctx.createGain();
       g.gain.value = volume;
       src.connect(g).connect(this.sfxGain!);
@@ -126,7 +158,7 @@ export class AudioSystem {
 
   /** Declares a looping sound; `setLoopLevel` fades it in and out (0 = silent). */
   loop(id: string, bus: Bus, level = 1): void {
-    if (this.loops.has(id) || !this.manifest.has(id)) return;
+    if (this.loops.has(id) || !this.has(id)) return;
     const ctx = this.ensure();
     if (!ctx) return;
     const gain = ctx.createGain();
@@ -145,7 +177,9 @@ export class AudioSystem {
     src.buffer = buf;
     src.loop = true;
     src.connect(loop.gain);
-    src.start();
+    // Every loop starts where the clock is in its cycle: two tracks of the same length (a planet's
+    // day and night music) stay on the same bar and cross-fade inside the song.
+    src.start(0, this.ctx.currentTime % buf.duration);
     loop.source = src;
   }
 
@@ -202,5 +236,7 @@ export class AudioSystem {
     loop.source?.stop();
     loop.gain.disconnect();
     this.loops.delete(id);
+    // A decoded minute of music weighs ~25 MB: let it go with the loop (effects stay cached).
+    this.buffers.delete(this.resolve(id));
   }
 }
