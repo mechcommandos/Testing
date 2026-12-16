@@ -12,7 +12,10 @@ const css = `
 .lb-mini .lw-panel{max-width:min(92vw,640px);max-height:96dvh;box-sizing:border-box}
 .lb-mini .rules{font:600 calc(15px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;margin:4px 0 10px}
 .lb-mini .tiers{display:flex;flex-wrap:wrap;gap:8px}
-.lb-mini .tiers .lw-btn{flex:1 1 140px;min-height:56px}
+.lb-mini .tiers .lw-btn{flex:1 1 140px;min-height:56px;padding:6px 12px;border:0;border-radius:18px;background:#e4f7f5;box-shadow:0 3px 0 #b9e3df;color:#123c61;font:800 calc(15px*var(--lw-scale)) system-ui,sans-serif}
+.lb-mini .tiers .lw-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b9e3df}
+.lb-mini .tiers .lw-btn:focus-visible{outline:3px solid #f268ac;outline-offset:2px}
+.lb-mini .row .lw-btn{min-height:48px;padding:0 20px;border:0;border-radius:999px;background:#16c3c6;color:#fff;font:800 calc(15px*var(--lw-scale)) system-ui,sans-serif}
 .lb-mini .reward{font:500 calc(13px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;opacity:.85;margin-top:10px}
 .lb-mini canvas{width:min(100%,calc((96dvh - 84px)*4/3));aspect-ratio:4/3;border-radius:16px;touch-action:none;display:block;margin:0 auto}
 .lb-mini .stars{font-size:calc(40px*var(--lw-scale));color:#f5b82e;text-align:center;letter-spacing:6px}

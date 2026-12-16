@@ -7,7 +7,7 @@ import { t } from '../core/i18n';
 import { nineSlice, roundClose } from './hud';
 
 const css = `
-.lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 38px);transform:translateX(-50%);z-index:9;padding:0 10px;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.8 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 10px);transform:translateX(-50%);z-index:9;max-width:72vw;box-sizing:border-box;padding:1px 14px;border-radius:999px;background:#fff8ebf2;box-shadow:0 2px 8px #123c6140;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.8 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .lw-prompt kbd{font:700 calc(13px*var(--lw-scale)) ui-monospace,monospace;background:#e4f7f5;border-radius:6px;padding:1px 6px;margin-right:6px}
 .lw-hotbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center}
 .lw-slot{position:relative;width:calc(52px*var(--lw-scale));height:calc(52px*var(--lw-scale));padding:0;background:#fff8ebd9;border:3px solid #ffffff00;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -27,7 +27,7 @@ const css = `
 .lw-modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#123c6155}
 .lw-modal[hidden]{display:none}
 .lw-modal .lw-panel{max-height:86vh;overflow:auto;width:min(94vw,600px);text-align:left}
-.lw-modal h2{margin:2px 0 8px;font-size:calc(20px*var(--lw-scale));color:#16c3c6;display:flex;justify-content:space-between;align-items:center}
+.lw-modal h2{margin:2px 0 8px;font:400 calc(22px*var(--lw-scale)) Marcellus,Georgia,serif;color:#16a3a6;display:flex;justify-content:space-between;align-items:center}
 .lw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(56px*var(--lw-scale)),1fr));gap:6px}
 .lw-grid .lw-slot{width:auto;aspect-ratio:1;height:auto;background:#e4f7f5}
 .lw-detail{min-height:1.6em;margin:8px 0 2px;font-weight:700}

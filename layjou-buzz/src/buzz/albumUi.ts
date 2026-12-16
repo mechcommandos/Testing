@@ -7,8 +7,10 @@ import type { SpeciesAlbum } from './album';
 import type { BuzzData } from './data';
 
 const css = `
-.lb-album .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
-.lb-album .tabs button[aria-selected=true]{color:#f268ac}
+.lb-album .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lb-album .tabs button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#e4f2f0;color:#123c61;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lb-album .tabs button[aria-selected=true]{background:#16c3c6;color:#fff}
+.lb-album .tabs button:focus-visible{outline:3px solid #f268ac;outline-offset:2px}
 .lb-album .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .lb-album .cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:14px;background:#e4f7f5;font:700 calc(13px*var(--lw-scale)) system-ui,sans-serif;color:#123c61;text-align:center}
 .lb-album .cell img{width:64px;height:64px;object-fit:contain}
