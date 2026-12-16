@@ -74,6 +74,11 @@ export class Friends {
   /** Whether a planet puzzle is solved (D21); set by the game. */
   solved: (puzzle: string) => boolean = () => true;
 
+  /** Ends the conversation (Android back button). */
+  close(): void {
+    this.box.close();
+  }
+
   get isOpen(): boolean {
     return this.box.isOpen;
   }

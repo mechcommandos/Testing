@@ -122,6 +122,11 @@ export class ParentalGate {
   /** A wrong answer (the game adds a sound and a buzz). */
   onWrong: () => void = () => undefined;
 
+  /** Closes the gate without an answer (Android back button). */
+  cancel(): void {
+    if (this.isOpen) this.finish(false);
+  }
+
   /** Resolves true when an adult answered correctly, false when cancelled. */
   ask(): Promise<boolean> {
     this.resolve?.(false);

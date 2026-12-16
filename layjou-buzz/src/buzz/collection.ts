@@ -62,6 +62,13 @@ export class Collection {
   onRefused: () => void = () => undefined;
   onCrafted: () => void = () => undefined;
 
+  /** Closes the bag, the workshop or the album (Android back button). */
+  closeAll(): void {
+    this.bag.close();
+    this.workshop.close();
+    this.albumPanel.close();
+  }
+
   get anyOpen(): boolean {
     return this.bag.isOpen || this.workshop.isOpen || this.albumPanel.isOpen;
   }

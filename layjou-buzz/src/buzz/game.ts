@@ -19,7 +19,8 @@ import type { MockBehavior } from '../core/store/mockPurchases';
 import { ParentalGate, StorePanel } from '../ui/storeUi';
 import { SettingsPanel } from '../ui/settingsPanel';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from '../core/settings';
-import { haptic, setHaptics } from '../core/haptics';
+import { cancelHaptics, haptic, setHaptics } from '../core/haptics';
+import { initPlatform } from '../core/platform';
 import { getLang } from '../core/i18n';
 import { WorldMaterials } from '../game/world/materials';
 import { CharacterRig } from '../game/player/rig';
@@ -308,6 +309,7 @@ export class BuzzGame {
     this.settingsPanel.hidden = new Set(['saves']);
     this.colorVision = new ColorVisionFilter(camera);
     // Escape closes the settings wherever the focus is (the sheet only heard it with the focus inside).
+    window.addEventListener('keydown', (e) => e.key === 'Escape' && !input.captureKey && this.settingsPanel.isOpen && this.settingsPanel.close());
     hud.settingsButton.addEventListener('click', () => {
       if (this.settingsPanel.isOpen) return this.settingsPanel.close();
       if (this.modalOpen || this.decor?.active) return;
@@ -441,6 +443,7 @@ export class BuzzGame {
     const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, uiHost, { world, buzz, engine: engineSettings, save, ramp, ent, settings });
     await game.init(skinModel);
     // Background: silence and save; Android's back button closes the open panel before leaving the game.
+    void initPlatform((active) => game.setActive(active), () => game.closeTop());
     return game;
   }
 
@@ -1426,6 +1429,37 @@ export class BuzzGame {
     const open = !!this.settingsPanel?.isOpen || this.shop.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen || this.gears.isOpen || this.map.isOpen;
     if (open !== this.panelWasOpen) this.feedback.cue(open ? 'open' : 'close');
     this.panelWasOpen = open;
+  }
+
+  /** Closes what is open on top (Android back button): true when something closed. */
+  closeTop(): boolean {
+    const layers: Array<[boolean, () => void]> = [
+      [this.gate.isOpen, () => this.gate.cancel()],
+      [this.shop.isOpen, () => this.shop.close()],
+      [!!this.settingsPanel?.isOpen, () => this.settingsPanel.close()],
+      [this.wardrobe.panel.isOpen, () => this.wardrobe.panel.close()],
+      [this.minigames.isOpen, () => this.minigames.close()],
+      [this.gears.isOpen, () => this.gears.close()],
+      [this.map.isOpen, () => this.map.close()],
+      [this.collection.anyOpen, () => this.collection.closeAll()],
+      [this.friends.isOpen, () => this.friends.close()],
+      [!!this.decor?.active, () => void this.decor?.tool('done')],
+    ];
+    const top = layers.find(([open]) => open);
+    top?.[1]();
+    return !!top;
+  }
+
+  /**
+   * The app left the screen (home button, call, lock) or came back: sound, voice and vibrations
+   * stop at once and the save is written, since the system may close a background app.
+   */
+  setActive(active: boolean): void {
+    this.audio.setPaused(!active);
+    if (active) return;
+    cancelHaptics();
+    this.speech.stop();
+    void this.persist({});
   }
 
   /** The hull taking off or landing: its height above the ground, eased; the camera watches. */

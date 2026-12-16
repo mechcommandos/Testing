@@ -804,9 +804,14 @@ test('step 11: settings panel with the options Buzz applies, saved on reload', a
   await page.screenshot({ path: 'test-results/step11-settings.png' });
   await panel.locator('header button').click();
   await expect(panel).toBeHidden();
-  // D38: a panel opens and closes with its own sound.
+  // D38: a panel opens and closes with its own sound; Escape closes the settings wherever the focus is.
   await page.waitForFunction(() => window.__buzz!.feedback!().includes('close'));
   expect(await page.evaluate(() => window.__buzz!.feedback!())).toEqual(expect.arrayContaining(['tap', 'open', 'close']));
+  await page.locator('.lw-gear').click();
+  await expect(panel).toBeVisible();
+  await page.locator('#game').focus().catch(() => undefined);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
   await page.reload();
   await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr');
