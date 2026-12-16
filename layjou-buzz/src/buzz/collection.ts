@@ -58,6 +58,10 @@ export class Collection {
     this.hud.setTools([], null, true);
   }
 
+  /** The bag is full, or a recipe misses something. */
+  onRefused: () => void = () => undefined;
+  onCrafted: () => void = () => undefined;
+
   get anyOpen(): boolean {
     return this.bag.isOpen || this.workshop.isOpen || this.albumPanel.isOpen;
   }
@@ -79,6 +83,7 @@ export class Collection {
   pickUp(spot: PickupSpot, nowHours: number): boolean {
     if (!this.inventory.add(spot.item, 1)) {
       this.hud.toast(t('craft.full'));
+      this.onRefused();
       return false;
     }
     this.respawns.take(spot.key, nowHours);
@@ -107,10 +112,12 @@ export class Collection {
     const result = craft(recipe, this.inventory);
     if (!result.ok) {
       this.hud.toast(t(result.reason === 'full' ? 'craft.full' : 'craft.missing'));
+      this.onRefused();
       return false;
     }
     this.hud.toast(t('craft.done', { item: t(`item.${recipe.result}`) }), recipe.result);
     this.play(recipe.sound);
+    this.onCrafted();
     this.onChange();
     return true;
   }

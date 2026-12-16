@@ -97,8 +97,7 @@
   "park": {
     "panoramaSeconds": 9,
     "panoramaRadius": 10,
-    "panoramaHeight": 5,
-    "sounds": {"restore": "audio_playora_ticket", "good": "audio_playora_ride", "beat": "audio_playora_rhythm", "done": "audio_playora_festival"}
+    "panoramaHeight": 5
   },
   "puzzles": {
     "puzzle_cristallis_light": {"step": "audio_cristallis_turn", "solved": "audio_cristallis_align"},

@@ -36,6 +36,8 @@ export class ShipDecor {
   onExit: () => void = () => undefined;
   /** After every edit worth saving (the player's colliders change too). */
   onChange: () => void = () => undefined;
+  /** The place is taken, or the piece cannot turn there. */
+  onFail: () => void = () => undefined;
 
   constructor(
     private readonly scene: Scene,
@@ -132,6 +134,7 @@ export class ShipDecor {
 
   private fail(): false {
     this.play(this.sounds.fail);
+    this.onFail();
     this.ui.setStatus(t('decor.blocked'));
     return false;
   }

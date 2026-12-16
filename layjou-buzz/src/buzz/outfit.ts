@@ -133,8 +133,12 @@ export class SpaceWardrobe {
     return Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, o[slot] && this.available(o[slot].id) ? o[slot] : null])) as Outfit;
   }
 
+  /** Something was put on or taken off (the game adds the tap in the hand). */
+  onWear: () => void = () => undefined;
+
   private sound(): void {
-    if (this.manifest.has('audio_space_collect')) this.audio.play('audio_space_collect', 0.6);
+    if (this.manifest.has('audio_prairie_equip')) this.audio.play('audio_prairie_equip', 0.65);
+    this.onWear();
   }
 
   modelOf(skin: string): string | null {

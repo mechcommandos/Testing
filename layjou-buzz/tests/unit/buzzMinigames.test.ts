@@ -111,14 +111,10 @@ describe('Playora mini-games (D20)', () => {
 
 import { inaugurated, minigameOf, parkRides } from '../../src/buzz/park';
 import { keepsakeGarments } from '../../src/buzz/outfit';
-import { BuzzEngine } from '../../src/data/buzzSchemas';
-import { parseData } from '../../src/data/parse';
-import engineJson from '../../src/data/game/buzz-engine.json';
 import fr from '../../src/i18n/ui.fr.json';
 import en from '../../src/i18n/ui.en.json';
 import itemsFr from '../../src/i18n/items.fr.json';
 import itemsEn from '../../src/i18n/items.en.json';
-import playoraManifest from '../../public/assets/buzz/playora/manifest.json';
 
 describe('Playora park (D20)', () => {
   it('the six rides come from the inauguration puzzle; only Playora has them', () => {
@@ -155,8 +151,5 @@ describe('Playora park (D20)', () => {
       expect(itemsEn).toHaveProperty([`item.${m.reward}`]);
     }
     for (const r of parkRides(data, 'planet_playora')) expect(fr).toHaveProperty([`ride.${r.id}`]);
-    const engine = parseData('buzz-engine.json', BuzzEngine, engineJson);
-    const ids = new Set(JSON.stringify(playoraManifest).match(/"id":\s*"[^"]+"/g)!.map((x) => x.split('"')[3]));
-    for (const id of Object.values(engine.park.sounds)) expect(ids.has(id), id).toBe(true);
   });
 });

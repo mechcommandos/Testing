@@ -116,6 +116,11 @@ test('step 2: keyboard walking, jump height follows the planet gravity, camera s
   // The physics gives a ratio of 1.20 (v²/2g: 1.58 m against 1.32 m); frame steps move it a little on a slow machine.
   expect(nebuleuse).toBeGreaterThan(pastelia * 1.1);
   await page.screenshot({ path: 'test-results/step2-nebuleuse.png' });
+  // D38: the body is heard and felt. A jump and its landing play Galaxy's own sounds.
+  const cues = await page.evaluate(() => window.__buzz!.feedback!());
+  expect(cues).toContain('jump');
+  expect(cues.some((c) => c === 'land' || c === 'thud')).toBe(true);
+  expect(await page.evaluate(() => window.__buzz!.sounds!())).toContain('audio_galaxy_jump');
 
   const perf = await page.evaluate(
     () =>
@@ -226,6 +231,17 @@ test('step 4: Pastelia day and night, wildlife by period, weather particles, mus
   expect(dayCreatures.length).toBe(8);
   expect(dayCreatures.filter((c) => c.visible).length).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.__buzz!.music!())).toContain('audio_space_prairie');
+  // D38: the zone still names the pipeline track; Galaxy's minute-long tune plays in its place, and the
+  // browser decodes it to the exact length of the loop (no gap at the seam).
+  expect(await page.evaluate(() => window.__buzz!.resolveSound!('audio_space_prairie'))).toBe('audio_galaxy_music_pastelia_day');
+  expect(await page.evaluate(() => window.__buzz!.resolveSound!('audio_prairie_night'))).toBe('audio_galaxy_music_pastelia_night');
+  const decoded = await page.evaluate(async () => {
+    const ctx = new OfflineAudioContext(2, 1, 44100);
+    const read = async (path: string) => (await ctx.decodeAudioData(await (await fetch(path)).arrayBuffer())).duration;
+    return [await read('assets/buzz/sound/music/pastelia-day.ogg'), await read('assets/buzz/sound/music/pastelia-night.ogg')];
+  });
+  expect(decoded[0]).toBeCloseTo(65.4545, 2);
+  expect(decoded[1]).toBeCloseTo(decoded[0]!, 3);
   await page.evaluate(() => window.__buzz!.setWeather!('petals'));
   await page.waitForFunction(() => window.__buzz!.particles!() > 5, null, { timeout: 15_000 });
   await page.waitForTimeout(1500);
@@ -788,6 +804,9 @@ test('step 11: settings panel with the options Buzz applies, saved on reload', a
   await page.screenshot({ path: 'test-results/step11-settings.png' });
   await panel.locator('header button').click();
   await expect(panel).toBeHidden();
+  // D38: a panel opens and closes with its own sound.
+  await page.waitForFunction(() => window.__buzz!.feedback!().includes('close'));
+  expect(await page.evaluate(() => window.__buzz!.feedback!())).toEqual(expect.arrayContaining(['tap', 'open', 'close']));
   await page.reload();
   await page.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('fr');
@@ -855,6 +874,8 @@ test('polish (D25): planet body, rim and sky, shadows, mirror beams, rewards, ta
   await page.waitForFunction(() => window.__buzz!.events.includes('takeoff'), null, { timeout: 30_000 });
   await trip;
   expect(await page.evaluate(() => window.__buzz!.events)).toContain('landing');
+  // D38: the trip is heard and felt (engine, hyperspace, touch-down).
+  expect(await page.evaluate(() => window.__buzz!.feedback!())).toEqual(expect.arrayContaining(['ignition', 'hyperspace', 'landing']));
   expect(await page.evaluate(() => window.__buzz!.planet!())).toBe('planet_pastelia');
   await page.screenshot({ path: 'test-results/polish-landed.png' });
 

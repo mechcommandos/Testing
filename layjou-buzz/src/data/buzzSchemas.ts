@@ -502,12 +502,11 @@ export const BuzzEngine = z
   }),
   /** Soft look (D30): haze toward the horizon colour on props (from `near` to `far` m) and on the ground (density per m). */
   look: z.strictObject({ haze: z.strictObject({ near: z.number().nonnegative(), far: z.number().positive(), strength: z.number().min(0).max(1) }), groundHaze: z.number().nonnegative() }),
-  /** Playora (D20): the coaster's panoramic ride and the mini-game sounds (audio ids). */
+  /** Playora (D20): the coaster's panoramic ride (the fair's sounds are cues of buzz-feedback.json, D38). */
   park: z.strictObject({
     panoramaSeconds: z.number().positive(),
     panoramaRadius: z.number().positive(),
     panoramaHeight: z.number().positive(),
-    sounds: z.strictObject({ restore: z.string(), good: z.string(), beat: z.string(), done: z.string() }),
   }),
   /** Planet ground (D19): World's splat terrain shader with 4 channel looks per planet (palette names). */
   ground: z.strictObject({

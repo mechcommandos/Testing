@@ -19,7 +19,7 @@ import type { MockBehavior } from '../core/store/mockPurchases';
 import { ParentalGate, StorePanel } from '../ui/storeUi';
 import { SettingsPanel } from '../ui/settingsPanel';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from '../core/settings';
-import { setHaptics } from '../core/haptics';
+import { haptic, setHaptics } from '../core/haptics';
 import { getLang } from '../core/i18n';
 import { WorldMaterials } from '../game/world/materials';
 import { CharacterRig } from '../game/player/rig';
@@ -33,6 +33,9 @@ import { TouchControls } from '../ui/touchControls';
 import type { CameraSettings, EngineSettings } from '../data/schemas';
 import { BuzzEngine, type PlanetPhysics } from '../data/buzzSchemas';
 import buzzEngineJson from '../data/game/buzz-engine.json';
+import buzzFeedbackJson from '../data/game/buzz-feedback.json';
+import buzzSoundJson from '../data/game/buzz-sound.json';
+import { BuzzFeedback, Feedback, SoundPack, soundPackEntries, type CueName } from './feedback';
 import { parseData } from '../data/parse';
 import { loadBuzzData, type BuzzData } from './data';
 import { PlanetStreamer } from './planetStreamer';
@@ -71,7 +74,6 @@ import { Celebration, type Party } from './celebrate';
 import { dayIndex, localDay } from './daily';
 import { AdaptiveResolution, cappedFps, resolveLevel, type QualityLevel } from '../core/quality';
 import { ColorVisionFilter } from '../game/world/colorVision';
-import { impact } from '../core/haptics';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { pickTarget, type Target } from '../game/interaction/targets';
 import { HULL_RADIUS } from './ship';
@@ -94,17 +96,8 @@ export type Place = 'planet' | 'ship';
 /** The story event that repairs the ship (quest_space_bulbine, events.json): the hull looks restored after it. */
 const SHIP_REPAIRED = 'event_space_first_seed';
 
-/** Interface sounds of the prairie pack (manifest ids; skipped when absent). */
-const SOUNDS = {
-  door: 'audio_prairie_door',
-  hyperspace: 'audio_prairie_hyperspace',
-  scan: 'audio_prairie_scan',
-  ignition: 'audio_space_ignition',
-  // World's interface sounds (OGG and AAC): rewards and button taps.
-  success: 'audio.success.ogg',
-  solved: 'audio.puzzle-solved.ogg',
-  tap: 'audio.menu-focus.ogg',
-} as const;
+/** Fallback for a puzzle with no sound of its own in buzz-engine.json (a pipeline id, replaced by Galaxy's pack). */
+const SOUNDS = { scan: 'audio_prairie_scan' } as const;
 
 export interface TripReport {
   from: string;
@@ -158,6 +151,12 @@ export class BuzzGame {
   private weatherFx: PlanetWeatherFx | null = null;
   period: DayPeriod | null = null;
   readonly audio: AudioSystem;
+  /** Sounds and vibrations of every game moment (D38, buzz-feedback.json). */
+  readonly feedback: Feedback;
+  private readonly feedbackData: BuzzFeedback;
+  private jetTimer = 0;
+  private jetOn = false;
+  private panelWasOpen = false;
   readonly soundscape: Soundscape;
   private readonly nightTint: Color3;
   readonly collection: Collection;
@@ -233,6 +232,15 @@ export class BuzzGame {
     const time = data.world.engine.time;
     this.nightTint = Color3.Lerp(Color3.White(), Color3.FromHexString(data.world.palette[time.nightTint] ?? '#000000'), time.nightStrength);
     this.audio = new AudioSystem(index);
+    // D38: Galaxy's own sound pack plays in place of the pipeline's sounds (music, ambiences, effects).
+    this.feedbackData = parseData('game/buzz-feedback.json', BuzzFeedback, buzzFeedbackJson);
+    this.audio.setAliases(this.feedbackData.replace);
+    this.feedback = new Feedback(this.feedbackData, {
+      play: (id, volume, rate) => this.audio.play(id, volume, rate),
+      haptic: (pattern) => void haptic(pattern),
+      now: () => performance.now(),
+      random: Math.random,
+    });
     this.soundscape = new Soundscape(this.audio);
     const shipMusic = data.buzz.interface.shipMusic;
     this.soundscape.setShipMusic(index.has(shipMusic) ? shipMusic : null);
@@ -240,15 +248,7 @@ export class BuzzGame {
     const hex = (k: string) => data.world.palette[k] ?? '#ffffff';
     this.party = new Celebration(uiHost, [hex('candy'), hex('butter'), hex('lagoon'), hex('lavender'), hex('sky')], this.reducedMotion);
     // Every button answers the finger: a soft tick and a light tap (D25).
-    uiHost.addEventListener(
-      'click',
-      (e) => {
-        if (!(e.target as HTMLElement | null)?.closest?.('button')) return;
-        impact('light');
-        if (this.index.has(SOUNDS.tap)) this.audio.play(SOUNDS.tap, 0.45);
-      },
-      true,
-    );
+    uiHost.addEventListener('click', (e) => (e.target as HTMLElement | null)?.closest?.('button') && this.feedback.cue('tap'), true);
     this.curve = new Curve(scene);
     this.bodyToon = materials.register(createVertexToon(scene, data.ramp as Texture));
     // The planet's sky bodies stay in the sky (not bent with the ground).
@@ -259,6 +259,8 @@ export class BuzzGame {
     this.map = new StarMapPanel(uiHost, data.world.ui, index, input);
     this.collection = new Collection(uiHost, data.world, data.buzz, index, input, this.audio, data.save, data.engine.pickups.respawnHours);
     this.collection.onChange = () => void this.persist({});
+    this.collection.onRefused = () => this.feedback.cue('nope');
+    this.collection.onCrafted = () => this.feedback.cue('craft');
     this.friends = new Friends(uiHost, data.world, data.buzz, index, input, this.audio, this.collection.inventory, this.collection.hud, data.save);
     this.friends.onChange = () => void this.persist({});
     this.friends.onEvent = (e) => void this.recordEvent(e);
@@ -276,11 +278,14 @@ export class BuzzGame {
       outfit: data.save.outfit,
     }, data.world.clothes);
     this.wardrobe.unlocked = () => this.friends.wardrobe;
+    this.wardrobe.onWear = () => this.feedback.cue('equip', { quiet: true });
     // ----- Step 10 (D22): the shop sells accessory packs only, behind the parental gate -----
     this.ent = data.ent;
     this.gate = new ParentalGate(uiHost);
     this.shop = new StorePanel(uiHost, data.world.ui, index, input, data.ent, this.gate, (url) => void window.open(url, '_blank', 'noopener'));
     this.shop.onMessage = (text) => this.tell(text);
+    this.shop.onPurchased = () => this.celebrate('big', '🎁');
+    this.gate.onWrong = () => this.feedback.cue('nope');
     const garments = new Map(data.world.clothes.map((g) => [g.id, g]));
     this.shop.contents = (p) =>
       (p.unlocks.clothes ?? []).flatMap((id) => {
@@ -302,6 +307,7 @@ export class BuzzGame {
     this.settingsPanel = new SettingsPanel(uiHost, data.world.ui, index, input, data.settings, (s) => this.applySettings(s, true));
     this.settingsPanel.hidden = new Set(['saves']);
     this.colorVision = new ColorVisionFilter(camera);
+    // Escape closes the settings wherever the focus is (the sheet only heard it with the focus inside).
     hud.settingsButton.addEventListener('click', () => {
       if (this.settingsPanel.isOpen) return this.settingsPanel.close();
       if (this.modalOpen || this.decor?.active) return;
@@ -324,11 +330,8 @@ export class BuzzGame {
       ink: pal('ink'),
       porcelain: pal('porcelain'),
     });
-    const sounds = data.engine.park.sounds;
     this.minigames.onEvent = (e) => {
-      if (e === 'good') this.sfx(sounds.good);
-      else if (e === 'beat') this.sfx(sounds.beat);
-      else if (e === 'done') this.sfx(sounds.done);
+      this.feedback.cue(e === 'good' ? 'catch' : e === 'beat' ? 'beat' : e === 'done' ? 'fanfare' : 'miss');
       this.hooks.events.push(`minigame:${e}`);
     };
     this.minigames.won = (id) => {
@@ -385,6 +388,8 @@ export class BuzzGame {
     const assetsBase = new URL('assets/', document.baseURI).href;
     configureDraco(document.baseURI);
     const index = await ManifestIndex.fetch(new URL('manifest.json', assetsBase).href);
+    // Galaxy's own sounds (D38): indexed with the game, they replace the pipeline's (buzz-feedback.json).
+    index.addPack('galaxy-sound', soundPackEntries(parseData('game/buzz-sound.json', SoundPack, buzzSoundJson)));
     const { engine, scene, stats } = createEngine(canvas, world.engine, world.palette.ink ?? '#1d2350');
     const bus = new EventBus<GameEvents>();
     const hud = new Hud(uiHost, world.ui, index);
@@ -435,6 +440,7 @@ export class BuzzGame {
     await Promise.race([ent.start(), new Promise((r) => setTimeout(r, 4000))]);
     const game = new BuzzGame(engine, scene, stats, index, loader, streamer, materials, hud, input, touch, camera, hooks, uiHost, { world, buzz, engine: engineSettings, save, ramp, ent, settings });
     await game.init(skinModel);
+    // Background: silence and save; Android's back button closes the open panel before leaving the game.
     return game;
   }
 
@@ -758,15 +764,16 @@ export class BuzzGame {
       }
       this.playora.rides.push(id);
       await this.park.restore(id);
-      this.sfx(this.engineSettings.park.sounds.restore);
+      const opened = !!this.planet && inaugurated(this.buzz, this.planet.planet, this.playora.rides);
+      // One jingle for the moment: the ticket punch, or the fair's flourish when the last ride reopens.
+      this.feedback.cue(opened ? 'fanfare' : 'ticket');
       this.tell(t('park.restored', { ride: t(`ride.${id}`) }), ride.repairItem);
       this.hooks.events.push(`ride:${id}`);
-      this.celebrate('big', '🎟');
-      if (this.planet && inaugurated(this.buzz, this.planet.planet, this.playora.rides)) {
+      this.celebrate('big', '🎟', false);
+      if (opened) {
         this.tell(t('park.inaugurated'));
-        this.sfx(this.engineSettings.park.sounds.done);
         this.hooks.events.push('park:inaugurated');
-        this.celebrate('big', '🎉');
+        this.celebrate('big', '🎉', false);
       }
       await this.persist({});
       return;
@@ -778,7 +785,7 @@ export class BuzzGame {
       this.hooks.events.push(`minigame:open:${game.id}`);
     } else {
       this.tell(t('park.panorama'));
-      this.sfx(this.engineSettings.park.sounds.good);
+      this.feedback.cue('ride');
       this.panorama = this.reducedMotion ? 0 : this.engineSettings.park.panoramaSeconds;
       this.hooks.events.push(`panorama:${id}`);
     }
@@ -796,7 +803,8 @@ export class BuzzGame {
       this.hooks.events.push(`keepsake:${game.reward}`);
     }
     this.hooks.events.push(`minigame:result:${r.minigame}:${r.stars}`);
-    this.celebrate('big', '★'.repeat(Math.max(1, r.stars)));
+    // The fair's flourish already plays (the game's last event): confetti and a buzz, no second jingle.
+    this.celebrate('big', '★'.repeat(Math.max(1, r.stars)), false);
     void this.persist({});
   }
 
@@ -934,12 +942,16 @@ export class BuzzGame {
 
   /** Language, text size, volumes, frame cap and controls; saved when changed in the panel. */
   private applySettings(s: Settings, save: boolean): void {
-    this.prefs = s;
     setLang(s.lang);
     document.documentElement.lang = s.lang;
     document.documentElement.style.setProperty('--lw-scale', String(s.textScale));
+    const before = this.prefs as Settings | undefined;
+    this.prefs = s;
     setHaptics(s.haptics);
     this.audio.setVolumes(s.musicVolume, s.sfxVolume, s.ambienceVolume);
+    // The parent hears and feels what the setting does: a sample at the new volume, a buzz when vibrations come on.
+    if (save && before && s.sfxVolume !== before.sfxVolume) this.feedback.cue('catch', { strength: 0.8 });
+    if (save && before && s.haptics && !before.haptics) haptic('success');
     this.input.look = { sensitivity: s.lookSensitivity, invertY: s.invertY };
     this.applyQuality(s);
     this.speech.enabled = s.readDialogues;
@@ -1075,13 +1087,14 @@ export class BuzzGame {
     this.hooks.events.push(`puzzle:${out}:${p.id}`);
     if (out === 'solved' && !this.puzzles.solved.has(p.id)) {
       this.puzzles.solved.add(p.id);
-      this.sfx(sounds?.solved ?? SOUNDS.scan);
+      this.feedback.cue('puzzleSolved');
       this.tell(t(`puzzle.${p.id}.solved`));
-      this.celebrate('big', '★');
-      this.sfx(SOUNDS.solved);
+      this.celebrate('big', '★', false);
       if ('reward' in p && this.collection.inventory.add(p.reward, 1)) this.tell(t('puzzle.reward', { item: t(`item.${p.reward}`) }), p.reward);
     } else {
-      this.sfx(out === 'match' || out === 'deliver' ? (sounds?.solved ?? SOUNDS.scan) : (sounds?.step ?? SOUNDS.scan));
+      const match = out === 'match' || out === 'deliver';
+      this.sfx(match ? (sounds?.solved ?? SOUNDS.scan) : (sounds?.step ?? SOUNDS.scan));
+      this.feedback.cue(match ? 'puzzleMatch' : 'puzzleStep');
       const { done, total } = w.run.progress;
       this.tell(t(`puzzle.${w.run.kind}.${out}`, { done, total }));
       if (out === 'match' || out === 'deliver' || out === 'take') this.celebrate('small');
@@ -1095,12 +1108,14 @@ export class BuzzGame {
     const d = this.engineSettings.decor;
     const has = (id: string) => this.index.has(id);
     const decor = new ShipDecor(this.scene, this.loader, this.materials, this.index, this.uiHost, this.world.furniture, d.catalog, cabin, d.gridStep, this.audio, {
-      place: has('audio_space_collect') ? 'audio_space_collect' : null,
-      fail: has(SOUNDS.scan) ? SOUNDS.scan : null,
+      place: has(this.feedbackData.decor.place) ? this.feedbackData.decor.place : null,
+      fail: has(this.feedbackData.decor.fail) ? this.feedbackData.decor.fail : null,
     }, this.save.layout, shipCabin(this.buzz).id);
     this.decor = decor;
     await decor.restore().catch((e: unknown) => console.warn('decor', e));
+    decor.onFail = () => this.feedback.cue('nope', { quiet: true });
     decor.onChange = () => {
+      this.feedback.cue('place');
       if (this.place === 'ship') this.env.circles = [...this.cabinCircles, ...decor.colliders()];
       void this.persist({});
     };
@@ -1109,13 +1124,13 @@ export class BuzzGame {
       this.input.enabled = false;
       this.decorTouch = this.touch.visible;
       this.touch.visible = false;
-      this.sfx(SOUNDS.door);
+      this.feedback.cue('door');
       this.hooks.events.push('decor:enter');
     };
     decor.onExit = () => {
       this.input.enabled = true;
       this.touch.visible = this.decorTouch;
-      this.sfx(SOUNDS.door);
+      this.feedback.cue('door');
       this.hooks.events.push('decor:exit');
     };
   }
@@ -1214,7 +1229,7 @@ export class BuzzGame {
     this.placePlayer(cabin.spawn.x, cabin.spawn.z, cabin.spawn.yaw);
     this.hud.setZone('zoneName.ship');
     this.hooks.events.push('board');
-    this.sfx(SOUNDS.door);
+    this.feedback.cue('door');
     await this.persist({ aboard: true });
   }
 
@@ -1239,7 +1254,7 @@ export class BuzzGame {
     } else this.placePlayer(landing.x, landing.z);
     this.hud.setZone(`zoneName.${this.planet.planet}`);
     this.hooks.events.push('leave');
-    this.sfx(SOUNDS.door);
+    this.feedback.cue('door');
     await this.persist({ aboard: false });
   }
 
@@ -1282,7 +1297,7 @@ export class BuzzGame {
           this.cabin?.root.setEnabled(false);
           this.planet?.root.setEnabled(false);
           this.hooks.events.push(`warp:${planetId}`);
-          this.sfx(SOUNDS.hyperspace);
+          this.feedback.cue('hyperspace');
           this.hud.hideHint();
           return this.enterPlanet(planetId);
         },
@@ -1310,21 +1325,26 @@ export class BuzzGame {
     else if (target.id.startsWith('ride:')) void this.useRide(target.id.slice('ride:'.length));
     else if (target.id === 'pot') {
       const event = this.friends.plant(this.save.events);
-      if (event) this.hooks.events.push(`plant:${event}`);
+      if (event) {
+        this.feedback.cue('plant');
+        this.hooks.events.push(`plant:${event}`);
+      }
     } else if (target.id.startsWith('npc:')) {
       this.friends.day = this.clock.day;
       this.friends.talk(target.id.slice('npc:'.length), this.planet?.aliens.get(target.id.slice('npc:'.length)) ?? null);
+      this.feedback.cue('talk');
       this.hooks.events.push(`talk:${target.id.slice('npc:'.length)}`);
     }
     else if (target.id.startsWith('pickup:')) {
       const entry = this.pickupNodes.get(target.id.slice('pickup:'.length));
       if (entry && this.collection.pickUp(entry.spot, this.nowHours)) {
         entry.node.setEnabled(false);
+        this.feedback.cue('pickup');
         this.celebrate('small');
       }
     } else if (target.id.startsWith('creature:')) {
       this.collection.observe(target.id.slice('creature:'.length), this.clock.day);
-      this.sfx(SOUNDS.scan);
+      this.feedback.cue('scan');
       this.hooks.events.push(`observe:${target.id.slice('creature:'.length)}`);
     }
   }
@@ -1368,11 +1388,44 @@ export class BuzzGame {
     void this.persist({ lastGift: today });
   }
 
-  /** Confetti, a happy sound and a tap in the hand (D25). */
-  celebrate(kind: Party, badge = '★'): void {
+  /**
+   * Confetti, a happy sound and a tap in the hand (D25). `jingle` false when the moment already
+   * has its own sound (a puzzle solved, the fair's flourish): never two jingles at once.
+   */
+  celebrate(kind: Party, badge = '★', jingle = true): void {
     this.party.burst(kind, badge);
-    if (kind === 'big') this.sfx(SOUNDS.success);
+    this.feedback.cue(kind === 'small' ? 'partySmall' : jingle ? 'success' : 'partyBig');
     this.hooks.events.push(`party:${kind}`);
+  }
+
+  /** Footsteps, jumps, landings and wings: what the player's body does is heard and felt (D38). */
+  private playerFeedback(e: PlayerEvent): void {
+    const cue: Partial<Record<PlayerEvent['type'], CueName>> = { step: 'step', jump: 'jump', land: 'land', hardLand: 'thud', glideStart: 'wings', enterWater: 'splash' };
+    const name = cue[e.type];
+    if (!name) return;
+    // A small hop lands softly, a long fall louder.
+    const strength = e.type === 'land' ? 0.45 + 0.55 * Math.min(1, (e.speed ?? 0) / this.settings.movement.hardLandingSpeed) : 1;
+    this.feedback.cue(name, { strength });
+  }
+
+  /** The jetpack: a thrust loop while it lifts, with a light flutter in the hand. */
+  private tickJet(thrust: boolean, dt: number): void {
+    const jet = this.feedbackData.jet;
+    if (thrust && !this.jetOn) this.audio.loop(jet.sound, 'sfx', 0);
+    if (thrust !== this.jetOn) this.audio.setLoopLevel(jet.sound, thrust ? jet.volume : 0, thrust ? 0.1 : 0.25);
+    this.jetOn = thrust;
+    this.jetTimer = thrust ? this.jetTimer + dt * 1000 : jet.everyMs;
+    if (thrust && this.jetTimer >= jet.everyMs) {
+      this.jetTimer = 0;
+      haptic(jet.haptic);
+    }
+  }
+
+  /** A panel opening or closing has its own soft sound (dialogues keep the friend's voice instead). */
+  private tickPanels(): void {
+    const open = !!this.settingsPanel?.isOpen || this.shop.isOpen || this.collection.anyOpen || this.wardrobe.panel.isOpen || this.minigames.isOpen || this.gears.isOpen || this.map.isOpen;
+    if (open !== this.panelWasOpen) this.feedback.cue(open ? 'open' : 'close');
+    this.panelWasOpen = open;
   }
 
   /** The hull taking off or landing: its height above the ground, eased; the camera watches. */
@@ -1383,7 +1436,7 @@ export class BuzzGame {
     this.cabin?.root.setEnabled(false);
     this.planet.root.setEnabled(true);
     this.player.rig.root.setEnabled(false);
-    this.sfx(up ? SOUNDS.ignition : SOUNDS.door);
+    this.feedback.cue(up ? 'ignition' : 'landing');
     const hull = this.hull;
     await new Promise<void>((done) => {
       this.cine = { t: 0, dur: 1.5, up, baseY: hull.root.position.y, done };
@@ -1476,6 +1529,7 @@ export class BuzzGame {
 
   private tick(dt: number): void {
     if (!this.player) return;
+    this.tickPanels();
     const frame = this.input.frame(dt);
     this.tickWorld(dt);
     if (this.hyperspace.active) {
@@ -1490,8 +1544,12 @@ export class BuzzGame {
       this.env,
       dt,
     );
-    for (const e of events) for (const l of this.listeners) l(e);
+    for (const e of events) {
+      this.playerFeedback(e);
+      for (const l of this.listeners) l(e);
+    }
     const s = this.player.state;
+    this.tickJet(!!this.env.jetpack && s.mode === 'glide' && frame.jumpHeld && s.fuel > 0, dt);
     this.tickRound(dt);
     const reach = this.world.gameplay.interaction;
     this.target = pickTarget(this.targets(), { x: s.pos.x, z: s.pos.z, yaw: s.yaw }, reach.radius, reach.facingDot);

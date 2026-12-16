@@ -1,4 +1,3 @@
-import { impact } from '../core/haptics';
 
 /**
  * Rewards you can see (D25): a burst of stars and confetti over the screen, with a big picture or
@@ -67,7 +66,6 @@ export class Celebration {
   /** A burst: `small` for a step (a present, a washer placed), `big` for a success (puzzle, quest, new planet). */
   burst(kind: Party, badge = '★'): void {
     this.count++;
-    impact(kind === 'big' ? 'medium' : 'light');
     const group = document.createElement('div');
     group.className = `lb-party${this.reducedMotion ? ' calm' : ''}`;
     if (!this.reducedMotion) {

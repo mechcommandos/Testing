@@ -119,6 +119,9 @@ export class ParentalGate {
     return !this.root.hidden;
   }
 
+  /** A wrong answer (the game adds a sound and a buzz). */
+  onWrong: () => void = () => undefined;
+
   /** Resolves true when an adult answered correctly, false when cancelled. */
   ask(): Promise<boolean> {
     this.resolve?.(false);
@@ -143,6 +146,7 @@ export class ParentalGate {
 
   private submit(): void {
     if (this.guard.answer(this.q, this.input.value)) return this.finish(true);
+    this.onWrong();
     const wait = this.guard.wait();
     this.message.textContent = wait > 0 ? t('gate.wait', { s: Math.ceil(wait / 1000) }) : t('gate.wrong');
     this.box.classList.remove('lw-shake');
@@ -168,6 +172,8 @@ export class StorePanel extends Modal {
   contents: (p: StoreProduct) => Array<{ id: string; icon: string; label: string }> = () => [];
   /** Short message for the HUD toast (purchase result). */
   onMessage: (text: string) => void = () => undefined;
+  /** A purchase went through. */
+  onPurchased: () => void = () => undefined;
   private offers = new Map<string, StoreOffer>();
   private offersState: 'loading' | 'ready' | 'failed' = 'loading';
   private busy = false;
@@ -313,7 +319,10 @@ export class StorePanel extends Modal {
     this.busy = true;
     try {
       const r = await this.ent.purchase(p);
-      if (r.status === 'purchased') this.onMessage(t('store.thanks'));
+      if (r.status === 'purchased') {
+        this.onMessage(t('store.thanks'));
+        this.onPurchased();
+      }
       else if (r.status === 'pending') this.onMessage(t('store.pendingToast'));
       else if (r.status === 'cancelled') this.onMessage(t('store.cancelled'));
       else this.onMessage(r.reason === 'network' ? t('store.failedNetwork') : r.reason === 'not-allowed' ? t('store.failedNotAllowed') : t('store.failed'));

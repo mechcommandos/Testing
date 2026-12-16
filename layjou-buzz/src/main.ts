@@ -31,6 +31,11 @@ declare global {
       creatures?: () => { species: string; visible: boolean; x: number; z: number }[];
       aliens?: () => string[];
       music?: () => string[];
+      /** D38: cues played (most recent last) and the sound ids asked of the audio system. */
+      feedback?: () => string[];
+      sounds?: () => string[];
+      /** What really plays for a sound id (Galaxy's pack replaces the pipeline's sounds). */
+      resolveSound?: (id: string) => string;
       particles?: () => number;
       bag?: () => Record<string, number>;
       albumState?: () => Record<string, { count: number }>;
@@ -116,6 +121,9 @@ async function boot(): Promise<void> {
   hooks.creatures = () => (game.planet?.creatures ?? []).map((n) => ({ species: String((n.metadata as { species: string }).species), visible: n.isEnabled(), x: n.position.x, z: n.position.z }));
   hooks.aliens = () => [...(game.planet?.aliens.keys() ?? [])];
   hooks.music = () => game.soundscape.active;
+  hooks.feedback = () => [...game.feedback.log];
+  hooks.sounds = () => [...game.audio.played];
+  hooks.resolveSound = (id) => game.audio.resolve(id);
   hooks.particles = () => game.weatherFxRate;
   hooks.bag = () => {
     const out: Record<string, number> = {};
