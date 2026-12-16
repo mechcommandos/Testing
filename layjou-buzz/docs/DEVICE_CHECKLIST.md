@@ -46,10 +46,14 @@ Si un appareil est sous l'objectif, envoie les chiffres et la planète concerné
 12. **Hors ligne** : mode avion, puis relancer. Le jeu marche, les achats déjà faits restent (cache), et la boutique dit qu'elle est indisponible sans planter.
 13. **Rotation** : le jeu reste en paysage, dans les deux sens.
 14. **Réglages** : langue, taille du texte au maximum, volumes, 30 i/s. Tout est gardé après relance.
-15. **Son sur iOS** : sur iOS 18.4 ou plus récent, les sons jouent en Ogg. Sur un iOS plus ancien, le jeu prend les jumeaux AAC (M-01) : vérifier qu'on entend bien la musique, en mono, avec un très court blanc possible à chaque tour de boucle.
+15. **Son sur iOS** : sur iOS 18.4 ou plus récent, les sons jouent en Ogg. Sur un iOS plus ancien, le jeu prend les jumeaux AAC (M-01, D40) : vérifier qu'on entend la musique en stéréo et qu'elle boucle sans blanc ni clic au bout d'une minute environ.
 16. **Bande-son** (D38) : écouter chaque planète de jour et de nuit, puis le vaisseau. La mélodie reste la même de jour et de nuit, plus calme la nuit. Aucun craquement ni saturation, même pendant une fête.
 17. **Bruitages** (D38) : pas, saut, atterrissage, ailes, jetpack, ramassage, portes, décollage, hyperespace. Aucun ne couvre la musique ; les pas ne lassent pas après une minute de marche.
 18. **Vibrations** (D38) : un tic sur les boutons, un coup net à l'atterrissage, une phrase qui monte au décollage. Le réglage « Vibrations » les coupe toutes. Sur iPhone, elles suivent aussi le réglage système « Vibrations du système ».
+19. **Son sur Android** (D40) : l'app Android n'embarque que l'Ogg. Après installation, vérifier la musique, les bruitages et la voix des amis sur chaque planète.
+20. **Voyage long** (D40) : sur le téléphone le plus lent, faire un voyage ; le son tient jusqu'à l'arrivée, sans trou avant l'atterrissage.
+21. **Chute** (D41) : sauter d'une hauteur, ou couper le jetpack en l'air. Le joueur lève les bras et pédale, puis se pose sans à-coup.
+22. **Interface** (D42) : l'invite d'action est une pastille au-dessus du bouton d'action, lisible sur fond clair comme sur fond sombre ; les titres de panneaux ont la même police sur Android et sur iPhone.
 
 ## Vérifications propres aux stores
 

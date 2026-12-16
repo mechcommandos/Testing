@@ -64,7 +64,7 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 **Limites connues**
 - Les boutons Boutique, Garde-robe et Réglages du HUD de World s'affichent mais ne font rien : ils seront branchés aux Étapes 5 et 10.
-- Clips `fall`, `dive` et `climb` absents du rig (comme dans World) : ils se rabattent sur `jump`, `swim` et `idle` (M-09).
+- Clips `fall`, `dive` et `climb` absents du rig (comme dans World) : ils se rabattent sur `jump`, `swim` et `walk` (M-09). Depuis D41, la chute a son propre mouvement.
 - Pas encore de sons ni de vibrations sur les événements du joueur (Étape 4).
 
 ## Étape 3 : vaisseau, carte des étoiles, hyperespace (terminée)
@@ -431,3 +431,28 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - En arrière-plan, le son et les vibrations s'arrêtent et la partie est sauvegardée.
 - Le bouton retour d'Android ferme le panneau ouvert avant de quitter le jeu ; Échap ferme les réglages.
 - À vérifier sur téléphone : bouton d'accueil pendant une musique, puis retour ; bouton retour avec un panneau ouvert, puis sans.
+
+## Reste à faire de l'analyse : son (D40)
+- iPhone avant iOS 18.4 : les jumeaux AAC des 21 boucles (13 musiques, 6 ambiances, jetpack, nappe d'hyperespace) sont en stéréo pour la musique et les ambiances, et bouclent sans blanc grâce à une marge d'une demi-seconde de chaque côté.
+- Hyperespace : une nappe tient sous le bruitage jusqu'à l'arrivée, même si la planète met longtemps à charger.
+- Android : les `.aac` ne sont plus dans l'app (jamais lus sur Android). Les 71 anciens sons remplacés et leurs jumeaux ne sont plus copiés dans l'app, sur aucune plateforme ; ils restent dans le dépôt.
+- Poids du dossier web embarqué : Android 31,6 Mo au lieu d'environ 50,7 Mo ; iOS 50,3 Mo, presque inchangé.
+- Tests : `buzzFeedback.test.ts` (marge et débit des jumeaux, fenêtre de boucle) ; e2e étape 4 (jumeau stéréo plus long d'une seconde) et « D25 » (nappe coupée à l'arrivée, aucun son introuvable pendant un voyage) ; `release:check` (contenu des APK).
+- Non vérifiable ici : un iPhone ancien, et le poids réel de l'APK tant que la CI ne l'a pas construit.
+- À vérifier sur téléphone : le son sur Android après installation de l'APK (musique, bruitages, voix) ; un voyage sur un téléphone lent ; la musique sur un iPhone avant iOS 18.4 si tu en vises.
+
+## Reste à faire de l'analyse : chute (D41)
+- Le joueur a un vrai mouvement de chute (bras levés, jambes qui pédalent), écrit au chargement pour les six tenues.
+- Grimpe et plongeon : rien à faire, ces deux mouvements n'arrivent jamais dans Galaxy (pas d'objet à escalader, 31 cm d'eau au plus sur Aquarion).
+- Tests : `buzzClips.test.ts` ; e2e étape 2 (le joueur soulevé de 40 m joue `fall` puis retrouve le sol).
+- À vérifier sur téléphone : sauter d'une hauteur ou couper le jetpack en l'air ; la pose doit se lire comme une chute, sans à-coup à l'atterrissage.
+
+## Reste à faire de l'analyse : interface (D42)
+- Invite d'action en pastille claire au-dessus du bouton d'action.
+- Onglets de l'album et boutons de niveau des mini-jeux arrondis et colorés.
+- Tous les titres de panneaux dans la même police, Marcellus, désormais embarquée dans l'app (46 ko, licence OFL 1.1).
+- Vérifié en taille téléphone (captures) : invite, album, mini-jeu, sac, carte, boutique, réglages, vestiaire.
+- À vérifier sur téléphone : la pastille ne cache ni le personnage ni le bouton d'action ; les titres ont la même allure sur Android et sur iPhone.
+
+## Test e2e « D26 » plus robuste
+- Le run de CI du commit `d2449f0` a échoué sur un seul test : deux jeux tournaient en même temps en rendu logiciel et le second n'était pas prêt en 60 s. Le test ferme la première page avant d'ouvrir la seconde et attend jusqu'à 180 s. Rien à voir avec le jeu lui-même.

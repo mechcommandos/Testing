@@ -33,23 +33,22 @@ Le réglage « Vibrations » les coupe toutes.
 - **Mémoire** : les musiques décodées n'étaient jamais libérées en changeant de planète.
 - **Réglages** : le libellé « Ambiance (vagues, vent, pluie) » venait de Layjou World ; il parle maintenant des planètes.
 
-## 2. Reste à faire, par ordre de priorité
+## 2. Reste à faire : traité le 16 décembre (D40 à D42)
 
-### Priorité 1 : ce qui se voit tout de suite
-1. **L'invite d'action est peu lisible.** « Monter à bord · Nuage-Fusée », « Ramasser · … » : un texte bleu foncé posé directement sur le décor, qui passe sur le personnage et se perd sur un fond sombre. Proposition : la même pastille claire que les messages du guide, placée au-dessus du bouton d'action.
-2. **Deux écrans gardent des boutons carrés.** Les onglets de l'album et les trois boutons de niveau des mini-jeux ont l'aspect par défaut du navigateur, alors que tout le reste est arrondi et coloré.
-3. **Deux polices pour les titres de panneaux.** « Boutique », « Réglages » et « Le vestiaire de Layjou » utilisent la police de titre ; « Sac », « Album », « Carte des étoiles » et les mini-jeux, la police du texte.
+| Point | Ce qui a été fait |
+|---|---|
+| 1. Invite d'action peu lisible | Une pastille claire, au-dessus du bouton d'action ; un texte trop long est coupé proprement (D42) |
+| 2. Boutons carrés (album, niveaux des mini-jeux) | Arrondis et colorés comme le reste (D42) |
+| 3. Deux polices de titre | Une seule, Marcellus, pour tous les panneaux. Elle n'était pas dans l'app : chaque téléphone affichait la sienne. Elle est maintenant embarquée (46 ko, licence libre OFL 1.1) (D42) |
+| 4. Animations manquantes | La chute a son mouvement, écrit au chargement. La grimpe et le plongeon ne peuvent pas arriver dans Galaxy : rien à escalader, et 31 cm d'eau au plus (D41) |
+| 5. Fin de voyage silencieuse | Une nappe tient sous le bruitage d'hyperespace jusqu'à l'arrivée (D40) |
+| 6. iPhone avant iOS 18.4 | Jumeaux AAC en stéréo, préparés pour boucler sans blanc (D40) |
+| 7. Poids de l'app | Android : 19 Mo de moins, le coût de la nouvelle bande-son est effacé (les `.aac`, jamais lus sur Android, n'y sont plus). iOS : presque inchangé (D40) |
+| 8. Anciens sons remplacés | Plus copiés dans l'app ; ils restent dans le dépôt, et une ligne à enlever suffit pour en reprendre un (D40) |
 
-Ces trois points sont de petites retouches d'interface. Je peux les faire dès ton accord.
+**Correction de la première analyse.** Elle rangeait le « plouf » parmi les sons présents en jeu. Le son existe, mais le joueur n'entre jamais dans une eau assez profonde pour le déclencher : sur Aquarion, l'eau fait 31 cm au plus et la nage commence à 75 cm. Si tu veux qu'on nage sur Aquarion, c'est un choix de jeu (un lagon plus profond, avec une surface d'eau visible) : dis-le-moi et je le prépare.
 
-### Priorité 2 : le ressenti
-4. **Trois animations manquent dans les modèles** : la chute, le plongeon et la grimpe. Le jeu met une animation de remplacement : le saut pour la chute, la nage pour le plongeon, la marche pour la grimpe. Les générateurs des modèles ne sont pas dans ce dépôt : c'est une demande pour la pipeline.
-5. **Fin de voyage silencieuse sur un téléphone lent.** Le bruitage d'hyperespace dure 3,4 s ; si la planète met plus longtemps à charger, la fin du tunnel est muette. Proposition : une nappe qui tient jusqu'à l'arrivée.
-6. **iPhone avant iOS 18.4.** Ces appareils ne lisent pas l'Ogg : ils reçoivent une version AAC en mono, avec un très court blanc à chaque tour de boucle. Proposition si tu vises ces appareils : des fichiers AAC stéréo préparés pour boucler.
-
-### Priorité 3 : poids et nettoyage
-7. **L'app grossit de 19 Mo** avec le nouveau son (11 Mo d'Ogg, 8,3 Mo de jumeaux AAC). C'est le prix d'une musique longue en stéréo. Si le poids compte, deux leviers : une qualité d'encodage un peu plus basse, ou la nuit dérivée du jour dans le jeu.
-8. **Les 71 anciens sons remplacés sont encore dans l'app** (1,2 Mo). À retirer quand la nouvelle bande-son est validée ; je les garde d'ici là pour pouvoir revenir en arrière.
+**Non vérifiable ici** : la boucle sur un vrai iPhone ancien, et le poids réel de l'APK tant que la CI ne l'a pas construit.
 
 ### Questions déjà ouvertes (rappel, voir `MISSING_ASSETS.md`)
 - **M-08 et M-17** : les identifiants des deux packs dans l'App Store, Google Play et RevenueCat. Sans eux, la boutique affiche « prix indisponible » sur téléphone. Bloquant pour vendre.
@@ -75,3 +74,7 @@ Dis-moi simplement ce que tu entends (« Pastelia trop aiguë », « les pas tro
 6. Les vibrations sur Android et sur iPhone : trop, pas assez ?
 7. Le bouton d'accueil pendant une musique, puis le retour dans le jeu.
 8. Le bouton retour d'Android avec un panneau ouvert.
+9. Android, après installation : musique, bruitages et voix sur chaque planète (l'app n'embarque plus que l'Ogg).
+10. Un voyage sur le téléphone le plus lent : le son tient-il jusqu'à l'arrivée ?
+11. Une chute : la pose se lit-elle bien ?
+12. L'invite d'action : gêne-t-elle le pouce ou le personnage ?
