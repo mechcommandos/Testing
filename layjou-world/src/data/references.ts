@@ -1,3 +1,4 @@
+import { FEEL_MOMENTS } from '../core/sound/feel';
 import { isFloraId } from '../game/world/floraIds';
 import type { Manifest } from './schemas';
 import type { GameData } from './index';
@@ -40,6 +41,22 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
     for (const dep of a.dependencies) if (!assets.has(dep)) err('manifest.json', `${a.id} depends on unknown ${dep}`);
   for (const [zone, ids] of Object.entries(manifest.zones))
     for (const id of ids) if (!assets.has(id)) err('manifest.json', `zone ${zone} lists unknown ${id}`);
+
+  // sound.json (1.7): replaced ids exist, every named cue and vibration resolves.
+  const snd = data.sound;
+  for (const id of [...Object.keys(snd.remap), ...Object.keys(snd.scores), ...Object.keys(snd.beds)]) if (!assets.has(id)) err('sound.json', `unknown asset id ${id}`);
+  for (const [id, cue] of Object.entries(snd.remap)) if (!snd.cues[cue]) err('sound.json', `remap ${id}: unknown cue ${cue}`);
+  for (const [zone, cue] of Object.entries({ ...snd.steps.zones, structure: snd.steps.structure, wet: snd.steps.wet })) if (!snd.cues[cue]) err('sound.json', `steps ${zone}: unknown cue ${cue}`);
+  for (const [name, cue] of Object.entries(snd.cues)) if (cue.haptic && !data.controls.haptics.cues[cue.haptic]) err('sound.json', `cue ${name}: unknown haptic ${cue.haptic}`);
+  for (const moment of FEEL_MOMENTS) if (!snd.feel[moment]) err('sound.json', `feel: missing moment ${moment}`);
+  for (const [moment, f] of Object.entries(snd.feel)) {
+    if (!(FEEL_MOMENTS as readonly string[]).includes(moment)) err('sound.json', `feel: unknown moment ${moment}`);
+    if (f.cue && !snd.cues[f.cue]) err('sound.json', `feel ${moment}: unknown cue ${f.cue}`);
+    if (f.haptic && !data.controls.haptics.cues[f.haptic]) err('sound.json', `feel ${moment}: unknown haptic ${f.haptic}`);
+  }
+  for (const [id, score] of Object.entries(snd.scores)) {
+    if (!snd.music.cells[String(score.meter)] || !snd.music.endings[String(score.meter)]) err('sound.json', `score ${id}: no rhythm cells for meter ${score.meter}`);
+  }
 
   const items = new Set(data.items.map((i) => i.id));
   const npcs = new Set(data.npcs.map((n) => n.id));

@@ -107,6 +107,11 @@ describe('the toy ball', () => {
     expect(f.y).toBeGreaterThan(-0.1);
     expect(Math.abs(f.x)).toBeLessThanOrEqual(4);
   });
+  it('does not "bounce" at rest on a slow frame (1.7: it made a sound on every long frame)', () => {
+    const b = rest();
+    for (const dt of [0.1, 0.2, 0.25]) expect(stepBall(b, dt, world, { x: 9, y: 0, z: 9, speed: 0 })).toEqual([]);
+    expect(b.y).toBeCloseTo(BALL_RULES.radius, 5);
+  });
 });
 
 describe('round shadows', () => {

@@ -61,6 +61,8 @@ export class ParentalGate {
   private readonly guard = new GateGuard();
   private q: GateQuestion = { a: 3, b: 3 };
   private resolve: ((ok: boolean) => void) | null = null;
+  /** Each answer given, right or wrong (sound and vibration). */
+  onAnswer: (ok: boolean) => void = () => undefined;
 
   constructor(host: HTMLElement, private readonly random: () => number = Math.random) {
     style();
@@ -142,7 +144,11 @@ export class ParentalGate {
   }
 
   private submit(): void {
-    if (this.guard.answer(this.q, this.input.value)) return this.finish(true);
+    if (this.guard.answer(this.q, this.input.value)) {
+      this.onAnswer(true);
+      return this.finish(true);
+    }
+    this.onAnswer(false);
     const wait = this.guard.wait();
     this.message.textContent = wait > 0 ? t('gate.wait', { s: Math.ceil(wait / 1000) }) : t('gate.wrong');
     this.box.classList.remove('lw-shake');
@@ -168,6 +174,8 @@ export class StorePanel extends Modal {
   contents: (p: StoreProduct) => Array<{ id: string; icon: string; label: string }> = () => [];
   /** Short message for the HUD toast (purchase result). */
   onMessage: (text: string) => void = () => undefined;
+  /** A purchase went through (sound and vibration). */
+  onPurchased: () => void = () => undefined;
   private offers = new Map<string, StoreOffer>();
   private offersState: 'loading' | 'ready' | 'failed' = 'loading';
   private busy = false;
@@ -312,7 +320,10 @@ export class StorePanel extends Modal {
     this.busy = true;
     try {
       const r = await this.ent.purchase(p);
-      if (r.status === 'purchased') this.onMessage(t('store.thanks'));
+      if (r.status === 'purchased') {
+        this.onPurchased();
+        this.onMessage(t('store.thanks'));
+      }
       else if (r.status === 'pending') this.onMessage(t('store.pendingToast'));
       else if (r.status === 'cancelled') this.onMessage(t('store.cancelled'));
       else this.onMessage(r.reason === 'network' ? t('store.failedNetwork') : r.reason === 'not-allowed' ? t('store.failedNotAllowed') : t('store.failed'));

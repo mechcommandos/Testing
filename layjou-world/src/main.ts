@@ -12,7 +12,8 @@ import { createEngine } from './core/engine';
 import { detectLang, getLang, setLang, t } from './core/i18n';
 import { initPlatform } from './core/platform';
 import { defaultSettings, loadSettings, saveSettings, type Settings } from './core/settings';
-import { impact, setHaptics } from './core/haptics';
+import { configureHaptics, haptic, hapticLog, hapticsSent, impact, setHaptics } from './core/haptics';
+import type { FeelMoment } from './core/sound/feel';
 import { decodeHeightmap, createTerrain, createSplatTexture, tintTerrain } from './game/world/terrain';
 import { NpcRoutine } from './game/social/routine';
 import { pickVisitor, visiting } from './game/home/visitors';
@@ -53,7 +54,7 @@ import { Bursts } from './game/world/effects';
 import { ZoneGameplay, type Outcome } from './game/interaction/gameplay';
 import { placeGardens } from './game/interaction/gardens';
 import { createGardenBeds } from './game/world/gardenBeds';
-import { AudioSystem } from './core/audio';
+import { AudioSystem, type SoundScene } from './core/audio';
 import { ItemsHud, InventoryPanel, CraftPanel } from './ui/itemsUi';
 import { WardrobePanel } from './ui/wardrobeUi';
 import { Friendship } from './game/social/friendship';
@@ -185,6 +186,16 @@ declare global {
       freeCam?: (c: number[] | null) => void;
       store?: () => { kind: string; synced: boolean; active: string[]; pending: string[] };
       storeOpen?: () => void;
+      sound?: {
+        names: () => { cues: string[]; scores: string[]; beds: string[] };
+        source: (id: string) => 'cue' | 'score' | 'bed' | 'file';
+        tonic: () => number;
+        /** Sounds asked since the start. */
+        count: () => number;
+        render: (kind: 'cue' | 'score' | 'bed', id: string, seconds: number, pcm?: boolean) => Promise<{ peak: number; rms: number; crossingsPerSecond: number; sampleRate: number; samples?: string }>;
+        scene: (scene: { score?: string; bed?: string; events?: Array<{ at: number; cue: string; volume?: number }> }, seconds: number, pcm?: boolean) => Promise<{ peak: number; rms: number; crossingsPerSecond: number; sampleRate: number; samples?: string }>;
+      };
+      haptics?: () => string[];
       music?: () => { day: { id: string; active: boolean; level: number | null } | null; night: { id: string; active: boolean; level: number | null } | null; buses: { music: number; sfx: number; ambience: number } };
       colorVision?: () => string;
       lifecycle?: () => { paused: boolean; pauses: number; loops: number; fps: number; cap: number };
@@ -251,7 +262,81 @@ async function boot(): Promise<void> {
 
   const base = document.baseURI;
   const manifest = await ManifestIndex.fetch(new URL('assets/manifest.json', base).href);
-  audio = new AudioSystem(manifest);
+  audio = new AudioSystem(manifest, data.sound);
+  // 1.7: what is heard is what is felt. A cue carries its own vibration (sound.json > cues > haptic).
+  configureHaptics(data.controls.haptics);
+  audio.onHaptic = (name) => void haptic(name);
+  /** One game moment that has no pipeline sound: the cue sound.json > feel gives it, and its vibration. */
+  const feel = (moment: FeelMoment, volume = 1, felt = true): void => {
+    const f = data.sound.feel[moment];
+    if (!f) return;
+    const go = () => {
+      if (f.haptic && felt) haptic(f.haptic);
+      if (f.cue) audio!.cue(f.cue, volume, 1, felt && !f.haptic);
+    };
+    // A moment that follows another sound waits for it (a friendship level after the gift chime).
+    if (f.delay) window.setTimeout(go, f.delay * 1000);
+    else go();
+  };
+  state.haptics = () => hapticLog();
+  // Every button answers the finger: a soft tick and a tiny pulse, unless its own action already made a sound.
+  window.addEventListener(
+    'click',
+    (e) => {
+      const el = e.target instanceof Element ? e.target.closest<HTMLElement>('button, [role="button"], input[type="checkbox"], select, summary') : null;
+      if (!el || (el as HTMLButtonElement).disabled) return;
+      const before = audio!.count;
+      const felt = hapticsSent();
+      window.setTimeout(() => {
+        // Silent action: the tick. It only vibrates when the action did not already.
+        if (audio!.count === before) feel('button', 1, hapticsSent() === felt);
+      }, 0);
+    },
+    true,
+  );
+  const renderSound = async (scene: SoundScene, seconds: number, pcm: boolean) => {
+    const buf = await AudioSystem.render(data.sound, scene, seconds);
+    const l = buf.getChannelData(0);
+    const r = buf.getChannelData(1);
+    let peak = 0;
+    let sum = 0;
+    let crossings = 0;
+    for (let i = 0; i < l.length; i++) {
+      const v = (l[i]! + r[i]!) / 2;
+      peak = Math.max(peak, Math.abs(l[i]!), Math.abs(r[i]!));
+      sum += v * v;
+      if (i > 0 && v >= 0 !== (l[i - 1]! + r[i - 1]!) / 2 >= 0) crossings++;
+    }
+    let samples: string | undefined;
+    if (pcm) {
+      // Interleaved 16-bit PCM in base64 (preview files are written from it).
+      const bytes = new Uint8Array(l.length * 4);
+      const view = new DataView(bytes.buffer);
+      for (let i = 0; i < l.length; i++) {
+        view.setInt16(i * 4, Math.max(-1, Math.min(1, l[i]!)) * 32767, true);
+        view.setInt16(i * 4 + 2, Math.max(-1, Math.min(1, r[i]!)) * 32767, true);
+      }
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      samples = btoa(bin);
+    }
+    return { peak, rms: Math.sqrt(sum / l.length), crossingsPerSecond: crossings / buf.duration, sampleRate: buf.sampleRate, samples };
+  };
+  // Tests and previews: any cue, tune or ambience bed rendered off line through the game's own desk.
+  state.sound = {
+    names: () => ({ cues: Object.keys(data.sound.cues), scores: Object.keys(data.sound.scores), beds: Object.keys(data.sound.beds) }),
+    source: (id) => audio!.source(id),
+    tonic: () => audio!.tonic,
+    count: () => audio!.count,
+    render: (kind, id, seconds, pcm = false) => renderSound(kind === 'cue' ? { cue: id } : kind === 'score' ? { score: id } : { bed: data.sound.beds[id] }, seconds, pcm),
+    // A moment of the game: a tune, its ambience and effects on a timeline, at the player's volumes.
+    scene: (scene, seconds, pcm = false) =>
+      renderSound(
+        { score: scene.score, bed: scene.bed ? data.sound.beds[scene.bed] : undefined, events: scene.events, mix: { music: settings.musicVolume, sfx: settings.sfxVolume, ambience: settings.ambienceVolume, bed: SOUND_MIX.ambience } },
+        seconds,
+        pcm,
+      ),
+  };
   audio.setVolumes(settings.musicVolume, settings.sfxVolume, settings.ambienceVolume);
   const issues = checkReferences(data, manifest.manifest);
   state.dataIssues = issues.length;
@@ -269,6 +354,7 @@ async function boot(): Promise<void> {
   const hud = new Hud(uiHost, data.ui, manifest);
   // The parental gate exists from the start: erasing a game on the launch screen asks it too.
   const gate = new ParentalGate(uiHost);
+  gate.onAnswer = (ok) => feel(ok ? 'gateRight' : 'gateWrong');
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const clearHex = data.palette[data.engine.render.clearColor] ?? '#b4deef';
   const { engine, scene, stats } = createEngine(canvas, data.engine, clearHex);
@@ -530,6 +616,14 @@ async function boot(): Promise<void> {
   };
   /** Walkable height: terrain, seabed beyond the edge, and the bridge decks. */
   const ground = (x: number, z: number) => Math.max(seabed(x, z), deckAt(x, z));
+  const stepRules = data.sound.steps;
+  const zoneStep = stepRules.zones[zone.id] ?? stepRules.zones.default!;
+  /** Footstep under the player: the island's ground, timber on bridges and built floors, a slosh in shallow water. */
+  const stepCue = (p: { x: number; y: number; z: number }): string => {
+    const earth = seabed(p.x, p.z);
+    if (deckAt(p.x, p.z) > earth || p.y > earth + stepRules.lift) return stepRules.structure;
+    return earth < waterLevel ? stepRules.wet : zoneStep;
+  };
   const env3d = createEnvironment(scene, zone, waterLevel, materials, atlas, data.engine.sky, data.engine.sky);
   // 1.4: the guests of the festival island are characters the party games move, not scenery.
   const guestPois = zone.pointsOfInterest.filter((p) => p.id.startsWith('guest-'));
@@ -924,9 +1018,15 @@ async function boot(): Promise<void> {
   applyInputSettings(settings);
   touch.visible = coarse;
   touch.onNextTool = () => equip(inv.cycleTool(inHand));
+  // The panel edits the settings object in place: the previous value is kept apart.
+  let hapticsWere = settings.haptics;
   const panel = new SettingsPanel(uiHost, data.ui, manifest, input, settings, (s) => {
+    const hapticsOn = s.haptics && !hapticsWere;
+    hapticsWere = s.haptics;
     settings = s;
     applySettings(s);
+    // Turning vibrations on shows at once what they feel like.
+    if (hapticsOn) feel('hapticsOn');
     applyInputSettings(s);
     hud.relabel();
     itemsHud.relabel();
@@ -1051,6 +1151,7 @@ async function boot(): Promise<void> {
   // ----- step 9 (v2): shop and parental gate -----
   const openLink = (url: string) => void window.open(url, '_blank', 'noopener');
   const shop = new StorePanel(uiHost, data.ui, manifest, input, ent, gate, openLink);
+  shop.onPurchased = () => feel('purchase');
   shop.onMessage = (text) => itemsHud.toast(text);
   const garmentById = new Map(data.clothes.map((g) => [g.id, g]));
   shop.contents = (p) =>
@@ -1185,7 +1286,6 @@ async function boot(): Promise<void> {
     puzzleState.progress.park = done;
     gameplay.setRide(id, node.position.x, node.position.z, gameplay.allTargets().find((tg) => tg.id === `ride:${id}`)?.radius ?? 1, true);
     audio!.play(rideDefs.get(id)!.restored.sound);
-    impact('medium');
     bursts.emit('pickup', node.position.x, node.position.y + 1.2, node.position.z, 30);
     player.act('cheer');
     itemsHud.toast(t('ride.repaired', { ride: t(`ride.${id}`), done, total: rideDefs.size }));
@@ -1196,6 +1296,7 @@ async function boot(): Promise<void> {
       puzzleState.solved.push('park');
       inv.add(parkRules.reward.item, parkRules.reward.count);
       itemsHud.toast(t('park.complete'), parkRules.reward.item);
+      feel('parkComplete');
       bus.emit('puzzle:solved', { puzzle: 'park' });
     }
   };
@@ -1235,7 +1336,6 @@ async function boot(): Promise<void> {
         itemsHud.toast(t('inventory.full'));
       } else {
         audio!.play(fs.catch);
-        impact('medium');
         player.act('cheer');
         const rec = album.record('fish', c.fish, clock.day, { cm: c.lengthCm });
         itemsHud.toast(t('fish.caught', { fish: fishName(c.fish), cm: c.lengthCm }), c.fish);
@@ -1252,7 +1352,10 @@ async function boot(): Promise<void> {
   const swingNet = () => {
     const p = player.state.pos;
     const i = netTarget(swarm.live, { x: p.x, z: p.z, yaw: player.state.yaw }, data.gameplay.tools['tool-net']?.range ?? 1.5);
-    if (i < 0) return itemsHud.toast(t('net.miss'));
+    if (i < 0) {
+      feel('netMiss');
+      return itemsHud.toast(t('net.miss'));
+    }
     const f = swarm.live[i]!;
     if (!inv.add(f.bug, 1)) return itemsHud.toast(t('inventory.full'));
     swarm.remove(i);
@@ -1451,6 +1554,7 @@ async function boot(): Promise<void> {
     const rig = placed.npcs.get(npcId);
     if (rig) bursts.emit('heart', rig.root.position.x, rig.root.position.y + 1.6, rig.root.position.z, 12);
     npcAct(npcId, 'cheer');
+    feel('levelUp');
     itemsHud.toast(`${npcById.get(npcId)?.name ?? npcId} · ${t('friend.level', { level: friendship.level(npcId) + 1 })}`);
   };
   const chatCount = new Map<string, number>();
@@ -1919,7 +2023,6 @@ async function boot(): Promise<void> {
         if (o.effect === 'pickup') audio!.play(data.gameplay.pickups.sound);
         else audio!.play(data.gameplay.pickups.sound, 0.7);
         itemsHud.toast(t('toast.got', { count: o.count, item: t(`item.${o.item}`) }), o.item);
-        impact('light');
         bus.emit('item:collected', { item: o.item, count: o.count, source: o.effect });
         break;
       }
@@ -1966,7 +2069,6 @@ async function boot(): Promise<void> {
         audio!.play(data.gameplay.tools[o.tool]?.sound ?? sfx.equip);
         player.act('swing');
         bursts.emit('pickup', o.at.x, field.heightAt(o.at.x, o.at.z) + 0.4, o.at.z, 14);
-        impact('light');
         itemsHud.toast(t(o.regrown ? 'tool.watered' : 'tool.wateredFresh'), o.tool);
         state.events.push(`watered:${o.regrown}`);
         break;
@@ -2077,7 +2179,6 @@ async function boot(): Promise<void> {
     }
     markDaily(quests.state.seen, `surprise:${zone.id}`, clock.day);
     audio!.play(social.giftSound);
-    impact('medium');
     player.act('cheer');
     bursts.emit('pickup', surprise.x, surprise.y + 0.8, surprise.z, 26);
     itemsHud.toast(t('surprise.found', { item: t(`item.${item}`) }), item);
@@ -2103,9 +2204,9 @@ async function boot(): Promise<void> {
     if (!ball || !ballMesh) return;
     const ps = player.state;
     for (const ev of stepBall(ball, dt, ballWorld, { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, speed: Math.hypot(ps.vel.x, ps.vel.z) })) {
-      audio!.play(toyRules.sounds[ev], ev === 'bounce' ? 0.5 : 0.9);
+      // The ball keeps bouncing on its own: only the kick is felt.
+      audio!.play(toyRules.sounds[ev], ev === 'bounce' ? 0.5 : 0.9, 1, ev === 'kick');
       if (ev === 'kick') {
-        impact('light');
         state.events.push('ball:kick');
         quests.markSeen('did:ball');
       }
@@ -2225,7 +2326,6 @@ async function boot(): Promise<void> {
       tutoUi.bravo(last ? '🎉' : '⭐');
       audio!.play(social.questSound, 0.8);
       bursts.emit('pickup', ps.x, ps.y + 1.3, ps.z, 22);
-      impact('medium');
       narrate(t(last ? 'tutorial.done' : 'tutorial.bravo'));
     }
     guide.place(null);
@@ -2309,7 +2409,6 @@ async function boot(): Promise<void> {
       stonePulse[step.play] = 1;
       const st = stonePads[step.play]!;
       bursts.emit('pickup', st.x, ground(st.x, st.z) + 0.4, st.z, 6);
-      impact('light');
       state.events.push(`stone:${step.play}`);
       stonesSung.add(step.play);
       if (stonesSung.size === stonePads.length) quests.markSeen('did:stones');
@@ -2325,7 +2424,6 @@ async function boot(): Promise<void> {
         bounceNext = padRules.mushroom.jump;
         mushroom.squash = 1;
         audio!.play(padRules.mushroom.sound, 0.9, 0.75);
-        impact('medium');
         state.events.push('mushroom:bounce');
         quests.markSeen('did:mushroom');
       }
@@ -2377,7 +2475,6 @@ async function boot(): Promise<void> {
     const src = composePhoto(canvas, photoUi.frame, photoCanvas);
     photoUi.flash(src);
     audio!.play(padRules.photo.sound);
-    impact('light');
     if (!src) return;
     void photos.add({ src, zone: zone.id, day: clock.day });
     quests.markSeen('did:photo');
@@ -2458,7 +2555,7 @@ async function boot(): Promise<void> {
       ground,
       free: tutoFree,
       color: pal,
-      play: (sound, volume, rate) => audio!.play(sound, volume, rate),
+      play: (sound, volume, rate, felt) => audio!.play(sound, volume, rate, felt),
       burst: (kind, x, y, z, count) => bursts.emit(kind, x, y, z, count),
       onProgress: () => undefined,
       onEvent: (name) => state.events.push(name),
@@ -2472,7 +2569,6 @@ async function boot(): Promise<void> {
         tutoUi.bravo('🎉');
         bursts.emit('pickup', ps.x, ps.y + 1.6, ps.z, 40);
         bursts.emit('heart', ps.x, ps.y + 1.2, ps.z, 16);
-        impact('medium');
         narrate(t('party.win'));
         // The first win of the day at each game has a prize; on a season festival, the season's treat too.
         const gifts = first ? [partyPrize(partyRules.prizes, game, clock.day)] : [];
@@ -2521,6 +2617,7 @@ async function boot(): Promise<void> {
   hud.hideLoading();
   // Arrived by bridge or swimming: the last frame of the previous island fades into this one.
   dropCrossing();
+  if (resuming) feel('arrive');
   // Launch screen: on a real start only (not when the game reloads itself to change island).
   // Automated runs skip it unless they ask for it (?title).
   if (!resuming && (!navigator.webdriver || params.has('title'))) {
@@ -2774,6 +2871,8 @@ async function boot(): Promise<void> {
   state.freeCam = (c) => (freeCam = c);
   applyWorldQuality = () => {
     const p = qualityRules.presets[qualityLevel];
+    // The room reverb is the one costly part of the sound desk: modest phones play dry.
+    audio!.setSpace(p.softDetail);
     vegetation.setMaxDistance(p.vegetationDistance);
     for (const v of impostorVegetation) v.setEnabled(p.horizonVegetation);
     fishSchools.maxSchools = p.fishSchools;
@@ -2905,14 +3004,13 @@ async function boot(): Promise<void> {
       const fs = data.gameplay.fishing.sounds;
       if (ev === 'nibble') {
         audio!.play(fs.nibble);
-        impact('light');
         bobberDip = 1;
       } else if (ev === 'bite') {
         audio!.play(fs.bite);
-        impact('medium');
         bite.visible = true;
       } else if (ev === 'escaped') {
         itemsHud.toast(t('fish.escaped'));
+        feel('fishEscaped');
         endLine('escaped');
       }
       bobberDip = Math.max(0, bobberDip - dt * 3);
@@ -2932,9 +3030,13 @@ async function boot(): Promise<void> {
     updateTracker();
 
     for (const e of events) {
-      if (e.type !== 'step') state.events.push(e.type);
-      if (e.type === 'hardLand') impact('medium');
-      else if (e.type === 'jump' || e.type === 'climbStart' || e.type === 'land') impact('light');
+      if (e.type === 'step') {
+        audio!.cue(stepCue(player.state.pos), stepRules.volume, 1, false);
+        continue;
+      }
+      state.events.push(e.type);
+      // A small hop lands softly, a long fall lands with weight.
+      feel(e.type, e.type === 'land' ? Math.min(1, 0.45 + (e.speed ?? 0) / data.engine.movement.hardLandingSpeed) : 1);
     }
     if (state.events.length > 50) state.events.splice(0, state.events.length - 50);
 

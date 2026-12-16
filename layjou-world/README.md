@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (1.6.1, boutique de test)** : [`release/LayjouWorld-1.6.1-debug.apk`](release/LayjouWorld-1.6.1-debug.apk)
+- **APK de test (1.7.0, boutique de test)** : [`release/LayjouWorld-1.7.0-debug.apk`](release/LayjouWorld-1.7.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -35,6 +35,31 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 1.7.0 : nouveau son et vibrations
+
+Toute la bande sonore est refaite, et le jeu vibre. Aucun fichier du pipeline n'est modifié : les identifiants audio du manifeste restent les noms utilisés par le jeu, et [`src/data/sound.json`](src/data/sound.json) dit quel son fabriquer pour chacun.
+
+- **Le son est fabriqué pendant le jeu** (Web Audio), il n'est plus lu depuis des fichiers. Les 53 sons de [`src/data/sound.json`](src/data/sound.json) sont décrits par des réglages (forme, hauteur, durée, écho), pas par des enregistrements.
+- **Effets** : les anciens bips (une note pure, coupée net) sont remplacés par des sons à plusieurs couches avec une attaque et une fin douces : pas sur l'herbe, le sable, la pierre, le bois et dans l'eau, ramassage, outils, pêche, cuisine, portes, boutons, récompenses.
+- **Jamais deux fois pareil** : hauteur, volume et position gauche-droite changent un peu à chaque fois. Les ramassages rapprochés montent la gamme. Un même son ne peut pas se répéter en rafale (`gap`).
+- **Musique** : 8 airs (un de jour et un de nuit par île) composés en direct à partir de règles (tonalité, tempo, instrument, suites d'accords, cellules rythmiques). L'air revient, mais chaque passage est un peu différent, et la musique respire (des mesures sans mélodie). Les effets accordés suivent la tonalité de l'air en cours, donc ils ne sonnent jamais faux par-dessus.
+- **Ambiances** : vagues, vent, oiseaux, grillons et pluie sont produits en continu, avec de vraies variations (une vague plus forte, une rafale, un silence), au lieu d'une courte boucle.
+- **Mixage** : une réverbération douce commune, des envois par famille de sons, et un limiteur en sortie. Le jeu ne sature plus quand plusieurs sons tombent ensemble.
+- **Pas, saut, atterrissage, planeur, entrée et sortie de l'eau, escalade** ont maintenant un son. Le sol décide du pas : sable, herbe, pierre, bois (ponts et pontons) ou eau peu profonde.
+- **Chaque bouton répond** : un bouton qui ne joue aucun son de lui-même fait un petit « tic » ([`src/main.ts`](src/main.ts), écoute globale des clics).
+- **Vibrations** : 7 vibrations nommées dans `haptics` de [`src/data/controls.json`](src/data/controls.json) (`tick`, `light`, `medium`, `heavy`, `splash`, `success`, `warn`). Règle : **ce qu'on entend est ce qu'on sent**. Chaque son peut porter une vibration (`haptic` dans `sound.json`) ; elle part même si le son est coupé. Les pas, le moulinet et les sons que le monde fait tout seul (ballon qui rebondit, invités) ne vibrent pas.
+- Sur téléphone, les vibrations passent par le moteur natif (Capacitor Haptics : impact léger, moyen, fort, notification de réussite ou d'alerte). Deux vibrations à moins de 45 ms sont fondues en une seule (la plus forte gagne). Le réglage « Vibrations » existant les coupe toutes ; le rallumer donne une vibration de confirmation.
+- **Moments sans son du pipeline** (saut, atterrissage, bouton, filet raté, poisson échappé, niveau gagné, parc terminé, arrivée sur une île, achat, bonne ou mauvaise réponse au contrôle parental) : table `feel` de `sound.json`, vérifiée par les tests (un moment oublié ou inconnu fait échouer `npm test`, et le jeu le signale dans la console au démarrage).
+- **Correction** : le ballon posé au sol « rebondissait » sans fin quand le jeu ralentissait, et jouait son bruit à chaque image ([`src/game/toys/ball.ts`](src/game/toys/ball.ts)).
+- **Mémoire** : plus aucune musique décodée en mémoire (avant : jusqu'à deux pistes à la fois, environ 45 Mo d'après l'ancien code). Les anciens fichiers audio ne sont plus téléchargés ni décodés, mais ils sont encore dans l'application (8,9 Mo) : les retirer touche au manifeste du pipeline, c'est donc à décider.
+- **Retour en arrière** : `"enabled": false` dans `sound.json` remet les anciens fichiers. Les vibrations restent.
+- **Écouter sans lancer le jeu** : `npm run build`, puis `npm run sound:preview` écrit chaque son, chaque air, chaque ambiance et deux scènes complètes en WAV dans `sound-preview/` (dossier ignoré par git), avec leur niveau.
+- **Critères d'acceptation** : chaque geste du joueur s'entend et se sent ; aucun son ne sature ; la musique ne tourne pas en boucle courte ; les effets restent dans la tonalité de la musique ; vibrations coupées = aucune vibration ; aucun identifiant audio inventé (chaque `.ogg` du manifeste a sa règle).
+- **Comment tester** : `npm test` (`sound.test.ts`, 16 tests ; `comfort.test.ts` pour le ballon) et `tests/e2e/sound.spec.ts` (tous les sons sont produits et audibles sans saturer, les pas s'entendent sans vibrer, chaque bouton répond, rien ne vibre quand c'est coupé). Sur l'APK : marcher sur le sable puis sur le pont, sauter, ramasser cinq coquillages d'affilée, pêcher, ouvrir le sac, attendre la nuit, couper puis rallumer les vibrations.
+- **Mesures** (rendu hors ligne, à travers le limiteur) : airs de -17,3 à -18,9 LUFS, crête de -5,3 à -7,3 dB (avant : -16,0 LUFS, crête de -1,7 à -2,4 dB) ; entre 1 et 4 kHz, là où l'oreille fatigue, 3 à 14 dB de moins qu'avant. Scènes de jeu complètes aux volumes par défaut : -21 LUFS, crête à -2,1 dB, aucune saturation. Récompenses vers -15 dB, ramassage -19, outils -20, boutons de -21 à -30, pas de -25 à -28.
+- **Coût** : musique seule, environ 9 % d'un cœur de la machine de test ; musique, vagues, pas et ramassages, environ 19 %. La réverbération est coupée en qualité basse.
+- **Limites** : les niveaux sont réglés par la mesure, pas à l'oreille ; le coût processeur et les vibrations n'ont pas été vérifiés sur un vrai téléphone ; dans un navigateur sur iPhone, il n'y a pas de vibration (l'application, elle, vibre).
 
 ## 1.6.1 : outils ronds à gauche, contour très fin
 

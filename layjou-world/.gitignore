@@ -5,6 +5,7 @@ node_modules/
 *.blend1
 dist/
 test-results/
+sound-preview/
 playwright-report/
 android/local.properties
 android/.gradle/

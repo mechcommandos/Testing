@@ -184,6 +184,100 @@ export type Track = z.infer<typeof Track>;
 
 export const Soundscape = z.strictObject({ effects: z.array(AudioId), ambiences: z.array(AudioId) });
 
+// 1.7: sounds made by the game itself (core/sound). Effects ("cues") are layers of soft tones and
+// filtered noise; tunes are composed while they play; ambience beds are drawn at random.
+// The bounds keep every sound gentle: no instant edge (click), no shrill pitch, no loud peak.
+const ToneFilter = z.strictObject({
+  type: z.enum(['lowpass', 'bandpass', 'highpass']),
+  hz: z.number().min(40).max(9000),
+  q: z.number().positive().max(12).optional(),
+  to: z.number().min(40).max(9000).optional(),
+});
+const CueLayer = z
+  .strictObject({
+    wave: z.enum(['sine', 'triangle', 'pluck', 'bell', 'noise']),
+    dur: z.number().min(0.015).max(2),
+    at: z.number().min(0).max(2).optional(),
+    gain: z.number().positive().max(1).optional(),
+    hz: z.number().min(60).max(5500).optional(),
+    degree: z.number().int().min(-5).max(12).optional(),
+    bend: z.number().min(0.25).max(4).optional(),
+    attack: z.number().min(0.003).max(1).optional(),
+    hold: z.number().min(0).max(2).optional(),
+    pan: z.number().min(-1).max(1).optional(),
+    filter: ToneFilter.optional(),
+  })
+  .refine((l) => l.wave === 'noise' || (l.hz === undefined) !== (l.degree === undefined), { message: 'a tone needs either hz or degree' })
+  .refine((l) => (l.attack ?? 0.006) + (l.hold ?? 0) < l.dur, { message: 'attack and hold must fit inside dur' });
+const SoundCue = z.strictObject({
+  layers: z.array(CueLayer).min(1).max(8),
+  gain: z.number().positive().max(1).optional(),
+  vary: z.strictObject({ cents: z.number().min(0).max(300).optional(), gain: z.number().min(0).max(0.5).optional(), pan: z.number().min(0).max(1).optional() }).optional(),
+  space: z.number().min(0).max(1).optional(),
+  gap: z.number().positive().max(2).optional(),
+  run: z.strictObject({ window: z.number().positive().max(5), degrees: z.array(z.number().int().min(0).max(9)).min(2) }).optional(),
+  /** Vibration that goes with the sound (controls.json > haptics.cues): what is heard is what is felt. */
+  haptic: z.string().min(1).optional(),
+});
+const Score = z.strictObject({
+  key: z.enum(['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']),
+  tempo: z.number().min(40).max(140),
+  meter: z.union([z.literal(3), z.literal(4)]),
+  lead: z.enum(['sine', 'triangle', 'pluck', 'bell']),
+  register: z.number().int().min(55).max(79),
+  density: z.number().min(0).max(1),
+  rest: z.number().min(0).max(0.8),
+  sparkle: z.number().min(0).max(1),
+  pulse: z.number().min(0).max(0.3),
+  brightness: z.number().min(400).max(3000),
+  ninth: z.boolean(),
+  levels: z.strictObject({ pad: z.number().min(0).max(0.5), bass: z.number().min(0).max(0.5), lead: z.number().min(0).max(0.5), sparkle: z.number().min(0).max(0.5) }),
+});
+const Feel = z.strictObject({ cue: z.string().min(1).optional(), haptic: z.string().min(1).optional(), delay: z.number().positive().max(2).optional() });
+export const Sound = z.strictObject({
+  /** false: the pipeline files play as before (one switch to go back). */
+  enabled: z.boolean(),
+  master: z.strictObject({
+    limiter: z.strictObject({ threshold: z.number().min(-40).max(0), knee: z.number().min(0).max(40), ratio: z.number().min(1).max(20), attack: z.number().min(0).max(1), release: z.number().min(0).max(1) }),
+    reverb: z.strictObject({ seconds: z.number().min(0.3).max(4), level: z.number().min(0).max(1) }),
+    /** Notes are written this far ahead of the clock, every `tick` seconds. */
+    lookahead: z.number().min(0.2).max(3),
+    tick: z.number().min(0.03).max(0.5),
+    /** MIDI note the tuned effects sit around; their key follows the music. */
+    tonic: z.number().int().min(60).max(79),
+    stopFade: z.number().min(0.02).max(2),
+  }),
+  /** Sounds still played from files: random spread and most voices at once. */
+  files: z.strictObject({ cents: z.number().min(0).max(200), gain: z.number().min(0).max(0.5), voices: z.number().int().min(2).max(32) }),
+  /** Pipeline effect id -> cue played in its place. */
+  remap: z.record(AudioId, z.string().min(1)),
+  cues: z.record(z.string().min(1), SoundCue),
+  music: z.strictObject({
+    bars: z.union([z.literal(4), z.literal(8), z.literal(16)]),
+    progressions: z.array(z.array(z.number().int().min(0).max(5)).length(4)).min(2),
+    cells: z.record(z.string(), z.array(z.array(z.number().min(0)).min(1)).min(1)),
+    endings: z.record(z.string(), z.array(z.array(z.number().min(0)).min(1)).min(1)),
+    steps: z.array(z.number().int().min(-3).max(3)).min(2),
+    range: z.tuple([z.number().int().min(-5).max(0), z.number().int().min(1).max(9)]),
+  }),
+  /** Pipeline music id -> tune composed in its place. */
+  scores: z.record(AudioId, Score),
+  /** Pipeline ambience id -> procedural bed. */
+  beds: z.record(AudioId, z.enum(['waves', 'wind', 'birds', 'crickets', 'rain'])),
+  /** Footsteps: cue by zone id (`default` for the others), on bridges and floors, and in shallow water. */
+  steps: z.strictObject({
+    volume: z.number().positive().max(1),
+    zones: z.record(z.string(), z.string().min(1)).refine((s) => 'default' in s, { message: 'steps needs a default' }),
+    structure: z.string().min(1),
+    wet: z.string().min(1),
+    /** Meters above the terrain from which the player stands on something built. */
+    lift: z.number().positive().max(2),
+  }),
+  /** Game moment (core/sound/feel.ts) -> its cue; `haptic` replaces the cue's own vibration, or stands alone. */
+  feel: z.record(z.string().min(1), Feel),
+});
+export type Sound = z.infer<typeof Sound>;
+
 const NineSlice = z.strictObject({ texture: UiId, slices: z.tuple([z.number(), z.number(), z.number(), z.number()]) });
 export const Interface = z.strictObject({
   panel: NineSlice,
@@ -517,6 +611,21 @@ export const Controls = z.strictObject({
   runThreshold: z.number().min(0).max(1),
   lookSpeed: z.strictObject({ mouse: Positive, touch: Positive, gamepad: Positive }),
   hapticsDefault: z.boolean(),
+  /** 1.7: named vibrations. Native: impact / notification / plain vibration; web: a vibrate pattern in ms. */
+  haptics: z.strictObject({
+    minGapMs: z.number().int().min(0).max(500),
+    cues: z.record(
+      z.string().min(1),
+      z
+        .strictObject({
+          impact: z.enum(['light', 'medium', 'heavy']).optional(),
+          notify: z.enum(['success', 'warning']).optional(),
+          vibrate: z.number().int().min(10).max(600).optional(),
+          web: z.array(z.number().int().min(1).max(600)).min(1).max(7),
+        })
+        .refine((c) => [c.impact, c.notify, c.vibrate].filter((v) => v !== undefined).length === 1, { message: 'one of impact, notify or vibrate' }),
+    ),
+  }),
 });
 export type Controls = z.infer<typeof Controls>;
 

@@ -1,7 +1,7 @@
 {
   "name": "layjou-world",
   "private": true,
-  "version": "1.6.1",
+  "version": "1.7.0",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -27,6 +27,7 @@
     "assets:sheet": "node tools/assets/build.ts sheet",
     "android:release": "npm run build && cap sync android && cd android && ./gradlew bundleRelease assembleRelease",
     "ios:sync": "npm run build && cap sync ios",
+    "sound:preview": "node scripts/sound-preview.ts",
     "release:check": "node scripts/release-check.ts",
     "release:sync": "node scripts/release-check.ts --sync",
     "store:screenshots": "playwright test -c playwright.store.config.ts --trace off",

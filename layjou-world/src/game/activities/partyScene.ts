@@ -52,7 +52,8 @@ export interface PartyDeps {
   /** Dry, free ground a guest may stand on. */
   free: (x: number, z: number) => boolean;
   color: (key: string) => string;
-  play: (sound: string, volume?: number, rate?: number) => void;
+  /** `felt: false` for sounds the guests make on their own (heard, not vibrated). */
+  play: (sound: string, volume?: number, rate?: number, felt?: boolean) => void;
   burst: (kind: 'pickup' | 'heart', x: number, y: number, z: number, count: number) => void;
   onProgress: (game: PartyGame, done: number, total: number) => void;
   onWin: (game: PartyGame) => void;
@@ -353,7 +354,7 @@ export class PartyIsland {
         squash = 0.5 + up * 0.5;
         if (up > 0.95 && g.cool <= 0) {
           g.cool = 2;
-          if (d < 14) this.d.play(r.sounds.giggle, Math.max(0.15, 0.7 - d / 22), 1.5);
+          if (d < 14) this.d.play(r.sounds.giggle, Math.max(0.15, 0.7 - d / 22), 1.5, false);
         }
         if (d <= r.hide.findRadius) {
           g.state = 'found';

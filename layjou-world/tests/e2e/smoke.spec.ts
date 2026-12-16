@@ -42,7 +42,8 @@ test('wardrobe: choose an outfit, worn at once and kept after reload', async ({ 
   await page.locator('canvas').click();
   await page.keyboard.press('Space');
   await expect.poll(() => page.evaluate(() => window.__layjou!.mouth!().mood)).toBe('wow');
-  await expect.poll(() => page.evaluate(() => window.__layjou!.mouth!().mood)).toBe('smile');
+  // The software renderer of the test machine can drop to 2 frames a second: the jump then lasts well over 5 s.
+  await expect.poll(() => page.evaluate(() => window.__layjou!.mouth!().mood), { timeout: 30_000 }).toBe('smile');
   // The tool stays in hand on the new outfit.
   await page.evaluate(() => window.__layjou!.equip!('tool-shovel'));
   await expect.poll(() => page.evaluate(() => window.__layjou!.heldTool!())).toEqual({ item: 'tool-shovel', visible: true });

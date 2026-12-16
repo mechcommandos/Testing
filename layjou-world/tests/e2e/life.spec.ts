@@ -47,7 +47,8 @@ test.describe('v2 step 8b: NPC routines, cabin visitors, seasons', () => {
       ],
       nextUid: 4,
     };
-    await page.evaluate((s) => window.__layjou!.importSave!(JSON.stringify(s)), save);
+    // The import reloads the page: wait for that reload, and accept that it cuts the call short.
+    await Promise.all([page.waitForEvent('load'), page.evaluate((s) => window.__layjou!.importSave!(JSON.stringify(s)), save).catch(() => undefined)]);
     await page.waitForFunction(() => window.__layjou?.ready, null, { timeout: 80_000 });
     await page.evaluate(() => window.__layjou!.skipEncounters!());
     await expect.poll(async () => (await life(page)).visitor).toBe('orlune');

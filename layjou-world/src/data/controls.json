@@ -85,5 +85,17 @@
     "touch": 0.006,
     "gamepad": 2.6
   },
-  "hapticsDefault": true
+  "hapticsDefault": true,
+  "haptics": {
+    "minGapMs": 45,
+    "cues": {
+      "tick": { "impact": "light", "web": [8] },
+      "light": { "impact": "light", "web": [12] },
+      "medium": { "impact": "medium", "web": [24] },
+      "heavy": { "impact": "heavy", "web": [40] },
+      "splash": { "impact": "medium", "web": [14, 45, 14] },
+      "success": { "notify": "success", "web": [14, 60, 30] },
+      "warn": { "notify": "warning", "web": [18, 80, 18] }
+    }
+  }
 }

@@ -53,6 +53,8 @@ export function stepBall(b: Ball, dt: number, world: BallWorld, player: { x: num
       events.push('kick');
     }
   }
+  // Speed before this step's gravity: a ball at rest has none, however long the frame was.
+  const falling = b.vy;
   b.vy -= r.gravity * dt;
   b.x += b.vx * dt;
   b.y += b.vy * dt;
@@ -78,7 +80,7 @@ export function stepBall(b: Ball, dt: number, world: BallWorld, player: { x: num
     b.vz *= keep;
   } else if (b.y <= floor) {
     b.y = floor;
-    if (b.vy < -1.2) {
+    if (falling < -1.2) {
       b.vy = -b.vy * r.bounce;
       events.push('bounce');
     } else {
