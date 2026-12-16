@@ -92,6 +92,21 @@ const oggs = (dir: string): string[] =>
   readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? oggs(join(dir, e.name)) : e.name.endsWith('.ogg') ? [join(dir, e.name)] : []));
 for (const ogg of oggs('public/assets/buzz')) if (!existsSync(join(root, `${ogg.slice(0, -4)}.aac`))) fail(`${ogg} has no .aac twin: run scripts/make-aac.sh`);
 
+// Android's WebView always decodes Ogg: the AAC twins stay out of the Android app, and so do the
+// pipeline sounds that Galaxy's pack replaces (D40). Checked on the APKs once they are built.
+const apks = ['debug', 'release'].flatMap((kind) => {
+  const dir = join(root, 'android/app/build/outputs/apk', kind);
+  return existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.apk')).map((f) => join(dir, f)) : [];
+});
+if (!apks.length) notes.push('android: no APK built yet, its sound files are not checked');
+for (const apk of apks) {
+  const bytes = readFileSync(apk);
+  const name = apk.slice(root.length);
+  if (!bytes.includes('buzz/sound/music/pastelia-day.ogg')) fail(`${name}: Galaxy's music is missing`);
+  if (bytes.includes('buzz/sound/music/pastelia-day.aac')) fail(`${name}: AAC twins are packaged (ignoreAssetsPattern in android/app/build.gradle)`);
+  if (bytes.includes('buzz/prairie/audio/night.ogg')) fail(`${name}: a replaced pipeline sound is packaged (vite.config.ts leaves them out of dist)`);
+}
+
 // Public keys only: the client never holds a RevenueCat secret key.
 for (const f of ['.env', '.env.production', '.env.local']) {
   if (existsSync(join(root, f)) && /sk_[A-Za-z0-9]/.test(read(f))) fail(`${f} holds a RevenueCat secret key (sk_…): use the public SDK keys only`);
