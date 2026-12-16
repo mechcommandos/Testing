@@ -416,3 +416,18 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 
 ## Joues retirées (D37)
 - Plus de joues roses sur les amis ni sur le joueur ; reflets des yeux et sourire conservés.
+
+## Nouvelle bande-son, bruitages et vibrations (D38)
+- Musique : 13 morceaux de 60 à 72 s en stéréo (une mélodie par planète, version jour et version nuit, plus le vaisseau), à la place des boucles mono de 16 s.
+- Bruitages : 52 sons, dont ceux qui manquaient (pas, saut, atterrissage, ailes, plouf, jetpack, décollage, hyperespace, atterrissage du vaisseau), 6 ambiances de 20 s, une voix par ami.
+- Vibrations : chaque moment du jeu a la sienne, du tic d'un bouton à la phrase du décollage. Le réglage « Vibrations » en joue une quand on l'allume ; le réglage « Effets sonores » joue un son témoin.
+- Un seul jingle par moment ; limiteur en sortie.
+- Tout est calculé par `scripts/audio/build.py` (aucun échantillon). L'app grossit de 19 Mo.
+- Tests : `tests/unit/buzzFeedback.test.ts` (fichiers, empreintes, jumeaux AAC, longueurs jour = nuit, table de remplacement, règles des retours, vibrations) ; e2e : étapes 2, 4, 11 et « D25 ».
+- Non vérifiable ici : l'écoute. Mesuré : niveaux, équilibre des fréquences, longueurs, boucles.
+- À vérifier sur téléphone : écouter chaque planète de jour et de nuit, et le vaisseau ; l'équilibre musique / bruitages ; les pas (pas trop présents) ; les vibrations sur Android et sur iPhone (trop, pas assez) ; un iPhone avant iOS 18.4 si possible.
+
+## Arrière-plan et bouton retour (D39)
+- En arrière-plan, le son et les vibrations s'arrêtent et la partie est sauvegardée.
+- Le bouton retour d'Android ferme le panneau ouvert avant de quitter le jeu ; Échap ferme les réglages.
+- À vérifier sur téléphone : bouton d'accueil pendant une musique, puis retour ; bouton retour avec un panneau ouvert, puis sans.

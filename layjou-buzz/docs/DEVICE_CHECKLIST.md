@@ -41,12 +41,15 @@ Si un appareil est sous l'objectif, envoie les chiffres et la planète concerné
 7. **Cabine** : poser, tourner, colorer et ranger des meubles au doigt.
 8. **Garde-robe** : tenues, accessoires et teintures. Toucher un accessoire de la Collection Étoile ouvre la boutique.
 9. **Boutique** : le contrôle parental s'ouvre avant l'achat. Faire un achat de test (sandbox Apple ou testeur de licence Google), puis « Restaurer mes achats ».
-10. **Arrière-plan** : appuyer sur le bouton d'accueil pendant 1 min, puis revenir. Le son reprend, la partie aussi, et rien n'est perdu.
+10. **Arrière-plan** : appuyer sur le bouton d'accueil pendant 1 min, puis revenir. Le son se coupe dès la sortie et reprend au retour, la partie aussi, et rien n'est perdu (D39). Sur Android, le bouton retour ferme d'abord le panneau ouvert.
 11. **Coupure** : tuer l'app, la relancer. La sauvegarde est là.
 12. **Hors ligne** : mode avion, puis relancer. Le jeu marche, les achats déjà faits restent (cache), et la boutique dit qu'elle est indisponible sans planter.
 13. **Rotation** : le jeu reste en paysage, dans les deux sens.
 14. **Réglages** : langue, taille du texte au maximum, volumes, 30 i/s. Tout est gardé après relance.
-15. **Son sur iOS** : sur iOS 18.4 ou plus récent, les sons des planètes jouent. Sur un iOS plus ancien, ils sont muets (M-01, AAC à fournir).
+15. **Son sur iOS** : sur iOS 18.4 ou plus récent, les sons jouent en Ogg. Sur un iOS plus ancien, le jeu prend les jumeaux AAC (M-01) : vérifier qu'on entend bien la musique, en mono, avec un très court blanc possible à chaque tour de boucle.
+16. **Bande-son** (D38) : écouter chaque planète de jour et de nuit, puis le vaisseau. La mélodie reste la même de jour et de nuit, plus calme la nuit. Aucun craquement ni saturation, même pendant une fête.
+17. **Bruitages** (D38) : pas, saut, atterrissage, ailes, jetpack, ramassage, portes, décollage, hyperespace. Aucun ne couvre la musique ; les pas ne lassent pas après une minute de marche.
+18. **Vibrations** (D38) : un tic sur les boutons, un coup net à l'atterrissage, une phrase qui monte au décollage. Le réglage « Vibrations » les coupe toutes. Sur iPhone, elles suivent aussi le réglage système « Vibrations du système ».
 
 ## Vérifications propres aux stores
 
