@@ -951,11 +951,13 @@ test('guide and voice (D26): marker and arrow to the next step, pictures in the 
   expect(await page.evaluate(() => window.__buzz!.voice!()?.text)).toBe(said);
   expect(errors).toEqual([]);
 
-  // On a phone, a hand shows the joystick until the first steps.
+  // On a phone, a hand shows the joystick until the first steps. The first game is closed before the
+  // second one starts: two games drawn in software at once made this start miss its deadline on a slow CI.
+  await page.close();
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   const phone = await ctx.newPage();
   await phone.goto('/');
-  await phone.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 60_000 });
+  await phone.waitForFunction(() => window.__buzz?.ready || window.__buzz?.error, null, { timeout: 180_000 });
   await phone.touchscreen.tap(600, 200);
   await phone.waitForFunction(() => window.__buzz!.guide!().hand);
   await phone.waitForFunction(() => window.__buzz!.voice!()?.npc === 'narrator');
