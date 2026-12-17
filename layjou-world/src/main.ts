@@ -157,7 +157,7 @@ async function boot(): Promise<void> {
 
   const base = document.baseURI;
   const manifest = await ManifestIndex.fetch(new URL('assets/manifest.json', base).href);
-  audio = new AudioSystem(manifest, data.sound);
+  audio = new AudioSystem(data.sound);
   // 1.7: what is heard is what is felt. A cue carries its own vibration (sound.json > cues > haptic).
   configureHaptics(data.controls.haptics);
   audio.onHaptic = (name) => void haptic(name);

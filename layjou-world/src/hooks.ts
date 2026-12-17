@@ -89,7 +89,7 @@ declare global {
       storeOpen?: () => void;
       sound?: {
         names: () => { cues: string[]; scores: string[]; beds: string[] };
-        source: (id: string) => 'cue' | 'score' | 'bed' | 'file';
+        source: (id: string) => 'cue' | 'score' | 'bed' | 'none';
         tonic: () => number;
         /** Sounds asked since the start. */
         count: () => number;

@@ -32,20 +32,24 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
   const err = (file: string, message: string) => issues.push({ severity: 'error', file, message });
   const warn = (file: string, message: string) => issues.push({ severity: 'warning', file, message });
   const assets = new Map(manifest.assets.map((a) => [a.id, a]));
+  // A sound id (audio.dig.ogg) is the name of a recipe of the sound engine (sound.json), not a file;
+  // the .aac twin of an id is read as its .ogg name.
+  const snd = data.sound;
+  const sounds = new Set([...Object.keys(snd.remap), ...Object.keys(snd.scores), ...Object.keys(snd.beds)]);
 
   const refs: Array<[string, string]> = [];
   const { palette: _palette, ...withAssets } = data;
   collectAssetRefs(withAssets, 'data', refs);
-  for (const [path, id] of refs) if (!assets.has(id)) err(path, `unknown asset id ${id}`);
+  for (const [path, id] of refs) {
+    if (id.startsWith('audio.') ? !sounds.has(id.replace(/\.aac$/, '.ogg')) : !assets.has(id)) err(path, `unknown ${id.startsWith('audio.') ? 'sound' : 'asset'} id ${id}`);
+  }
 
   for (const a of manifest.assets)
     for (const dep of a.dependencies) if (!assets.has(dep)) err('manifest.json', `${a.id} depends on unknown ${dep}`);
   for (const [zone, ids] of Object.entries(manifest.zones))
     for (const id of ids) if (!assets.has(id)) err('manifest.json', `zone ${zone} lists unknown ${id}`);
 
-  // sound.json (1.7): replaced ids exist, every named cue and vibration resolves.
-  const snd = data.sound;
-  for (const id of [...Object.keys(snd.remap), ...Object.keys(snd.scores), ...Object.keys(snd.beds)]) if (!assets.has(id)) err('sound.json', `unknown asset id ${id}`);
+  // sound.json (1.7): every named cue and vibration resolves.
   for (const [id, cue] of Object.entries(snd.remap)) if (!snd.cues[cue]) err('sound.json', `remap ${id}: unknown cue ${cue}`);
   for (const [zone, cue] of Object.entries({ ...snd.steps.zones, structure: snd.steps.structure, wet: snd.steps.wet })) if (!snd.cues[cue]) err('sound.json', `steps ${zone}: unknown cue ${cue}`);
   for (const [name, cue] of Object.entries(snd.cues)) if (cue.haptic && !data.controls.haptics.cues[cue.haptic]) err('sound.json', `cue ${name}: unknown haptic ${cue.haptic}`);

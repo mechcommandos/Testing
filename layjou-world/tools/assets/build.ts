@@ -31,10 +31,9 @@ const actions = {
   // Underwater breaststroke clip on every character rig (keyframed here, after the Blender export).
   dive:()=>console.log('dive clip: '+(addDive().join(', ')||'already there')),
   icons:()=>py('icons/beach.py'),
-  audio:()=>py('audio/beach.py'),
   data:()=>{generateData();manifest();},
   sheet:()=>py('blender/sheet.py'),
-  validate:()=>{run(process.execPath,['tools/assets/validate.ts']);py('audio/verify.py');}
+  validate:()=>run(process.execPath,['tools/assets/validate.ts'])
 };
 const stage=process.argv[2]??'build';
 const stages=stage==='build'?Object.keys(actions):[stage];

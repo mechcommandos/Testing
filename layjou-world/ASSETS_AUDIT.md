@@ -12,7 +12,7 @@ Cet audit remplace le premier audit de l'étape 0 ([`docs/AUDIT.md`](docs/AUDIT.
 | `public/assets/ui/` | Icônes `.png`, une par modèle | 362 |
 | `public/assets/textures/` | Atlas, heightmap et splat des 4 biomes, plus bulle, nuage, cœur, feuille, contour, ciel, étincelle, étoile, rampe toon | 21 |
 | `public/assets/sprites/` | Sprites 9-slice de l'interface (bar, button, cursor, fill, inventory, joystick, panel, thumb) | 8 |
-| `public/assets/audio/` | 53 sons, chacun en `.ogg` et `.aac` | 106 |
+| `public/assets/audio/` | Supprimé en 1.9.2 : les 53 sons (106 fichiers `.ogg` et `.aac`) sont désormais des recettes du moteur de son (`src/data/sound.json`) | 0 |
 | `src/data/` | 19 fichiers JSON de données, plus `dialogues/` (fr, en) et `zones/` (beach, forest, mountain, park) | voir § 3 |
 | `src/shaders/` | `materials.js` (shaders de la pipeline), `pipelineAdapt.ts`, `terrain.ts` | 4 |
 | `design/` | `characters.json`, `style-guide.md`, `launcher-art.jpg`, rapports de validation, `icons/*.svg` | — |
@@ -22,7 +22,7 @@ Cet audit remplace le premier audit de l'étape 0 ([`docs/AUDIT.md`](docs/AUDIT.
 ### Manifeste
 
 - Champs de chaque entrée : `id`, `path`, `type`, `bytes`, `sha256`, `biome`, `triangleBudget`, `dependencies`. Le plan demandait « hash » et « budget » : ce sont `sha256` et `triangleBudget`.
-- Par type : 362 `model`, 362 `icon`, 106 `audio`, 21 `texture`, 8 `ui`.
+- Par type : 362 `model`, 362 `icon`, 106 `audio`, 21 `texture`, 8 `ui` (état de l'audit ; depuis 1.9.2 le manifeste ne liste plus aucun `audio`).
 - Par biome : 325 `beach`, 161 `forest`, 149 `park`, 123 `mountain`, 101 `shared`.
 - Préchargement par zone : 414 ids pour la plage, 250 pour la forêt, 212 pour la montagne, 238 pour le parc.
 - Cohérence vérifiée par script le 4 décembre : aucun fichier du manifeste ne manque sur le disque, et aucun fichier du disque n'est absent du manifeste. Les tailles (`bytes`) sont vérifiées à chaque `npm test` (`tests/unit/data.test.ts`).

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureHaptics, haptic, hapticLog, hapticWeight, setHaptics } from '../../src/core/haptics';
 import { CueBank, cueTones } from '../../src/core/sound/cues';
@@ -6,13 +5,12 @@ import { FEEL_MOMENTS } from '../../src/core/sound/feel';
 import { MAJOR, PENTATONIC, degreeSemitones, midiHz, pitchClass, tonicNear } from '../../src/core/sound/pitch';
 import { Composer, eventTones, seedOf, seeded } from '../../src/core/sound/score';
 import { loadGameData } from '../../src/data/index';
-import { Manifest } from '../../src/data/schemas';
 
 const data = loadGameData();
 const sound = data.sound;
-const manifest = Manifest.parse(JSON.parse(readFileSync('public/assets/manifest.json', 'utf8')));
-// The game names the .ogg ids; the .aac twins are the same sounds for Safari.
-const audioIds = manifest.assets.map((a) => a.id).filter((id) => id.startsWith('audio.') && id.endsWith('.ogg'));
+// The sounds of the game, as its data names them (effects, ambiences, tunes): there are no sound files any more,
+// every one is a recipe of the sound engine.
+const audioIds = [...data.soundscape.effects, ...data.soundscape.ambiences, ...data.music.map((m) => m.sound)].filter((id) => id.endsWith('.ogg'));
 
 describe('sound data (1.7)', () => {
   it('replaces every pipeline sound: effects by a cue, music by a tune, ambience by a bed', () => {

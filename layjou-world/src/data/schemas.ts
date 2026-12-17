@@ -21,7 +21,7 @@ export const BiomeId = z.enum(['beach', 'forest', 'mountain', 'park', 'festival'
 export type BiomeId = z.infer<typeof BiomeId>;
 
 // ---------- manifest ----------
-export const AssetType = z.enum(['model', 'icon', 'audio', 'texture', 'ui']);
+export const AssetType = z.enum(['model', 'icon', 'texture', 'ui']);
 export type AssetType = z.infer<typeof AssetType>;
 
 export const ManifestAsset = z.strictObject({
@@ -247,8 +247,6 @@ export const Sound = z.strictObject({
     tonic: z.number().int().min(60).max(79),
     stopFade: z.number().min(0.02).max(2),
   }),
-  /** Sounds still played from files: random spread and most voices at once. */
-  files: z.strictObject({ cents: z.number().min(0).max(200), gain: z.number().min(0).max(0.5), voices: z.number().int().min(2).max(32) }),
   /** Pipeline effect id -> cue played in its place. */
   remap: z.record(AudioId, z.string().min(1)),
   cues: z.record(z.string().min(1), SoundCue),

@@ -8,7 +8,6 @@
     "tonic": 72,
     "stopFade": 0.25
   },
-  "files": { "cents": 30, "gain": 0.1, "voices": 10 },
   "remap": {
     "audio.sand-step.ogg": "step-sand",
     "audio.grass-step.ogg": "step-grass",

@@ -40,10 +40,8 @@ export function modelCatalog() {
 }
 export function entries() {
   const catalog = modelCatalog();
-  const music=read('src/data/music.json');
-  const residents=read('design/characters.json');
   const result = [];
-  for (const [dir,kind] of Object.entries({models:'model',textures:'texture',audio:'audio',ui:'icon',sprites:'ui'})) {
+  for (const [dir,kind] of Object.entries({models:'model',textures:'texture',ui:'icon',sprites:'ui'})) {
     for (const file of fs.readdirSync('public/assets/' + dir).sort()) {
       const stem = path.parse(file).name;
       const p = dir + '/' + file;
@@ -52,8 +50,7 @@ export function entries() {
       let biome='shared';
       if(kind==='model'||kind==='icon')biome=model?.biome??'shared';
       if(kind==='texture')biome=zones.find(z=>stem.startsWith(z+'-'))??'shared';
-      if(kind==='audio')biome=music.find(m=>m.id===stem)?.biome??residents.find(n=>stem===n.id+'-blip')?.biome??({waves:'beach',wind:'mountain',birds:'forest',crickets:'park'}[stem]??'shared');
-      result.push({id:kind+'.'+(kind==='audio'?file:stem),path:p,type:kind,bytes:fs.statSync('public/assets/'+p).size,sha256:hash('public/assets/'+p),biome,triangleBudget:kind==='model'?({prop:800,character:6000,fauna:800,building:2000}[category]):0,dependencies:kind==='model'?['texture.'+(model?.atlas??biome)+'-atlas']:[]});
+      result.push({id:kind+'.'+stem,path:p,type:kind,bytes:fs.statSync('public/assets/'+p).size,sha256:hash('public/assets/'+p),biome,triangleBudget:kind==='model'?({prop:800,character:6000,fauna:800,building:2000}[category]):0,dependencies:kind==='model'?['texture.'+(model?.atlas??biome)+'-atlas']:[]});
     }
   }
   return result;

@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (1.9.1, boutique de test)** : [`release/LayjouWorld-1.9.1-debug.apk`](release/LayjouWorld-1.9.1-debug.apk)
+- **APK de test (1.9.2, boutique de test)** : [`release/LayjouWorld-1.9.2-debug.apk`](release/LayjouWorld-1.9.2-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -46,6 +46,20 @@ npm run android:debug
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
 
+## 1.9.2 : les premiers sons sont supprimés du dépôt
+
+Suite de la 1.9.1, sur ton accord, y compris pour la pipeline de Codex (`tools/assets/`) que tu m'avais demandé de ne pas toucher sans te demander.
+
+- **Supprimés** : les 106 fichiers de `public/assets/audio` (8,9 Mo), leurs 106 entrées dans le manifeste (876 → 770 assets) et leur présence dans la liste des 5 zones, l'étape `audio` de la pipeline (`tools/assets/audio/` : `beach.py`, `world.py`, `meter.py`, `verify.py`), `design/audio-validation.json`, le script `npm run assets:audio`. Le manifeste a été modifié entrée par entrée, pas régénéré : le régénérer aurait aussi changé la zone des fêtes, que la pipeline ne connaît pas (voir plus bas). Le plugin de build de la 1.9.1 n'a plus d'objet et disparaît.
+- **Les identifiants sonores restent** (`audio.dig.ogg`, etc.) : ce sont les noms des recettes de [`sound.json`](src/data/sound.json), utilisés partout dans les données. Ils ne sont plus des assets du manifeste. `checkReferences` ([`src/data/references.ts`](src/data/references.ts)) et `tools/assets/validate.ts` les vérifient maintenant contre `sound.json` (un `.aac` se lit comme son `.ogg`). Un id sonore sans recette est une erreur de données.
+- **Moteur de son** ([`src/core/audio.ts`](src/core/audio.ts)) : le chemin « lire le fichier » (chargement, décodage, boucles de fichiers, `playableAudio`, réglage `files` de `sound.json`) n'existe plus. Un id sans recette est muet. `"enabled": false` dans `sound.json` coupe tout le son. `AudioSystem` ne reçoit plus le manifeste.
+- **Test** ([`tests/unit/oldsounds.test.ts`](tests/unit/oldsounds.test.ts)) : plus de dossier `audio`, plus d'entrée `audio` dans le manifeste ni dans les zones, plus d'étape sonore dans la pipeline, et chaque id sonore cité dans le code ou les données a une recette. `sound.test.ts` lit maintenant les sons dans les données du jeu (effets, ambiances, airs) au lieu du manifeste.
+- **Critères d'acceptation** : le dépôt ne contient aucun fichier de son ni aucune étape qui en fabrique ; `npm run audit:data` (770 assets, 0 erreur) et `npm test` passent ; le jeu sonne comme en 1.9.1 (les mêmes recettes, aucun fichier n'était lu).
+- **Comment tester** : `npm test` ; `npm run audit:data` ; `ls public/assets` (pas de dossier `audio`) ; `unzip -l release/LayjouWorld-1.9.2-debug.apk | grep assets/audio` (aucune ligne) ; puis l'APK sur le téléphone, comparé à la 1.9.0.
+- **Mesures** : le dépôt perd 111 fichiers (106 sons, 4 scripts Python, 1 rapport) ; APK de test 16,9 Mo (comme la 1.9.1) ; tests unitaires 337 ; tests dans le navigateur 73.
+- **À savoir sur la pipeline** (ce n'est pas une conséquence de cette version) : `npm run assets:validate` s'arrête avant d'être allé au bout, sur `public/assets/textures/festival-atlas.png` qui n'existe pas, et signale 32 écarts avant de s'arrêter, tous sur la zone des fêtes ajoutée à la main (modèles `festival-*` absents des catalogues de `design/`, 17 entrées du manifeste qui diffèrent du disque). C'était déjà le cas avant cette version, vérifié sur le commit précédent. Aucun écart ne concerne les sons. La zone des fêtes devra un jour entrer dans la pipeline pour que `assets:build` ne la défasse pas.
+- **Limites** : l'ancien son ne peut plus être remis qu'en reprenant les fichiers de l'historique git (par exemple au commit `313d0c2`, dossiers `public/assets/audio` et `tools/assets/audio`) ; le son n'a toujours pas été écouté sur un vrai téléphone ; les documents d'audit (`ASSETS_AUDIT.md`, `docs/AUDIT.md`) décrivent l'état d'avant et portent une note.
+
 ## 1.9.1 : les premiers sons ne sont plus livrés
 
 Point 10 de la revue, sur ton accord. Aucun fichier du pipeline n'est modifié.
@@ -53,7 +67,7 @@ Point 10 de la revue, sur ton accord. Aucun fichier du pipeline n'est modifié.
 - **Les 106 fichiers du premier son (`public/assets/audio`, 8,9 Mo) ne sont plus dans l'application.** Le build ([`vite.config.ts`](vite.config.ts)) les retire de `dist` ; l'APK de test passe de 26,0 à 16,9 Mo (−9,1 Mo) et `dist` de 21 à 12 Mo. Le jeu ne les lisait plus : les 53 sons ont tous une recette dans `sound.json` (40 effets, 8 airs, 5 ambiances), et le chargement du démarrage ne va jamais chercher de fichier audio.
 - **Pourquoi pas une suppression dans le dépôt** : ces fichiers, leurs entrées dans le manifeste et leurs identifiants (`audio.dig.ogg`, etc.) viennent de la pipeline de Codex. Les données du jeu s'y réfèrent partout (zones, objets, musique), et `npm run assets:validate` les décode et les compte. Les supprimer du dépôt obligerait à modifier `tools/assets/` et à casser ces contrôles, et la prochaine `npm run assets:build` les recréerait. Ils restent donc dans `public/assets`, mais ne sont plus livrés.
 - **Un test garde la règle** ([`tests/unit/oldsounds.test.ts`](tests/unit/oldsounds.test.ts)) : chaque son du manifeste, et chaque identifiant sonore cité dans le code ou les données, doit avoir une recette. Un son ajouté sans recette ferait échouer `npm test` au lieu de devenir muet dans l'application.
-- **Retour au premier son** : `"enabled": false` dans `sound.json` ne suffit plus pour une application livrée ; il faut aussi construire avec `LAYJOU_KEEP_SOUND_FILES=1 npm run build`.
+- **Retour au premier son** : `"enabled": false` dans `sound.json` ne suffit plus pour une application livrée ; il faut aussi construire avec `LAYJOU_KEEP_SOUND_FILES=1 npm run build`. (Plus possible depuis la 1.9.2, qui supprime les fichiers du dépôt.)
 - **Critères d'acceptation** : l'APK ne contient aucun fichier de `assets/audio` ; tous les sons se jouent comme en 1.9.0 (mêmes recettes) ; `npm test` échoue si un identifiant sonore n'a pas de recette.
 - **Comment tester** : `npm test` (3 nouveaux tests), `npm run build` puis `ls dist/assets/audio` (le dossier n'existe pas), `unzip -l release/LayjouWorld-1.9.1-debug.apk | grep assets/audio` (aucune ligne), puis le jeu sur le téléphone : effets, airs et ambiances doivent sonner comme dans l'APK 1.9.0.
 - **Mesures** : tests unitaires 334 → 337 ; tests dans le navigateur inchangés (73).
@@ -116,7 +130,7 @@ Toute la bande sonore est refaite, et le jeu vibre. Aucun fichier du pipeline n'
 - **Moments sans son du pipeline** (saut, atterrissage, bouton, filet raté, poisson échappé, niveau gagné, parc terminé, arrivée sur une île, achat, bonne ou mauvaise réponse au contrôle parental) : table `feel` de `sound.json`, vérifiée par les tests (un moment oublié ou inconnu fait échouer `npm test`, et le jeu le signale dans la console au démarrage).
 - **Correction** : le ballon posé au sol « rebondissait » sans fin quand le jeu ralentissait, et jouait son bruit à chaque image ([`src/game/toys/ball.ts`](src/game/toys/ball.ts)).
 - **Mémoire** : plus aucune musique décodée en mémoire (avant : jusqu'à deux pistes à la fois, environ 45 Mo d'après l'ancien code). Les anciens fichiers audio ne sont plus téléchargés ni décodés, mais ils sont encore dans l'application (8,9 Mo) : les retirer touche au manifeste du pipeline, c'est donc à décider.
-- **Retour en arrière** : `"enabled": false` dans `sound.json` remet les anciens fichiers. Les vibrations restent.
+- **Retour en arrière** : `"enabled": false` dans `sound.json` remet les anciens fichiers. Les vibrations restent. (Depuis la 1.9.2, il n'y a plus de fichiers : `"enabled": false` coupe tout le son.)
 - **Écouter sans lancer le jeu** : `npm run build`, puis `npm run sound:preview` écrit chaque son, chaque air, chaque ambiance et deux scènes complètes en WAV dans `sound-preview/` (dossier ignoré par git), avec leur niveau.
 - **Critères d'acceptation** : chaque geste du joueur s'entend et se sent ; aucun son ne sature ; la musique ne tourne pas en boucle courte ; les effets restent dans la tonalité de la musique ; vibrations coupées = aucune vibration ; aucun identifiant audio inventé (chaque `.ogg` du manifeste a sa règle).
 - **Comment tester** : `npm test` (`sound.test.ts`, 16 tests ; `comfort.test.ts` pour le ballon) et `tests/e2e/sound.spec.ts` (tous les sons sont produits et audibles sans saturer, les pas s'entendent sans vibrer, chaque bouton répond, rien ne vibre quand c'est coupé). Sur l'APK : marcher sur le sable puis sur le pont, sauter, ramasser cinq coquillages d'affilée, pêcher, ouvrir le sac, attendre la nuit, couper puis rallumer les vibrations.

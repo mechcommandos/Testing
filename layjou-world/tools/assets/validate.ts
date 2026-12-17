@@ -16,6 +16,11 @@ check(byId(assets)===byId(manifest.assets),'Manifest differs from disk');
 const sortedZones=(z)=>JSON.stringify(Object.fromEntries(Object.entries(z).map(([k,v])=>[k,[...v].sort()])));
 check(sortedZones(manifest.zones)===sortedZones(zoneIndex(assets)),'Zone index differs from disk');
 const assetsById=new Map(assets.map(a=>[a.id,a]));
+// A sound id (audio.dig.ogg) is the name of a recipe of the sound engine (src/data/sound.json), not a file;
+// the old .aac twin of an id is read as its .ogg name.
+const soundRules=read('src/data/sound.json');
+const soundNames=new Set([...Object.keys(soundRules.remap),...Object.keys(soundRules.scores),...Object.keys(soundRules.beds)]);
+const known=(id:string)=>id.startsWith('audio.')?soundNames.has(id.replace(/\.aac$/,'.ogg')):assetsById.has(id);
 // Pipeline models (rebuilt by Blender) plus imported ones (the player outfits), kept by hand.
 const catalog=modelCatalog();
 const results=[];
@@ -84,8 +89,8 @@ function refs(value,source:string){
   if(!value||typeof value!=='object')return;
   for(const [k,v] of Object.entries(value)){
     // Game data reuses some of these words for settings (key bindings, volumes, step sizes): only strings are references.
-    if(mediaKeys.has(k)&&typeof v==='string')check(assetsById.has(v),source+' unknown '+k+' '+v);
-    if(typeof v==='string'&&/^(model|texture|ui|icon|audio)\./.test(v))check(ids.has(v),source+' missing '+v);
+    if(mediaKeys.has(k)&&typeof v==='string')check(known(v),source+' unknown '+k+' '+v);
+    if(typeof v==='string'&&/^(model|texture|ui|icon|audio)\./.test(v))check(known(v),source+' missing '+v);
     if(k in entities&&typeof v==='string')check(entities[k].some(x=>x.id===v),source+' unknown '+k+' '+v);
     if(k==='favoriteGifts')check(Array.isArray(v)&&v.every(id=>entities.item.some(x=>x.id===id)),source+' unknown gift');
     refs(v,source);
@@ -118,7 +123,7 @@ for(const c of catalog.filter(m=>m.category==='character')){
 const music=read('src/data/music.json');
 check(music.length===8&&music.every(a=>a.seconds>=60&&a.seconds<=90&&Math.abs(a.masterLUFS+16)<.1),'Music count, duration or loudness');
 for(const track of music){
-  check(ids.has(track.sound)&&ids.has(track.fallback)&&track.loopSamples[1]===Math.round(track.seconds*48000),track.id+' invalid audio reference or loop');
+  check(known(track.sound)&&known(track.fallback)&&track.loopSamples[1]===Math.round(track.seconds*48000),track.id+' invalid audio reference or loop');
 }
 const sounds=read('src/data/soundscape.json');
 check(sounds.effects.length===40&&sounds.ambiences.length===5,'Audio inventory');

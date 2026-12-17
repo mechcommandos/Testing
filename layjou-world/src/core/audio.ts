@@ -1,4 +1,3 @@
-import type { ManifestIndex } from './manifest';
 import { buildBed, type Bed, type BedKind } from './sound/ambience';
 import { CueBank, cueTones } from './sound/cues';
 import { pitchClass, tonicNear } from './sound/pitch';
@@ -55,7 +54,6 @@ function buildDesk(ctx: BaseAudioContext, rules: SoundRules | null): Desk {
 interface Loop {
   gain: GainNode;
   wet: GainNode | null;
-  source: AudioBufferSourceNode | null;
   /** Generated loops (tunes, ambience beds) are written ahead of the clock by `pump`. */
   voice: ScoreVoice | Bed | null;
   level: number;
@@ -64,15 +62,6 @@ interface Loop {
   key: number | null;
 }
 
-/**
- * Small Web Audio layer with three buses (music, effects, ambience), each with its own volume:
- * one-shot effects, looping ambience and music.
- * With sound.json (1.7) most sounds are made here instead of read from files: effects are soft
- * layered tones tuned to the key of the music, tunes are composed while they play and ambience
- * beds never repeat. The pipeline ids stay the names the game uses; a sound without a recipe is
- * still read from its file (ogg where supported, aac otherwise), decoded lazily and cached.
- * Nothing plays before the first user gesture (autoplay rules), loops start then.
- */
 /** What the off-line render plays: one sound alone, or a moment of the game with its mix. */
 export interface SoundScene {
   cue?: string;
@@ -84,16 +73,22 @@ export interface SoundScene {
   events?: Array<{ at: number; cue: string; volume?: number }>;
 }
 
+/**
+ * Small Web Audio layer with three buses (music, effects, ambience), each with its own volume:
+ * one-shot effects, looping ambience and music.
+ * Every sound is made here (sound.json, 1.7): effects are soft layered tones tuned to the key of the
+ * music, tunes are composed while they play and ambience beds never repeat. The ids of the game data
+ * (audio.dig.ogg) are the names of the recipes; there are no sound files (removed in 1.9.2), so an id
+ * without a recipe is silent. Nothing plays before the first user gesture (autoplay rules), loops start then.
+ */
 export class AudioSystem {
   private ctx: AudioContext | null = null;
   private desk: Desk | null = null;
   private readonly synths: Array<{ build: (ctx: AudioContext, out: GainNode) => void; gain: GainNode | null; level: number }> = [];
-  private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
   private readonly loops = new Map<string, Loop>();
   private volumes = { music: 0.6, sfx: 0.8, ambience: 0.8 };
   private readonly bank: CueBank | null;
   private space = true;
-  private fileVoices = 0;
   played: string[] = [];
   /** Sounds asked since the start (the interface uses it to know whether a tap already made one). */
   count = 0;
@@ -102,15 +97,11 @@ export class AudioSystem {
   /** Set by the game: plays the named vibration of a cue. */
   onHaptic: ((name: string) => void) | null = null;
 
-  constructor(
-    private readonly manifest: ManifestIndex,
-    private readonly rules: SoundRules | null = null,
-  ) {
+  constructor(private readonly rules: SoundRules | null = null) {
     this.bank = rules?.enabled ? new CueBank(rules.cues) : null;
     const unlock = () => {
       this.ensure();
       void this.ctx?.resume();
-      for (const [id, loop] of this.loops) if (!loop.source && !loop.voice) void this.startLoop(id);
     };
     for (const type of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(type, unlock, { passive: true });
   }
@@ -180,11 +171,11 @@ export class AudioSystem {
     return this.loops.get(id)?.level ?? null;
   }
 
-  /** How a sound id is produced: by a recipe of sound.json, or from its file. */
-  source(id: string): 'cue' | 'score' | 'bed' | 'file' {
+  /** How a sound id is produced: by a recipe of sound.json ('none' = no recipe, so no sound). */
+  source(id: string): 'cue' | 'score' | 'bed' | 'none' {
     const r = this.rules;
-    if (!r?.enabled) return 'file';
-    return r.remap[id] ? 'cue' : r.scores[id] ? 'score' : r.beds[id] ? 'bed' : 'file';
+    if (!r?.enabled) return 'none';
+    return r.remap[id] ? 'cue' : r.scores[id] ? 'score' : r.beds[id] ? 'bed' : 'none';
   }
 
   /** MIDI tonic of the tuned effects: the key of the loudest tune, in the effects register. */
@@ -206,23 +197,8 @@ export class AudioSystem {
     if (this.ctx && this.desk?.room && this.rules) this.desk.room.gain.setTargetAtTime(on ? this.rules.master.reverb.level : 0, this.ctx.currentTime, 0.1);
   }
 
-  private buffer(id: string): Promise<AudioBuffer | null> {
-    let p = this.buffers.get(id);
-    if (!p) {
-      const ctx = this.ctx!;
-      const probe = document.createElement('audio');
-      const asset = this.manifest.playableAudio(id, (mime) => probe.canPlayType(mime) !== '');
-      p = fetch(asset.url)
-        .then((r) => r.arrayBuffer())
-        .then((b) => ctx.decodeAudioData(b))
-        .catch(() => null);
-      this.buffers.set(id, p);
-    }
-    return p;
-  }
-
   /**
-   * Fire-and-forget effect, by its pipeline id. `felt: false` keeps the phone still: sounds the world
+   * Fire-and-forget effect, by its sound id (audio.dig.ogg: the name of a recipe in sound.json). `felt: false` keeps the phone still: sounds the world
    * makes on its own (a ball that keeps bouncing) are heard, not felt.
    */
   play(id: string, volume = 1, rate = 1, felt = true): void {
@@ -233,24 +209,7 @@ export class AudioSystem {
     const name = this.rules?.remap[id];
     if (felt && name) this.feel(name);
     const cue = this.rules?.enabled ? name : undefined;
-    if (cue) return this.sound(cue, volume, rate);
-    const ctx = this.ensure();
-    if (!ctx || ctx.state !== 'running' || !this.manifest.has(id)) return;
-    const spread = this.rules?.enabled ? this.rules.files : null;
-    if (spread && this.fileVoices >= spread.voices) return;
-    void this.buffer(id).then((buf) => {
-      if (!buf || !this.desk) return;
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      // The same file never sounds twice quite the same.
-      src.playbackRate.value = rate * (spread ? 2 ** (((Math.random() * 2 - 1) * spread.cents) / 1200) : 1);
-      const g = ctx.createGain();
-      g.gain.value = volume * (spread ? 1 - Math.random() * spread.gain : 1);
-      src.connect(g).connect(this.desk.bus.sfx);
-      this.fileVoices++;
-      src.onended = () => this.fileVoices--;
-      src.start();
-    });
+    if (cue) this.sound(cue, volume, rate);
   }
 
   /** Fire-and-forget effect, by its cue name in sound.json (sounds the pipeline never shipped). */
@@ -285,15 +244,15 @@ export class AudioSystem {
   loop(id: string, bus: Bus, level = 1): void {
     if (this.loops.has(id)) return;
     const kind = this.source(id);
-    if (kind === 'cue' || (kind === 'file' && !this.manifest.has(id))) return;
+    if (kind === 'cue' || kind === 'none') return;
     const ctx = this.ensure();
     const desk = this.desk;
     if (!ctx || !desk) return;
     const gain = ctx.createGain();
     gain.gain.value = level;
     gain.connect(desk.bus[bus]);
-    const loop: Loop = { gain, wet: null, source: null, voice: null, level, bus, key: null };
-    if (kind !== 'file' && this.rules) {
+    const loop: Loop = { gain, wet: null, voice: null, level, bus, key: null };
+    if (this.rules) {
       loop.wet = ctx.createGain();
       loop.wet.gain.value = level;
       if (desk.wet) loop.wet.connect(desk.wet[bus]);
@@ -305,20 +264,6 @@ export class AudioSystem {
       } else loop.voice = buildBed(this.rules.beds[id]!, ctx, outs, Math.random);
     }
     this.loops.set(id, loop);
-    if (kind === 'file' && ctx.state === 'running') void this.startLoop(id);
-  }
-
-  private async startLoop(id: string): Promise<void> {
-    const loop = this.loops.get(id);
-    if (!loop || loop.source || loop.voice || !this.ctx) return;
-    const buf = await this.buffer(id);
-    if (!buf || loop.source || this.loops.get(id) !== loop) return;
-    const src = this.ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = true;
-    src.connect(loop.gain);
-    src.start();
-    loop.source = src;
   }
 
   /**
@@ -378,7 +323,6 @@ export class AudioSystem {
     const fade = this.rules?.enabled ? this.rules.master.stopFade : 0;
     const end = () => {
       loop.voice?.stop();
-      loop.source?.stop();
       loop.gain.disconnect();
       loop.wet?.disconnect();
     };

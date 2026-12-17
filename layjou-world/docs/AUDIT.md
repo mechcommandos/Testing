@@ -7,7 +7,7 @@ Les chiffres ci-dessous ont été vérifiés par script et par les tests (`npm t
 
 | Élément | Contenu vérifié |
 | --- | --- |
-| Manifeste | 847 assets : 356 modèles, 356 icônes, 106 audio (53 sons en OGG + AAC), 21 textures, 8 sprites 9-slice. 23 Mo au total. |
+| Manifeste | 847 assets : 356 modèles, 356 icônes, 106 audio (53 sons en OGG + AAC), 21 textures, 8 sprites 9-slice. 23 Mo au total. Depuis 1.9.2, plus aucun fichier audio : les sons sont générés par le moteur de son. |
 | Intégrité | 847/847 fichiers présents, taille et SHA-256 conformes, 0 dépendance cassée, 0 doublon d'ID. |
 | Budgets | Les 356 GLB respectent leur budget de triangles (109 906 triangles au total). Tous compressés en Draco. |
 | Zones | Préchargement : plage 414 IDs, forêt 250, montagne 212, parc 238. |
@@ -41,7 +41,7 @@ Classées par impact. Les contournements côté code sont déjà en place.
 | 17 | Shaders : pas d'effet terrain, et le shader toon lit l'uniforme `world`, donc pas d'instanciation matérielle. | Thin instances impossibles telles quelles (exigées pour la végétation). | Shader terrain écrit dans `src/shaders/terrain.ts`. Variante instanciable prévue à l'étape 3. |
 | 18 | Les objets des zones n'ont pas d'orientation (`yaw`). | Tous orientés pareil. | Rotation visuelle déterministe, en attendant la donnée. |
 | 19 | La palette est dans `tools/assets/palette.json`, hors de `src/data`. | Fichier d'outil utilisé à l'exécution. | Importée telle quelle et validée par zod. |
-| 20 | Les données ne référencent que la variante `.ogg` des sons. | iOS < 17 ne lit pas l'OGG. | Le chargeur choisit `.ogg` ou `.aac` selon la plateforme, uniquement parmi les IDs du manifeste. |
+| 20 | Les données ne référencent que la variante `.ogg` des sons. | iOS < 17 ne lit pas l'OGG. | Le chargeur choisit `.ogg` ou `.aac` selon la plateforme, uniquement parmi les IDs du manifeste. (Remplacé en 1.9.2 : plus de fichier, les ids sont des noms de recettes du moteur de son.) |
 | 21 | `design/characters.json` recopie `npcs.json`. | Risque de divergence. | Test de cohérence (identiques aujourd'hui). |
 | 22 | Mélo est placé en (2, −4), exactement sur le coin de l'atelier (emprise x 2 à 6, z −8 à −4). Relevé à l'étape 2 avec les collisions. | Le PNJ est à moitié dans le mur. | Aucun. **À corriger : décaler Mélo d'au moins 1 m.** |
 | 23 | Les terrains descendent à 0 m sur les bords et le niveau d'eau n'existe pas : l'eau de la Plage ferait au plus 16 cm, impossible d'y nager. | Nage et plongée inutilisables. | Fond marin en pente au-delà du bord du terrain (`engine.json > water`), provisoire. |
@@ -105,7 +105,7 @@ Principes :
 | Draw calls quand les zones seront remplies | 40 aujourd'hui (budget 150) | Thin instances + matériaux par atlas (étape 3). |
 | Instabilité de Maven Central (HTTP 429) pendant les builds Gradle | Constatée lors du build de l'APK | Relance avec cache Gradle ; à terme, cache CI. |
 | Dérive de la pipeline | — | Schémas stricts et tests de références : le build casse au lieu de planter en jeu. |
-| Audio sur iOS | OGG non lu avant iOS 17 | Repli automatique sur l'AAC. |
+| Audio sur iOS | OGG non lu avant iOS 17 | Repli automatique sur l'AAC. (1.9.2 : sans objet, les sons sont générés.) |
 | Données de gameplay absentes | Étapes 4 à 8 et 13 | Liste détaillée dans MISSING_ASSETS.md, à transmettre à la pipeline Codex. |
 
 ## 7. Mises à jour après l'étape 2

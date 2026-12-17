@@ -1,7 +1,7 @@
 {
   "name": "layjou-world",
   "private": true,
-  "version": "1.9.1",
+  "version": "1.9.2",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -19,7 +19,6 @@
     "assets:build": "node tools/assets/build.ts build",
     "assets:textures": "node tools/assets/build.ts textures",
     "assets:models": "node tools/assets/build.ts models",
-    "assets:audio": "node tools/assets/build.ts audio",
     "assets:icons": "node tools/assets/build.ts icons",
     "assets:data": "node tools/assets/build.ts data",
     "assets:optimize": "node tools/assets/build.ts optimize",

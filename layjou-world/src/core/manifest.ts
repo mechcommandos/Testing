@@ -62,19 +62,6 @@ export class ManifestIndex {
   }
 
   /**
-   * Audio ids come in pairs (audio.x.ogg / audio.x.aac). Returns the variant the platform can decode,
-   * falling back to the other one only if it exists in the manifest.
-   */
-  playableAudio(id: string, canPlay: (mime: string) => boolean): ResolvedAsset {
-    const m = /^(audio\.[a-z0-9-]+)\.(ogg|aac)$/.exec(id);
-    if (!m) return this.get(id);
-    const base = m[1];
-    const order = canPlay('audio/ogg; codecs="vorbis"') ? ['ogg', 'aac'] : ['aac', 'ogg'];
-    for (const ext of order) if (this.has(`${base}.${ext}`)) return this.get(`${base}.${ext}`);
-    return this.get(id);
-  }
-
-  /**
    * Ids used by `from` that are not needed by `to`, i.e. safe to release when changing zone.
    * `pinned` ids (and their dependencies) are always kept: the player rig is tagged "beach"
    * in the manifest but must survive every zone change.

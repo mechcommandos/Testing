@@ -13,7 +13,6 @@ export interface SoundRules {
     tonic: number;
     stopFade: number;
   };
-  files: { cents: number; gain: number; voices: number };
   remap: Record<string, string>;
   cues: Record<string, Cue>;
   music: MusicRules;

@@ -20,9 +20,9 @@ describe('ManifestIndex', () => {
     expect(list.indexOf('texture.beach-atlas')).toBeLessThan(list.indexOf('model.palm'));
   });
 
-  it('picks the playable audio variant', () => {
-    expect(index.playableAudio('audio.waves.ogg', () => false).id).toBe('audio.waves.aac');
-    expect(index.playableAudio('audio.waves.aac', () => true).id).toBe('audio.waves.ogg');
+  it('lists no sound file: sounds are recipes of the sound engine', () => {
+    expect(index.has('audio.waves.ogg')).toBe(false);
+    expect(index.zone('beach').some((a) => a.id.startsWith('audio.'))).toBe(false);
   });
 
   it('never releases shared or pinned assets when changing zone', () => {
