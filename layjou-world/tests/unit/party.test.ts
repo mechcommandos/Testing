@@ -33,7 +33,7 @@ describe('festival island in the world', () => {
     const fromFestival = otherIslands(data.engine.world, 'festival');
     expect(fromFestival.filter((o) => o.linked).map((o) => o.zone)).toEqual(['beach']);
     // No two islands on the same cell.
-    const cells = Object.values(data.engine.world.cells).map((c) => c!.join(','));
+    const cells = Object.values(data.engine.world.cells).map((c) => c.join(','));
     expect(new Set(cells).size).toBe(cells.length);
   });
 

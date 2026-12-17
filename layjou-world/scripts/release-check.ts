@@ -82,8 +82,8 @@ else {
 }
 
 // Both languages complete.
-const fr = Object.keys(JSON.parse(read('src/i18n/ui.fr.json')));
-const en = new Set(Object.keys(JSON.parse(read('src/i18n/ui.en.json'))));
+const fr = Object.keys(JSON.parse(read('src/i18n/ui.fr.json')) as object);
+const en = new Set(Object.keys(JSON.parse(read('src/i18n/ui.en.json')) as object));
 for (const k of fr) if (!en.has(k)) fail(`i18n: ${k} missing in English`);
 for (const k of en) if (!fr.includes(k)) fail(`i18n: ${k} missing in French`);
 

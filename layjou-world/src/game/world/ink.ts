@@ -59,7 +59,7 @@ export class InkOutlines {
   /** Outlines every toon part under `root` (parts with another material are left alone). */
   add(root: TransformNode): void {
     const hulls: Mesh[] = [];
-    const parts = (root.getChildMeshes(false) as AbstractMesh[]).filter((m) => !m.name.endsWith(':ink') && m.getTotalVertices() > 0);
+    const parts = root.getChildMeshes<AbstractMesh>(false).filter((m) => !m.name.endsWith(':ink') && m.getTotalVertices() > 0);
     root.computeWorldMatrix(true);
     const keep = inkParts(
       parts.map((m) => {

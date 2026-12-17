@@ -257,7 +257,7 @@ export class AlbumPanel extends Modal {
         grid.append(b);
       });
       this.panel.append(tabs, grid);
-      (tabs.querySelector('[aria-selected=true]') as HTMLButtonElement | null)?.focus();
+      tabs.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus();
       return;
     }
     if (this.tab === 'stickers') {
@@ -306,7 +306,7 @@ export class AlbumPanel extends Modal {
         book.append(head, pageGrid);
       }
       this.panel.append(tabs, book);
-      (tabs.querySelector('[aria-selected=true]') as HTMLButtonElement | null)?.focus();
+      tabs.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus();
       return;
     }
     const tab = this.tab;
@@ -328,7 +328,7 @@ export class AlbumPanel extends Modal {
       grid.append(cell);
     }
     this.panel.append(tabs, grid);
-    (tabs.querySelector('[aria-selected=true]') as HTMLButtonElement | null)?.focus();
+    tabs.querySelector<HTMLButtonElement>('[aria-selected=true]')?.focus();
   }
 }
 

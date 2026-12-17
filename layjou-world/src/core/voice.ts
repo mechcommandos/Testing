@@ -65,6 +65,7 @@ export function speakable(text: string): string {
     .replace(/<[^>]*>/g, '')
     .replace(/\{[^}]*\}/g, '')
     .replace(/\s*×\s*/g, ' ')
+    // eslint-disable-next-line no-misleading-character-class -- joiners and variation selectors are removed on purpose
     .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}*_~#♪♫]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();

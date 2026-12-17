@@ -14,7 +14,7 @@ test.describe('endless play (1.2)', () => {
     const row = page.locator(`.lw-quests [data-quest="request:${mine.npc}"]`);
     await expect(row).toContainText(`0/${mine.count}`);
     await expect(row.locator('img')).toHaveCount(1);
-    await page.evaluate(([item, count]) => window.__layjou!.give!(item as string, count as number), [mine.item, mine.count] as const);
+    await page.evaluate(([item, count]) => window.__layjou!.give!(item, count), [mine.item, mine.count] as const);
     await expect(row).toHaveClass(/ready/);
     // With the thing in the bag, the arrow shows who to bring it to.
     await expect.poll(() => page.evaluate(() => window.__layjou!.guide!()?.npc)).toBe(mine.npc);

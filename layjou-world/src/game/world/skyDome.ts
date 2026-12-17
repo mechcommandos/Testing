@@ -200,7 +200,7 @@ export class SkyDome {
     this.material.setFloat('starDensity', rules.starDensity);
     this.material.setFloat('sunSize', rules.sunSize);
     this.material.setFloat('moonSize', rules.moonSize);
-    this.material.setVector2('crescent', { x: rules.crescentOffset[0], y: rules.crescentOffset[1] } as never);
+    this.material.setVector2('crescent', { x: rules.crescentOffset[0], y: rules.crescentOffset[1] });
     this.mesh.material = this.material;
     this.update(0, 1, { x: 0, y: 1, z: 0 }, 0);
   }

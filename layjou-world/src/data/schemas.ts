@@ -300,6 +300,17 @@ export const Notices = z.strictObject({
   toast: z.strictObject({ seconds: z.number().min(1).max(10), max: z.number().int().min(1).max(6) }),
   /** A message's own sound is skipped when the player's action was heard less than this many seconds ago. */
   quiet: z.number().min(0).max(2),
+  /** Stuck game (core/safety.ts): seconds and frames of failure in a row, and seconds of lost graphics, before the card with its button appears. */
+  safety: z.strictObject({
+    seconds: z.number().min(1).max(60),
+    frames: z.number().int().min(1).max(600),
+    contextLostSeconds: z.number().min(1).max(60),
+  }),
+  /** Break reminder (game/progress/rest.ts): the choices an adult is offered (minutes, 0 = none) and the warning time before the break. */
+  rest: z.strictObject({
+    options: z.array(z.number().int().min(0).max(240)).min(2).max(8),
+    warnSeconds: z.number().min(0).max(600),
+  }),
   /** Message kind (core/notices.ts) -> how it is shown and heard. */
   kinds: z.record(z.string().min(1), NoticeKindRule),
   /** First-time help (game/progress/coach.ts): seconds before the first hint, between two hints, on screen; times a hint is offered; things in the bag before the bag is shown. */

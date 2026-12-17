@@ -137,7 +137,7 @@ describe('scatter', () => {
   });
 
   it('beach rules produce vegetation on the real data shape', () => {
-    expect(engine.vegetation.zones.beach!.length).toBeGreaterThan(0);
+    expect(engine.vegetation.zones.beach.length).toBeGreaterThan(0);
     expect(chunkKey(-0.5, 17, 16)).toBe('-1,1');
   });
 });

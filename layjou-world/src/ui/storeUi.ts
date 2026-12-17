@@ -157,6 +157,11 @@ export class ParentalGate {
     this.next();
   }
 
+  /** The back button: closes the question as if the adult had cancelled. */
+  close(): void {
+    if (this.isOpen) this.finish(false);
+  }
+
   private finish(ok: boolean): void {
     this.root.hidden = true;
     const r = this.resolve;

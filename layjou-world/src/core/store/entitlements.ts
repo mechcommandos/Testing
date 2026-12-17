@@ -34,7 +34,7 @@ export function decodeCache(raw: string | null): EntitlementSnapshot | null {
     if (typeof body !== 'string' || checksum(body) !== sum) return null;
     const b = JSON.parse(body) as { v: number; active: unknown; checkedAt: unknown };
     if (b.v !== CACHE_VERSION || !Array.isArray(b.active) || !b.active.every((a) => typeof a === 'string') || typeof b.checkedAt !== 'number') return null;
-    return { active: b.active as string[], checkedAt: b.checkedAt };
+    return { active: b.active, checkedAt: b.checkedAt };
   } catch {
     return null;
   }

@@ -36,7 +36,7 @@ describe('store catalogue (accessories only)', () => {
     const c = raw();
     c.products = [{ ...pack('a', { clothes: ['x'] }), kind: 'full_game' }];
     expect(StoreCatalog.safeParse(c).success).toBe(false);
-    c.products = [pack('a', { zones: ['forest'] } as never)];
+    c.products = [pack('a', { zones: ['forest'] })];
     expect(StoreCatalog.safeParse(c).success).toBe(false);
     c.products = [pack('a', {})];
     expect(StoreCatalog.safeParse(c).error?.issues.map((i) => i.message)).toContain('a pack unlocks at least one accessory');

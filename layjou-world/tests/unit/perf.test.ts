@@ -14,8 +14,10 @@ describe('step 10: technical report', () => {
     for (let i = 0; i < 50; i++) r.record((t += 1000 / 60), 4);
     r.record((t += 80), 30); // one hitch
     r.reset();
-    r.record((t += 60_000), 4); // back from the background: no 60 s frame
-    r.record((t += 1000 / 60), 4);
+    t += 60_000; // back from the background: no 60 s frame
+    r.record(t, 4);
+    t += 1000 / 60;
+    r.record(t, 4);
     const s = r.snapshot();
     expect(s.frames).toBe(51);
     expect(s.fpsMedian).toBeCloseTo(60, 0);

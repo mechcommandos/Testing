@@ -2,6 +2,8 @@
   "narration": { "pending": 2, "repeatAfter": 6, "lead": 1.5, "perChar": 0.09, "gap": 0.25 },
   "toast": { "seconds": 3.6, "max": 3 },
   "quiet": 0.35,
+  "safety": { "seconds": 3, "frames": 20, "contextLostSeconds": 6 },
+  "rest": { "options": [0, 15, 30, 45, 60], "warnSeconds": 120 },
   "hints": { "firstDelay": 8, "gap": 25, "show": 9, "tries": 3, "bagItems": 3 },
   "kinds": {
     "got":      { "picture": "",   "say": false },
@@ -25,6 +27,7 @@
     "full":     { "picture": "🎒", "say": true,  "feel": "noticeBad",  "repeatAfter": 20 },
     "missing":  { "picture": "❓", "say": true,  "feel": "noticeBad",  "repeatAfter": 12 },
     "miss":     { "picture": "💨", "say": true,  "feel": "noticeBad",  "repeatAfter": 10 },
-    "parent":   { "picture": "ℹ️", "say": false }
+    "parent":   { "picture": "ℹ️", "say": false },
+    "rest":     { "picture": "🌙", "say": true, "feel": "noticeInfo" }
   }
 }

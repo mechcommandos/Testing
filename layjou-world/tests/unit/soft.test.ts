@@ -33,7 +33,7 @@ describe('soft look (1.5)', () => {
     expect(full.a[3]).toBeCloseTo(0.006 * rules.haze);
     expect(low.a.slice(2)).toEqual([0, 0]);
     expect(low.a.slice(0, 2)).toEqual(full.a.slice(0, 2));
-    expect(data.engine.render.quality.presets.low!.softDetail).toBe(false);
+    expect(data.engine.render.quality.presets.low.softDetail).toBe(false);
     // Every colour of the look is a palette colour: nothing new is introduced.
     for (const key of Object.values(rules.colors)) expect(data.palette[key], key).toBeTruthy();
   });

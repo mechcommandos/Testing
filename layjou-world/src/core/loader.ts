@@ -60,7 +60,7 @@ export class AssetLoader {
         throw error;
       },
     );
-    this.cache.set(key, entry as CacheEntry<unknown>);
+    this.cache.set(key, entry);
     return entry.promise;
   }
 

@@ -32,7 +32,12 @@ describe('archipelago layout', () => {
     const w = engine.world as unknown as WorldLayout;
     const seen = new Set(['beach']);
     const todo = ['beach'];
-    while (todo.length) for (const o of otherIslands(w, todo.pop()!)) if (o.linked && !seen.has(o.zone)) seen.add(o.zone), todo.push(o.zone);
+    while (todo.length)
+      for (const o of otherIslands(w, todo.pop()!))
+        if (o.linked && !seen.has(o.zone)) {
+          seen.add(o.zone);
+          todo.push(o.zone);
+        }
     expect([...seen].sort()).toEqual(Object.keys(w.cells).sort());
   });
 });

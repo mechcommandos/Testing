@@ -27,7 +27,7 @@ function parse(text: string | null): Photo[] {
   try {
     const raw: unknown = JSON.parse(text);
     if (!Array.isArray(raw)) return [];
-    return raw.filter((p): p is Photo => !!p && typeof p.src === 'string' && p.src.startsWith('data:image/') && typeof p.zone === 'string' && typeof p.day === 'number').slice(0, MAX_PHOTOS);
+    return (raw as Array<Record<string, unknown>>).filter((p): p is Record<string, unknown> & Photo => !!p && typeof p.src === 'string' && p.src.startsWith('data:image/') && typeof p.zone === 'string' && typeof p.day === 'number').slice(0, MAX_PHOTOS);
   } catch {
     return [];
   }

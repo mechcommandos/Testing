@@ -245,7 +245,7 @@ export abstract class Modal {
     this.input.releasePointer();
     this.input.enabled = false;
     this.root.hidden = false;
-    (this.panel.querySelector('button:not([disabled])') as HTMLButtonElement | null)?.focus();
+    this.panel.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
   }
 
   close(): void {
@@ -371,6 +371,6 @@ export class CraftPanel extends Modal {
       row.append(ins, b);
       this.panel.append(row);
     }
-    if (focused) (this.panel.querySelector(`[data-recipe="${focused}"]`) as HTMLElement | null)?.focus();
+    if (focused) this.panel.querySelector<HTMLElement>(`[data-recipe="${focused}"]`)?.focus();
   }
 }

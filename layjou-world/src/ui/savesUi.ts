@@ -55,7 +55,7 @@ export class SavesScreen {
   private readonly root = document.createElement('div');
   private readonly list = document.createElement('div');
   private readonly header = document.createElement('header');
-  private resolveLaunch: ((id: string | 'new') => void) | null = null;
+  private resolveLaunch: ((id: string) => void) | null = null;
   onPick: (id: string) => void = () => undefined;
   onNew: () => void = () => undefined;
   /** Resolves with the new slot list once erased, or null when the grown-up cancelled. */
@@ -85,6 +85,11 @@ export class SavesScreen {
     return !this.root.hidden;
   }
 
+  /** Open and allowed to be closed: the launch screen is not, the child must pick a game. */
+  get dismissable(): boolean {
+    return this.isOpen && !this.options.launch;
+  }
+
   open(index: SlotIndex, options: SavesOptions): void {
     this.options = options;
     this.render(index);
@@ -94,7 +99,7 @@ export class SavesScreen {
   }
 
   /** Launch: waits for the child's choice (a slot id, or 'new'). */
-  choose(index: SlotIndex, seasonIcon: (day: number) => string): Promise<string | 'new'> {
+  choose(index: SlotIndex, seasonIcon: (day: number) => string): Promise<string> {
     this.open(index, { launch: true, playing: null, seasonIcon });
     return new Promise((resolve) => (this.resolveLaunch = resolve));
   }
@@ -105,7 +110,7 @@ export class SavesScreen {
     this.onClose();
   }
 
-  private finish(choice: string | 'new'): void {
+  private finish(choice: string): void {
     if (this.resolveLaunch) {
       const r = this.resolveLaunch;
       this.resolveLaunch = null;

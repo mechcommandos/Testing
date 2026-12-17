@@ -13,7 +13,7 @@ export class Bindings {
     private readonly defaults: Controls,
     overrides: KeyOverrides = {},
   ) {
-    this.keys = { ...(defaults.keyboard as Record<Action, string[]>) };
+    this.keys = { ...(defaults.keyboard) };
     for (const [action, codes] of Object.entries(overrides) as Array<[Action, string[]]>) {
       if (action in this.keys && Array.isArray(codes)) this.keys[action] = [...codes];
     }
@@ -51,7 +51,7 @@ export class Bindings {
   }
 
   reset(): void {
-    this.keys = { ...(this.defaults.keyboard as Record<Action, string[]>) };
+    this.keys = { ...(this.defaults.keyboard) };
   }
 
   /** Only the actions that differ from the defaults (what gets saved). */

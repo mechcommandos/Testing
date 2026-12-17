@@ -44,13 +44,22 @@ export const SettingsV6 = SettingsV5.extend({
   leftHanded: z.boolean(),
   bigButtons: z.boolean(),
 });
-export type Settings = z.infer<typeof SettingsV6>;
+/**
+ * V7 (1.9): calm animations (the buttons, messages and panels stop moving; the device's own
+ * "reduce motion" choice also turns it on) and a break reminder in minutes (0 = none; an adult sets it).
+ */
+export const SettingsV7 = SettingsV6.extend({
+  version: z.literal(7),
+  reduceMotion: z.boolean(),
+  playBreak: z.number().int().min(0).max(240),
+});
+export type Settings = z.infer<typeof SettingsV7>;
 
 export const SETTINGS_KEY = 'layjou.settings';
 
 export function defaultSettings(lang: 'fr' | 'en', haptics: boolean): Settings {
   return {
-    version: 6,
+    version: 7,
     lang,
     textScale: 1,
     invertY: false,
@@ -69,6 +78,8 @@ export function defaultSettings(lang: 'fr' | 'en', haptics: boolean): Settings {
     tapToMove: true,
     leftHanded: false,
     bigButtons: false,
+    reduceMotion: false,
+    playBreak: 0,
   };
 }
 
@@ -86,7 +97,9 @@ export function migrateSettings(raw: unknown, fallback: Settings): Settings {
   if (value.version === 4) value = { ...value, version: 5, ambienceVolume: fallback.ambienceVolume, fpsCap: fallback.fpsCap, colorVision: fallback.colorVision };
   // v5 -> v6: comfort options with their defaults.
   if (value.version === 5) value = { ...value, version: 6, autoCamera: fallback.autoCamera, tapToMove: fallback.tapToMove, leftHanded: fallback.leftHanded, bigButtons: fallback.bigButtons };
-  const parsed = SettingsV6.safeParse({ ...fallback, ...value });
+  // v6 -> v7: calm animations off and no break reminder.
+  if (value.version === 6) value = { ...value, version: 7, reduceMotion: fallback.reduceMotion, playBreak: fallback.playBreak };
+  const parsed = SettingsV7.safeParse({ ...fallback, ...value });
   return parsed.success ? parsed.data : fallback;
 }
 

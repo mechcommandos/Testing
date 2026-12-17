@@ -28,8 +28,8 @@ test.describe('sound and haptics (1.7)', () => {
       page.evaluate(
         async ([k, list, s]) => {
           const out: Record<string, { peak: number; rms: number }> = {};
-          for (const id of list as string[]) {
-            const r = await window.__layjou!.sound!.render(k as 'cue' | 'score' | 'bed', id, s as number);
+          for (const id of list) {
+            const r = await window.__layjou!.sound!.render(k, id, s);
             out[id] = { peak: r.peak, rms: r.rms };
           }
           return out;

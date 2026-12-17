@@ -130,6 +130,9 @@ describe('settings v6', () => {
     const fallback = defaultSettings('fr', true);
     const { autoCamera: _a, tapToMove: _t, leftHanded: _l, bigButtons: _b, ...v5 } = { ...fallback, version: 5, musicVolume: 0.3 };
     const s = migrateSettings(v5, fallback);
-    expect(s).toMatchObject({ version: 6, musicVolume: 0.3, autoCamera: true, tapToMove: true, leftHanded: false, bigButtons: false });
+    expect(s).toMatchObject({ version: 7, musicVolume: 0.3, autoCamera: true, tapToMove: true, leftHanded: false, bigButtons: false, reduceMotion: false, playBreak: 0 });
+    // A game saved by 1.8 (version 6) gets the two new options off.
+    const { reduceMotion: _m, playBreak: _p, ...v6 } = { ...fallback, version: 6, musicVolume: 0.4 };
+    expect(migrateSettings(v6, fallback)).toMatchObject({ version: 7, musicVolume: 0.4, reduceMotion: false, playBreak: 0 });
   });
 });

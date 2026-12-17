@@ -15,11 +15,11 @@ function snapshot(info: CustomerInfo, now: number): EntitlementSnapshot {
 }
 
 function code(e: unknown): string {
-  return e && typeof e === 'object' && 'code' in e ? String((e as { code: unknown }).code) : '';
+  return e && typeof e === 'object' && 'code' in e ? String((e).code) : '';
 }
 
 function message(e: unknown): string | undefined {
-  return e && typeof e === 'object' && 'message' in e ? String((e as { message: unknown }).message) : undefined;
+  return e && typeof e === 'object' && 'message' in e ? String((e).message) : undefined;
 }
 
 /**

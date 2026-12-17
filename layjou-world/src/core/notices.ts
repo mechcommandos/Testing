@@ -26,6 +26,7 @@ export const NOTICE_KINDS = [
   'missing',
   'miss',
   'parent',
+  'rest',
 ] as const;
 
 export type NoticeKind = (typeof NOTICE_KINDS)[number];

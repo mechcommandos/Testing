@@ -98,7 +98,7 @@ export class Vegetation {
           const entries = container.instantiateModelsToScene((n) => `veg-${modelId}:${n}`, false, { doNotInstantiate: true });
           const batches: Batch[] = [];
           for (const root of entries.rootNodes) {
-            for (const m of root.getChildMeshes(false) as Mesh[]) {
+            for (const m of root.getChildMeshes<Mesh>(false)) {
               if (!m.getTotalVertices()) continue;
               const base = m.computeWorldMatrix(true).clone();
               m.setParent(null);

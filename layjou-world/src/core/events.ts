@@ -7,7 +7,7 @@ export class EventBus<Events extends Record<string, unknown>> {
   on<K extends keyof Events>(type: K, handler: Handler<Events[K]>): () => void {
     let set = this.handlers.get(type);
     if (!set) this.handlers.set(type, (set = new Set()));
-    set.add(handler as Handler<never>);
+    set.add(handler);
     return () => this.off(type, handler);
   }
 
@@ -20,7 +20,7 @@ export class EventBus<Events extends Record<string, unknown>> {
   }
 
   off<K extends keyof Events>(type: K, handler: Handler<Events[K]>): void {
-    this.handlers.get(type)?.delete(handler as Handler<never>);
+    this.handlers.get(type)?.delete(handler);
   }
 
   emit<K extends keyof Events>(type: K, payload: Events[K]): void {

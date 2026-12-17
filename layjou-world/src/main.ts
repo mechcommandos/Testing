@@ -35,7 +35,7 @@ import type { MockBehavior } from './core/store/mockPurchases';
 import { ParentalGate, StorePanel } from './ui/storeUi';
 import { buildUnderwaterSound } from './core/underwaterSound';
 import { LazyLoop, SOUND_MIX, soundMix } from './core/soundMix';
-import { PerfRecorder, deviceInfo as reportDevice, type PerfSnapshot, type DeviceInfo } from './core/perfReport';
+import { PerfRecorder, deviceInfo as reportDevice } from './core/perfReport';
 import { version as appVersion } from '../package.json';
 import { FishSchools, UnderwaterView } from './game/world/underwater';
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
@@ -118,140 +118,30 @@ import { BALL_RULES, stepBall, type Ball } from './game/toys/ball';
 import { createBallMesh, syncBall } from './game/toys/ballView';
 import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
 
-type PerfReport = PerfSnapshot & { version: string; zone: string; quality: string; level: string; resolution: number; fpsCap: number; drawCalls: number; loadMs: number; device: DeviceInfo };
-
-declare global {
-  interface Window {
-    __layjou?: {
-      ready: boolean;
-      error?: string;
-      stats?: () => Record<string, number>;
-      /** Debug: meshes in view (name, enabled) to diagnose rendering. */
-      renderedOrigins?: (model: string) => Array<[number, number]>;
-      meshes?: () => Array<{ name: string; enabled: boolean; material: string; box: number[] }>;
-      showMesh?: (name: string, on: boolean) => void;
-      sky?: () => { horizon: number[]; moon: number[] };
-      gardens?: () => Array<{ x: number; z: number; radius: number; rot: number; crop: string }>;
-      missing: string[];
-      dataIssues: number;
-      player?: () => { mode: string; x: number; y: number; z: number; anim: string; yaw: number; diveBlend: number };
-      teleport?: (x: number, z: number) => void;
-      boxes?: () => Array<{ id: string; minX: number; maxX: number; minZ: number; maxZ: number; maxY: number; climbable: boolean }>;
-      world?: () => { zone: string; hour: number; day: number; daylight: number; weather: string; vegetation: number; vegetationDrawCalls: number; raining: boolean };
-      bridges?: () => Array<{ a: string; b: string; axis: 'x' | 'z'; lateral: number; start: number; end: number; walkable: boolean }>;
-      setHour?: (hour: number) => void;
-      setWeather?: (state: string) => void;
-      inventory?: () => { slots: Array<{ item: string; count: number } | null>; equipped: string | null };
-      give?: (item: string, count: number) => boolean;
-      equip?: (tool: string | null) => boolean;
-      heldTool?: () => { item: string | null; visible: boolean };
-      skin?: () => { skin: string; model: string };
-      wear?: (skin: string) => Promise<void>;
-      voice?: () => { npc: string; text: string; voice: number | undefined; pitch: number; rate: number } | null;
-      focus?: () => { id: string; kind: string } | null;
-      targets?: () => Array<{ id: string; kind: string; x: number; z: number; enabled: boolean }>;
-      face?: (x: number, z: number) => void;
-      sounds?: () => string[];
-      trees?: () => Array<{ x: number; z: number }>;
-      quests?: () => { active: string[]; done: string[]; seen: string[] };
-      friendship?: (npc: string) => { points: number; level: number };
-      species?: () => { fish: string[]; bugs: string[] };
-      stickers?: () => string[];
-      festival?: () => string | null;
-      surprise?: () => { x: number; z: number } | null;
-      riding?: () => string | null;
-      npcs?: () => Array<{ id: string; x: number; z: number }>;
-      life?: () => { season: string; visitor: string | null; visitorShown: boolean; snowing: boolean; walkable: (x: number, z: number) => boolean; talking: string | null; npcs: Array<{ id: string; x: number; z: number; moving: boolean; home: { x: number; z: number } }> };
-      setDay?: (day: number) => void;
-      perf?: () => PerfReport;
-      ducking?: () => number | null;
-      perfClear?: () => void;
-      skipEncounters?: () => void;
-      party?: () => ReturnType<PartyIsland['snapshot']> | null;
-      partyStart?: (game: string) => void;
-      fireflyRate?: number;
-      guestCircles?: () => Array<{ x: number; z: number; radius: number }>;
-      mouth?: () => { mood: string; visible: boolean };
-      ink?: () => { outlined: number; hulls: number; parts: Array<{ root: string; part: string; radius: number; inked: boolean }> };
-      floodlights?: () => { power: number[]; pools: Array<{ x: number; z: number; strength: number }>; colliders: number } | null;
-      partyCrates?: () => Record<string, readonly number[]> | null;
-      requests?: () => Array<{ npc: string; item: string; count: number; reward: string; done: boolean }>;
-      toys?: () => { stones: Array<{ x: number; z: number }>; mushroom: { x: number; y: number; z: number } | null };
-      photos?: () => number;
-      narration?: () => string | null;
-      notices?: () => { kinds: string[]; reading: string | null; waiting: string[]; sounds: number };
-      tutorial?: () => { on: boolean; step: string | null; spot: { x: number; z: number } | null };
-      endTutorial?: () => void;
-      hints?: { state: () => { current: string | null; done: string[]; hand: boolean }; restart: () => void };
-      guide?: () => { x: number; z: number; npc: string | null } | null;
-      fishing?: () => { phase: string };
-      /** Test hook: speeds up the wait before a bite (slow headless renderers). */
-      fishingSpeed?: (factor: number) => void;
-      /** Dev aid for screenshots: [x, y, z, targetX, targetY, targetZ], or null for the follow camera. */
-      freeCam?: (c: number[] | null) => void;
-      store?: () => { kind: string; synced: boolean; active: string[]; pending: string[] };
-      storeOpen?: () => void;
-      sound?: {
-        names: () => { cues: string[]; scores: string[]; beds: string[] };
-        source: (id: string) => 'cue' | 'score' | 'bed' | 'file';
-        tonic: () => number;
-        /** Sounds asked since the start. */
-        count: () => number;
-        render: (kind: 'cue' | 'score' | 'bed', id: string, seconds: number, pcm?: boolean) => Promise<{ peak: number; rms: number; crossingsPerSecond: number; sampleRate: number; samples?: string }>;
-        scene: (scene: { score?: string; bed?: string; events?: Array<{ at: number; cue: string; volume?: number }> }, seconds: number, pcm?: boolean) => Promise<{ peak: number; rms: number; crossingsPerSecond: number; sampleRate: number; samples?: string }>;
-      };
-      haptics?: () => string[];
-      music?: () => { day: { id: string; active: boolean; level: number | null } | null; night: { id: string; active: boolean; level: number | null } | null; buses: { music: number; sfx: number; ambience: number } };
-      colorVision?: () => string;
-      lifecycle?: () => { paused: boolean; pauses: number; loops: number; fps: number; cap: number };
-      accessories?: () => { outfit: Record<string, { id: string; dye: string } | null>; meshes: number };
-      mockStore?: (behavior: string) => void;
-      approvePending?: () => Promise<void>;
-      refund?: (entitlement: string) => Promise<void>;
-      gateAnswer?: () => number | null;
-      quality?: () => { setting: string; level: string; ratio: number };
-      underwater?: () => { view: boolean; fish: number; species: string[]; sound: number };
-      saveInfo?: { loaded: boolean; migratedFrom: number | null; fromBackup: boolean };
-      snapshot?: () => SaveData;
-      save?: () => Promise<boolean>;
-      slots?: () => Promise<SlotIndex>;
-      slot?: () => string;
-      openSaves?: () => Promise<void>;
-      importSave?: (text: string) => Promise<boolean>;
-      newGame?: () => Promise<void>;
-      ground?: (x: number, z: number) => number;
-      waterLevel?: number;
-      album?: () => unknown;
-      decor?: () => { active: boolean; items: Array<{ uid: number; furniture: string; variant: number; x: number; z: number; rot: number }>; selected: number | null };
-      enterDecor?: () => void;
-      decorTap?: (x: number, z: number) => Promise<boolean>;
-      decorTool?: (tool: 'rotate' | 'color' | 'store' | 'done') => Promise<void>;
-      decorPick?: (furniture: string) => void;
-      cooking?: () => { cursor: number; zone: { start: number; end: number }; round: number; done: boolean } | null;
-      /** 0.17: tap-to-walk goal, the toy ball, round shadows, gestures. */
-      tap?: (clientX: number, clientY: number) => void;
-      tapGoal?: (x: number, z: number, plain?: boolean) => void;
-      goal?: () => { x: number; z: number; target: string | null } | null;
-      ball?: () => { x: number; y: number; z: number; speed: number } | null;
-      shadows?: () => number;
-      gesture?: () => string | null;
-      camera?: () => { yaw: number; pitch: number };
-      events: string[];
-    };
-  }
-}
+import type { PerfReport } from './hooks';
+import { closeTop, type Closable } from './ui/closeTop';
+import { bindCalm, isCalm } from './ui/motion';
+import { RestCard } from './ui/restCard';
+import { RestTimer, type RestSignal } from './game/progress/rest';
+import { FrameGuard } from './core/safety';
+import { errorCard, stuckOverlay } from './ui/errorCard';
 
 async function boot(): Promise<void> {
   const state: NonNullable<Window['__layjou']> = { ready: false, missing: [], dataIssues: 0, events: [] };
   window.__layjou = state;
   /** Set once the world runs: pauses everything in the background, resumes on return. */
   let onActive: (active: boolean) => void = () => undefined;
-  void initPlatform((active) => onActive(active));
+  /** The Android back button: closes the topmost panel; false when nothing is open (the app then goes to the background). */
+  let onBack: () => boolean = () => false;
+  void initPlatform((active) => onActive(active), () => onBack());
 
   const data = loadGameData();
   let settings: Settings = await loadSettings(defaultSettings(detectLang(), data.controls.hapticsDefault));
+  // Calm animations: the setting, or the device's own "reduce motion" choice.
+  const setCalm = bindCalm(settings.reduceMotion);
   const applySettings = (s: Settings) => {
     setLang(s.lang);
+    setCalm(s.reduceMotion);
     document.documentElement.lang = s.lang;
     document.documentElement.style.setProperty('--lw-scale', String(s.textScale));
     setHaptics(s.haptics);
@@ -277,7 +167,7 @@ async function boot(): Promise<void> {
     if (!f) return;
     const go = () => {
       if (f.haptic && felt) haptic(f.haptic);
-      if (f.cue) audio!.cue(f.cue, volume, 1, felt && !f.haptic);
+      if (f.cue) audio.cue(f.cue, volume, 1, felt && !f.haptic);
     };
     // A moment that follows another sound waits for it (a friendship level after the gift chime).
     if (f.delay) window.setTimeout(go, f.delay * 1000);
@@ -290,11 +180,11 @@ async function boot(): Promise<void> {
     (e) => {
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>('button, [role="button"], input[type="checkbox"], select, summary') : null;
       if (!el || (el as HTMLButtonElement).disabled) return;
-      const before = audio!.count;
+      const before = audio.count;
       const felt = hapticsSent();
       window.setTimeout(() => {
         // Silent action: the tick. It only vibrates when the action did not already.
-        if (audio!.count === before) feel('button', 1, hapticsSent() === felt);
+        if (audio.count === before) feel('button', 1, hapticsSent() === felt);
       }, 0);
     },
     true,
@@ -330,9 +220,9 @@ async function boot(): Promise<void> {
   // Tests and previews: any cue, tune or ambience bed rendered off line through the game's own desk.
   state.sound = {
     names: () => ({ cues: Object.keys(data.sound.cues), scores: Object.keys(data.sound.scores), beds: Object.keys(data.sound.beds) }),
-    source: (id) => audio!.source(id),
-    tonic: () => audio!.tonic,
-    count: () => audio!.count,
+    source: (id) => audio.source(id),
+    tonic: () => audio.tonic,
+    count: () => audio.count,
     render: (kind, id, seconds, pcm = false) => renderSound(kind === 'cue' ? { cue: id } : kind === 'score' ? { score: id } : { bed: data.sound.beds[id] }, seconds, pcm),
     // A moment of the game: a tune, its ambience and effects on a timeline, at the player's volumes.
     scene: (scene, seconds, pcm = false) =>
@@ -360,6 +250,9 @@ async function boot(): Promise<void> {
   // The parental gate exists from the start: erasing a game on the launch screen asks it too.
   const gate = new ParentalGate(uiHost);
   gate.onAnswer = (ok) => feel(ok ? 'gateRight' : 'gateWrong');
+  // ----- 1.9: break reminder. An adult picks the time in the settings (behind the gate); the child is told it is coming, then a card holds the game until an adult lets it go on -----
+  const rest = new RestTimer(data.notices.rest);
+  const restCard = new RestCard(uiHost);
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   const clearHex = data.palette[data.engine.render.clearColor] ?? '#b4deef';
   const { engine, scene, stats } = createEngine(canvas, data.engine, clearHex);
@@ -444,7 +337,7 @@ async function boot(): Promise<void> {
         state.events.push(`prefetch:${id}`);
         return;
       }
-      void fetch(url, { priority: 'low' } as RequestInit)
+      void fetch(url, { priority: 'low' })
         .catch(() => undefined)
         .finally(() => window.setTimeout(next, 30));
     };
@@ -493,7 +386,7 @@ async function boot(): Promise<void> {
         clothes: new Set(data.clothes.map((c) => c.id)),
       })
     : null;
-  let puzzleState: SaveData['puzzles'] = saved ? structuredClone(saved.puzzles) : { solved: [], progress: {} };
+  const puzzleState: SaveData['puzzles'] = saved ? structuredClone(saved.puzzles) : { solved: [], progress: {} };
   state.saveInfo = { loaded: loaded.ok, migratedFrom: loaded.ok ? loaded.migratedFrom : null, fromBackup: 'fromBackup' in loaded && !!loaded.fromBackup };
   // ----- step 9 (v2): store, entitlements and content locks -----
   const ent = createEntitlements(
@@ -559,7 +452,7 @@ async function boot(): Promise<void> {
   const worldRules = data.engine.world;
   const spacing = worldRules.spacing;
   const others = otherIslands(worldRules, zone.id);
-  const waterOf = (z: Zone) => (data.engine.water[z.id as BiomeId]?.levelRatio ?? 0) * z.terrainMeters.height;
+  const waterOf = (z: Zone) => (data.engine.water[z.id]?.levelRatio ?? 0) * z.terrainMeters.height;
   const islands = await Promise.all(
     others.map(async (o) => {
       const oz = data.zones[o.zone as BiomeId];
@@ -715,7 +608,7 @@ async function boot(): Promise<void> {
     const seabedOf = [
       { f: seabed, ox: 0, oz: 0, dy: 0 },
       ...islands.map((d) => {
-        const wb = data.engine.water[d.zone.id as BiomeId];
+        const wb = data.engine.water[d.zone.id];
         return { f: withSeabed(d.field, wb?.seabedSlope ?? 0.6, wb?.seabedDepth ?? 3.5), ox: d.o.offset.x, oz: d.o.offset.z, dy: waterLevel - d.water };
       }),
     ];
@@ -1028,6 +921,8 @@ async function boot(): Promise<void> {
   const panel = new SettingsPanel(uiHost, data.ui, manifest, input, settings, (s) => {
     const hapticsOn = s.haptics && !hapticsWere;
     hapticsWere = s.haptics;
+    // A new break time counts from now.
+    if (s.playBreak !== settings.playBreak) rest.reset();
     settings = s;
     applySettings(s);
     // Turning vibrations on shows at once what they feel like.
@@ -1037,6 +932,8 @@ async function boot(): Promise<void> {
     itemsHud.relabel();
     void saveSettings(s);
   });
+  panel.confirmAdult = () => gate.ask();
+  panel.breakOptions = data.notices.rest.options;
   hud.settingsButton.addEventListener('click', () => (panel.isOpen ? panel.close() : panel.open()));
   const sfx = data.gameplay.sounds;
   const itemsHud = new ItemsHud(uiHost, data.items, manifest);
@@ -1048,7 +945,7 @@ async function boot(): Promise<void> {
   const hotbarTools = () => inv.tools().filter(inHand);
   const equip = (tool: string | null) => {
     if (!inv.equip(tool)) return false;
-    audio!.play(sfx.equip);
+    audio.play(sfx.equip);
     if (tool) learned('tool');
     itemsHud.setTools(hotbarTools(), inv.state.equipped);
     return true;
@@ -1076,7 +973,7 @@ async function boot(): Promise<void> {
   state.mouth = () => face.current;
   void accessories.apply(outfit);
   wardrobe.onAccessories = (next) => {
-    audio!.play(sfx.equip);
+    audio.play(sfx.equip);
     outfit = allowed(next);
     state.events.push('accessories');
     void accessories.apply(outfit).then(() => saveNow('wardrobe'));
@@ -1115,25 +1012,25 @@ async function boot(): Promise<void> {
       })
       .catch((e: unknown) => console.warn('wardrobe', e)));
   wardrobe.onWear = (id) => {
-    audio!.play(sfx.equip);
+    audio.play(sfx.equip);
     void wear(id);
   };
-  wardrobe.onClose = () => audio!.play(sfx.menuClose);
+  wardrobe.onClose = () => audio.play(sfx.menuClose);
   hud.wardrobeButton.addEventListener('click', () => {
     if (wardrobe.isOpen) return wardrobe.close();
     if (bag.isOpen || crafting.isOpen || panel.isOpen || dialogue.isOpen) return;
-    audio!.play(sfx.menuOpen);
+    audio.play(sfx.menuOpen);
     wardrobe.open();
   });
   const openBag = () => {
     if (crafting.isOpen || panel.isOpen) return;
     if (bag.isOpen) return bag.close();
-    audio!.play(sfx.menuOpen);
+    audio.play(sfx.menuOpen);
     bag.open();
     learned('bag');
   };
   itemsHud.onBag = openBag;
-  bag.onClose = () => audio!.play(sfx.menuClose);
+  bag.onClose = () => audio.play(sfx.menuClose);
   crafting.onClose = bag.onClose;
   // ----- step 6: cooking mini-game, fishing, bugs, album -----
   const album = new Album(saved ? structuredClone(saved.album) : undefined);
@@ -1145,15 +1042,15 @@ async function boot(): Promise<void> {
     .map((r) => data.recipes.find((x) => x.id === r)!.result);
   const cookingUi = new CookingOverlay(uiHost, data.ui, manifest, input, itemMap);
   cookingUi.roundsTotal = cookingRules.rounds;
-  cookingUi.onPress = (r) => audio!.play(r === 'hit' ? cookingRules.sounds.hit : cookingRules.sounds.miss);
+  cookingUi.onPress = (r) => audio.play(r === 'hit' ? cookingRules.sounds.hit : cookingRules.sounds.miss);
   const albumUi = new AlbumPanel(uiHost, data.ui, manifest, input, itemMap, album, { fish: data.fish, bugs: data.bugs, dishes });
   itemsHud.onAlbum = () => {
     if (bag.isOpen || crafting.isOpen || panel.isOpen || dialogue.isOpen) return;
     if (albumUi.isOpen) return albumUi.close();
-    audio!.play(sfx.menuOpen);
+    audio.play(sfx.menuOpen);
     albumUi.open();
   };
-  albumUi.onClose = () => audio!.play(sfx.menuClose);
+  albumUi.onClose = () => audio.play(sfx.menuClose);
   const bite = new BiteIndicator(uiHost);
   // ----- step 9 (v2): shop and parental gate -----
   const openLink = (url: string) => void window.open(url, '_blank', 'noopener');
@@ -1166,17 +1063,17 @@ async function boot(): Promise<void> {
       const g = garmentById.get(id);
       return g ? [{ id, icon: manifest.get(g.icon).url, label: t(`item.${id}`) }] : [];
     });
-  shop.onClose = () => audio!.play(sfx.menuClose);
+  shop.onClose = () => audio.play(sfx.menuClose);
   const openShop = () => {
     if (bag.isOpen || crafting.isOpen || panel.isOpen || dialogue.isOpen || wardrobe.isOpen || albumUi.isOpen) return;
     if (shop.isOpen) return shop.close();
-    audio!.play(sfx.menuOpen);
+    audio.play(sfx.menuOpen);
     shop.open();
   };
   hud.storeButton.addEventListener('click', () => openShop());
   // ----- step 8: travel panel and park rides -----
   const travelUi = new TravelPanel(uiHost, data.ui, manifest, input);
-  travelUi.onClose = () => audio!.play(sfx.menuClose);
+  travelUi.onClose = () => audio.play(sfx.menuClose);
   travelUi.onTravel = (to) => void travel(to);
   /** Saves with the new zone and reloads: the old zone's assets and GPU memory are released all at once. */
   let travelling = false;
@@ -1196,7 +1093,7 @@ async function boot(): Promise<void> {
         /* no room or no session storage: the usual splash shows */
       }
     } else {
-      audio!.play(travelRules.sound);
+      audio.play(travelRules.sound);
       travelUi.close();
       hud.showTravel(to);
     }
@@ -1232,7 +1129,7 @@ async function boot(): Promise<void> {
       if (today || !def.prizes?.length) return notice('later', t('ride.prizeLater'));
       if (!inv.add(prize, 1)) return notice('full', t('inventory.full'));
       markDaily(quests.state.seen, `prize:${id}`, clock.day);
-      audio!.play(social.giftSound);
+      audio.play(social.giftSound);
       player.act('cheer');
       bursts.emit('pickup', node.position.x, node.position.y + 1.4, node.position.z, 18);
       notice('gift', t('ride.prize', { item: t(`item.${prize}`) }), prize);
@@ -1242,7 +1139,7 @@ async function boot(): Promise<void> {
     }
     const ps = player.state;
     riding = { id, t: 0, facing: Math.atan2(ps.pos.x - node.position.x, ps.pos.z - node.position.z), spin0: node.rotation.y, back: { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, yaw: ps.yaw } };
-    audio!.play(rideDefs.get(id)!.restored.sound);
+    audio.play(rideDefs.get(id)!.restored.sound);
     notice('ride', t('ride.go'));
     state.events.push(`ride:start:${id}`);
   };
@@ -1268,13 +1165,13 @@ async function boot(): Promise<void> {
     player.hold({ x: node.position.x + pose.x, y: field.heightAt(node.position.x, node.position.z) + pose.y, z: node.position.z + pose.z }, pose.yaw);
   };
   const ridePanel = new RidePanel(uiHost, data.ui, manifest, input, itemMap);
-  ridePanel.onClose = () => audio!.play(sfx.menuClose);
+  ridePanel.onClose = () => audio.play(sfx.menuClose);
   let rideOpen: string | null = null;
   const openRide = (id: string) => {
     const def = rideDefs.get(id)!;
     if (puzzleState.solved.includes(`park:${id}`)) return startRide(id);
     rideOpen = id;
-    audio!.play(sfx.menuOpen);
+    audio.play(sfx.menuOpen);
     ridePanel.open(id, def.ruin.icon, parkRules.rides[id]!.needs, inv);
   };
   ridePanel.onRepair = () => void repairRide();
@@ -1282,7 +1179,7 @@ async function boot(): Promise<void> {
     const id = rideOpen;
     if (!id) return;
     const needs = parkRules.rides[id]!.needs;
-    if (!needs.every((n) => inv.has(n.item, n.count))) return audio!.play(parkRules.fail);
+    if (!needs.every((n) => inv.has(n.item, n.count))) return audio.play(parkRules.fail);
     for (const n of needs) inv.remove(n.item, n.count);
     ridePanel.close();
     rideOpen = null;
@@ -1292,7 +1189,7 @@ async function boot(): Promise<void> {
     const done = [...rideDefs.keys()].filter((r) => puzzleState.solved.includes(`park:${r}`)).length;
     puzzleState.progress.park = done;
     gameplay.setRide(id, node.position.x, node.position.z, gameplay.allTargets().find((tg) => tg.id === `ride:${id}`)?.radius ?? 1, true);
-    audio!.play(rideDefs.get(id)!.restored.sound);
+    audio.play(rideDefs.get(id)!.restored.sound);
     bursts.emit('pickup', node.position.x, node.position.y + 1.2, node.position.z, 30);
     player.act('cheer');
     notice('repaired', t('ride.repaired', { ride: t(`ride.${id}`), done, total: rideDefs.size }));
@@ -1339,10 +1236,10 @@ async function boot(): Promise<void> {
     if (ev === 'caught' && line.catch) {
       const c = line.catch;
       if (!inv.add(c.fish, 1)) {
-        audio!.play(sfx.fail);
+        audio.play(sfx.fail);
         notice('full', t('inventory.full'));
       } else {
-        audio!.play(fs.catch);
+        audio.play(fs.catch);
         player.act('cheer');
         const rec = album.record('fish', c.fish, clock.day, { cm: c.lengthCm });
         notice('caught', t('fish.caught', { fish: fishName(c.fish), cm: c.lengthCm }), c.fish);
@@ -1351,7 +1248,7 @@ async function boot(): Promise<void> {
         bus.emit('item:collected', { item: c.fish, count: 1, source: 'fishing' });
       }
     } else if (ev === 'tooEarly') {
-      audio!.play(fs.escape);
+      audio.play(fs.escape);
       notice('miss', t('fish.tooEarly'));
     }
     endLine();
@@ -1366,7 +1263,7 @@ async function boot(): Promise<void> {
     const f = swarm.live[i]!;
     if (!inv.add(f.bug, 1)) return notice('full', t('inventory.full'));
     swarm.remove(i);
-    audio!.play(data.bugs.find((b) => b.id === f.bug)?.sound ?? data.gameplay.pickups.sound);
+    audio.play(data.bugs.find((b) => b.id === f.bug)?.sound ?? data.gameplay.pickups.sound);
     const rec = album.record('bugs', f.bug, clock.day);
     notice('caught', t('net.caught', { bug: t(`item.${f.bug}`) }), f.bug);
     if (rec.isNew) notice('new', t('fish.new'));
@@ -1399,7 +1296,7 @@ async function boot(): Promise<void> {
     touch.visible = false;
     document.body.classList.add('lw-decorating');
     decorUi.active = true;
-    audio!.play(homeRules.sounds.enter);
+    audio.play(homeRules.sounds.enter);
     decorStatus();
     bus.emit('home:enter', {});
   };
@@ -1413,10 +1310,10 @@ async function boot(): Promise<void> {
     touch.visible = decor.touchWasVisible;
     document.body.classList.remove('lw-decorating');
     decorUi.active = false;
-    audio!.play(homeRules.sounds.enter);
+    audio.play(homeRules.sounds.enter);
   };
   const failDecor = () => {
-    audio!.play(homeRules.sounds.fail);
+    audio.play(homeRules.sounds.fail);
     decorUi.setStatus(t('decor.blocked'));
   };
   /** A tap at cabin-space (x, z), optionally on a piece of furniture. */
@@ -1429,14 +1326,14 @@ async function boot(): Promise<void> {
       decor.selected = it.uid;
       decor.pick = null;
       await view.sync(layout);
-      audio!.play(furnitureMap.get(it.furniture)?.sound ?? data.gameplay.pickups.sound);
+      audio.play(furnitureMap.get(it.furniture)?.sound ?? data.gameplay.pickups.sound);
       bus.emit('home:changed', {});
     } else if (onUid !== undefined && onUid !== decor.selected) {
       decor.selected = onUid;
     } else if (decor.selected !== null) {
       if (!layout.move(decor.selected, x, z)) return (failDecor(), false);
       await view.sync(layout);
-      audio!.play(furnitureMap.get(layout.get(decor.selected)!.furniture)?.sound ?? data.gameplay.pickups.sound, 0.6);
+      audio.play(furnitureMap.get(layout.get(decor.selected)!.furniture)?.sound ?? data.gameplay.pickups.sound, 0.6);
       bus.emit('home:changed', {});
     } else {
       const hit = layout.at(x, z);
@@ -1452,14 +1349,14 @@ async function boot(): Promise<void> {
     if (!it) return;
     if (tool === 'rotate') {
       if (!layout.rotate(it.uid)) return failDecor();
-      audio!.play(homeRules.sounds.rotate);
+      audio.play(homeRules.sounds.rotate);
     } else if (tool === 'color') {
       it.variant = (it.variant + 1) % (furnitureMap.get(it.furniture)?.variants.length ?? 1);
-      audio!.play(sfx.equip);
+      audio.play(sfx.equip);
     } else {
       layout.remove(it.uid);
       decor.selected = null;
-      audio!.play(homeRules.sounds.store);
+      audio.play(homeRules.sounds.store);
     }
     await view.sync(layout);
     bus.emit('home:changed', {});
@@ -1487,15 +1384,15 @@ async function boot(): Promise<void> {
     if (cookStation(recipe.id)) {
       const check = checkRecipe(recipe, inv);
       if (!check.ok) {
-        audio!.play(sfx.fail);
+        audio.play(sfx.fail);
         return notice(check.reason === 'full' ? 'full' : 'missing', t(check.reason === 'full' ? 'craft.full' : 'craft.missing'));
       }
       crafting.close();
-      audio!.play(cookingRules.sounds.start);
+      audio.play(cookingRules.sounds.start);
       cookingUi.start(recipe, new CookingGame(cookingRules, rng(Math.floor(performance.now()))), (stars) => {
         if (!gameplay.craft(recipe).ok) return notice('full', t('craft.full'));
         const station = cookStation(recipe.id);
-        audio!.play(station?.[1].sound ?? sfx.equip);
+        audio.play(station?.[1].sound ?? sfx.equip);
         album.record('dishes', recipe.result, clock.day, { stars });
         notice('made', `${t('craft.done', { item: t(`item.${recipe.result}`) })} ${'★'.repeat(stars)}`, recipe.result, { say: t('craft.done', { item: t(`item.${recipe.result}`) }) });
         bus.emit('item:crafted', { recipe: recipe.id, item: recipe.result });
@@ -1505,11 +1402,11 @@ async function boot(): Promise<void> {
     const res = gameplay.craft(recipe);
     if (res.ok) {
       const station = Object.entries(data.gameplay.stations).find(([, st]) => st.recipes.includes(recipe.id));
-      audio!.play(station?.[1].sound ?? sfx.equip);
+      audio.play(station?.[1].sound ?? sfx.equip);
       notice('made', t('craft.done', { item: t(`item.${recipe.result}`) }), recipe.result);
       bus.emit('item:crafted', { recipe: recipe.id, item: recipe.result });
     } else {
-      audio!.play(sfx.fail);
+      audio.play(sfx.fail);
       notice(res.reason === 'full' ? 'full' : 'missing', t(res.reason === 'full' ? 'craft.full' : 'craft.missing'));
     }
   };
@@ -1549,7 +1446,7 @@ async function boot(): Promise<void> {
     for (const g of friendGiftsDue(friendship.level(npcId), data.story.friendGifts[npcId] ?? [], (l) => quests.state.seen.includes(`gift:${npcId}:${l}`))) {
       if (!inv.add(g.item, 1)) break;
       quests.state.seen.push(`gift:${npcId}:${g.level}`);
-      audio!.play(social.giftSound);
+      audio.play(social.giftSound);
       notice('gift', t('friend.gift', { name: nameOf(npcId), item: t(`item.${g.item}`) }), g.item);
       state.events.push(`friendgift:${npcId}:${g.level}`);
     }
@@ -1614,7 +1511,7 @@ async function boot(): Promise<void> {
     if (now.size === stickersKnown.size) return;
     for (const d of stickerDefs) {
       if (!now.has(d.id) || stickersKnown.has(d.id)) continue;
-      audio!.play(social.questSound, 0.5);
+      audio.play(social.questSound, 0.5);
       notice('new', t('sticker.new', { name: stickerName(d) }), d.group === 'fish' || d.group === 'bugs' || d.group === 'dishes' ? d.id.slice(d.id.indexOf(':') + 1) : undefined);
       state.events.push(`sticker:${d.id}`);
     }
@@ -1654,7 +1551,7 @@ async function boot(): Promise<void> {
       markDaily(quests.state.seen, requestKey(npcId), clock.day);
       puzzleState.progress['count:helped'] = (puzzleState.progress['count:helped'] ?? 0) + 1;
       levelToast(npcId, friendship.questDone(npcId));
-      audio!.play(social.giftSound);
+      audio.play(social.giftSound);
       npcAct(npcId, 'cheer');
       player.act('cheer');
       notice('gift', t('toast.got', { count: 1, item: t(`item.${req.reward}`) }), req.reward, { say: t(`item.${req.reward}`) });
@@ -1679,7 +1576,7 @@ async function boot(): Promise<void> {
     const npc = npcById.get(npcId);
     if (!npc) return;
     faceEachOther(npcId);
-    if (!dialogue.isOpen) audio!.play(npc.sound);
+    if (!dialogue.isOpen) audio.play(npc.sound);
     levelToast(npcId, friendship.talk(npcId, clock.day));
     claimFriendGifts(npcId);
     const fest = festival();
@@ -1690,12 +1587,12 @@ async function boot(): Promise<void> {
       const delivered = quests.deliverMessages(npcId);
       const next = delivered.length ? null : quests.offer(npcId);
       if (delivered.length) {
-        audio!.play(social.questSound, 0.6);
+        audio.play(social.questSound, 0.6);
         npcAct(npcId, 'cheer');
         first = t('talk.meetDelivered', { name: nameOf(delivered[0]!.giver) });
         state.events.push(`quest:met:${delivered[0]!.id}`);
       } else if (next && quests.start(next.id)) {
-        audio!.play(social.questSound, 0.6);
+        audio.play(social.questSound, 0.6);
         notice('quest', t('quest.new', { quest: t(`quest.${next.id}`) }), next.item);
         bus.emit('quest:started', { quest: next.id });
         first = t(`questIntro.${next.id}`);
@@ -1705,7 +1602,7 @@ async function boot(): Promise<void> {
         // Festival day: every friend has a treat, once.
         const treat = data.story.festivals[currentSeason()].item;
         quests.state.seen.push(`festival:${fest}:${npcId}`);
-        audio!.play(social.giftSound);
+        audio.play(social.giftSound);
         npcAct(npcId, 'cheer');
         notice('gift', t('toast.got', { count: 1, item: t(`item.${treat}`) }), treat, { say: t(`item.${treat}`) });
         first = t(`festival.hello.${currentSeason()}`);
@@ -1731,11 +1628,11 @@ async function boot(): Promise<void> {
     if (id === 'give' && questId) {
       const q = quests.get(questId);
       if (!quests.complete(questId, questCtx())) {
-        audio!.play(sfx.fail);
+        audio.play(sfx.fail);
         notice('full', t('inventory.full'));
         return;
       }
-      audio!.play(social.questSound);
+      audio.play(social.questSound);
       celebrate(npc.id);
       notice('done', t('quest.done', { quest: t(`quest.${questId}`) }), q.reward);
       bus.emit('quest:completed', { quest: questId });
@@ -1751,7 +1648,7 @@ async function boot(): Promise<void> {
     const { reaction, levelUp } = friendship.gift(npc.id, item, clock.day);
     if (reaction !== 'already') {
       inv.remove(item, 1);
-      audio!.play(social.giftSound);
+      audio.play(social.giftSound);
       const rig = placed.npcs.get(npc.id);
       if (rig) bursts.emit('heart', rig.root.position.x, rig.root.position.y + 1.4, rig.root.position.z, reaction === 'favorite' ? 16 : 6);
       bus.emit('npc:gift', { npc: npc.id, item, reaction });
@@ -1762,15 +1659,15 @@ async function boot(): Promise<void> {
   // Spoken dialogues: each NPC reads its lines with its own voice (platform text-to-speech).
   const speech = new SpeechVoice(data.gameplay.voice, data.npcs.map((n) => n.id));
   // NPC voices are spoken by the device: music and ambience step down while a line is read.
-  speech.onSpeaking = (on) => audio!.duck(on ? data.gameplay.voice.duck : null, on ? 0.3 : 0.8);
-  state.ducking = () => audio!.ducking;
+  speech.onSpeaking = (on) => audio.duck(on ? data.gameplay.voice.duck : null, on ? 0.3 : 0.8);
+  state.ducking = () => audio.ducking;
   dialogue.onSpeak = (npc, text) => {
     speech.enabled = settings.readDialogues;
     if (speech.enabled) void speech.speak(npc, text, getLang());
   };
   dialogue.onClose = () => {
     speech.stop();
-    audio!.play(sfx.menuClose);
+    audio.play(sfx.menuClose);
   };
   state.voice = () => speech.last;
   bus.on('npc:talk', (e) => (party && e.npc === 'pibou' ? openParty() : talkTo(e.npc)));
@@ -1994,7 +1891,7 @@ async function boot(): Promise<void> {
       quests.markSeen(tr.event);
       const line = data.dialogues[getLang()].find((d) => d.id === ev.dialogue) ?? data.dialogues.fr.find((d) => d.id === ev.dialogue);
       if (quests.start(ev.quest)) {
-        audio!.play(social.questSound, 0.6);
+        audio.play(social.questSound, 0.6);
         notice('quest', t('quest.new', { quest: t(`quest.${ev.quest}`) }), quests.get(ev.quest).item);
         bus.emit('quest:started', { quest: ev.quest });
       }
@@ -2026,14 +1923,14 @@ async function boot(): Promise<void> {
         const y = field.heightAt(o.at.x, o.at.z) + (o.effect === 'shake' ? 2.5 : 0.2);
         bursts.emit(o.effect, o.at.x, y, o.at.z);
         player.act(o.effect === 'pickup' ? 'pickup' : 'swing');
-        if (o.effect === 'pickup') audio!.play(data.gameplay.pickups.sound);
-        else audio!.play(data.gameplay.pickups.sound, 0.7);
+        if (o.effect === 'pickup') audio.play(data.gameplay.pickups.sound);
+        else audio.play(data.gameplay.pickups.sound, 0.7);
         notice('got', t('toast.got', { count: o.count, item: t(`item.${o.item}`) }), o.item);
         bus.emit('item:collected', { item: o.item, count: o.count, source: o.effect });
         break;
       }
       case 'full':
-        audio!.play(sfx.fail);
+        audio.play(sfx.fail);
         notice('full', t('inventory.full'));
         break;
       case 'nothing':
@@ -2047,7 +1944,7 @@ async function boot(): Promise<void> {
         notice('how', t('tool.glider'), 'tool-leaf-glider');
         break;
       case 'station':
-        audio!.play(sfx.menuOpen);
+        audio.play(sfx.menuOpen);
         crafting.open(o.recipes);
         break;
       case 'npc':
@@ -2058,28 +1955,28 @@ async function boot(): Promise<void> {
         player.act('swing');
         bobber.position.set(o.at.x, waterLevel, o.at.z);
         bobber.setEnabled(true);
-        audio!.play(data.gameplay.fishing.sounds.cast);
+        audio.play(data.gameplay.fishing.sounds.cast);
         notice('how', t('fish.cast'), 'tool-rod');
         break;
       case 'home':
         enterDecor();
         break;
       case 'travel':
-        audio!.play(sfx.menuOpen);
+        audio.play(sfx.menuOpen);
         travelUi.open(travelRules.order, zone.id);
         break;
       case 'ride':
         openRide(o.ride);
         break;
       case 'watered':
-        audio!.play(data.gameplay.tools[o.tool]?.sound ?? sfx.equip);
+        audio.play(data.gameplay.tools[o.tool]?.sound ?? sfx.equip);
         player.act('swing');
         bursts.emit('pickup', o.at.x, field.heightAt(o.at.x, o.at.z) + 0.4, o.at.z, 14);
         notice('watered', t(o.regrown ? 'tool.watered' : 'tool.wateredFresh'), o.tool);
         state.events.push(`watered:${o.regrown}`);
         break;
       case 'net':
-        audio!.play(data.gameplay.tools['tool-net']?.sound ?? sfx.equip);
+        audio.play(data.gameplay.tools['tool-net']?.sound ?? sfx.equip);
         player.act('swing');
         swingNet();
         break;
@@ -2113,7 +2010,7 @@ async function boot(): Promise<void> {
     marker.setEnabled(false);
   };
   const panelOpen = () =>
-    dialogue.isOpen || bag.isOpen || crafting.isOpen || panel.isOpen || wardrobe.isOpen || albumUi.isOpen || shop.isOpen || travelUi.isOpen || cookingUi.isOpen || savesUi.isOpen || gate.isOpen || ridePanel.isOpen;
+    restCard.isOpen || dialogue.isOpen || bag.isOpen || crafting.isOpen || panel.isOpen || wardrobe.isOpen || albumUi.isOpen || shop.isOpen || travelUi.isOpen || cookingUi.isOpen || savesUi.isOpen || gate.isOpen || ridePanel.isOpen;
   const setGoal = (x: number, z: number, plain = false) => {
     const tg = plain ? null : tappedTarget(gameplay.allTargets(), x, z, 1.1);
     goal = tg ? createGoal(tg.x, tg.z, tg.id, tg.radius + data.gameplay.interaction.radius * 0.7) : createGoal(x, z, null, 0.35);
@@ -2184,7 +2081,7 @@ async function boot(): Promise<void> {
       return;
     }
     markDaily(quests.state.seen, `surprise:${zone.id}`, clock.day);
-    audio!.play(social.giftSound);
+    audio.play(social.giftSound);
     player.act('cheer');
     bursts.emit('pickup', surprise.x, surprise.y + 0.8, surprise.z, 26);
     notice('gift', t('surprise.found', { item: t(`item.${item}`) }), item);
@@ -2211,7 +2108,7 @@ async function boot(): Promise<void> {
     const ps = player.state;
     for (const ev of stepBall(ball, dt, ballWorld, { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, speed: Math.hypot(ps.vel.x, ps.vel.z) })) {
       // The ball keeps bouncing on its own: only the kick is felt.
-      audio!.play(toyRules.sounds[ev], ev === 'bounce' ? 0.5 : 0.9, 1, ev === 'kick');
+      audio.play(toyRules.sounds[ev], ev === 'bounce' ? 0.5 : 0.9, 1, ev === 'kick');
       if (ev === 'kick') {
         state.events.push('ball:kick');
         quests.markSeen('did:ball');
@@ -2251,7 +2148,7 @@ async function boot(): Promise<void> {
     // once the caller is done, because that sound is often asked right after the message.
     if (moment)
       window.setTimeout(() => {
-        if (performance.now() - audio!.heardAt <= data.notices.quiet * 1000) return;
+        if (performance.now() - audio.heardAt <= data.notices.quiet * 1000) return;
         feel(moment);
         noticeSounds++;
       }, 0);
@@ -2359,7 +2256,7 @@ async function boot(): Promise<void> {
     const last = tutorialStep(quests.state.seen) === null;
     if (at) {
       tutoUi.bravo(last ? '🎉' : '⭐');
-      audio!.play(social.questSound, 0.8);
+      audio.play(social.questSound, 0.8);
       bursts.emit('pickup', ps.x, ps.y + 1.3, ps.z, 22);
       narrate(t(last ? 'tutorial.done' : 'tutorial.bravo'));
     }
@@ -2509,7 +2406,7 @@ async function boot(): Promise<void> {
     const step = stepOn(lastStone, padUnder(stonePads, ps.pos, grounded));
     lastStone = step.last;
     if (step.play >= 0) {
-      audio!.play(padRules.stones.sound, 0.9, STONE_RATES[step.play % STONE_RATES.length]);
+      audio.play(padRules.stones.sound, 0.9, STONE_RATES[step.play % STONE_RATES.length]);
       stonePulse[step.play] = 1;
       const st = stonePads[step.play]!;
       bursts.emit('pickup', st.x, ground(st.x, st.z) + 0.4, st.z, 6);
@@ -2519,15 +2416,15 @@ async function boot(): Promise<void> {
     }
     stoneMeshes.forEach((m, i) => {
       stonePulse[i] = Math.max(0, stonePulse[i]! - dt * 3);
-      m.scaling.y = 1 - stonePulse[i]! * 0.45;
-      const w = 1 + stonePulse[i]! * 0.12;
+      m.scaling.y = 1 - stonePulse[i] * 0.45;
+      const w = 1 + stonePulse[i] * 0.12;
       m.scaling.x = m.scaling.z = w;
     });
     if (mushroom) {
       if (padUnder([mushroom], ps.pos, grounded) === 0) {
         bounceNext = padRules.mushroom.jump;
         mushroom.squash = 1;
-        audio!.play(padRules.mushroom.sound, 0.9, 0.75);
+        audio.play(padRules.mushroom.sound, 0.9, 0.75);
         state.events.push('mushroom:bounce');
         quests.markSeen('did:mushroom');
       }
@@ -2554,7 +2451,7 @@ async function boot(): Promise<void> {
     input.enabled = false;
     document.exitPointerLock?.();
     photoUi.open();
-    audio!.play(sfx.menuOpen);
+    audio.play(sfx.menuOpen);
     state.events.push('photo:open');
   };
   const closePhoto = () => {
@@ -2562,7 +2459,7 @@ async function boot(): Promise<void> {
     photoUi.close();
     orbit.yaw = photoYaw;
     input.enabled = true;
-    audio!.play(sfx.menuClose);
+    audio.play(sfx.menuClose);
   };
   photoUi.onClose = closePhoto;
   photoUi.onPose = () => {
@@ -2578,7 +2475,7 @@ async function boot(): Promise<void> {
   const takePhoto = () => {
     const src = composePhoto(canvas, photoUi.frame, photoCanvas);
     photoUi.flash(src);
-    audio!.play(padRules.photo.sound);
+    audio.play(padRules.photo.sound);
     if (!src) return;
     void photos.add({ src, zone: zone.id, day: clock.day });
     quests.markSeen('did:photo');
@@ -2600,7 +2497,7 @@ async function boot(): Promise<void> {
   const openParty = () => {
     if (!party || partyMenu.isOpen) return;
     faceEachOther('pibou');
-    audio!.play(npcById.get('pibou')?.sound ?? sfx.menuOpen);
+    audio.play(npcById.get('pibou')?.sound ?? sfx.menuOpen);
     partyMenu.open(wonToday(), partyWins);
     narrate(t('party.pick'));
     state.events.push('party:menu');
@@ -2616,7 +2513,7 @@ async function boot(): Promise<void> {
   partyMenu.onRead = (text) => narrate(text, 0);
   partyHud.onQuit = () => {
     party?.stop();
-    audio!.play(sfx.menuClose);
+    audio.play(sfx.menuClose);
   };
   if (zone.id === 'festival' && guestPois.length) {
     const crate = (drink: Drink) => {
@@ -2658,7 +2555,7 @@ async function boot(): Promise<void> {
       ground,
       free: tutoFree,
       color: pal,
-      play: (sound, volume, rate, felt) => audio!.play(sound, volume, rate, felt),
+      play: (sound, volume, rate, felt) => audio.play(sound, volume, rate, felt),
       burst: (kind, x, y, z, count) => bursts.emit(kind, x, y, z, count),
       onProgress: () => undefined,
       onEvent: (name) => state.events.push(name),
@@ -2696,7 +2593,7 @@ async function boot(): Promise<void> {
     const tray = party.game === 'drinks' ? { color: party.tray.drink ? pal(partyRules.colors[party.tray.drink]) : null, left: party.tray.left, size: partyRules.tray } : undefined;
     partyHud.set(decor.active ? null : party.game, party.done, party.total, tray);
     guestCircles.forEach((g, i) => {
-      const body = party!.guestBody(i);
+      const body = party.guestBody(i);
       if (!body) return;
       g.circle.x = body.x;
       g.circle.z = body.z;
@@ -2727,7 +2624,7 @@ async function boot(): Promise<void> {
     input.enabled = false;
     void title.show().then(() => {
       input.enabled = true;
-      audio!.play(sfx.menuOpen);
+      audio.play(sfx.menuOpen);
       narrate(t(`zoneName.${zone.id}`));
     });
   }
@@ -2782,7 +2679,7 @@ async function boot(): Promise<void> {
   state.focus = () => (gameplay.focus ? { id: gameplay.focus.id, kind: gameplay.focus.kind } : null);
   state.targets = () => gameplay.allTargets().map(({ id, kind, x, z, enabled }) => ({ id, kind, x, z, enabled }));
   state.face = (x, z) => (player.state.yaw = Math.atan2(x - player.state.pos.x, z - player.state.pos.z));
-  state.sounds = () => audio!.played.slice();
+  state.sounds = () => audio.played.slice();
   state.quests = () => JSON.parse(JSON.stringify(quests.state)) as { active: string[]; done: string[]; seen: string[] };
   state.friendship = (npc) => ({ points: friendship.points(npc), level: friendship.level(npc) });
   state.species = () => ({ fish: fishPool.map((f) => f.id), bugs: bugPool.map((b) => b.id) });
@@ -2791,9 +2688,9 @@ async function boot(): Promise<void> {
   state.fishingSpeed = (f) => (fishingSpeed = Math.max(1, f));
   state.ground = (x, z) => ground(x, z);
   state.waterLevel = waterLevel;
-  state.album = () => JSON.parse(JSON.stringify(album.state));
+  state.album = () => JSON.parse(JSON.stringify(album.state)) as unknown;
   state.cooking = () => cookingUi.state;
-  state.decor = () => ({ active: decor.active, items: JSON.parse(JSON.stringify(layout?.state.items ?? [])), selected: decor.selected });
+  state.decor = () => ({ active: decor.active, items: structuredClone(layout?.state.items ?? []), selected: decor.selected });
   state.enterDecor = enterDecor;
   state.decorTap = (x, z) => decorTap(x, z);
   state.decorTool = decorTool;
@@ -2918,13 +2815,13 @@ async function boot(): Promise<void> {
     input.enabled = false;
     await saveNow('slots');
     savesUi.open(await saves.slots(), { launch: false, playing: saves.slot, seasonIcon });
-    audio!.play(sfx.menuOpen);
+    audio.play(sfx.menuOpen);
   };
   savesUi.onPick = (id) => void switchSlot(id);
   savesUi.onNew = () => void newGame();
   savesUi.onClose = () => {
     input.enabled = true;
-    audio!.play(sfx.menuClose);
+    audio.play(sfx.menuClose);
   };
   // The technical report is for grown-ups: behind the parental gate. The saved games are not.
   panel.onSaveAction = (action) => {
@@ -2975,7 +2872,7 @@ async function boot(): Promise<void> {
   applyWorldQuality = () => {
     const p = qualityRules.presets[qualityLevel];
     // The room reverb is the one costly part of the sound desk: modest phones play dry.
-    audio!.setSpace(p.softDetail);
+    audio.setSpace(p.softDetail);
     vegetation.setMaxDistance(p.vegetationDistance);
     for (const v of impostorVegetation) v.setEnabled(p.horizonVegetation);
     fishSchools.maxSchools = p.fishSchools;
@@ -2984,13 +2881,101 @@ async function boot(): Promise<void> {
   };
   applyWorldQuality();
   state.music = () => ({
-    day: dayMusic ? { id: dayMusic.id, active: dayMusic.active, level: audio!.loopLevel(dayMusic.id) } : null,
-    night: nightMusic ? { id: nightMusic.id, active: nightMusic.active, level: audio!.loopLevel(nightMusic.id) } : null,
-    buses: audio!.busVolumes,
+    day: dayMusic ? { id: dayMusic.id, active: dayMusic.active, level: audio.loopLevel(dayMusic.id) } : null,
+    night: nightMusic ? { id: nightMusic.id, active: nightMusic.active, level: audio.loopLevel(nightMusic.id) } : null,
+    buses: audio.busVolumes,
   });
   state.underwater = () => ({ view: underwater.active, fish: fishSchools.count, species: [...new Set(fishSchools.schools.map((sc) => sc.fish.id))], sound: underwaterSound.level });
+  /**
+   * Closes the topmost open panel (listed from the top down). Shared by the Escape key and the Android
+   * back button; the back button also leaves decoration mode. True when something was closed.
+   */
+  const closeTopPanel = (withDecor: boolean): boolean => {
+    const layers: Closable[] = [
+      gate,
+      { isOpen: photoUi.isOpen, close: closePhoto },
+      partyMenu,
+      { isOpen: savesUi.dismissable, close: closeSaves },
+      dialogue,
+      shop,
+      travelUi,
+      ridePanel,
+      cookingUi,
+      wardrobe,
+      albumUi,
+      bag,
+      crafting,
+      panel,
+      { isOpen: withDecor && decor.active, close: exitDecor },
+    ];
+    return closeTop(layers);
+  };
+  onBack = () => closeTopPanel(true);
+  state.back = () => closeTopPanel(true);
+  /** The break: everything open is closed, the card holds the game until an adult answers the gate. */
+  const showRest = () => {
+    for (let i = 0; i < 12 && closeTopPanel(true); i++);
+    clearGoal();
+    input.releasePointer();
+    input.enabled = false;
+    restCard.open(t('rest.title'), t('rest.text'), t('rest.continue'));
+    narrate(t('rest.text'));
+    state.events.push('rest:now');
+    saveSoon();
+  };
+  restCard.onContinue = () => {
+    void gate.ask().then((ok) => {
+      if (!ok) return;
+      restCard.close();
+      input.enabled = true;
+      rest.reset();
+      state.events.push('rest:over');
+    });
+  };
+  const onRestSignal = (signal: RestSignal) => {
+    if (signal === 'soon') notice('rest', t('rest.soon'));
+    else if (signal === 'now') showRest();
+  };
+  state.rest = { seconds: () => rest.seconds, card: () => restCard.isOpen, play: (seconds) => onRestSignal(rest.update(seconds, settings.playBreak)) };
+  state.calm = isCalm;
+  // ----- step 9: the game never freezes quietly. A game whose frames keep failing (or whose graphics
+  // are lost for good) shows a card with a button instead of a still picture.
+  const guard = new FrameGuard(data.notices.safety);
+  let stuckCard: HTMLElement | null = null;
+  const showStuck = () => {
+    if (stuckCard) return;
+    input.enabled = false;
+    input.releasePointer();
+    stuckCard = stuckOverlay(
+      uiHost,
+      { title: t('error.stuckTitle'), text: t('error.stuck'), button: t('error.resume') },
+      () => location.reload(),
+    );
+    state.events.push('crash:shown');
+  };
+  let failNext = 0;
+  state.safety = {
+    failFrames: (n) => {
+      failNext = n;
+    },
+    stuck: () => stuckCard !== null,
+  };
+  let contextTimer: number | undefined;
+  canvas.addEventListener('webglcontextlost', () => {
+    window.clearTimeout(contextTimer);
+    contextTimer = window.setTimeout(showStuck, data.notices.safety.contextLostSeconds * 1000);
+    state.events.push('gl:lost');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    window.clearTimeout(contextTimer);
+    state.events.push('gl:restored');
+  });
   let last = performance.now();
   const frame = () => {
+    if (failNext > 0) {
+      failNext--;
+      throw new Error('test: simulated failure');
+    }
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -3001,22 +2986,8 @@ async function boot(): Promise<void> {
       if (r !== null) setRatio(r);
     }
     const frame = input.frame(dt);
-    if (frame.menuPressed) {
-      if (gate.isOpen) {
-        // The parental gate answers Escape itself (cancel).
-      } else if (photoUi.isOpen) closePhoto();
-      else if (partyMenu.isOpen) partyMenu.close();
-      else if (savesUi.isOpen) closeSaves();
-      else if (dialogue.isOpen) dialogue.close();
-      else if (shop.isOpen) shop.close();
-      else if (travelUi.isOpen) travelUi.close();
-      else if (cookingUi.isOpen) cookingUi.close();
-      else if (wardrobe.isOpen) wardrobe.close();
-      else if (albumUi.isOpen) albumUi.close();
-      else if (bag.isOpen) bag.close();
-      else if (crafting.isOpen) crafting.close();
-      else panel.isOpen ? panel.close() : panel.open();
-    }
+    // The parental gate answers Escape itself (cancel); with nothing open, Escape opens the settings.
+    if (frame.menuPressed && !restCard.isOpen && !gate.isOpen && !closeTopPanel(false)) panel.open();
     if (frame.inventoryPressed) openBag();
     if (frame.device === 'touch' && !decor.active) touch.visible = true;
     applyLook(orbit, cam, frame.lookYaw, frame.lookPitch, frame.zoom);
@@ -3108,10 +3079,10 @@ async function boot(): Promise<void> {
       const ev = line.update(line.phase === 'bite' ? dt : dt * fishingSpeed);
       const fs = data.gameplay.fishing.sounds;
       if (ev === 'nibble') {
-        audio!.play(fs.nibble);
+        audio.play(fs.nibble);
         bobberDip = 1;
       } else if (ev === 'bite') {
-        audio!.play(fs.bite);
+        audio.play(fs.bite);
         bite.visible = true;
       } else if (ev === 'escaped') {
         notice('miss', t('fish.escaped'));
@@ -3139,7 +3110,7 @@ async function boot(): Promise<void> {
 
     for (const e of events) {
       if (e.type === 'step') {
-        audio!.cue(stepCue(player.state.pos), stepRules.volume, 1, false);
+        audio.cue(stepCue(player.state.pos), stepRules.volume, 1, false);
         continue;
       }
       state.events.push(e.type);
@@ -3194,6 +3165,9 @@ async function boot(): Promise<void> {
     updateParty(dt, now / 1000);
     updateGuide(dt, now / 1000);
     updateCoach(dt);
+    // The break is counted while the game is played: not on the title screen, not while the card is up.
+    if (!title.isOpen && !restCard.isOpen) onRestSignal(rest.update(dt, settings.playBreak));
+    if (restCard.isOpen && input.enabled) input.enabled = false;
     if (period) bus.emit('time:period', { period, day: clock.day });
     const changed = weather.update(dt);
     if (changed) bus.emit('weather:changed', { state: changed });
@@ -3228,8 +3202,8 @@ async function boot(): Promise<void> {
     if (underwater.active !== underwaterNow) {
       underwaterNow = underwater.active;
       underwaterSound.setLevel(underwaterNow ? uwSound.level : 0, 0.6);
-      audio!.setMuffle(underwaterNow ? uwSound.muffleHz : null);
-      if (zone.ambience) audio!.setLoopLevel(zone.ambience, underwaterNow ? uwSound.duckAmbience : SOUND_MIX.ambience);
+      audio.setMuffle(underwaterNow ? uwSound.muffleHz : null);
+      if (zone.ambience) audio.setLoopLevel(zone.ambience, underwaterNow ? uwSound.duckAmbience : SOUND_MIX.ambience);
     }
     fishSchools.update(dt, lighting.time, player.state.pos, pm === 'swim' || pm === 'dive');
     vegetation.update(camera.position.x, camera.position.z);
@@ -3300,6 +3274,7 @@ async function boot(): Promise<void> {
     lastDrawn = now;
     try {
       frame();
+      guard.ok();
       perf.record(now, performance.now() - now);
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -3307,6 +3282,7 @@ async function boot(): Promise<void> {
         reported.add(msg);
         console.error('[frame]', e);
       }
+      if (guard.fail(now)) showStuck();
       if (line.active || line.phase !== 'idle') endLine('error');
       scene.render();
     }
@@ -3337,19 +3313,34 @@ async function boot(): Promise<void> {
   engine.runRenderLoop(loop);
 }
 
+// Errors outside the frame loop (a promise nobody awaited, a callback) are reported once each; the game goes on.
+const seen = new Set<string>();
+const report = (kind: string, reason: unknown) => {
+  const message = reason instanceof Error ? reason.message : String(reason);
+  if (seen.has(message)) return;
+  seen.add(message);
+  console.error(`[${kind}]`, reason);
+};
+window.addEventListener('error', (e) => report('error', e.error ?? e.message));
+window.addEventListener('unhandledrejection', (e) => report('promise', e.reason));
+
 boot().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
   console.error(error);
   if (window.__layjou) window.__layjou.error = message;
   const ui = document.getElementById('ui');
   const splash = ui?.querySelector('#launch-screen');
-  const label = splash?.querySelector('p');
-  if (splash && label) {
+  // The child sees a cloud and one button; the technical message stays small, for the adult.
+  const card = errorCard(
+    { title: t('error.title'), text: t('error.load'), button: t('error.retry'), details: message },
+    () => location.reload(),
+  );
+  if (splash) {
     // An error is shown in full, even after a crossing.
     splash.classList.remove('hidden', 'crossing');
     document.querySelector('.lw-crossing')?.remove();
-    splash.querySelector('.lw-spinner')?.remove();
-    splash.querySelector('.lw-loading-track')?.remove();
-    label.textContent = t('loading.error', { error: message });
-  } else if (ui) ui.textContent = t('loading.error', { error: message });
+    const status = splash.querySelector('.lw-loading-status');
+    if (status) status.replaceWith(card);
+    else splash.append(card);
+  } else (ui ?? document.body).replaceChildren(card);
 });

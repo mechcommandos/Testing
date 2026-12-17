@@ -37,7 +37,7 @@ describe('dialogue voices', () => {
     const ids = npcs.map((n) => n.id);
     const seen = new Set<string>();
     for (const id of ids) {
-      const p = rules.profiles[id as keyof typeof rules.profiles];
+      const p = rules.profiles[id];
       expect(p, id).toBeTruthy();
       expect(p!.pitch).toBeGreaterThan(1.1);
       expect(p!.rate).toBeLessThanOrEqual(1.05);

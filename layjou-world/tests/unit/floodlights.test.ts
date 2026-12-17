@@ -48,7 +48,7 @@ describe('festival floodlights (1.4)', () => {
     const lightAt = (x: number, z: number) => pools.reduce((s, p) => s + poolLight(p, x, z), 0);
     const [fx, fz] = data.story.party.conga.floor;
     expect(lightAt(fx, fz)).toBeGreaterThan(0.6);
-    const zone = data.zones.festival!;
+    const zone = data.zones.festival;
     for (const g of zone.pointsOfInterest.filter((p) => p.id.startsWith('guest-') || p.id === 'festival-kiosk')) {
       expect(lightAt(g.position[0], g.position[2]), g.id).toBeGreaterThan(0.4);
     }

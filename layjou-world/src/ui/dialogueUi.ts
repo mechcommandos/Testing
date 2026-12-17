@@ -121,7 +121,7 @@ export class DialogueBox {
       this.input.enabled = false;
       this.root.hidden = false;
     }
-    (this.panel.querySelector('.choices button') as HTMLButtonElement | null)?.focus();
+    this.panel.querySelector<HTMLButtonElement>('.choices button')?.focus();
   }
 
   show(npc: Npc, hearts: number, screen: Screen): void {
@@ -186,7 +186,7 @@ export class DialogueBox {
     choices.append(this.button(t('choice.back'), back, 'back'));
     body.append(text, gifts, choices);
     this.open();
-    (gifts.querySelector('button') as HTMLButtonElement | null)?.focus();
+    gifts.querySelector<HTMLButtonElement>('button')?.focus();
   }
 
   close(): void {

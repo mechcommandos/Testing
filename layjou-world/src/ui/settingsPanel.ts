@@ -84,6 +84,10 @@ export class SettingsPanel {
   onClose: () => void = () => undefined;
   /** 'slots' opens the saved-games screen; 'perf' copies the technical report (behind the parental gate). */
   onSaveAction: (action: 'slots' | 'perf') => void = () => undefined;
+  /** Asks an adult (parental gate) before a choice that limits the child's play; false cancels the choice. */
+  confirmAdult: () => Promise<boolean> = () => Promise.resolve(true);
+  /** Break reminder choices, in minutes (0 = none), from `rest.options` of notices.json. */
+  breakOptions: readonly number[] = [0, 15, 30, 45, 60];
 
   constructor(
     host: HTMLElement,
@@ -229,17 +233,17 @@ export class SettingsPanel {
       fill();
       r.addEventListener('input', () => {
         fill();
-        this.update({ [key]: Number(r.value) } as Partial<Settings>);
+        this.update({ [key]: Number(r.value) });
       });
       row(labelKey, r, true);
     };
-    const check = (key: 'invertY' | 'haptics' | 'showDebug' | 'readDialogues' | 'autoCamera' | 'tapToMove' | 'leftHanded' | 'bigButtons', labelKey: string) => {
+    const check = (key: 'invertY' | 'haptics' | 'showDebug' | 'readDialogues' | 'autoCamera' | 'tapToMove' | 'leftHanded' | 'bigButtons' | 'reduceMotion', labelKey: string) => {
       const c = document.createElement('input');
       c.type = 'checkbox';
       c.className = 'lw-switch';
       c.setAttribute('role', 'switch');
       c.checked = s[key];
-      c.addEventListener('change', () => this.update({ [key]: c.checked } as Partial<Settings>));
+      c.addEventListener('change', () => this.update({ [key]: c.checked }));
       row(labelKey, c);
     };
     const action = (labelKey: string, id: string, onClick: () => void) => {
@@ -273,8 +277,25 @@ export class SettingsPanel {
     // Step 9: graphics quality (auto adapts the resolution to keep the game smooth).
     segment('settings.quality', (['auto', 'low', 'medium', 'high'] as const).map((v) => [v, t(`quality.${v}`)] as const), s.quality, (v) => this.update({ quality: v }), true);
     // Step 8b: frame-rate cap (30 i/s: less heat, longer battery) and colour vision aid.
+    check('reduceMotion', 'settings.reduceMotion');
     segment('settings.fps', ([60, 30] as const).map((v) => [v, t(`fps.${v}`)] as const), s.fpsCap, (v) => this.update({ fpsCap: v }));
     segment('settings.colorVision', (['off', 'protanopia', 'deuteranopia', 'tritanopia'] as const).map((v) => [v, t(`colorVision.${v}`)] as const), s.colorVision, (v) => this.update({ colorVision: v }), true);
+
+    // Behind the parental gate: a limit a child could remove would not be a limit.
+    group('settings.group.grownups');
+    segment(
+      'settings.playBreak',
+      this.breakOptions.map((v) => [v, v === 0 ? t('playBreak.off') : t('playBreak.minutes', { minutes: v })] as const),
+      s.playBreak,
+      (v) => {
+        void this.confirmAdult().then((ok) => {
+          if (ok) this.update({ playBreak: v });
+          // Cancelled: the choice goes back to what it was.
+          else this.render();
+        });
+      },
+      true,
+    );
 
     group('settings.group.controls');
     check('autoCamera', 'settings.autoCamera');

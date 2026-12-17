@@ -21,7 +21,7 @@ export class CharacterRig {
   private readonly baseScale: { x: number; y: number; z: number };
 
   private constructor(readonly root: TransformNode) {
-    for (const node of root.getDescendants(false) as TransformNode[]) {
+    for (const node of root.getDescendants<TransformNode>(false)) {
       for (const [part, suffix] of Object.entries(SUFFIX) as Array<[PartName, string]>) if (node.name.endsWith(suffix)) this.parts[part] = node;
     }
     const body = this.parts.body;

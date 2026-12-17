@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (1.8.0, boutique de test)** : [`release/LayjouWorld-1.8.0-debug.apk`](release/LayjouWorld-1.8.0-debug.apk)
+- **APK de test (1.9.0, boutique de test)** : [`release/LayjouWorld-1.9.0-debug.apk`](release/LayjouWorld-1.9.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -27,6 +27,14 @@ npm test
 ```
 
 ```bash
+npm run lint
+```
+
+```bash
+npm run audit:data
+```
+
+```bash
 npm run build && npm run test:e2e
 ```
 
@@ -34,7 +42,27 @@ npm run build && npm run test:e2e
 npm run android:debug
 ```
 
+`npm run lint` lance ESLint (typé : promesses oubliées, `await` inutiles, conversions de type inutiles) sur `src`, `scripts` et `tests`. `npm run audit:data` lit le manifeste du pipeline et les données du jeu, vérifie les liens entre eux et sort en erreur au moindre problème.
+
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 1.9.0 : retour, pause, animations calmes, erreurs, outillage
+
+Les points 5 à 12 de la revue du jeu, sauf le 10 (voir plus bas). Aucun fichier du pipeline n'est modifié.
+
+- **Bouton retour d'Android** ([`src/ui/closeTop.ts`](src/ui/closeTop.ts), `closeTopPanel` dans `main.ts`) : il ferme d'abord l'écran qui est ouvert, un à la fois, du dessus vers le dessous (contrôle parental, photo, menu de la fête, sauvegardes, dialogue, boutique, voyage, manège, cuisine, vestiaire, album, sac, fabrication, réglages, puis le mode déco). Quand plus rien n'est ouvert, l'application se met en arrière-plan comme avant. La touche Échap ferme aussi le dessus avant d'ouvrir les réglages.
+- **Rappel de pause** (réglages, groupe « Pour les adultes ») : Aucun, 15, 30, 45 ou 60 minutes ([`rest`](src/data/notices.json) dans `notices.json`). Le choix passe par le contrôle parental. Le temps compté est le temps réellement joué : pas en arrière-plan, pas sur l'écran-titre, pas pendant la carte de pause. Deux minutes avant, un message doux (avec image, voix et son) ; à l'heure, une carte 🌙 ferme tous les écrans ouverts, fige le personnage et lit le texte à voix haute. Seul un adulte, après le contrôle parental, ferme la carte ; Échap et le bouton retour ne la ferment pas. Rien n'est enregistré ni envoyé : le compte repart à zéro à l'ouverture de l'application.
+- **« Réduire les animations »** ([`src/ui/motion.ts`](src/ui/motion.ts)) : un réglage dans les réglages (groupe Image), qui s'ajoute au choix de l'appareil (`prefers-reduced-motion`) : le jeu l'applique quand l'un ou l'autre est actif, y compris si le choix de l'appareil change pendant la partie. En mode calme : plus de transition, plus de pulsation, de rebond, de secousse ni de rotation (bouton jouer, aide du doigt, sablier, objectifs, fête, contrôle parental, touche de pêche, rayons sous l'eau) ; les messages et l'étoile se font en fondu de la même durée qu'avant (un message n'est jamais coupé) ; le flash de la photo devient un assombrissement doux.
+- **Chargement en échec** : plus de message technique. Un nuage ☁️, « Le jeu n'a pas pu démarrer. Touche le bouton pour réessayer. » et un gros bouton « 🔄 Réessayer » (56 px) qui relance le jeu ; le message technique reste en petit pour l'adulte. Si le fichier du jeu lui-même n'arrive pas, un petit script de `index.html` met le même bouton à la place du sablier (fr ou en selon la langue de l'appareil).
+- **Jeu bloqué** ([`src/core/safety.ts`](src/core/safety.ts), [`src/ui/errorCard.ts`](src/ui/errorCard.ts)) : la boucle de rendu avait déjà un `try/catch` (une erreur dans un système ne gèle pas le jeu). Elle sait maintenant distinguer un mauvais moment d'un jeu bloqué : si toutes les images échouent pendant 3 s (et au moins 20 de suite, `safety` dans `notices.json`), une carte « Oups, un petit souci ! » avec un bouton « 🔄 Reprendre » recharge le jeu (la partie est sauvegardée régulièrement). Même carte si les graphiques sont perdus plus de 6 s (téléphone à court de mémoire, `webglcontextlost`). Les erreurs hors boucle (`error`, `unhandledrejection`) sont tracées une fois chacune.
+- **Android, build du store** : `minifyEnabled true` et `shrinkResources true` dans le build `release` ([`android/app/build.gradle`](android/app/build.gradle)), avec les règles qui gardent les plugins Capacitor (texte vers voix, vibrations, préférences, application, orientation, RevenueCat) et les méthodes appelées par la page web ([`proguard-rules.pro`](android/app/proguard-rules.pro)). Le fichier `mapping.txt` produit (`android/app/build/outputs/mapping/release/`) est à garder pour chaque version publiée : il permet de relire les rapports de plantage. Les APK de test (debug) ne sont pas touchés.
+- **Outillage** : `npm run lint` (ESLint 10 + typescript-eslint, règles typées) est propre ; il a fait retirer 118 conversions de type inutiles. `npm run audit:data` n'a en réalité jamais existé (le script était déclaré, pas le fichier) : [`scripts/audit-data.ts`](scripts/audit-data.ts) le remplace (876 assets, 0 erreur, 0 avertissement). Les déclarations des crochets de test (`window.__layjou`) sont sortis de `main.ts` dans [`src/hooks.ts`](src/hooks.ts).
+- **Précisions sur la revue** : les « 6 endroits » qui respectaient la réduction des animations étaient des règles du système (`prefers-reduced-motion`), il n'existait pas de réglage dans le jeu ; la boucle de rendu avait déjà un filet de sécurité ; `main.ts` n'est pas découpé pour autant (3 355 → 3 346 lignes : les 130 lignes de déclarations sont sorties, le câblage de cette version en a rajouté autant). Un vrai découpage doit se faire en étapes séparées, chacune avec ses tests.
+- **Point 10 (anciens fichiers audio, 8,9 Mo) non fait, volontairement** : le retour arrière `"enabled": false` de `sound.json` s'appuie sur ces fichiers, le nouveau son n'a pas encore été validé à l'oreille, et `public/assets` et le manifeste appartiennent au pipeline de Codex. À faire après validation du son et avec ton accord.
+- **Critères d'acceptation** : avec un écran ouvert, le retour le ferme sans quitter l'application ; la carte de pause ne se ferme pas sans le contrôle parental ; en mode calme, rien ne bouge en boucle ni ne glisse, et tout message reste lisible aussi longtemps ; un échec de chargement montre un bouton, jamais un texte technique ni un sablier sans fin ; un jeu dont les images échouent toutes affiche une carte avec un bouton au lieu de rester figé ; `lint`, `audit:data`, `tsc` et les tests passent.
+- **Comment tester** : `npm test` (nouveaux : `closeTop`, `rest`, `safety`, `motion`, 16 tests) puis `npm run build && npx playwright test --trace off tests/e2e/safety.spec.ts` (6 tests : retour, mode calme, pause, chargement en échec, fichier du jeu absent, jeu bloqué). À la main, sur le téléphone : ouvrir le sac et presser le bouton retour (le sac se ferme, l'application reste) ; régler la pause sur 15 minutes (le contrôle parental s'ouvre), puis attendre ou utiliser `window.__layjou.rest.play(900)` dans un navigateur ; couper le réseau avant d'ouvrir l'application web pour voir la carte d'erreur. Build du store : `cd android && ./gradlew assembleRelease` (APK non signé sans `keystore.properties`).
+- **Mesures** : tests unitaires 318 → 334 ; tests dans le navigateur 67 → 73. Le build `release` avec R8 compile (APK non signé de 20,4 Mo ; le web et les sons en font l'essentiel, R8 ne touche que le Java) et les classes des six plugins restent présentes.
+- **Limites** : R8 est vérifié à la compilation seulement, pas en lançant l'application sur un téléphone : un plugin qui échouerait à l'exécution (vibrations, voix, achats) ne se verrait qu'avec un APK de release installé, à tester sur un appareil avant la publication ; le rappel de pause et la carte de jeu bloqué n'ont pas été essayés sur un vrai téléphone ; la carte de jeu bloqué recharge la page, donc la dernière seconde de jeu peut être perdue.
 
 ## 1.8.0 : pour les enfants qui ne lisent pas encore
 

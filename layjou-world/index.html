@@ -65,6 +65,30 @@
           } else sessionStorage.removeItem('lw-crossing');
         } catch (e) { /* no session storage: the usual splash */ }
       </script>
+      <script>
+        // The game's own file never arrived (no network, a blocked file): one button instead of a spinner for ever.
+        // (The build tool drops an onerror attribute, so the failure is caught here, for any script that does not load.)
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t.tagName === 'SCRIPT' && t.type === 'module') lwLoadFailed();
+        }, true);
+        function lwLoadFailed() {
+          var fr = /^fr/i.test(navigator.language || 'fr');
+          var status = document.querySelector('#launch-screen .lw-loading-status');
+          if (!status) return;
+          status.innerHTML = '';
+          var p = document.createElement('p');
+          p.textContent = fr ? 'Le jeu n’a pas pu démarrer. Vérifie la connexion, puis réessaie.' : 'The game could not start. Check the connection, then try again.';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('data-retry', '');
+          b.textContent = fr ? '🔄 Réessayer' : '🔄 Try again';
+          b.style.cssText = 'display:block;margin:10px auto 2px;min-height:56px;padding:0 28px;border:3px solid #fff;border-radius:28px;background:linear-gradient(#a8e8c2,#5fc493);color:#0d4a2c;font:800 18px system-ui,sans-serif;box-shadow:0 4px 0 #3f9f70';
+          b.onclick = function () { location.reload(); };
+          status.appendChild(p);
+          status.appendChild(b);
+        }
+      </script>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -74,7 +74,7 @@ export class WardrobePanel extends Modal {
   open(): void {
     this.render();
     this.show();
-    (this.panel.querySelector('.lw-outfit[aria-pressed=true]') as HTMLButtonElement | null)?.focus();
+    this.panel.querySelector<HTMLButtonElement>('.lw-outfit[aria-pressed=true]')?.focus();
   }
 
   render(): void {
