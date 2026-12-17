@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
 import { ads, PRIVACY_URL } from './ads.js';
+import { createMusic } from './music.js';
 
 /* =========================================================
    Layjou Run — endless runner sur 3 voies
@@ -21,7 +22,7 @@ const COL = { white: 0xffffff, cyan: 0x1cc5d8, cyanDeep: 0x0e9fb3, pink: 0xff5fa
 /* ---------------- Sauvegarde ---------------- */
 const SAVE_KEY = 'roborush.v1';
 const save = {
-  best: 0, hearts: 0, streak: 0, lastDay: '', mute: false, vibe: true,
+  best: 0, hearts: 0, streak: 0, lastDay: '', mute: false, vibe: true, music: true,
   up: { magnet: 0, shield: 0, double: 0 }, missions: [], missionsDone: 0,
 };
 try {
@@ -38,19 +39,24 @@ function persist() {
 
 /* ---------------- Bonus quotidien ---------------- */
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-let dailyMessage = '';
-(function daily() {
-  const now = new Date();
-  const today = dayKey(now);
-  if (save.lastDay === today) return;
-  const y = new Date(now); y.setDate(y.getDate() - 1);
-  save.streak = save.lastDay === dayKey(y) ? save.streak + 1 : 1;
-  save.lastDay = today;
-  const gift = 20 * Math.min(save.streak, 7);
-  save.hearts += gift;
-  dailyMessage = `Bonus du jour ${save.streak} : +${gift} cœurs. Reviens demain pour +${20 * Math.min(save.streak + 1, 7)}.`;
-  persist();
-})();
+const giftFor = (day) => 20 * Math.min(day, 7);
+const yesterday = () => { const y = new Date(); y.setDate(y.getDate() - 1); return dayKey(y); };
+/** Le cadeau du jour est-il à récupérer ? Et quel jour de la série serait-ce ? */
+function dailyStatus() {
+  const claimable = save.lastDay !== dayKey(new Date());
+  const day = claimable ? (save.lastDay === yesterday() ? save.streak + 1 : 1) : save.streak;
+  return { claimable, day };
+}
+function claimDaily() {
+  const st = dailyStatus();
+  if (!st.claimable) return 0;
+  save.streak = st.day; save.lastDay = dayKey(new Date());
+  const gift = giftFor(st.day);
+  save.hearts += gift; persist();
+  return gift;
+}
+// Série affichée : remise à zéro si un jour a été manqué
+if (save.lastDay && save.lastDay !== dayKey(new Date()) && save.lastDay !== yesterday()) { save.streak = 0; persist(); }
 
 /* ---------------- Missions ---------------- */
 const MISSIONS = {
@@ -108,9 +114,13 @@ function tone(f0, f1, dur, type = 'sine', vol = 0.12, delay = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
 }
+const music = createMusic();
+music.setEnabled(save.music !== false);
+let audioHeld = false; // publicité à l'écran ou application en arrière-plan
 const sfx = {
   unlock() {
-    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { actx = null; }
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (!audioHeld) actx.resume(); } catch (e) { actx = null; }
+    music.attach(actx);
   },
   heart: () => tone(900, 1400, 0.08, 'sine', 0.08),
   jump: () => tone(320, 640, 0.16, 'triangle', 0.1),
@@ -120,6 +130,15 @@ const sfx = {
   shield: () => tone(700, 200, 0.3, 'sine', 0.14),
   mission: () => { tone(660, 660, 0.1, 'triangle', 0.1); tone(990, 990, 0.2, 'triangle', 0.1, 0.1); },
 };
+
+/** Coupe tout le son pendant une publicité ou en arrière-plan, puis le rétablit. */
+function holdAudio(on) {
+  audioHeld = on;
+  if (!actx) return;
+  try { if (on) actx.suspend(); else actx.resume(); } catch (e) { /* contexte fermé */ }
+}
+// Premier geste n'importe où (iOS exige un geste pour lancer le son) : la musique de l'accueil démarre.
+document.addEventListener('pointerdown', () => sfx.unlock(), { capture: true });
 
 /* ---------------- Rendu ---------------- */
 const canvas = $('stage');
@@ -570,13 +589,16 @@ let state = 'menu'; // menu | play | pause | dying | over
 let run = null;
 const player = { lane: 1, x: 0, y: 0, vy: 0, slide: 0, phase: 0, tilt: 0, lean: 0, dive: false };
 
-function newRun() { ads.maybeInterstitial().then(newRunNow); }
+function newRun() {
+  holdAudio(true);
+  ads.maybeInterstitial().then(() => { holdAudio(false); newRunNow(); });
+}
 function newRunNow() {
   clearObjs();
   run = { dist: 0, score: 0, hearts: 0, speed: 13, nextRow: 30, nextPower: rand(120, 200),
     powers: { magnet: 0, shield: 0, double: 0 }, invuln: 0, revived: false, shake: 0, dieT: 0, newBest: false };
   Object.assign(player, { lane: 1, x: 0, y: 0, vy: 0, slide: 0, tilt: 0, lean: 0, dive: false });
-  robot.root.rotation.set(0, 0, 0);
+  robot.root.rotation.set(0, 0, 0); robot.root.visible = true;
   lastHud = {};
   for (let z = -42; z > SPAWN_Z; z -= rand(17, 22)) spawnRow(z);
   run.nextRow = rand(14, 20);
@@ -589,7 +611,13 @@ function setState(s) {
   $('over').hidden = s !== 'over';
   $('hud').hidden = !(s === 'play' || s === 'pause' || s === 'dying');
   if (s !== 'menu') $('shop').hidden = true;
-  if (s === 'menu') { robot.root.visible = true; robot.shield.visible = false; renderMenu(); }
+  for (const id of ['dailyModal', 'missionsModal', 'settings']) $(id).hidden = true;
+  // Accueil : le robot de face (image) remplace le robot 3D vu de dos ; le décor continue de défiler.
+  if (s === 'menu') { robot.root.visible = false; robot.shield.visible = false; renderMenu(); }
+  if (s === 'menu' || s === 'over') music.play('menu');
+  else if (s === 'play') music.play('run');
+  else if (s === 'dying') music.play(null);
+  music.duck(s === 'pause');
 }
 
 /* ---------------- Commandes ---------------- */
@@ -635,7 +663,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function pause() { if (state === 'play') { setState('pause'); HX.stopAll(); } }
 function resume() { if (state === 'pause') { setState('play'); lastT = performance.now(); } }
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); holdAudio(document.hidden); });
 
 /* ---------------- Interface ---------------- */
 let toastTimer = 0;
@@ -644,20 +672,51 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 const fmt = (n) => Math.floor(n).toLocaleString('fr-FR');
+const canUpgrade = () => Object.keys(UPGRADES).some((k) => save.up[k] < MAX_LVL && save.hearts >= upCost(save.up[k]));
 function renderMenu() {
   refreshMissions();
+  const daily = dailyStatus();
   $('mBest').textContent = fmt(save.best);
   $('mHearts').textContent = fmt(save.hearts);
-  $('mStreak').textContent = save.streak || 1;
-  $('daily').hidden = !dailyMessage; $('daily').textContent = dailyMessage;
-  $('muteBtn').textContent = save.mute ? 'Son : non' : 'Son : oui';
-  $('vibeBtn').textContent = save.vibe === false ? 'Vibrations : non' : 'Vibrations : oui';
-  $('missions').innerHTML = save.missions.map((m) => `
+  $('mStreak').textContent = `${save.streak || 0} j`;
+  $('dotDaily').hidden = !daily.claimable;
+  $('dailyBtn').classList.toggle('is-ready', daily.claimable);
+  $('dotShop').hidden = !canUpgrade();
+  $('dotMissions').hidden = true;
+  // Objectif : la mission la plus avancée
+  const m = save.missions.slice().sort((a, b) => b.prog / b.goal - a.prog / a.goal)[0];
+  $('goalTxt').textContent = m ? `${MISSIONS[m.type].txt(fmt(m.goal))} · ${fmt(m.prog)}/${fmt(m.goal)}` : '';
+  $('goalRw').textContent = m ? `+${m.reward}` : '';
+  $('goalBar').style.width = m ? `${Math.round(clamp(m.prog / m.goal, 0, 1) * 100)}%` : '0';
+  renderSettings();
+  $('missions').innerHTML = save.missions.map((mi) => `
     <div class="item">
-      <div class="item-top"><span>${MISSIONS[m.type].txt(fmt(m.goal))}</span><span class="reward">+${m.reward}</span></div>
-      <div class="bar"><i style="transform:scaleX(${clamp(m.prog / m.goal, 0, 1)})"></i></div>
+      <div class="item-top"><span>${MISSIONS[mi.type].txt(fmt(mi.goal))}</span><span class="reward">+${mi.reward} ♥</span></div>
+      <div class="bar"><i style="transform:scaleX(${clamp(mi.prog / mi.goal, 0, 1)})"></i></div>
     </div>`).join('');
 }
+function renderSettings() {
+  const on = (id, v) => $(id).setAttribute('aria-pressed', v ? 'true' : 'false');
+  on('muteBtn', !save.mute); on('musicToggle', save.music !== false); on('vibeBtn', save.vibe !== false);
+  on('musicBtn', save.music !== false);
+  $('musicLbl').textContent = save.music !== false ? 'Musique' : 'Muet';
+}
+function openModal(id) { $(id).hidden = false; }
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => { b.closest('.screen').hidden = true; renderMenu(); };
+function renderDaily() {
+  const st = dailyStatus();
+  const start = st.claimable ? st.day : save.streak; // jour mis en avant
+  const base = Math.max(1, start - ((start - 1) % 7));
+  $('days').innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const d = base + i, cls = d === start ? (st.claimable ? 'today' : 'got') : d < start ? 'got' : '';
+    return `<div class="${cls}">J${d}<b>${giftFor(d)}</b>♥</div>`;
+  }).join('');
+  $('dailyTxt').textContent = st.claimable
+    ? `Jour ${st.day} de ta série : ${giftFor(st.day)} cœurs t'attendent !`
+    : `Déjà récupéré. Reviens demain pour ${giftFor(save.streak + 1)} cœurs.`;
+  $('claimBtn').hidden = !st.claimable;
+}
+function setMusic(on) { save.music = on; persist(); sfx.unlock(); music.setEnabled(on); renderSettings(); }
 function renderShop() {
   $('sHearts').textContent = fmt(save.hearts);
   $('shopList').innerHTML = Object.entries(UPGRADES).map(([k, u]) => {
@@ -676,11 +735,22 @@ $('shopList').addEventListener('click', (e) => {
   if (l >= MAX_LVL || save.hearts < upCost(l)) return;
   save.hearts -= upCost(l); save.up[k]++; persist(); sfx.power(); HX.celebrate(); renderShop();
 });
-$('playBtn').onclick = () => { sfx.unlock(); dailyMessage = ''; newRun(); };
-$('shopBtn').onclick = () => { renderShop(); $('menu').hidden = true; $('shop').hidden = false; };
-$('shopBack').onclick = () => { $('shop').hidden = true; setState('menu'); };
-$('muteBtn').onclick = () => { save.mute = !save.mute; persist(); sfx.unlock(); renderMenu(); };
-$('vibeBtn').onclick = () => { save.vibe = save.vibe === false; persist(); if (save.vibe) HX.medium(); renderMenu(); };
+$('playBtn').onclick = () => { sfx.unlock(); newRun(); };
+$('shopBtn').onclick = () => { renderShop(); openModal('shop'); };
+$('shopBack').onclick = () => { $('shop').hidden = true; renderMenu(); };
+$('dailyBtn').onclick = () => { renderDaily(); openModal('dailyModal'); };
+$('claimBtn').onclick = () => {
+  const gift = claimDaily();
+  if (gift) { sfx.mission(); HX.celebrate(); toast(`+${gift} cœurs !`); }
+  renderDaily(); renderMenu();
+};
+$('missionsBtn').onclick = () => { renderMenu(); openModal('missionsModal'); };
+$('goalBtn').onclick = () => { renderMenu(); openModal('missionsModal'); };
+$('setBtn').onclick = () => { renderSettings(); openModal('settings'); };
+$('musicBtn').onclick = () => setMusic(save.music === false);
+$('musicToggle').onclick = () => setMusic(save.music === false);
+$('muteBtn').onclick = () => { save.mute = !save.mute; persist(); sfx.unlock(); if (!save.mute) sfx.heart(); renderSettings(); };
+$('vibeBtn').onclick = () => { save.vibe = save.vibe === false; persist(); if (save.vibe) HX.medium(); renderSettings(); };
 $('pauseBtn').onclick = pause;
 $('resumeBtn').onclick = resume;
 $('quitBtn').onclick = () => { endRun(); clearObjs(); setState('menu'); };
@@ -713,7 +783,9 @@ ads.onChange = refreshAdBtn;
 $('adBtn').onclick = async () => {
   if (adBusy || state !== 'over' || run.adRevived) return;
   adBusy = true; refreshAdBtn();
+  holdAudio(true);
   const ok = await ads.show();
+  holdAudio(false);
   adBusy = false;
   if (ok && state === 'over') { run.adRevived = true; revive(); }
   else { refreshAdBtn(); if (!ok) toast('Vidéo interrompue : pas de reprise'); }
@@ -786,6 +858,7 @@ function update(dt) {
   if (playing) {
     run.speed = 13 + 20 * (1 - Math.exp(-run.dist / 2400));
     speed = run.speed;
+    music.setIntensity((run.speed - 13) / 18 + (run.powers.double > 0 || run.powers.magnet > 0 ? 0.15 : 0));
   } else if (dying) {
     run.dieT += dt; speed = run.speed * Math.max(0, 1 - run.dieT * 2.5) * -0.3;
     if (run.dieT > 1.0) { showOver(); return; }
@@ -907,7 +980,9 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 setState('menu');
+// Cadeau du jour à récupérer : la fenêtre s'ouvre d'elle-même au lancement
+if (dailyStatus().claimable) { renderDaily(); openModal('dailyModal'); }
 requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
-window.__game = { get state() { return state; }, get run() { return run; }, get objs() { return objs; }, player, save, move, jump, slide };
+window.__game = { get state() { return state; }, get audio() { return actx && actx.state; }, get run() { return run; }, get objs() { return objs; }, player, save, move, jump, slide };

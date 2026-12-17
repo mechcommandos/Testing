@@ -68,7 +68,7 @@ IARC_COMMON = ('Catégorie : **Jeu**. Peur, sexualité, langage grossier, substa
 
 GAMES = {
     'kart': dict(
-        name='Layjou Kart', bundle='com.layjou.kart', v_android='1.0.5 (code 8)', v_ios='1.0 (build 2)',
+        name='Layjou Kart', bundle='com.layjou.kart', v_android='1.0.5 (code 9)', v_ios='1.0 (build 2)',
         aab='layjou-kart/release/LayjouKart-1.0.5-release.aab',
         play_title='Layjou Kart : course de karts', play_cat='Jeux › Course', apple_cat='Jeux › Course (secondaire : Action)',
         subtitle_fr='Courses de karts déjantées', subtitle_en='Wacky kart racing',

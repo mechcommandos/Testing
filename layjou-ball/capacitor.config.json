@@ -1,0 +1,29 @@
+{
+  "appId": "com.layjou.ball",
+  "appName": "LayJou Ball",
+  "webDir": "dist",
+  "backgroundColor": "#140f3a",
+  "android": {
+    "backgroundColor": "#140f3a",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#140f3a",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#140f3a",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

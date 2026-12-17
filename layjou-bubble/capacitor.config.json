@@ -3,6 +3,12 @@
   "appName": "Layjou Bubble",
   "webDir": "www",
   "backgroundColor": "#E6F4FB",
-  "android": { "backgroundColor": "#E6F4FB" },
-  "ios": { "backgroundColor": "#E6F4FB", "contentInset": "never" }
+  "android": {
+    "backgroundColor": "#E6F4FB"
+  },
+  "ios": {
+    "backgroundColor": "#E6F4FB",
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  }
 }

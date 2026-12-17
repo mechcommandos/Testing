@@ -1,6 +1,6 @@
 # Layjou Kart — fiche de publication
 
-> Identifiant : `com.layjou.kart` · Version Android 1.0.5 (code 8) · Version iOS 1.0 (build 2)
+> Identifiant : `com.layjou.kart` · Version Android 1.0.5 (code 9) · Version iOS 1.0 (build 2)
 > Langues de la fiche : français (langue par défaut) et anglais
 > Questionnaires communs aux 6 jeux (sécurité des données, confidentialité, public cible…) : [../formulaires.md](../formulaires.md)
 
