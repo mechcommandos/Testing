@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (1.9.0, boutique de test)** : [`release/LayjouWorld-1.9.0-debug.apk`](release/LayjouWorld-1.9.0-debug.apk)
+- **APK de test (1.9.1, boutique de test)** : [`release/LayjouWorld-1.9.1-debug.apk`](release/LayjouWorld-1.9.1-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -45,6 +45,19 @@ npm run android:debug
 `npm run lint` lance ESLint (typé : promesses oubliées, `await` inutiles, conversions de type inutiles) sur `src`, `scripts` et `tests`. `npm run audit:data` lit le manifeste du pipeline et les données du jeu, vérifie les liens entre eux et sort en erreur au moindre problème.
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 1.9.1 : les premiers sons ne sont plus livrés
+
+Point 10 de la revue, sur ton accord. Aucun fichier du pipeline n'est modifié.
+
+- **Les 106 fichiers du premier son (`public/assets/audio`, 8,9 Mo) ne sont plus dans l'application.** Le build ([`vite.config.ts`](vite.config.ts)) les retire de `dist` ; l'APK de test passe de 26,0 à 16,9 Mo (−9,1 Mo) et `dist` de 21 à 12 Mo. Le jeu ne les lisait plus : les 53 sons ont tous une recette dans `sound.json` (40 effets, 8 airs, 5 ambiances), et le chargement du démarrage ne va jamais chercher de fichier audio.
+- **Pourquoi pas une suppression dans le dépôt** : ces fichiers, leurs entrées dans le manifeste et leurs identifiants (`audio.dig.ogg`, etc.) viennent de la pipeline de Codex. Les données du jeu s'y réfèrent partout (zones, objets, musique), et `npm run assets:validate` les décode et les compte. Les supprimer du dépôt obligerait à modifier `tools/assets/` et à casser ces contrôles, et la prochaine `npm run assets:build` les recréerait. Ils restent donc dans `public/assets`, mais ne sont plus livrés.
+- **Un test garde la règle** ([`tests/unit/oldsounds.test.ts`](tests/unit/oldsounds.test.ts)) : chaque son du manifeste, et chaque identifiant sonore cité dans le code ou les données, doit avoir une recette. Un son ajouté sans recette ferait échouer `npm test` au lieu de devenir muet dans l'application.
+- **Retour au premier son** : `"enabled": false` dans `sound.json` ne suffit plus pour une application livrée ; il faut aussi construire avec `LAYJOU_KEEP_SOUND_FILES=1 npm run build`.
+- **Critères d'acceptation** : l'APK ne contient aucun fichier de `assets/audio` ; tous les sons se jouent comme en 1.9.0 (mêmes recettes) ; `npm test` échoue si un identifiant sonore n'a pas de recette.
+- **Comment tester** : `npm test` (3 nouveaux tests), `npm run build` puis `ls dist/assets/audio` (le dossier n'existe pas), `unzip -l release/LayjouWorld-1.9.1-debug.apk | grep assets/audio` (aucune ligne), puis le jeu sur le téléphone : effets, airs et ambiances doivent sonner comme dans l'APK 1.9.0.
+- **Mesures** : tests unitaires 334 → 337 ; tests dans le navigateur inchangés (73).
+- **Limites** : le son n'a toujours pas été écouté sur un vrai téléphone ; sans fichier, le retour à l'ancien son demande un nouveau build avec la variable ci-dessus ; si Codex lance `assets:audio`, les fichiers reviennent dans `public/assets` (sans effet sur l'application).
 
 ## 1.9.0 : retour, pause, animations calmes, erreurs, outillage
 
