@@ -438,7 +438,8 @@ Décisions de Hamza (4 décembre) : **D1 = fork**, **D7 = jeu gratuit et boutiqu
 - Android : les `.aac` ne sont plus dans l'app (jamais lus sur Android). Les 71 anciens sons remplacés et leurs jumeaux ne sont plus copiés dans l'app, sur aucune plateforme ; ils restent dans le dépôt.
 - Poids du dossier web embarqué : Android 31,6 Mo au lieu d'environ 50,7 Mo ; iOS 50,3 Mo, presque inchangé.
 - Tests : `buzzFeedback.test.ts` (marge et débit des jumeaux, fenêtre de boucle) ; e2e étape 4 (jumeau stéréo plus long d'une seconde) et « D25 » (nappe coupée à l'arrivée, aucun son introuvable pendant un voyage) ; `release:check` (contenu des APK).
-- Non vérifiable ici : un iPhone ancien, et le poids réel de l'APK tant que la CI ne l'a pas construit.
+- Mesuré par la CI sur le commit `262f88b` : `release:check` a lu les APK construits (musique du pack en Ogg présente, aucun `.aac`, aucun son remplacé), et les trois paquets Android réunis (APK de debug, APK de release, AAB) pèsent 127,8 Mo contre 124,1 Mo avant la nouvelle bande-son, soit environ 1,2 Mo de plus par paquet.
+- Non vérifiable ici : un iPhone ancien.
 - À vérifier sur téléphone : le son sur Android après installation de l'APK (musique, bruitages, voix) ; un voyage sur un téléphone lent ; la musique sur un iPhone avant iOS 18.4 si tu en vises.
 
 ## Reste à faire de l'analyse : chute (D41)

@@ -48,7 +48,9 @@ Le réglage « Vibrations » les coupe toutes.
 
 **Correction de la première analyse.** Elle rangeait le « plouf » parmi les sons présents en jeu. Le son existe, mais le joueur n'entre jamais dans une eau assez profonde pour le déclencher : sur Aquarion, l'eau fait 31 cm au plus et la nage commence à 75 cm. Si tu veux qu'on nage sur Aquarion, c'est un choix de jeu (un lagon plus profond, avec une surface d'eau visible) : dis-le-moi et je le prépare.
 
-**Non vérifiable ici** : la boucle sur un vrai iPhone ancien, et le poids réel de l'APK tant que la CI ne l'a pas construit.
+**Poids réel.** Mesuré par la CI sur le commit `262f88b` : `release:check` a lu les APK construits (musique du pack en Ogg présente, aucun `.aac`, aucun son remplacé), et les trois paquets Android réunis (APK de debug, APK de release, AAB) pèsent 127,8 Mo contre 124,1 Mo avant la nouvelle bande-son, soit environ 1,2 Mo de plus par paquet.
+
+**Non vérifiable ici** : la boucle sur un vrai iPhone ancien.
 
 ### Questions déjà ouvertes (rappel, voir `MISSING_ASSETS.md`)
 - **M-08 et M-17** : les identifiants des deux packs dans l'App Store, Google Play et RevenueCat. Sans eux, la boutique affiche « prix indisponible » sur téléphone. Bloquant pour vendre.
