@@ -10,7 +10,7 @@
  */
 export const CONFIG = {
   appId: 'com.layjou.kart',
-  version: '1.0.0',
+  version: '1.0.5',
   /** Politique de confidentialité (lien dans les réglages ; exigé par Apple et Google). */
   privacyUrl: 'https://layjou.com/confidentialite/',
 

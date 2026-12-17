@@ -27,10 +27,25 @@ const keys = new Set();
 
 export const inRace = () => !!R;
 
+let spritesUsed = new Set();
 function rivalSprites(rival, palKey) {
   const k = rival.id + ':' + palKey;
+  spritesUsed.add(k);
   if (!spriteCache.has(k)) spriteCache.set(k, buildRivalSprites(rival, palKey));
   return spriteCache.get(k);
+}
+
+/** Libère tout de suite la mémoire d'un canevas (sur Android, la WebView ne la rend qu'au passage du ramasse-miettes). */
+export function freeCanvas(c) { if (c && c.width) { c.width = 0; c.height = 0; } }
+
+/** Ne garde en cache que les sprites des rivaux de la course en cours : sinon chaque nouvelle palette de monde
+ *  ajoutait ~2 Mo d'images jamais rendus, jusqu'à ce qu'Android ferme le jeu faute de mémoire. */
+function pruneSprites() {
+  for (const [k, s] of spriteCache) {
+    if (spritesUsed.has(k)) continue;
+    for (const row of s.frames) for (const c of row) freeCanvas(c);
+    spriteCache.delete(k);
+  }
 }
 
 /* ================================= départ ================================= */
@@ -38,10 +53,13 @@ export function startRace(event) {
   ev = event;
   const d = S.data;
   loadLogo();
+  if (renderer) { renderer.dispose(); renderer = null; }
+  spritesUsed = new Set();
   R = new Race({
     world: ev.world, track: ev.track, mode: ev.kind, laps: ev.laps, challenge: ev.challenge,
     diff: Flow.difficulty(ev), assist: d.settings.assist, player: { ...d.equip }, rivalSprites,
   });
+  pruneSprites();
   if (d.turbos > 0) { d.turbos--; R.player.item = 'turbo3'; R.player.uses = 3; save(); }
   videoUsed = false; finishTimer = 0; hudCache = {}; steerTarget = 0; rollT = 0;
   if (UI.heroGarage) UI.heroGarage.stop();
@@ -275,6 +293,8 @@ export function raceBack() { if (R && (R.state === 'race' || R.state === 'countd
 function endRace() {
   running = false; cancelAnimationFrame(raf); Engine.stop(); Haptic.stopAll(); podiumRun = false;
   window.onkeydown = null; window.onkeyup = null; window.onresize = null; keys.clear();
+  if (renderer) { renderer.dispose(); renderer = null; }
+  fx = null;
   R = null; if (root) { root.innerHTML = ''; root.hidden = true; }
 }
 
@@ -464,4 +484,4 @@ function drawPodium(cv, top) {
 export { TAU };
 
 // Accès de test (développement uniquement)
-if (import.meta.env.DEV) { window.__race = () => R; window.__steer = (v) => { steerTarget = v; }; }
+if (import.meta.env.DEV) { window.__race = () => R; window.__sprites = () => spriteCache.size; window.__steer = (v) => { steerTarget = v; }; }

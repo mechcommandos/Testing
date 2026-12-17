@@ -37,6 +37,18 @@ export class Renderer {
     this.touched = [];
   }
 
+  /** Libère les images pré-rendues (ciel, décors, mini-carte) sans attendre le ramasse-miettes. */
+  freeLayers() {
+    for (const k of ['sky', 'far', 'near', 'map']) { const c = this[k]; if (c && c.width) { c.width = 0; c.height = 0; } this[k] = null; }
+  }
+
+  /** Fin de course : rend toute la mémoire graphique du rendu. */
+  dispose() {
+    this.freeLayers();
+    if (this.cv) { this.cv.width = 0; this.cv.height = 0; }
+    this.race = null; this.touched.length = 0;
+  }
+
   /** Taille en pixels CSS et densité de rendu. */
   resize(cssW, cssH, quality = 1) {
     this.quality = quality;
@@ -64,6 +76,7 @@ export class Renderer {
       rumble: [fogged(th.rumble[0]), fogged(th.rumble[1])], lane: fogged(th.lane), edge: th.edge ? fogged(th.edge) : null,
       wall: fogged(th.tunnel), wallD: fogged(shade(th.tunnel, -0.25)), ceil: fogged(shade(th.tunnel, -0.45)),
     };
+    this.freeLayers();
     this.sky = paintSky(th, this.W, this.H, this.horizon);
     this.far = paintLayer(th, wid, 'far', Math.round(this.W * 2), Math.round(this.H * 0.16));
     this.near = paintLayer(th, wid, 'near', Math.round(this.W * 2), Math.round(this.H * 0.12));
