@@ -23,6 +23,11 @@ export const FEEL_MOMENTS = [
   'purchase',
   'gateRight',
   'gateWrong',
+  'noticeGift',
+  'noticeGood',
+  'noticeInfo',
+  'noticeBad',
+  'hintDone',
 ] as const;
 
 export type FeelMoment = (typeof FEEL_MOMENTS)[number];

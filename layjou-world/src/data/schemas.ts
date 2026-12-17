@@ -278,6 +278,41 @@ export const Sound = z.strictObject({
 });
 export type Sound = z.infer<typeof Sound>;
 
+/** Messages for a child who does not read yet (1.8): pictures, the narrator's turn-taking, first-time help. */
+const NoticeKindRule = z.strictObject({
+  /** Emoji shown as the picture of the message ('' when the thing's own icon says it all). */
+  picture: z.string().max(8),
+  /** The narrator reads the message aloud. */
+  say: z.boolean(),
+  /** Moment of sound.json > feel played when the message came without a sound of its own. */
+  feel: z.string().min(1).optional(),
+  /** Seconds before the same words are read again (default: narration.repeatAfter). */
+  repeatAfter: z.number().positive().max(120).optional(),
+});
+export const Notices = z.strictObject({
+  narration: z.strictObject({
+    pending: z.number().int().min(1).max(5),
+    repeatAfter: z.number().positive().max(120),
+    lead: z.number().positive().max(10),
+    perChar: z.number().positive().max(1),
+    gap: z.number().min(0).max(3),
+  }),
+  toast: z.strictObject({ seconds: z.number().min(1).max(10), max: z.number().int().min(1).max(6) }),
+  /** A message's own sound is skipped when the player's action was heard less than this many seconds ago. */
+  quiet: z.number().min(0).max(2),
+  /** Message kind (core/notices.ts) -> how it is shown and heard. */
+  kinds: z.record(z.string().min(1), NoticeKindRule),
+  /** First-time help (game/progress/coach.ts): seconds before the first hint, between two hints, on screen; times a hint is offered; things in the bag before the bag is shown. */
+  hints: z.strictObject({
+    firstDelay: z.number().min(0).max(120),
+    gap: z.number().min(1).max(600),
+    show: z.number().min(2).max(60),
+    tries: z.number().int().min(1).max(10),
+    bagItems: z.number().int().min(1).max(50),
+  }),
+});
+export type Notices = z.infer<typeof Notices>;
+
 const NineSlice = z.strictObject({ texture: UiId, slices: z.tuple([z.number(), z.number(), z.number(), z.number()]) });
 export const Interface = z.strictObject({
   panel: NineSlice,

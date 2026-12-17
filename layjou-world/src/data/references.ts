@@ -1,4 +1,5 @@
 import { FEEL_MOMENTS } from '../core/sound/feel';
+import { NOTICE_KINDS } from '../core/notices';
 import { isFloraId } from '../game/world/floraIds';
 import type { Manifest } from './schemas';
 import type { GameData } from './index';
@@ -56,6 +57,13 @@ export function checkReferences(data: GameData, manifest: Manifest): ReferenceIs
   }
   for (const [id, score] of Object.entries(snd.scores)) {
     if (!snd.music.cells[String(score.meter)] || !snd.music.endings[String(score.meter)]) err('sound.json', `score ${id}: no rhythm cells for meter ${score.meter}`);
+  }
+
+  // notices.json (1.8): every kind of message the code names is described, and its sound exists.
+  for (const kind of NOTICE_KINDS) if (!data.notices.kinds[kind]) err('notices.json', `missing kind ${kind}`);
+  for (const [kind, rule] of Object.entries(data.notices.kinds)) {
+    if (!(NOTICE_KINDS as readonly string[]).includes(kind)) err('notices.json', `unknown kind ${kind}`);
+    if (rule.feel && !snd.feel[rule.feel]) err('notices.json', `kind ${kind}: unknown moment ${rule.feel}`);
   }
 
   const items = new Set(data.items.map((i) => i.id));

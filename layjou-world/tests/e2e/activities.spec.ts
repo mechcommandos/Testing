@@ -75,11 +75,24 @@ test.describe('step 6: fishing, cooking, album', () => {
     await page.locator('.lw-craft [data-recipe="cook-tomato-soup"]').click();
     await expect(page.locator('.lw-cook')).toBeVisible();
     for (let round = 0; round < 3; round++) {
-      await page.waitForFunction(() => {
-        const c = window.__layjou!.cooking!();
-        return !!c && c.cursor > c.zone.start + 0.03 && c.cursor < c.zone.end - 0.03;
-      }, null, { polling: 'raf', timeout: 10_000 });
-      await page.keyboard.press('Space');
+      // The key is pressed inside the page, in the very frame the cursor is seen in the zone: on a busy
+      // machine a press sent by the test runner arrives several frames late, after the cursor has left.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            const until = performance.now() + 10_000;
+            const tick = () => {
+              const c = window.__layjou!.cooking!();
+              if (c && c.cursor > c.zone.start + 0.03 && c.cursor < c.zone.end - 0.03) {
+                document.querySelector('.lw-cook')!.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true, cancelable: true }));
+                return resolve();
+              }
+              if (performance.now() > until) return reject(new Error('the cursor was never seen in the zone'));
+              requestAnimationFrame(tick);
+            };
+            tick();
+          }),
+      );
     }
     await page.locator('.lw-cook [data-choice="serve"]').click();
     await expect(page.locator('.lw-cook')).toBeHidden();

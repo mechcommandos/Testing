@@ -2,7 +2,7 @@
 
 Jeu d'aventure cosy en 3D pour enfants (dès 3 ans), sur iOS et Android via Capacitor. TypeScript strict, Vite, Babylon.js 9. Le build web sert uniquement au développement et aux tests.
 
-- **APK de test (1.7.0, boutique de test)** : [`release/LayjouWorld-1.7.0-debug.apk`](release/LayjouWorld-1.7.0-debug.apk)
+- **APK de test (1.8.0, boutique de test)** : [`release/LayjouWorld-1.8.0-debug.apk`](release/LayjouWorld-1.8.0-debug.apk)
 - **Soumission aux stores** : [`docs/STORE_SUBMISSION.md`](docs/STORE_SUBMISSION.md), [textes des fiches](docs/store-listing.md), [checklist appareils](docs/DEVICE_CHECKLIST.md), captures dans `release/store/`
 - **Publication (Android, iOS)** : [`docs/DEPLOY.md`](docs/DEPLOY.md)
 - **Boutique et achats** : [`docs/MONETIZATION.md`](docs/MONETIZATION.md), [`docs/STORE_SETUP.md`](docs/STORE_SETUP.md), [`docs/PRIVACY_CHECKLIST.md`](docs/PRIVACY_CHECKLIST.md), [modèle de politique de confidentialité](docs/legal/privacy-policy.fr.md)
@@ -35,6 +35,28 @@ npm run android:debug
 ```
 
 L'APK est alors dans `android/app/build/outputs/apk/debug/app-debug.apk`. Prérequis Android : JDK 21, SDK Android 36, et `android/local.properties` contenant `sdk.dir=<chemin du SDK>`.
+
+## 1.8.0 : pour les enfants qui ne lisent pas encore
+
+![Une main montre le bouton de saut ; le message a une image et il est lu à voix haute](release/apercu-aide-premiere-fois.png)
+
+Les quatre premiers points de la revue du jeu. Aucun fichier du pipeline n'est modifié.
+
+- **Chaque message a une image, une voix et un son.** Les 51 messages du jeu passent tous par une seule fonction (`notice` dans [`src/main.ts`](src/main.ts)), qui leur donne un genre parmi 22 ([`src/data/notices.json`](src/data/notices.json)) : cadeau 🎁, attrapé 🎉, nouveau ⭐, sac plein 🎒, rien ici 🔍, plus tard ⏳, raté 💨… Avant, 8 messages étaient lus à voix haute ; maintenant 47. Les 4 autres sont un ramassage (il montre l'objet lui-même et a déjà son son) et trois notes pour les parents (boutique, rapport technique).
+- **La voix ne se coupe plus la parole** ([`src/core/narrator.ts`](src/core/narrator.ts)) : les phrases sont lues l'une après l'autre, deux au plus attendent leur tour (la plus ancienne cède sa place), et une même phrase n'est pas redite avant 6 à 20 secondes selon son genre. La voix se tait quand un ami parle.
+- **Un seul son par message** : le message joue son petit son (4 moments ajoutés à la table `feel` de `sound.json`) seulement si le geste de l'enfant n'en a pas déjà fait un dans les 0,35 s.
+- **Toucher un objectif, une page de l'album ou la règle d'un jeu de fête** le relit, autant de fois qu'on veut.
+- **L'action est une image avant d'être un mot.** L'étiquette au milieu de l'écran (« Ramasser · Coquillage ») montre le dessin du geste dans un rond, puis l'image de l'objet, puis les mots. Le rond a la couleur du bouton à toucher : vert pour l'action, rose pour l'outil. Creuser et tirer la ligne ont leur propre dessin ([`src/ui/glyphs.ts`](src/ui/glyphs.ts)). Quand il n'y a rien à faire, le bouton d'action montre une main ouverte (avant : un dessin qui ressemblait à une horloge). Sur écran tactile, la touche du clavier n'est plus affichée.
+- Précision sur la revue : le bouton d'action tactile avait déjà une icône par action. Ce qui n'avait que du texte, c'était l'étiquette au milieu de l'écran.
+- **Le bouton d'outil bat doucement** devant une parcelle à creuser, quand la pelle est en main.
+- **Cibles tactiles de 56 px au moins** : outil suivant (44 → 56, déplacé pour ne plus toucher ses voisins), boutons des jeux de fête (40 → 56), pastilles de couleur du vestiaire (34 → 56), bouton fermer (44 → 56), sac et album (54 → 56), cadeaux à offrir (52 → 56), boutons de choix et onglets (44 → 56 de haut), repli des objectifs (44 → 56).
+- Ce qui ne change pas : les 5 outils de la barre restent à 52 px (taille choisie en 1.6.1) ; les lignes de la liste d'objectifs (environ 30 px, les toucher relit l'objectif) ; l'écran des réglages, réservé aux parents.
+- **Aide à la première fois** ([`src/game/progress/coach.ts`](src/game/progress/coach.ts)). Après la leçon du début, le jeu montre un bouton à la fois, au moment où il sert : sauter, prendre un outil, s'en servir, ouvrir le sac (dès 3 trésors), plonger (dans l'eau), planer (avec la feuille-planeur). Une main se pose sur le bouton, la phrase s'affiche avec 👆 et elle est lue. Rien n'est bloqué. Si l'enfant fait le geste : une étoile et « Bravo ! ».
+- Une aide ne revient plus dès que le geste a été fait, avec ou sans elle, ou après 3 propositions. Elle attend 8 s de calme, reste 9 s, et laisse 25 s avant la suivante (`hints` dans `notices.json`). Elle se retire dès qu'un ami parle ou qu'un écran s'ouvre. Elle n'existe que sur écran tactile. C'est enregistré dans la sauvegarde.
+- **Critères d'acceptation** : aucun message du jeu sans image ; tout message destiné à l'enfant est lu ; jamais deux sons pour un même message ; l'action à faire se comprend sans lire ; rien de ce qu'un enfant touche ne fait moins de 56 px, hors barre d'outils ; chaque bouton du pavé est montré une fois, sans jamais bloquer le jeu.
+- **Comment tester** : `npm test` (`narrator.test.ts`, `coach.test.ts`, `notices.test.ts` : 28 tests) et `tests/e2e/kids.spec.ts` (6 tests sur un écran de téléphone : tailles, image de l'action, image + voix + son d'un message, aide au saut et sa récompense). Sur l'APK : commencer une partie, finir la leçon et attendre, la main montre le saut ; utiliser l'arrosoir sur le sable (« Rien ici… » avec la loupe, lu à voix haute) ; ouvrir le vestiaire, onglet accessoires ; lancer un jeu de fête.
+- **Mesures** : tests unitaires 290 → 318 ; tests dans le navigateur 61 → 67. Sur un écran de 844 × 390, plus rien sous 56 px sur l'écran de jeu, le sac, l'album, le vestiaire, le voyage, la photo, les dialogues et les jeux de fête, hors barre d'outils (52 px).
+- **Limites** : les images des messages sont des émojis, leur dessin dépend du téléphone ; la voix dépend du moteur de synthèse du téléphone et du réglage « Lire les dialogues à voix haute » ; les aides sont aussi proposées aux parties déjà commencées ; rien n'a été vérifié sur un vrai téléphone.
 
 ## 1.7.0 : nouveau son et vibrations
 

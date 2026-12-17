@@ -26,7 +26,7 @@ function style(): void {
 .lw-partyhud .tray{display:flex;gap:4px}
 .lw-partyhud .tray i{width:calc(20px*var(--lw-scale));height:calc(26px*var(--lw-scale));border-radius:4px 4px 9px 9px;border:3px solid #123c6155;background:#fff}
 .lw-partyhud .tray i.full{border-color:#123c61}
-.lw-partyhud button{width:calc(40px*var(--lw-scale));height:calc(40px*var(--lw-scale));border-radius:50%;border:3px solid #fff;background:#ff8f8f;color:#fff;font:800 calc(18px*var(--lw-scale)) system-ui;cursor:pointer;padding:0}
+.lw-partyhud button{flex:none;width:max(56px,calc(56px*var(--lw-scale)));height:max(56px,calc(56px*var(--lw-scale)));border-radius:50%;border:3px solid #fff;background:#ff8f8f;color:#fff;font:800 calc(22px*var(--lw-scale)) system-ui;cursor:pointer;padding:0}
 .lw-partyhud .bump{animation:lw-party-bump .35s}
 @keyframes lw-party-bump{40%{transform:scale(1.35)}}
 `;

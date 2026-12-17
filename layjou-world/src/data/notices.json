@@ -1,0 +1,30 @@
+{
+  "narration": { "pending": 2, "repeatAfter": 6, "lead": 1.5, "perChar": 0.09, "gap": 0.25 },
+  "toast": { "seconds": 3.6, "max": 3 },
+  "quiet": 0.35,
+  "hints": { "firstDelay": 8, "gap": 25, "show": 9, "tries": 3, "bagItems": 3 },
+  "kinds": {
+    "got":      { "picture": "",   "say": false },
+    "gift":     { "picture": "🎁", "say": true,  "feel": "noticeGift" },
+    "caught":   { "picture": "🎉", "say": true,  "feel": "noticeGood" },
+    "new":      { "picture": "⭐", "say": true,  "feel": "noticeGood" },
+    "record":   { "picture": "🏆", "say": true,  "feel": "noticeGood" },
+    "made":     { "picture": "✨", "say": true,  "feel": "noticeGood" },
+    "done":     { "picture": "✅", "say": true,  "feel": "noticeGood" },
+    "repaired": { "picture": "🔧", "say": true,  "feel": "noticeGood" },
+    "watered":  { "picture": "💧", "say": true,  "feel": "noticeGood", "repeatAfter": 15 },
+    "quest":    { "picture": "📜", "say": true,  "feel": "noticeGood" },
+    "friend":   { "picture": "💗", "say": true,  "feel": "noticeGood" },
+    "visitor":  { "picture": "🏠", "say": true,  "feel": "noticeGood" },
+    "season":   { "picture": "🍃", "say": true,  "feel": "noticeInfo" },
+    "party":    { "picture": "🎉", "say": true },
+    "ride":     { "picture": "🎠", "say": true },
+    "how":      { "picture": "💡", "say": true,  "feel": "noticeInfo", "repeatAfter": 12 },
+    "later":    { "picture": "⏳", "say": true,  "feel": "noticeInfo", "repeatAfter": 15 },
+    "empty":    { "picture": "🔍", "say": true,  "feel": "noticeInfo", "repeatAfter": 20 },
+    "full":     { "picture": "🎒", "say": true,  "feel": "noticeBad",  "repeatAfter": 20 },
+    "missing":  { "picture": "❓", "say": true,  "feel": "noticeBad",  "repeatAfter": 12 },
+    "miss":     { "picture": "💨", "say": true,  "feel": "noticeBad",  "repeatAfter": 10 },
+    "parent":   { "picture": "ℹ️", "say": false }
+  }
+}

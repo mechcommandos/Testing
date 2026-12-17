@@ -5,10 +5,16 @@ import type { Inventory } from '../game/items/inventory';
 import { checkRecipe } from '../game/items/crafting';
 import { t } from '../core/i18n';
 import { nineSlice, roundClose } from './hud';
+import { glyph, verbGlyph } from './glyphs';
 
 const css = `
-.lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 38px);transform:translateX(-50%);z-index:9;padding:0 10px;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.8 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
-.lw-prompt kbd{font:700 calc(13px*var(--lw-scale)) ui-monospace,monospace;background:#e4f7f5;border-radius:6px;padding:1px 6px;margin-right:6px}
+.lw-prompt{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px*var(--lw-scale) + 38px);transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:7px;padding:4px 14px 4px 4px;border-radius:999px;background:#fff8ebee;box-shadow:0 3px 0 #123c6122;color:#123c61;font:700 calc(15px*var(--lw-scale))/1.4 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.lw-prompt[hidden]{display:none}
+.lw-prompt .g{flex:none;display:grid;place-items:center;width:calc(36px*var(--lw-scale));height:calc(36px*var(--lw-scale));border-radius:50%;color:#fff;background:radial-gradient(circle at 50% 60%,#a8e8c2,#5fc493)}
+.lw-prompt .g.tool{background:radial-gradient(circle at 50% 60%,#ffc2d6,#f27fa9)}
+.lw-prompt .g svg{width:64%;height:64%}
+.lw-prompt img{flex:none;width:calc(32px*var(--lw-scale));height:calc(32px*var(--lw-scale));object-fit:contain}
+.lw-prompt kbd{font:700 calc(13px*var(--lw-scale)) ui-monospace,monospace;background:#e4f7f5;border-radius:6px;padding:1px 6px}
 .lw-hotbar{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:9;display:flex;gap:6px;align-items:center;justify-content:flex-start}
 .lw-slot{position:relative;width:calc(56px*var(--lw-scale));height:calc(56px*var(--lw-scale));padding:0;background:#fff8ebf2;border:3px solid #fff;border-radius:16px;box-shadow:0 3px 0 #123c6133;transition:transform .15s;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .lw-slot img{width:96%;height:96%;object-fit:contain;image-rendering:auto;pointer-events:none}
@@ -24,13 +30,14 @@ const css = `
 .lw-hotbar .lw-slot .n{right:50%;bottom:2px;transform:translateX(50%)}
 .lw-slot .n{position:absolute;right:3px;bottom:1px;font:800 calc(12px*var(--lw-scale)) system-ui,sans-serif;color:#123c61}
 .lw-slot:focus-visible{outline:3px solid #16c3c6}
-.lw-hotbar .lw-round{width:calc(54px*var(--lw-scale));height:calc(54px*var(--lw-scale));margin-left:2px;flex:none}
+.lw-hotbar .lw-round{width:max(56px,calc(56px*var(--lw-scale)));height:max(56px,calc(56px*var(--lw-scale)));margin-left:2px;flex:none}
 .lw-hotbar .lw-round svg{width:62%;height:62%}
 .lw-bag{color:#7a4fc0;background:radial-gradient(circle at 32% 26%,#fbe2f6 0,#e59bd8 34%,#a46ad6 70%,#6a4fc4);box-shadow:0 4px 0 #563fa6,0 7px 14px rgba(18,60,97,.32)}
 .lw-album-btn{color:#3c9fd8;background:radial-gradient(circle at 32% 26%,#eaf8ff 0,#a9defa 38%,#6fc3ef 78%,#4aaee3);box-shadow:0 4px 0 #3792c6,0 7px 14px rgba(18,60,97,.32)}
 .lw-toasts{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 52px);z-index:11;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
-.lw-toast{display:flex;gap:6px;align-items:center;padding:3px 10px;border-radius:12px;background:#fff8ebee;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;animation:lw-toast 2.6s forwards}
-.lw-toast img{width:28px;height:28px}
+.lw-toast{display:flex;gap:8px;align-items:center;min-height:calc(40px*var(--lw-scale));padding:3px 16px 3px 6px;border-radius:999px;background:#fff8ebf2;box-shadow:0 3px 0 #123c6122;color:#123c61;font:700 calc(15px*var(--lw-scale)) system-ui,sans-serif;animation:lw-toast var(--lw-toast-time,3.6s) forwards}
+.lw-toast img{flex:none;width:calc(36px*var(--lw-scale));height:calc(36px*var(--lw-scale));object-fit:contain}
+.lw-toast .pic{flex:none;display:grid;place-items:center;width:calc(36px*var(--lw-scale));height:calc(36px*var(--lw-scale));font-size:calc(27px*var(--lw-scale));line-height:1}
 @keyframes lw-toast{0%{opacity:0;transform:translateY(-6px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .lw-modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#123c6155}
 .lw-modal[hidden]{display:none}
@@ -99,14 +106,25 @@ export class ItemsHud {
     host.append(this.prompt, this.hotbar, this.toasts);
   }
 
-  /** `key` is the binding label for the current device (empty on touch: the Action button is shown). */
-  setPrompt(verbKey: string | null, labelKey = '', key = ''): void {
-    const text = verbKey ? `${key}|${t(verbKey)} · ${t(labelKey)}` : '';
+  /**
+   * What can be done here, for a child who does not read: the picture of the action in the colour of
+   * the button that does it (green hand button, pink tool button), the picture of the thing when it
+   * has one, then the words. `key` is the binding label for the current device (empty on touch).
+   */
+  setPrompt(verbKey: string | null, labelKey = '', key = '', button: 'interact' | 'useTool' = 'interact'): void {
+    const text = verbKey ? `${key}|${button}|${t(verbKey)} · ${t(labelKey)}` : '';
     if (text === this.lastPrompt) return;
     this.lastPrompt = text;
     this.prompt.hidden = !verbKey;
     this.prompt.replaceChildren();
     if (!verbKey) return;
+    const badge = document.createElement('span');
+    badge.className = button === 'useTool' ? 'g tool' : 'g';
+    badge.dataset.glyph = verbGlyph(verbKey);
+    badge.innerHTML = glyph(verbGlyph(verbKey));
+    this.prompt.append(badge);
+    const item = labelKey.startsWith('item.') ? this.items.get(labelKey.slice(5)) : undefined;
+    if (item && this.manifest.has(item.icon)) this.prompt.append(icon(this.manifest, item));
     if (key) {
       const k = document.createElement('kbd');
       k.textContent = key;
@@ -162,14 +180,23 @@ export class ItemsHud {
     this.hotbar.append(bag, album);
   }
 
-  toast(text: string, item?: string): void {
+  /** A message: a picture (an emoji) and/or the icon of a thing, then the words. */
+  toast(text: string, item?: string, picture = '', seconds = 3.6, max = 3): void {
     const el = document.createElement('div');
     el.className = 'lw-toast';
+    el.style.setProperty('--lw-toast-time', `${seconds}s`);
+    if (picture) {
+      const pic = document.createElement('span');
+      pic.className = 'pic';
+      pic.setAttribute('aria-hidden', 'true');
+      pic.textContent = picture;
+      el.append(pic);
+    }
     if (item) el.append(icon(this.manifest, this.items.get(item)));
     el.append(text);
     this.toasts.append(el);
-    while (this.toasts.children.length > 4) this.toasts.firstElementChild?.remove();
-    setTimeout(() => el.remove(), 2700);
+    while (this.toasts.children.length > max) this.toasts.firstElementChild?.remove();
+    setTimeout(() => el.remove(), seconds * 1000 + 100);
   }
 
   relabel(): void {

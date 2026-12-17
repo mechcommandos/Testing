@@ -97,6 +97,8 @@ export class AudioSystem {
   played: string[] = [];
   /** Sounds asked since the start (the interface uses it to know whether a tap already made one). */
   count = 0;
+  /** When a sound of the player's own doing was last asked for (ms, performance clock); steps and the world's own sounds are left out. */
+  heardAt = -Infinity;
   /** Set by the game: plays the named vibration of a cue. */
   onHaptic: ((name: string) => void) | null = null;
 
@@ -227,6 +229,7 @@ export class AudioSystem {
     this.played.push(id);
     if (this.played.length > 30) this.played.shift();
     this.count++;
+    if (felt) this.heardAt = performance.now();
     const name = this.rules?.remap[id];
     if (felt && name) this.feel(name);
     const cue = this.rules?.enabled ? name : undefined;
@@ -255,7 +258,10 @@ export class AudioSystem {
     this.played.push(`cue.${name}`);
     if (this.played.length > 30) this.played.shift();
     this.count++;
-    if (felt) this.feel(name);
+    if (felt) {
+      this.heardAt = performance.now();
+      this.feel(name);
+    }
     this.sound(name, volume, rate);
   }
 

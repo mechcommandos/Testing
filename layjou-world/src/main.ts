@@ -26,7 +26,9 @@ import { buildBridge, createVertexToon } from './game/world/bridge';
 import { createFloraMaterial, isUnderwaterFlora } from './game/world/flora';
 import { AdaptiveResolution, cappedFps, frameDue, resolveLevel } from './core/quality';
 import { HeldTool } from './game/player/heldTool';
-import { SpeechVoice } from './core/voice';
+import { SpeechVoice, speakable } from './core/voice';
+import { Narrator } from './core/narrator';
+import type { NoticeKind } from './core/notices';
 import { Capacitor } from '@capacitor/core';
 import { createEntitlements, MockPurchaseService } from './core/store';
 import type { MockBehavior } from './core/store/mockPurchases';
@@ -74,6 +76,7 @@ import { createGiftBox } from './game/world/giftBox';
 import { GuideArrow } from './game/world/guideArrow';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { TUTORIAL_STEPS, stepDone, tutorialFlag, tutorialStep, walkSpot, type TutorialStep } from './game/progress/tutorial';
+import { Coach, HINTS, hintFlag, hintTries, type CoachFacts, type HintId } from './game/progress/coach';
 import { TitleScreen } from './ui/titleScreen';
 import { PARTY_EMOJI, PARTY_GAMES, partyPrize, type Drink, type PartyGame } from './game/activities/party';
 import { PartyIsland } from './game/activities/partyScene';
@@ -176,8 +179,10 @@ declare global {
       toys?: () => { stones: Array<{ x: number; z: number }>; mushroom: { x: number; y: number; z: number } | null };
       photos?: () => number;
       narration?: () => string | null;
+      notices?: () => { kinds: string[]; reading: string | null; waiting: string[]; sounds: number };
       tutorial?: () => { on: boolean; step: string | null; spot: { x: number; z: number } | null };
       endTutorial?: () => void;
+      hints?: { state: () => { current: string | null; done: string[]; hand: boolean }; restart: () => void };
       guide?: () => { x: number; z: number; npc: string | null } | null;
       fishing?: () => { phase: string };
       /** Test hook: speeds up the wait before a bite (slow headless renderers). */
@@ -1044,6 +1049,7 @@ async function boot(): Promise<void> {
   const equip = (tool: string | null) => {
     if (!inv.equip(tool)) return false;
     audio!.play(sfx.equip);
+    if (tool) learned('tool');
     itemsHud.setTools(hotbarTools(), inv.state.equipped);
     return true;
   };
@@ -1124,6 +1130,7 @@ async function boot(): Promise<void> {
     if (bag.isOpen) return bag.close();
     audio!.play(sfx.menuOpen);
     bag.open();
+    learned('bag');
   };
   itemsHud.onBag = openBag;
   bag.onClose = () => audio!.play(sfx.menuClose);
@@ -1152,7 +1159,7 @@ async function boot(): Promise<void> {
   const openLink = (url: string) => void window.open(url, '_blank', 'noopener');
   const shop = new StorePanel(uiHost, data.ui, manifest, input, ent, gate, openLink);
   shop.onPurchased = () => feel('purchase');
-  shop.onMessage = (text) => itemsHud.toast(text);
+  shop.onMessage = (text) => notice('parent', text);
   const garmentById = new Map(data.clothes.map((g) => [g.id, g]));
   shop.contents = (p) =>
     (p.unlocks.clothes ?? []).flatMap((id) => {
@@ -1215,20 +1222,20 @@ async function boot(): Promise<void> {
     const def = data.story.rides[id];
     const node = rideNodes.get(id)!;
     if (!def || riding) {
-      itemsHud.toast(t('ride.thanks', { ride: t(`ride.${id}`) }), undefined);
+      notice('ride', t('ride.thanks', { ride: t(`ride.${id}`) }));
       bursts.emit('heart', node.position.x, node.position.y + 1.5, node.position.z, 10);
       return;
     }
     if (def.motion === 'prize') {
       const today = dailyDone(quests.state.seen, `prize:${id}`, clock.day);
       const prize = pickPrize(def.prizes ?? [], prizeRandom());
-      if (today || !def.prizes?.length) return itemsHud.toast(t('ride.prizeLater'));
-      if (!inv.add(prize, 1)) return itemsHud.toast(t('inventory.full'));
+      if (today || !def.prizes?.length) return notice('later', t('ride.prizeLater'));
+      if (!inv.add(prize, 1)) return notice('full', t('inventory.full'));
       markDaily(quests.state.seen, `prize:${id}`, clock.day);
       audio!.play(social.giftSound);
       player.act('cheer');
       bursts.emit('pickup', node.position.x, node.position.y + 1.4, node.position.z, 18);
-      itemsHud.toast(t('ride.prize', { item: t(`item.${prize}`) }), prize);
+      notice('gift', t('ride.prize', { item: t(`item.${prize}`) }), prize);
       bus.emit('item:collected', { item: prize, count: 1, source: 'ride' });
       state.events.push(`ride:prize:${prize}`);
       return;
@@ -1236,7 +1243,7 @@ async function boot(): Promise<void> {
     const ps = player.state;
     riding = { id, t: 0, facing: Math.atan2(ps.pos.x - node.position.x, ps.pos.z - node.position.z), spin0: node.rotation.y, back: { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, yaw: ps.yaw } };
     audio!.play(rideDefs.get(id)!.restored.sound);
-    itemsHud.toast(t('ride.go'));
+    notice('ride', t('ride.go'));
     state.events.push(`ride:start:${id}`);
   };
   /** Moves the rider along the ride; a jump gets off early. */
@@ -1252,7 +1259,7 @@ async function boot(): Promise<void> {
       riding = null;
       player.act('cheer');
       bursts.emit('heart', node.position.x, node.position.y + 1.5, node.position.z, 10);
-      itemsHud.toast(t('ride.end'));
+      notice('ride', t('ride.end'));
       state.events.push(`ride:end:${r.id}`);
       return;
     }
@@ -1288,14 +1295,14 @@ async function boot(): Promise<void> {
     audio!.play(rideDefs.get(id)!.restored.sound);
     bursts.emit('pickup', node.position.x, node.position.y + 1.2, node.position.z, 30);
     player.act('cheer');
-    itemsHud.toast(t('ride.repaired', { ride: t(`ride.${id}`), done, total: rideDefs.size }));
+    notice('repaired', t('ride.repaired', { ride: t(`ride.${id}`), done, total: rideDefs.size }));
     itemsHud.setTools(hotbarTools(), inv.state.equipped);
     bus.emit('puzzle:solved', { puzzle: `park:${id}` });
     state.events.push(`ride:${id}`);
     if (done === rideDefs.size && !puzzleState.solved.includes('park')) {
       puzzleState.solved.push('park');
       inv.add(parkRules.reward.item, parkRules.reward.count);
-      itemsHud.toast(t('park.complete'), parkRules.reward.item);
+      notice('gift', t('park.complete'), parkRules.reward.item);
       feel('parkComplete');
       bus.emit('puzzle:solved', { puzzle: 'park' });
     }
@@ -1333,19 +1340,19 @@ async function boot(): Promise<void> {
       const c = line.catch;
       if (!inv.add(c.fish, 1)) {
         audio!.play(sfx.fail);
-        itemsHud.toast(t('inventory.full'));
+        notice('full', t('inventory.full'));
       } else {
         audio!.play(fs.catch);
         player.act('cheer');
         const rec = album.record('fish', c.fish, clock.day, { cm: c.lengthCm });
-        itemsHud.toast(t('fish.caught', { fish: fishName(c.fish), cm: c.lengthCm }), c.fish);
-        if (rec.isNew) itemsHud.toast(t('fish.new'));
-        else if (rec.isRecord) itemsHud.toast(t('fish.record'));
+        notice('caught', t('fish.caught', { fish: fishName(c.fish), cm: c.lengthCm }), c.fish);
+        if (rec.isNew) notice('new', t('fish.new'));
+        else if (rec.isRecord) notice('record', t('fish.record'));
         bus.emit('item:collected', { item: c.fish, count: 1, source: 'fishing' });
       }
     } else if (ev === 'tooEarly') {
       audio!.play(fs.escape);
-      itemsHud.toast(t('fish.tooEarly'));
+      notice('miss', t('fish.tooEarly'));
     }
     endLine();
   };
@@ -1354,15 +1361,15 @@ async function boot(): Promise<void> {
     const i = netTarget(swarm.live, { x: p.x, z: p.z, yaw: player.state.yaw }, data.gameplay.tools['tool-net']?.range ?? 1.5);
     if (i < 0) {
       feel('netMiss');
-      return itemsHud.toast(t('net.miss'));
+      return notice('miss', t('net.miss'));
     }
     const f = swarm.live[i]!;
-    if (!inv.add(f.bug, 1)) return itemsHud.toast(t('inventory.full'));
+    if (!inv.add(f.bug, 1)) return notice('full', t('inventory.full'));
     swarm.remove(i);
     audio!.play(data.bugs.find((b) => b.id === f.bug)?.sound ?? data.gameplay.pickups.sound);
     const rec = album.record('bugs', f.bug, clock.day);
-    itemsHud.toast(t('net.caught', { bug: t(`item.${f.bug}`) }), f.bug);
-    if (rec.isNew) itemsHud.toast(t('fish.new'));
+    notice('caught', t('net.caught', { bug: t(`item.${f.bug}`) }), f.bug);
+    if (rec.isNew) notice('new', t('fish.new'));
     bus.emit('item:collected', { item: f.bug, count: 1, source: 'net' });
   };
 
@@ -1481,16 +1488,16 @@ async function boot(): Promise<void> {
       const check = checkRecipe(recipe, inv);
       if (!check.ok) {
         audio!.play(sfx.fail);
-        return itemsHud.toast(t(check.reason === 'full' ? 'craft.full' : 'craft.missing'));
+        return notice(check.reason === 'full' ? 'full' : 'missing', t(check.reason === 'full' ? 'craft.full' : 'craft.missing'));
       }
       crafting.close();
       audio!.play(cookingRules.sounds.start);
       cookingUi.start(recipe, new CookingGame(cookingRules, rng(Math.floor(performance.now()))), (stars) => {
-        if (!gameplay.craft(recipe).ok) return itemsHud.toast(t('craft.full'));
+        if (!gameplay.craft(recipe).ok) return notice('full', t('craft.full'));
         const station = cookStation(recipe.id);
         audio!.play(station?.[1].sound ?? sfx.equip);
         album.record('dishes', recipe.result, clock.day, { stars });
-        itemsHud.toast(`${t('craft.done', { item: t(`item.${recipe.result}`) })} ${'★'.repeat(stars)}`, recipe.result);
+        notice('made', `${t('craft.done', { item: t(`item.${recipe.result}`) })} ${'★'.repeat(stars)}`, recipe.result, { say: t('craft.done', { item: t(`item.${recipe.result}`) }) });
         bus.emit('item:crafted', { recipe: recipe.id, item: recipe.result });
       });
       return;
@@ -1499,11 +1506,11 @@ async function boot(): Promise<void> {
     if (res.ok) {
       const station = Object.entries(data.gameplay.stations).find(([, st]) => st.recipes.includes(recipe.id));
       audio!.play(station?.[1].sound ?? sfx.equip);
-      itemsHud.toast(t('craft.done', { item: t(`item.${recipe.result}`) }), recipe.result);
+      notice('made', t('craft.done', { item: t(`item.${recipe.result}`) }), recipe.result);
       bus.emit('item:crafted', { recipe: recipe.id, item: recipe.result });
     } else {
       audio!.play(sfx.fail);
-      itemsHud.toast(t(res.reason === 'full' ? 'craft.full' : 'craft.missing'));
+      notice(res.reason === 'full' ? 'full' : 'missing', t(res.reason === 'full' ? 'craft.full' : 'craft.missing'));
     }
   };
   itemsHud.setTools(hotbarTools(), inv.state.equipped);
@@ -1543,7 +1550,7 @@ async function boot(): Promise<void> {
       if (!inv.add(g.item, 1)) break;
       quests.state.seen.push(`gift:${npcId}:${g.level}`);
       audio!.play(social.giftSound);
-      itemsHud.toast(t('friend.gift', { name: nameOf(npcId), item: t(`item.${g.item}`) }), g.item);
+      notice('gift', t('friend.gift', { name: nameOf(npcId), item: t(`item.${g.item}`) }), g.item);
       state.events.push(`friendgift:${npcId}:${g.level}`);
     }
   };
@@ -1555,7 +1562,7 @@ async function boot(): Promise<void> {
     if (rig) bursts.emit('heart', rig.root.position.x, rig.root.position.y + 1.6, rig.root.position.z, 12);
     npcAct(npcId, 'cheer');
     feel('levelUp');
-    itemsHud.toast(`${npcById.get(npcId)?.name ?? npcId} · ${t('friend.level', { level: friendship.level(npcId) + 1 })}`);
+    notice('friend', `${npcById.get(npcId)?.name ?? npcId} · ${t('friend.level', { level: friendship.level(npcId) + 1 })}`);
   };
   const chatCount = new Map<string, number>();
   const nameOf = (id: string) => npcById.get(id)?.name ?? id;
@@ -1608,8 +1615,7 @@ async function boot(): Promise<void> {
     for (const d of stickerDefs) {
       if (!now.has(d.id) || stickersKnown.has(d.id)) continue;
       audio!.play(social.questSound, 0.5);
-      narrate(t('sticker.new', { name: stickerName(d) }));
-      itemsHud.toast(t('sticker.new', { name: stickerName(d) }), d.group === 'fish' || d.group === 'bugs' || d.group === 'dishes' ? d.id.slice(d.id.indexOf(':') + 1) : undefined);
+      notice('new', t('sticker.new', { name: stickerName(d) }), d.group === 'fish' || d.group === 'bugs' || d.group === 'dishes' ? d.id.slice(d.id.indexOf(':') + 1) : undefined);
       state.events.push(`sticker:${d.id}`);
     }
     stickersKnown = now;
@@ -1651,7 +1657,7 @@ async function boot(): Promise<void> {
       audio!.play(social.giftSound);
       npcAct(npcId, 'cheer');
       player.act('cheer');
-      itemsHud.toast(t('toast.got', { count: 1, item: t(`item.${req.reward}`) }), req.reward);
+      notice('gift', t('toast.got', { count: 1, item: t(`item.${req.reward}`) }), req.reward, { say: t(`item.${req.reward}`) });
       requestLine = t('request.thanks', { item: t(`item.${req.item}`) });
       state.events.push(`request:done:${npcId}`);
       saveSoon();
@@ -1690,7 +1696,7 @@ async function boot(): Promise<void> {
         state.events.push(`quest:met:${delivered[0]!.id}`);
       } else if (next && quests.start(next.id)) {
         audio!.play(social.questSound, 0.6);
-        itemsHud.toast(t('quest.new', { quest: t(`quest.${next.id}`) }), next.item);
+        notice('quest', t('quest.new', { quest: t(`quest.${next.id}`) }), next.item);
         bus.emit('quest:started', { quest: next.id });
         first = t(`questIntro.${next.id}`);
       } else if (handRequest(npcId)) {
@@ -1701,7 +1707,7 @@ async function boot(): Promise<void> {
         quests.state.seen.push(`festival:${fest}:${npcId}`);
         audio!.play(social.giftSound);
         npcAct(npcId, 'cheer');
-        itemsHud.toast(t('toast.got', { count: 1, item: t(`item.${treat}`) }), treat);
+        notice('gift', t('toast.got', { count: 1, item: t(`item.${treat}`) }), treat, { say: t(`item.${treat}`) });
         first = t(`festival.hello.${currentSeason()}`);
         state.events.push(`festival:${npcId}`);
       } else if (askRequest(npcId)) {
@@ -1726,12 +1732,12 @@ async function boot(): Promise<void> {
       const q = quests.get(questId);
       if (!quests.complete(questId, questCtx())) {
         audio!.play(sfx.fail);
-        itemsHud.toast(t('inventory.full'));
+        notice('full', t('inventory.full'));
         return;
       }
       audio!.play(social.questSound);
       celebrate(npc.id);
-      itemsHud.toast(t('quest.done', { quest: t(`quest.${questId}`) }), q.reward);
+      notice('done', t('quest.done', { quest: t(`quest.${questId}`) }), q.reward);
       bus.emit('quest:completed', { quest: questId });
       levelToast(npc.id, friendship.questDone(npc.id));
       itemsHud.setTools(hotbarTools(), inv.state.equipped);
@@ -1933,7 +1939,7 @@ async function boot(): Promise<void> {
     if (visitor.circle) Object.assign(visitor.circle, { x: spot.x, z: spot.z, radius: decor.active ? 0 : 0.45 });
     if (!visitor.greeted && !decor.active && Math.hypot(player.state.pos.x - spot.x, player.state.pos.z - spot.z) < 14) {
       visitor.greeted = true;
-      itemsHud.toast(t('visitor.came', { name: npcById.get(visitor.id)?.name ?? visitor.id }), undefined);
+      notice('visitor', t('visitor.came', { name: npcById.get(visitor.id)?.name ?? visitor.id }));
     }
   };
 
@@ -1952,7 +1958,7 @@ async function boot(): Promise<void> {
     floraLand.setFloat('seasonAmount', look.amount);
     weather.scale = look.weather;
     sky.setSeason(look.drift, look.snow);
-    if (announce && !first) itemsHud.toast(t('season.new', { season: t(`season.${next}`) }), undefined);
+    if (announce && !first) notice('season', t('season.new', { season: t(`season.${next}`) }));
   };
   const forcedSeason = params.get('season');
   const currentSeason = (): Season => (forcedSeason && (SEASONS as readonly string[]).includes(forcedSeason) ? (forcedSeason as Season) : seasonOf(clock.day, seasonRules.daysPerSeason));
@@ -1989,7 +1995,7 @@ async function boot(): Promise<void> {
       const line = data.dialogues[getLang()].find((d) => d.id === ev.dialogue) ?? data.dialogues.fr.find((d) => d.id === ev.dialogue);
       if (quests.start(ev.quest)) {
         audio!.play(social.questSound, 0.6);
-        itemsHud.toast(t('quest.new', { quest: t(`quest.${ev.quest}`) }), quests.get(ev.quest).item);
+        notice('quest', t('quest.new', { quest: t(`quest.${ev.quest}`) }), quests.get(ev.quest).item);
         bus.emit('quest:started', { quest: ev.quest });
       }
       if (line) talkTo(line.speaker, line.text);
@@ -2022,23 +2028,23 @@ async function boot(): Promise<void> {
         player.act(o.effect === 'pickup' ? 'pickup' : 'swing');
         if (o.effect === 'pickup') audio!.play(data.gameplay.pickups.sound);
         else audio!.play(data.gameplay.pickups.sound, 0.7);
-        itemsHud.toast(t('toast.got', { count: o.count, item: t(`item.${o.item}`) }), o.item);
+        notice('got', t('toast.got', { count: o.count, item: t(`item.${o.item}`) }), o.item);
         bus.emit('item:collected', { item: o.item, count: o.count, source: o.effect });
         break;
       }
       case 'full':
         audio!.play(sfx.fail);
-        itemsHud.toast(t('inventory.full'));
+        notice('full', t('inventory.full'));
         break;
       case 'nothing':
       case 'again':
-        itemsHud.toast(t(o.type === 'again' ? 'tool.again' : 'tool.nothing'));
+        notice(o.type === 'again' ? 'later' : 'empty', t(o.type === 'again' ? 'tool.again' : 'tool.nothing'));
         break;
       case 'soon':
-        itemsHud.toast(t('tool.soon'), o.tool);
+        notice('later', t('tool.soon'), o.tool);
         break;
       case 'glider':
-        itemsHud.toast(t('tool.glider'), 'tool-leaf-glider');
+        notice('how', t('tool.glider'), 'tool-leaf-glider');
         break;
       case 'station':
         audio!.play(sfx.menuOpen);
@@ -2053,7 +2059,7 @@ async function boot(): Promise<void> {
         bobber.position.set(o.at.x, waterLevel, o.at.z);
         bobber.setEnabled(true);
         audio!.play(data.gameplay.fishing.sounds.cast);
-        itemsHud.toast(t('fish.cast'), 'tool-rod');
+        notice('how', t('fish.cast'), 'tool-rod');
         break;
       case 'home':
         enterDecor();
@@ -2069,7 +2075,7 @@ async function boot(): Promise<void> {
         audio!.play(data.gameplay.tools[o.tool]?.sound ?? sfx.equip);
         player.act('swing');
         bursts.emit('pickup', o.at.x, field.heightAt(o.at.x, o.at.z) + 0.4, o.at.z, 14);
-        itemsHud.toast(t(o.regrown ? 'tool.watered' : 'tool.wateredFresh'), o.tool);
+        notice('watered', t(o.regrown ? 'tool.watered' : 'tool.wateredFresh'), o.tool);
         state.events.push(`watered:${o.regrown}`);
         break;
       case 'net':
@@ -2173,7 +2179,7 @@ async function boot(): Promise<void> {
     if (ps.mode !== 'ground' || Math.hypot(ps.pos.x - surprise.x, ps.pos.z - surprise.z) > 1.1 || Math.abs(ps.pos.y - surprise.y) > 1.5) return;
     const item = pickPrize(surpriseRules.items, prizeRandom());
     if (!inv.add(item, 1)) {
-      if (surpriseFull <= 0) itemsHud.toast(t('inventory.full'));
+      if (surpriseFull <= 0) notice('full', t('inventory.full'));
       surpriseFull = 4;
       return;
     }
@@ -2181,7 +2187,7 @@ async function boot(): Promise<void> {
     audio!.play(social.giftSound);
     player.act('cheer');
     bursts.emit('pickup', surprise.x, surprise.y + 0.8, surprise.z, 26);
-    itemsHud.toast(t('surprise.found', { item: t(`item.${item}`) }), item);
+    notice('gift', t('surprise.found', { item: t(`item.${item}`) }), item);
     quests.markSeen('did:surprise');
     bus.emit('item:collected', { item, count: 1, source: 'surprise' });
     state.events.push(`surprise:${item}`);
@@ -2196,7 +2202,7 @@ async function boot(): Promise<void> {
     placeSurprise();
     if (festival() && !dailyDone(quests.state.seen, 'festival', clock.day)) {
       markDaily(quests.state.seen, 'festival', clock.day);
-      itemsHud.toast(`🎉 ${t(`festival.${currentSeason()}`)}`);
+      notice('party', t(`festival.${currentSeason()}`));
     }
   };
   state.surprise = () => (surprise ? { x: surprise.x, z: surprise.z } : null);
@@ -2219,13 +2225,41 @@ async function boot(): Promise<void> {
 
   // ----- 1.1: title screen, narrator, first-minute lesson, "it is here" arrow -----
   const title = new TitleScreen(uiHost);
-  /** Reads a short text aloud with the narrator's voice (never over an NPC line). */
-  const narrate = (text: string) => {
-    speech.enabled = settings.readDialogues;
-    if (speech.enabled && !dialogue.isOpen) void speech.speak('narrator', text, getLang(), false);
-  };
+  // The narrator reads one line at a time and never over an NPC line (core/narrator.ts).
+  const narrator = new Narrator(
+    data.notices.narration,
+    (line) => speech.speak('narrator', line, getLang(), false),
+    () => (speech.enabled = settings.readDialogues) && !dialogue.isOpen,
+  );
+  /** Reads a short text aloud with the narrator's voice. */
+  const narrate = (text: string, repeatAfter?: number) => void narrator.say(speakable(text.replace(/\s*·\s*/g, ', ')), repeatAfter);
   state.narration = () => speech.lastNarration;
-  tracker.onRead = narrate;
+  const noticeLog: NoticeKind[] = [];
+  let noticeSounds = 0;
+  /**
+   * A message for a child who does not read yet: a picture, the narrator's voice, and a sound when
+   * the action made none. The words on screen are for the grown-up. `say` replaces the words read
+   * aloud (null: nothing is read); `picture` replaces the picture of the kind.
+   */
+  const notice = (kind: NoticeKind, text: string, item?: string, opts: { say?: string | null; picture?: string } = {}): void => {
+    const rule = data.notices.kinds[kind]!;
+    itemsHud.toast(text, item, opts.picture ?? rule.picture, data.notices.toast.seconds, data.notices.toast.max);
+    const say = opts.say === undefined ? (rule.say ? text : null) : opts.say;
+    if (say) narrate(say, rule.repeatAfter);
+    const moment = rule.feel as FeelMoment | undefined;
+    // Its own small sound, unless what the child just did makes one (a catch, a gift chime): checked
+    // once the caller is done, because that sound is often asked right after the message.
+    if (moment)
+      window.setTimeout(() => {
+        if (performance.now() - audio!.heardAt <= data.notices.quiet * 1000) return;
+        feel(moment);
+        noticeSounds++;
+      }, 0);
+    noticeLog.push(kind);
+    if (noticeLog.length > 30) noticeLog.shift();
+  };
+  state.notices = () => ({ kinds: noticeLog.slice(), reading: narrator.reading, waiting: narrator.pending.slice(), sounds: noticeSounds });
+  tracker.onRead = (text) => narrate(text, 0);
   const saidItems = new Set<string>();
   bus.on('item:collected', (e) => {
     // The name of each new thing is said once per session: words to learn, nothing to read.
@@ -2285,6 +2319,7 @@ async function boot(): Promise<void> {
   };
   const endTutorial = () => {
     for (const st of TUTORIAL_STEPS) quests.markSeen(tutorialFlag(st));
+    for (const h of HINTS) quests.markSeen(hintFlag(h));
     tutoOn = false;
     tuto = null;
     tutoUi.setStep(null, 0);
@@ -2336,6 +2371,75 @@ async function boot(): Promise<void> {
   };
   state.tutorial = () => ({ on: tutoOn, step: tuto?.step ?? null, spot: tuto?.spot ?? null });
   state.endTutorial = endTutorial;
+  // ----- 1.8: first-time help. After the lesson, one button the child has not tried yet is shown at a time -----
+  const coach = new Coach(data.notices.hints);
+  const HINT_TARGET: Record<HintId, string> = {
+    jump: '.lw-bubble[data-action=jump]',
+    glide: '.lw-bubble[data-action=jump]',
+    use: '.lw-bubble[data-action=useTool]',
+    swim: '.lw-bubble[data-action=dive]',
+    tool: '.lw-hotbar .lw-slot',
+    bag: '.lw-hotbar .lw-bag',
+  };
+  const hintSpot = (id: HintId) => {
+    const r = uiHost.querySelector<HTMLElement>(HINT_TARGET[id])?.getBoundingClientRect();
+    return r && r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  };
+  const coachFacts = (): CoachFacts => {
+    const mode = player.state.mode;
+    return {
+      // Buttons are only shown on a touch screen; nothing else may be asking for the child's attention.
+      calm: touch.visible && !tutoOn && !title.isOpen && !panelOpen() && input.enabled && !riding && !line.active && !decor.active && !party?.game,
+      onGround: mode === 'ground',
+      inWater: mode === 'swim' || mode === 'dive',
+      hasTools: hotbarTools().length > 0,
+      toolInHand: !!inv.state.equipped,
+      bagItems: inv.state.slots.filter((sl) => sl && itemMap.get(sl.item)?.kind !== 'tool').length,
+      canGlide: !!env.canGlide,
+    };
+  };
+  /** The child did the thing, with or without the hint: it is never shown again. */
+  const learned = (id: HintId) => {
+    if (!quests.markSeen(hintFlag(id))) return;
+    state.events.push(`hint:${id}:done`);
+    if (coach.did(id)) {
+      tutoUi.point(null);
+      tutoUi.bravo('⭐');
+      feel('hintDone');
+      narrate(t('tutorial.bravo'));
+    }
+    saveSoon();
+  };
+  let coachTick = 0;
+  const updateCoach = (dt: number) => {
+    coachTick += dt;
+    if (coachTick < 0.25) return;
+    const seen = quests.state.seen;
+    const change = coach.update(coachTick, seen, coachFacts());
+    coachTick = 0;
+    if (change.hide) {
+      tutoUi.point(null);
+      if (change.offered) {
+        quests.markSeen(`${hintFlag(change.hide)}#${hintTries(seen, change.hide) + 1}`);
+        saveSoon();
+      }
+    }
+    if (change.show) {
+      notice('how', t(`coach.${change.show}`), undefined, { picture: '👆' });
+      state.events.push(`hint:${change.show}`);
+    }
+    if (coach.current) tutoUi.point(hintSpot(coach.current));
+  };
+  state.hints = {
+    state: () => ({ current: coach.current, done: HINTS.filter((h) => quests.state.seen.includes(hintFlag(h))), hand: !!uiHost.querySelector('.lw-tuto-hand:not([hidden])') }),
+    restart: () => {
+      const seen = quests.state.seen;
+      for (let i = seen.length - 1; i >= 0; i--) if (seen[i]!.startsWith('hint:')) seen.splice(i, 1);
+      tutoUi.point(null);
+      coach.restart();
+      coachTick = 1;
+    },
+  };
   // After the lesson the arrow shows who to go and see: a quest to hand in, a message to carry, a new request.
   let guideNpc: string | null = null;
   let guideCheck = 0;
@@ -2481,7 +2585,7 @@ async function boot(): Promise<void> {
     state.events.push('photo:taken');
   };
   albumUi.photos = () => photos.list;
-  albumUi.onRead = narrate;
+  albumUi.onRead = (text) => narrate(text, 0);
   state.photos = () => photos.list.length;
 
   // ----- 1.4: the festival island. Pibou keeps the stand, ten guests play four party games -----
@@ -2505,12 +2609,11 @@ async function boot(): Promise<void> {
     if (!party) return;
     clearGoal();
     party.start(game);
-    narrate(t(`party.rule.${game}`));
-    itemsHud.toast(`${PARTY_EMOJI[game]} ${t(`party.rule.${game}`)}`);
+    notice('party', t(`party.rule.${game}`), undefined, { picture: PARTY_EMOJI[game] });
   };
   partyMenu.onPick = startParty;
   partyMenu.onTalk = () => talkTo('pibou');
-  partyMenu.onRead = narrate;
+  partyMenu.onRead = (text) => narrate(text, 0);
   partyHud.onQuit = () => {
     party?.stop();
     audio!.play(sfx.menuClose);
@@ -2578,10 +2681,10 @@ async function boot(): Promise<void> {
           gifts.push(data.story.festivals[currentSeason()].item);
         }
         for (const item of gifts) {
-          if (inv.add(item, 1)) itemsHud.toast(t('toast.got', { count: 1, item: t(`item.${item}`) }), item);
-          else itemsHud.toast(t('inventory.full'));
+          if (inv.add(item, 1)) notice('gift', t('toast.got', { count: 1, item: t(`item.${item}`) }), item, { say: t(`item.${item}`) });
+          else notice('full', t('inventory.full'));
         }
-        if (!gifts.length) itemsHud.toast(`🎉 ${t('party.win')}`);
+        if (!gifts.length) notice('party', t('party.win'));
         saveSoon();
       },
     });
@@ -2833,9 +2936,9 @@ async function boot(): Promise<void> {
     const text = JSON.stringify(state.perf?.() ?? {}, null, 1);
     try {
       await navigator.clipboard.writeText(text);
-      itemsHud.toast(t('perf.copied'));
+      notice('parent', t('perf.copied'));
     } catch {
-      itemsHud.toast(t('perf.failed'));
+      notice('parent', t('perf.failed'));
     }
   };
   state.snapshot = snapshot;
@@ -2984,9 +3087,10 @@ async function boot(): Promise<void> {
       if (tapped) focus = gameplay.focus = tapped;
       else tapUse = null;
     }
-    const keyFor = (action: 'interact' | 'useTool') => (frame.device === 'keyboard' ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
+    // The key is named only for a keyboard player: on a touch screen the picture is the button.
+    const keyFor = (action: 'interact' | 'useTool') => (frame.device === 'keyboard' && !touch.visible ? keyLabel(input.bindings.keysFor(action)[0] ?? '') : '');
     const plot = canAct && !focus ? gameplay.gardenAhead({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }) : null;
-    if (plot) itemsHud.setPrompt('prompt.dig', `item.${plot.crop}`, keyFor('useTool'));
+    if (plot) itemsHud.setPrompt('prompt.dig', `item.${plot.crop}`, keyFor('useTool'), 'useTool');
     else itemsHud.setPrompt(focus?.verb ?? null, focus?.label, keyFor('interact'));
     if (touch.visible) {
       const tool = inv.state.equipped ? itemMap.get(inv.state.equipped) : undefined;
@@ -2996,6 +3100,7 @@ async function boot(): Promise<void> {
         airborne: ps.mode === 'air' || ps.mode === 'glide',
         canGlide: env.canGlide,
         toolIcon: tool && manifest.has(tool.icon) ? manifest.get(tool.icon).url : null,
+        toolReady: !!plot && !!tool && data.gameplay.tools[tool.id]?.action === 'dig',
       });
     }
     // Fishing: any action pulls the line; moving away reels it in.
@@ -3009,7 +3114,7 @@ async function boot(): Promise<void> {
         audio!.play(fs.bite);
         bite.visible = true;
       } else if (ev === 'escaped') {
-        itemsHud.toast(t('fish.escaped'));
+        notice('miss', t('fish.escaped'));
         feel('fishEscaped');
         endLine('escaped');
       }
@@ -3022,7 +3127,10 @@ async function boot(): Promise<void> {
       else if (ps.mode !== 'ground') endLine(`mode-${ps.mode}`);
     }
     if ((frame.interactPressed || tapUse) && canAct) showOutcome(gameplay.interact(nowHours()));
-    if (frame.useToolPressed && canAct) showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
+    if (frame.useToolPressed && canAct) {
+      if (inv.state.equipped) learned('use');
+      showOutcome(gameplay.useTool({ x: ps.pos.x, z: ps.pos.z, yaw: ps.yaw }, now / 1000, nowHours()));
+    }
     if (frame.nextToolPressed) equip(inv.cycleTool(inHand));
     gameplay.tick(nowHours());
     checkTriggers();
@@ -3035,6 +3143,9 @@ async function boot(): Promise<void> {
         continue;
       }
       state.events.push(e.type);
+      if (e.type === 'jump') learned('jump');
+      else if (e.type === 'diveStart') learned('swim');
+      else if (e.type === 'glideStart') learned('glide');
       // A small hop lands softly, a long fall lands with weight.
       feel(e.type, e.type === 'land' ? Math.min(1, 0.45 + (e.speed ?? 0) / data.engine.movement.hardLandingSpeed) : 1);
     }
@@ -3082,6 +3193,7 @@ async function boot(): Promise<void> {
     updateShadows();
     updateParty(dt, now / 1000);
     updateGuide(dt, now / 1000);
+    updateCoach(dt);
     if (period) bus.emit('time:period', { period, day: clock.day });
     const changed = weather.update(dt);
     if (changed) bus.emit('weather:changed', { state: changed });

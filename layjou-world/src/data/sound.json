@@ -158,6 +158,11 @@
     "arrive": { "cue": "arrive" },
     "purchase": { "cue": "fanfare" },
     "gateRight": { "cue": "unlock" },
-    "gateWrong": { "cue": "nope" }
+    "gateWrong": { "cue": "nope" },
+    "noticeGift": { "cue": "gift" },
+    "noticeGood": { "cue": "arrive" },
+    "noticeInfo": { "cue": "note" },
+    "noticeBad": { "cue": "nope" },
+    "hintDone": { "cue": "success" }
   }
 }

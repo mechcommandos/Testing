@@ -15,7 +15,7 @@ const css = `
 .lw-outfit[aria-pressed=true]::after{content:'✓';position:absolute;top:4px;right:8px;width:22px;height:22px;border-radius:50%;background:#f268ac;color:#fff;font:800 14px/22px system-ui;text-align:center}
 .lw-wardrobe .lw-panel h2{font-family:Marcellus,Georgia,serif;font-weight:400}
 .lw-wardrobe-tabs,.lw-acc-slots{display:flex;gap:6px;margin:2px 0 8px}
-.lw-wardrobe-tabs button,.lw-acc-slots button{flex:1;border:0;border-radius:999px;padding:7px 10px;background:#e4f7f5;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;cursor:pointer}
+.lw-wardrobe-tabs button,.lw-acc-slots button{flex:1;min-height:56px;border:0;border-radius:999px;padding:7px 10px;background:#e4f7f5;color:#123c61;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif;cursor:pointer}
 .lw-wardrobe-tabs button[aria-selected=true],.lw-acc-slots button[aria-pressed=true]{background:#16c3c6;color:#fff}
 .lw-acc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-height:min(38vh,300px);overflow:auto;padding:2px}
 .lw-acc{position:relative;display:grid;place-items:center;aspect-ratio:1;border:3px solid #fff0;border-radius:14px;background:#fffdf6;cursor:pointer;box-shadow:0 2px 0 #f0e2c4;font:700 calc(12px*var(--lw-scale)) system-ui,sans-serif;color:#123c61}
@@ -24,7 +24,7 @@ const css = `
 .lw-acc[data-locked=true] img{opacity:.45}
 .lw-acc[data-locked=true]::after{content:'🔒';position:absolute;right:2px;bottom:0;font-size:calc(16px*var(--lw-scale))}
 .lw-dyes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px;align-items:center}
-.lw-dye{width:calc(34px*var(--lw-scale));height:calc(34px*var(--lw-scale));border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #123c6133;cursor:pointer}
+.lw-dye{flex:none;width:max(56px,calc(56px*var(--lw-scale)));height:max(56px,calc(56px*var(--lw-scale)));border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #123c6133;cursor:pointer}
 .lw-dye[aria-pressed=true]{box-shadow:0 0 0 3px #f268ac}
 @media (max-height:420px){.lw-wardrobe-grid{grid-template-columns:repeat(6,1fr)}.lw-outfit img{width:calc(64px*var(--lw-scale));height:calc(64px*var(--lw-scale))}}
 `;

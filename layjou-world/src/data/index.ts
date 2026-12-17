@@ -18,6 +18,7 @@ import parkJson from './park-restoration.json';
 import musicJson from './music.json';
 import soundscapeJson from './soundscape.json';
 import soundJson from './sound.json';
+import noticesJson from './notices.json';
 import interfaceJson from './interface.json';
 import engineJson from './engine.json';
 import controlsJson from './controls.json';
@@ -65,6 +66,7 @@ export function loadGameData() {
     music: parseData('music.json', S.Music, musicJson),
     soundscape: parseData('soundscape.json', S.Soundscape, soundscapeJson),
     sound: parseData('sound.json', S.Sound, soundJson),
+    notices: parseData('notices.json', S.Notices, noticesJson),
     ui: parseData('interface.json', S.Interface, interfaceJson),
     engine: parseData('engine.json', S.EngineSettings, engineJson),
     controls: parseData('controls.json', S.Controls, controlsJson),
