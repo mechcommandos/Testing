@@ -6,9 +6,19 @@ import { t } from '../core/i18n';
 import { Modal } from './itemsUi';
 
 const css = `
-.lw-travel .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.lw-travel .zones button{min-height:64px;font-size:calc(18px*var(--lw-scale))}
-.lw-travel .zones button[aria-current="true"]{opacity:.55}
+.lw-travel .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 8px;justify-items:center;padding:4px 0 8px}
+.lw-travel .zones button.lw-island{flex-direction:column;gap:6px;min-width:96px;min-height:0;padding:2px 2px 4px;border:0;border-radius:18px;background:none;-webkit-tap-highlight-color:transparent;font-size:calc(16px*var(--lw-scale))}
+.lw-island .pic{position:relative;display:block;width:clamp(76px,22vw,104px);aspect-ratio:1/1;border-radius:50%;overflow:hidden;border:3px solid #fffdf6;background:radial-gradient(circle at 35% 30%,#e4f7f5,#87e4de);box-shadow:0 4px 0 #b8d6d3,0 7px 14px rgba(18,60,97,.25);transition:transform .12s}
+.lw-island .pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.lw-island:not(:disabled):active .pic{transform:translateY(2px) scale(.97)}
+.lw-island:focus-visible{outline:none}
+.lw-island:focus-visible .pic{outline:3px solid #f268ac;outline-offset:3px}
+.lw-island[aria-current="true"] .pic{border-color:#3c4047;filter:saturate(.6)}
+.lw-island[aria-current="true"] .name{color:#3c4047}
+.lw-island .here{position:absolute;right:3px;bottom:3px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#f268ac;border:2px solid #fffdf6}
+.lw-island .here svg{width:62%;height:62%;fill:currentColor}
+.lw-island .name{max-width:112px;text-align:center;line-height:1.15}
+.lw-calm .lw-island .pic{transition:none}
 .lw-ride .needs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .lw-ride .need{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:12px;background:#e4f7f5;font:700 calc(14px*var(--lw-scale)) system-ui,sans-serif}
 .lw-ride .need.missing{background:#ffe3e3}
@@ -24,7 +34,12 @@ function style(): void {
   document.head.append(s);
 }
 
-/** Trail sign: pick the next biome. The current one is shown but disabled. */
+/** The photo of each island shown in its circle (taken in the game; they are interface pictures, outside the asset manifest). */
+export const islandPhoto = (zone: string): string => `./icons/island-${zone}.jpg`;
+
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+
+/** Trail sign: pick the next biome from a circle with its photo. The current one is shown but disabled. */
 export class TravelPanel extends Modal {
   onTravel: (zone: string) => void = () => undefined;
 
@@ -41,13 +56,30 @@ export class TravelPanel extends Modal {
     for (const z of zones) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'lw-btn';
+      b.className = 'lw-btn lw-island';
       b.dataset.zone = z;
-      b.textContent = t(`zoneName.${z}`);
+      const pic = document.createElement('span');
+      pic.className = 'pic';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      img.src = islandPhoto(z);
+      // No photo (should not happen): the soft coloured circle stays, the name below tells the island.
+      img.addEventListener('error', () => img.remove());
+      pic.append(img);
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = t(`zoneName.${z}`);
+      b.append(pic, name);
       if (z === current) {
         b.disabled = true;
         b.setAttribute('aria-current', 'true');
         b.title = t('travel.here');
+        const here = document.createElement('span');
+        here.className = 'here';
+        here.innerHTML = PIN;
+        pic.append(here);
       }
       b.addEventListener('click', () => this.onTravel(z));
       grid.append(b);

@@ -649,10 +649,10 @@
   "rides": {
     "wheel": {
       "motion": "wheel",
-      "seconds": 10,
+      "seconds": 14,
       "radius": 2.2,
       "height": 1.0,
-      "turns": 2
+      "turns": 1
     },
     "carousel": {
       "motion": "spin",
@@ -670,9 +670,10 @@
     },
     "balloon": {
       "motion": "lift",
-      "seconds": 10,
+      "seconds": 16,
       "radius": 0,
-      "height": 7,
+      "height": 16,
+      "seat": 0.42,
       "turns": 0.5
     },
     "booth": {

@@ -106,7 +106,7 @@ test.describe('content (0.18)', () => {
     await page.keyboard.press('KeyE');
     await expect.poll(() => page.evaluate(() => window.__layjou!.riding!())).toBe('wheel');
     // Up in the air on the wheel, then a jump gets off, back where the ride started.
-    await expect.poll(async () => (await page.evaluate(() => window.__layjou!.player!())).y, { timeout: 10_000 }).toBeGreaterThan(before.y + 1.5);
+    await expect.poll(async () => (await page.evaluate(() => window.__layjou!.player!())).y, { timeout: 30_000 }).toBeGreaterThan(before.y + 1.5);
     await page.keyboard.press('Space');
     await expect.poll(() => page.evaluate(() => window.__layjou!.riding!())).toBeNull();
     const after = await page.evaluate(() => window.__layjou!.player!());

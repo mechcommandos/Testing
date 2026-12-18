@@ -57,6 +57,14 @@ function placeholder(scene: Scene, name: string): TransformNode {
 
 export const propYaw = (index: number) => (index * 2.399963) % (Math.PI * 2);
 
+/** Turn and size of a prop: what the data says, else the golden-angle spread of its index and the model's own size. */
+export function propPose(prop: { yaw?: number; scale?: number }, index: number): { yaw: number; scale: number } {
+  return { yaw: prop.yaw ?? propYaw(index), scale: prop.scale ?? 1 };
+}
+
+/** A prop built in code instead of loaded from a model (the park's Ferris wheel); called once per placement. */
+export type PropBuilder = (name: string) => TransformNode;
+
 /** Instantiates props, NPCs and points of interest with heights offset from the terrain. */
 export async function placeZone(
   scene: Scene,
@@ -64,6 +72,7 @@ export async function placeZone(
   field: HeightField,
   loader: AssetLoader,
   materials: WorldMaterials,
+  builders: ReadonlyMap<string, PropBuilder> = new Map(),
 ): Promise<PlacedZone> {
   const root = new TransformNode(`zone-${zone.id}`, scene);
   const placed: PlacedZone = { root, props: [], pois: new Map(), npcs: new Map(), placeholders: [] };
@@ -91,10 +100,14 @@ export async function placeZone(
 
   await Promise.all([
     ...zone.props.map(async (p, i) => {
-      const node = await instantiate(p.model, `prop-${i}-${p.model}`);
+      const name = `prop-${i}-${p.model}`;
+      const build = builders.get(p.model);
+      const node = build ? build(name) : await instantiate(p.model, name);
+      const pose = propPose(p, i);
       node.parent = root;
       node.position.set(p.position[0], ground(...p.position), p.position[2]);
-      node.rotation.y = propYaw(i); // golden-angle spread until the data provides a yaw
+      node.rotation.y = pose.yaw;
+      node.scaling.setAll(pose.scale);
       placed.props[i] = node; // by index: addPickups matches props to zone.props[i]
     }),
     ...zone.pointsOfInterest.map(async (p) => {

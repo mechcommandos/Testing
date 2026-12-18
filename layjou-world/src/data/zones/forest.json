@@ -258,6 +258,16 @@
         0,
         16
       ]
+    },
+    {
+      "model": "model.crate",
+      "icon": "icon.crate",
+      "sound": "audio.collect.ogg",
+      "position": [
+        -4,
+        0,
+        -4.5
+      ]
     }
   ],
   "npcs": [

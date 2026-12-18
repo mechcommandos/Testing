@@ -24,9 +24,9 @@
       "icon": "icon.jade-turtle",
       "sound": "audio.collect.ogg",
       "position": [
-        -10,
+        -12.5,
         0,
-        10
+        7
       ]
     },
     {
@@ -34,9 +34,9 @@
       "icon": "icon.pond-turtle",
       "sound": "audio.collect.ogg",
       "position": [
-        -7.2,
+        -5,
         0,
-        10
+        13
       ]
     },
     {
@@ -44,9 +44,9 @@
       "icon": "icon.dune-turtle",
       "sound": "audio.collect.ogg",
       "position": [
-        -4.4,
+        -2,
         0,
-        10
+        9.5
       ]
     },
     {
@@ -54,39 +54,44 @@
       "icon": "icon.park-wheel-ruin",
       "sound": "audio.collect.ogg",
       "position": [
-        -1.6000000000000014,
+        -3,
         0,
-        10
-      ]
+        16
+      ],
+      "yaw": 0
     },
     {
       "model": "model.park-carousel-ruin",
       "icon": "icon.park-carousel-ruin",
       "sound": "audio.collect.ogg",
       "position": [
-        1.1999999999999993,
+        -8,
         0,
-        10
-      ]
+        11
+      ],
+      "yaw": 0,
+      "scale": 1.5
     },
     {
       "model": "model.park-balloon-ruin",
       "icon": "icon.park-balloon-ruin",
       "sound": "audio.collect.ogg",
       "position": [
-        4,
+        10,
         0,
-        10
-      ]
+        11
+      ],
+      "yaw": 0,
+      "scale": 1.7
     },
     {
       "model": "model.park-booth-ruin",
       "icon": "icon.park-booth-ruin",
       "sound": "audio.collect.ogg",
       "position": [
-        6.799999999999997,
+        3.5,
         0,
-        10
+        12.5
       ]
     },
     {
@@ -94,9 +99,9 @@
       "icon": "icon.park-sign-ruin",
       "sound": "audio.collect.ogg",
       "position": [
-        9.599999999999998,
+        -3.5,
         0,
-        10
+        3
       ]
     },
     {
@@ -104,9 +109,9 @@
       "icon": "icon.park-fence-ruin",
       "sound": "audio.collect.ogg",
       "position": [
-        -10,
+        -10.5,
         0,
-        13
+        16
       ]
     },
     {
@@ -114,10 +119,12 @@
       "icon": "icon.park-spinner-ruin",
       "sound": "audio.collect.ogg",
       "position": [
-        -7.2,
+        4.5,
         0,
-        13
-      ]
+        6.5
+      ],
+      "yaw": 0,
+      "scale": 1.35
     }
   ],
   "npcs": [
@@ -133,19 +140,7 @@
       "sound": "audio.pibou-blip.ogg"
     }
   ],
-  "pointsOfInterest": [
-    {
-      "id": "park-wheel-ruin",
-      "position": [
-        -1.6000000000000014,
-        0,
-        10
-      ],
-      "model": "model.park-wheel-ruin",
-      "icon": "icon.park-wheel-ruin",
-      "sound": "audio.collect.ogg"
-    }
-  ],
+  "pointsOfInterest": [],
   "triggers": [
     {
       "event": "meet-pibou",

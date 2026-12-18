@@ -48,6 +48,10 @@ declare global {
       festival?: () => string | null;
       surprise?: () => { x: number; z: number } | null;
       riding?: () => string | null;
+      /** The park's Ferris wheel (null elsewhere): turn, state, how lit its bulbs are. */
+      wheel?: () => { angle: number; restored: boolean; riding: boolean; glow: number; cars: number } | null;
+      /** The park's balloon and its rope (null elsewhere): lift in meters, height, rope length, size. */
+      balloon?: () => { lift: number; y: number; rope: number; scale: number } | null;
       npcs?: () => Array<{ id: string; x: number; z: number }>;
       life?: () => { season: string; visitor: string | null; visitorShown: boolean; snowing: boolean; walkable: (x: number, z: number) => boolean; talking: string | null; npcs: Array<{ id: string; x: number; z: number; moving: boolean; home: { x: number; z: number } }> };
       setDay?: (day: number) => void;

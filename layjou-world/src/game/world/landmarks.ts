@@ -7,7 +7,7 @@ import { buildCabin, instance, type GableRoof } from '../home/cabin';
 import { interiorOf } from '../home/layout';
 import type { WorldMaterials } from './materials';
 import type { HeightField } from './heightfield';
-import { propYaw } from './zone';
+import { propPose } from './zone';
 
 export function cabinOrigin(cabin: Cabin, position: readonly number[], field: HeightField) {
   const x = position[0]!, z = position[1]!;
@@ -25,13 +25,14 @@ export async function buildDistantLandmarks(
   const root = new TransformNode('distant-' + zone.id, loader.scene);
   root.position.set(offset.x, offset.y, offset.z);
   const props = zone.props.flatMap((prop, i) => taken[`pickup:${zone.id}:${i}`] === undefined
-    ? [{ ...prop, yaw: propYaw(i) }] : []);
-  const landmarks = [...props, ...zone.pointsOfInterest.map(poi => ({ ...poi, yaw: 0 }))];
-  for (const { model, position: [x, y, z], yaw } of landmarks) {
+    ? [{ ...prop, ...propPose(prop, i) }] : []);
+  const landmarks = [...props, ...zone.pointsOfInterest.map(poi => ({ ...poi, yaw: 0, scale: 1 }))];
+  for (const { model, position: [x, y, z], yaw, scale } of landmarks) {
     const node = await instance(loader, materials, restored.get(model) ?? model, `distant-${zone.id}-${model}`);
     node.parent = root;
     node.position.set(x, field.heightAt(x, z) + y, z);
     node.rotation.y = yaw;
+    node.scaling.setAll(scale);
   }
   if (home) {
     const cabin = await buildCabin(loader, materials, home.cabin, cabinOrigin(home.cabin, home.position, field), home.roof);

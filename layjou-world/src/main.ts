@@ -100,6 +100,8 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { PlayerAvatar } from './game/player/player';
 import type { BoxCollider, CircleCollider, PlayerEnv } from './game/player/controller';
 import { Floodlights } from './game/world/floodlights';
+import { FerrisWheel } from './game/world/ferrisWheel';
+import { Tether } from './game/world/tether';
 import { PlayerFace } from './game/player/face';
 import { softUniforms } from './shaders/soft';
 import { applyLook, cameraRelative, createOrbit, lookDirection, recenterYaw, updateOrbit } from './game/camera/followCamera';
@@ -525,7 +527,14 @@ async function boot(): Promise<void> {
   const env3d = createEnvironment(scene, zone, waterLevel, materials, atlas, data.engine.sky, data.engine.sky);
   // 1.4: the guests of the festival island are characters the party games move, not scenery.
   const guestPois = zone.pointsOfInterest.filter((p) => p.id.startsWith('guest-'));
-  const placed = await placeZone(scene, guestPois.length ? { ...zone, pointsOfInterest: zone.pointsOfInterest.filter((p) => !p.id.startsWith('guest-')) } : zone, field, loader, materials);
+  const vertexToon = materials.register(createVertexToon(scene, ramp));
+  const pal = (k: string) => data.palette[k] ?? '#ffffff';
+  // 1.10: the park's Ferris wheel is built in code, so its rims can turn and its bulbs can light up.
+  const wheelRide = data.parkRestoration.find((r) => r.id === 'wheel');
+  const wheel = zone.id === data.gameplay.park.zone && wheelRide ? new FerrisWheel(scene, vertexToon, pal, isCalm) : null;
+  const builders = new Map<string, () => TransformNode>();
+  if (wheel && wheelRide) builders.set(wheelRide.ruin.model, () => wheel.root);
+  const placed = await placeZone(scene, guestPois.length ? { ...zone, pointsOfInterest: zone.pointsOfInterest.filter((p) => !p.id.startsWith('guest-')) } : zone, field, loader, materials, builders);
   state.missing.push(...placed.placeholders);
 
   // ----- colliders from the real geometry -----
@@ -552,8 +561,6 @@ async function boot(): Promise<void> {
   }
 
   // Bridge meshes (one merged mesh each), rails, lanterns at our end.
-  const vertexToon = materials.register(createVertexToon(scene, ramp));
-  const pal = (k: string) => data.palette[k] ?? '#ffffff';
   // Procedural plants (kelp, corals, alpine tufts): sway with the current under water, with the wind on land.
   const floraRules = data.engine.vegetation.flora;
   const floraSea = materials.register(createFloraMaterial(scene, ramp, true, floraRules.seaSway));
@@ -809,10 +816,13 @@ async function boot(): Promise<void> {
   const restoreRide = async (id: string) => {
     const ruin = rideNodes.get(id);
     if (!ruin) return;
+    // The wheel is built in code: the same node turns from broken to repaired.
+    if (id === 'wheel' && wheel) return wheel.restore();
     const node = await instance(loader, materials, rideDefs.get(id)!.restored.model, `ride-${id}`);
     node.parent = ruin.parent;
     node.position.copyFrom(ruin.position);
     node.rotation.y = ruin.rotation.y;
+    node.scaling.copyFrom(ruin.scaling);
     ruin.setEnabled(false);
     rideNodes.set(id, node);
   };
@@ -827,6 +837,16 @@ async function boot(): Promise<void> {
       gameplay.setRide(id, node.position.x, node.position.z, Math.max(0.5, c?.radius ?? 1), solved);
       if (solved) await restoreRide(id);
     }
+  }
+  // 1.10: the balloon is tied to a stake on the ground; the rope stretches when it rises.
+  const tetherTop = (n: TransformNode) => ({ x: n.position.x, y: n.position.y + 0.1 * n.scaling.y, z: n.position.z });
+  let tether: Tether | null = null;
+  const tied = rideNodes.get('balloon');
+  if (tied) {
+    const ax = tied.position.x + 2.0;
+    const az = tied.position.z + 0.7;
+    tether = new Tether(scene, vertexToon, placed.root, new Vector3(ax, field.heightAt(ax, az), az), { rope: pal('dune'), stake: pal('wood') });
+    tether.update(tetherTop(tied));
   }
   for (const [npc, rig] of placed.npcs) {
     gameplay.addNpc(npc, data.npcs.find((n) => n.id === npc)?.name ?? npc, rig.root.position.x, rig.root.position.z);
@@ -1114,7 +1134,21 @@ async function boot(): Promise<void> {
   };
   // 0.18: a repaired ride takes the player for a turn; the booth gives one small prize a day.
   const prizeRandom = rng(Math.floor(performance.now()) + 77);
-  let riding: { id: string; t: number; facing: number; spin0: number; back: { x: number; y: number; z: number; yaw: number } } | null = null;
+  let riding: {
+    id: string;
+    t: number;
+    facing: number;
+    spin0: number;
+    back: { x: number; y: number; z: number; yaw: number };
+    /** Car of the Ferris wheel the rider sits in. */
+    car: number;
+    /** Where the ride's node stood on the ground, and how high it is lifted now (balloon). */
+    baseY: number;
+    lift: number;
+    /** Set when a jump gets off a lift early: 0..1 of the gentle way back down, and the height it starts from. */
+    landing: number | null;
+    landFrom: number;
+  } | null = null;
   const startRide = (id: string) => {
     const def = data.story.rides[id];
     const node = rideNodes.get(id)!;
@@ -1138,7 +1172,18 @@ async function boot(): Promise<void> {
       return;
     }
     const ps = player.state;
-    riding = { id, t: 0, facing: Math.atan2(ps.pos.x - node.position.x, ps.pos.z - node.position.z), spin0: node.rotation.y, back: { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, yaw: ps.yaw } };
+    riding = {
+      id,
+      t: 0,
+      facing: Math.atan2(ps.pos.x - node.position.x, ps.pos.z - node.position.z),
+      spin0: node.rotation.y,
+      back: { x: ps.pos.x, y: ps.pos.y, z: ps.pos.z, yaw: ps.yaw },
+      car: def.motion === 'wheel' && wheel ? wheel.beginRide() : -1,
+      baseY: node.position.y,
+      lift: 0,
+      landing: null,
+      landFrom: 0,
+    };
     audio.play(rideDefs.get(id)!.restored.sound);
     notice('ride', t('ride.go'));
     state.events.push(`ride:start:${id}`);
@@ -1149,9 +1194,18 @@ async function boot(): Promise<void> {
     if (!r) return;
     const def = data.story.rides[r.id]!;
     const node = rideNodes.get(r.id)!;
-    r.t += dt / Math.max(0.1, def.seconds);
-    if (off || r.t >= 1) {
+    // A jump gets off early; the balloon comes down gently first, the others stop at once.
+    if (def.motion === 'lift' && off && r.landing === null && r.t < 1) {
+      r.landing = 0;
+      r.landFrom = r.lift;
+    }
+    if (r.landing !== null) r.landing += dt / 1.2;
+    else r.t += dt / Math.max(0.1, def.seconds);
+    if (r.landing !== null ? r.landing >= 1 : off || r.t >= 1) {
       node.rotation.y = r.spin0;
+      node.position.y = r.baseY;
+      wheel?.endRide();
+      if (def.motion === 'lift') tether?.update(tetherTop(node));
       player.hold({ x: r.back.x, y: r.back.y, z: r.back.z }, r.back.yaw);
       riding = null;
       player.act('cheer');
@@ -1162,6 +1216,22 @@ async function boot(): Promise<void> {
     }
     const pose = ridePose(def, r.t, r.facing);
     if (def.motion === 'spin') node.rotation.y = r.spin0 + pose.spin;
+    if (def.motion === 'wheel' && wheel) {
+      // The rims turn and carry the rider's car with them.
+      wheel.rideSpin(pose.spin);
+      const seat = wheel.seatWorld(r.car);
+      player.hold({ x: seat.x, y: seat.y, z: seat.z }, node.rotation.y);
+      return;
+    }
+    if (def.motion === 'lift') {
+      // The whole balloon rises with the rider standing in its basket, tied to the ground by the rope.
+      const smooth = (x: number) => x * x * (3 - 2 * x);
+      r.lift = r.landing === null ? pose.y - 0.6 : r.landFrom * (1 - smooth(Math.min(1, r.landing)));
+      node.position.y = r.baseY + r.lift;
+      tether?.update(tetherTop(node));
+      player.hold({ x: node.position.x, y: node.position.y + (def.seat ?? 0) * node.scaling.y, z: node.position.z }, pose.yaw);
+      return;
+    }
     player.hold({ x: node.position.x + pose.x, y: field.heightAt(node.position.x, node.position.z) + pose.y, z: node.position.z + pose.z }, pose.yaw);
   };
   const ridePanel = new RidePanel(uiHost, data.ui, manifest, input, itemMap);
@@ -2684,6 +2754,11 @@ async function boot(): Promise<void> {
   state.friendship = (npc) => ({ points: friendship.points(npc), level: friendship.level(npc) });
   state.species = () => ({ fish: fishPool.map((f) => f.id), bugs: bugPool.map((b) => b.id) });
   state.riding = () => riding?.id ?? null;
+  state.wheel = () => (wheel ? { angle: wheel.angle, restored: wheel.restored, riding: wheel.riding, glow: wheel.glow, cars: wheel.shape.cars } : null);
+  state.balloon = () => {
+    const n = rideNodes.get('balloon');
+    return n && tether ? { lift: n.position.y - (riding?.id === 'balloon' ? riding.baseY : n.position.y), y: n.position.y, rope: tether.length, scale: n.scaling.y } : null;
+  };
   state.fishing = () => ({ phase: line.phase });
   state.fishingSpeed = (f) => (fishingSpeed = Math.max(1, f));
   state.ground = (x, z) => ground(x, z);
@@ -3181,6 +3256,7 @@ async function boot(): Promise<void> {
       floodlights.update(dt, clock.daylight, camera.position);
       materials.setLamps(floodlights.pools);
     }
+    wheel?.update(dt, clock.daylight);
     materials.update(lighting);
     for (const tm of [terrain.material, ...impostorTerrains]) {
       tm.setFloat('time', lighting.time);

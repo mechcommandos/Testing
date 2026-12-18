@@ -335,7 +335,16 @@ export const Interface = z.strictObject({
 });
 export type Interface = z.infer<typeof Interface>;
 
-export const ZoneProp = z.strictObject({ ...Presentation, position: Vec3 });
+/**
+ * `yaw` (radians) and `scale` are optional: without them a prop turns by the golden-angle spread
+ * of its index and keeps the size of its model (1.10: the park rides are placed by hand).
+ */
+export const ZoneProp = z.strictObject({
+  ...Presentation,
+  position: Vec3,
+  yaw: z.number().optional(),
+  scale: z.number().min(0.25).max(4).optional(),
+});
 export const Zone = z.strictObject({
   id: BiomeId,
   atlas: TextureId,
@@ -896,6 +905,8 @@ export const RideDef = z.strictObject({
   radius: z.number().min(0),
   height: z.number().min(0),
   turns: z.number().min(0),
+  /** Lift: height above the ride's base where the rider stands, at scale 1 (the balloon's basket). */
+  seat: z.number().min(0).optional(),
   prizes: z.array(z.strictObject({ item: Slug, weight: Positive })).min(1).optional(),
 });
 export const Story = z.strictObject({
