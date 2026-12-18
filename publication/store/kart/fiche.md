@@ -1,11 +1,11 @@
 # Layjou Kart — fiche de publication
 
-> Identifiant : `com.layjou.kart` · Version Android 1.0.5 (code 9) · Version iOS 1.0 (build 2)
+> Identifiant : `com.layjou.kart` · Version Android 1.0.6 (code 10) · Version iOS 1.0 (build 2)
 > Langues de la fiche : français (langue par défaut) et anglais
 > Questionnaires communs aux 6 jeux (sécurité des données, confidentialité, public cible…) : [../formulaires.md](../formulaires.md)
 
 ## 1. Fichiers à envoyer
-- **Google Play** : `LayjouKart-1.0.5-release.aab` (archive `Layjou-AAB-Google-Play.zip` ; dans le dépôt : `layjou-kart/release/LayjouKart-1.0.5-release.aab`), signé avec votre clé d'envoi.
+- **Google Play** : `LayjouKart-1.0.6-release.aab` (archive `Layjou-AAB-Google-Play.zip` ; dans le dépôt : `layjou-kart/release/LayjouKart-1.0.6-release.aab`), signé avec votre clé d'envoi.
 - **App Store** : votre fichier `.ipa` (voir le guide, « Étape 3 — Recompiler les IPA »).
 - Icône Play Store 512 × 512 (PNG 32 bits) : `brand/layjou-kart/store/play-icon-512.png`
 - Bannière Play Store 1024 × 500 (PNG 24 bits) : `brand/layjou-kart/store/feature-graphic-1024x500.png`
