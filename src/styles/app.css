@@ -19,7 +19,8 @@
   --body: 'Nunito', system-ui, sans-serif;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
-  --board: min(100vw - 46px, 100dvh - 386px - var(--sat) - var(--sab), 560px);
+  /* 3e terme : sur tablette le plateau est limité par la hauteur, et les emplacements de pièces grandissent avec lui */
+  --board: min(100vw - 46px, 100dvh - 386px - var(--sat) - var(--sab), (100dvh - 280px - var(--sat) - var(--sab)) * 0.75, 560px);
   --slot: calc((var(--board) + 18px) / 3 - 10px);
 }
 

@@ -1,0 +1,87 @@
+#tab-home {
+  background: linear-gradient(180deg, #0d183d66, #18213c0d 29%, transparent 52%, #111832b8 81%, #11162fee), url("./scene.webp") center / cover no-repeat;
+}
+#tab-home .logo img {
+  width: min(45vw, 22dvh, 220px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 3px 4px #10234580);
+}
+#tab-home .logo strong {
+  background: none;
+  color: #F4D6FF;
+  text-transform: uppercase;
+  font-size: clamp(21px, 3.8dvh, 33px);
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: .075em;
+  line-height: 1;
+  text-shadow: 0 2px 2px #102345;
+  -webkit-text-stroke: 3px #102345;
+  paint-order: stroke fill;
+  transform: none;
+  box-shadow: none;
+  border: 0;
+}
+#tab-home .side-btn .sb-ic, #tab-home .round-btn {
+  background: linear-gradient(145deg, #343d62f5, #171d3aef);
+  color: white;
+  border: 1px solid #dfe7ff5c;
+  border-radius: 17px;
+  text-shadow: none;
+  box-shadow: 0 3px 8px #101c3638;
+}
+#tab-home .home-play .jelly .in {
+  background: linear-gradient(165deg, #F4D6FF, #D7ADFF 80%);
+  color: #40204F;
+  border: 1px solid #F4D6FF;
+  border-radius: 18px;
+  min-height: 48px;
+  box-shadow: inset 0 2px 0 #ffffff80, 0 4px 0 #40204F, 0 8px 18px #090e294d;
+  text-shadow: none;
+  font-weight: 900;
+  font-style: normal;
+  letter-spacing: .045em;
+  animation: none;
+}
+#tab-home .home-play .jelly .in:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 3px #0002, 0 2px 0 #40204F;
+}
+#tab-home .home-play .jelly {
+  background: #40204F;
+}
+#tab-home .home-play .shine {
+  display: none;
+}
+#tab-home .world-name, #tab-home .side-btn small {
+  text-shadow: 0 1px 4px #08182c, 0 1px 2px #08182c;
+  color: white;
+}
+#app:has(#tab-home:not([hidden])) #dock {
+  background: linear-gradient(145deg, #343d62f5, #171d3aef);
+  color: white;
+  border: 1px solid #dfe7ff5c;
+  border-radius: 17px;
+  text-shadow: none;
+  box-shadow: 0 3px 8px #101c3638;
+}
+
+#tab-home button:focus-visible, #tab-home summary:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+#tab-home .home-play .in > .ic {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background-color: #ffffffa6;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 #ffffffbf;
+  flex: none;
+}
+
+#tab-home .hero-view.battle-wave { animation: none; }

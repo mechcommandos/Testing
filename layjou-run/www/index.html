@@ -343,8 +343,40 @@ h2 { font-size: 30px; }
 }
 </style>
 <!--/head-->
+  <link rel="stylesheet" href="./launch/launch.css" />
+  <link rel="stylesheet" href="./arcade-home/home.css">
 </head>
 <body>
+<div id="layjou-launch" aria-hidden="true"><i class="ll-bg"></i><i class="ll-art"></i><i class="ll-spin"></i></div>
+<script>
+/* Écran de lancement : illustration + loader circulaire, affichés 3 s au minimum (comptées à partir de l'affichage de l'image).
+   L'écran se retire une fois la page chargée (window.__layjouLaunch.finish() renvoie une promesse résolue à ce moment-là). */
+(function () {
+  var el = document.getElementById('layjou-launch'), t0 = 0, done = null;
+  /* outils de capture automatisés : pas d'attente, sauf avec ?launch=1 */
+  var auto = navigator.webdriver && !/[?&]launch=1/.test(location.search);
+  var MIN = auto ? 0 : 3000, MAX = 15000;
+  var img = new Image();
+  var shown = new Promise(function (res) { img.onload = img.onerror = res; setTimeout(res, 2500); });
+  img.src = './launch/splash.webp';
+  shown.then(function () {
+    t0 = Date.now();
+    /* l'illustration est prête : le splash natif (même image) peut laisser la place */
+    try { var p = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen; if (p) p.hide({ fadeOutDuration: 200 }); } catch (e) {}
+  });
+  function finish() {
+    if (!done) done = shown.then(function () {
+      return new Promise(function (res) {
+        setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 450); res(); }, Math.max(0, MIN - (Date.now() - t0)));
+      });
+    });
+    return done;
+  }
+  window.__layjouLaunch = { finish: finish };
+  window.addEventListener('load', finish);
+  setTimeout(finish, MAX); /* sécurité : ne jamais rester bloqué sur l'écran de lancement */
+})();
+</script>
 <!--body-->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-heart" viewBox="0 0 24 24"><path fill="#ff5fa2" d="M12 21s-8.5-5.3-8.5-11.2A4.8 4.8 0 0 1 12 6.9a4.8 4.8 0 0 1 8.5 2.9C20.500 15.700 12 21 12 21z"/></symbol>
@@ -386,22 +418,22 @@ h2 { font-size: 30px; }
     <div class="pill streak" aria-label="Jours de suite"><svg><use href="#i-flame"/></svg><span><small>Série</small><b id="mStreak">1</b></span></div>
     <div class="top-r">
       <div class="pill" aria-label="Cœurs"><svg><use href="#i-heart"/></svg><b id="mHearts">0</b></div>
-      <button class="round" id="setBtn" aria-label="Réglages"><svg><use href="#i-gear"/></svg></button>
+      <button class="round" id="setBtn" aria-label="Réglages"><img src="./arcade-home/gear.svg" width="26" height="26" alt=""></button>
     </div>
   </header>
-  <h1 class="logo"><img class="logo-a" src="assets/layjou-logo.png" alt="Layjou" draggable="false"><span class="logo-b">RUN</span></h1>
+  <h1 class="logo"><img class="logo-a" src="arcade-home/layjou.webp" alt="Layjou" draggable="false"><span class="logo-b">RUN</span></h1>
   <div class="home-mid">
     <div class="side">
-      <button class="side-btn" id="dailyBtn"><svg><use href="#i-gift"/></svg><span>Cadeau</span><i class="dot" id="dotDaily" hidden></i></button>
-      <button class="side-btn" id="missionsBtn"><svg><use href="#i-list"/></svg><span>Missions</span><i class="dot" id="dotMissions" hidden></i></button>
+      <button class="side-btn" id="dailyBtn"><img src="./arcade-home/gift.svg" width="26" height="26" alt=""><span>Cadeau</span><i class="dot" id="dotDaily" hidden></i></button>
+      <button class="side-btn" id="missionsBtn"><img src="./arcade-home/list.svg" width="26" height="26" alt=""><span>Missions</span><i class="dot" id="dotMissions" hidden></i></button>
     </div>
     <div class="hero">
       <div class="halo"></div>
-      <img src="assets/robot.png" alt="Le petit robot qui salue" draggable="false">
+      <img src="arcade-home/battle-wave.webp" alt="Le petit robot qui salue" draggable="false">
       <div class="plinth"></div>
     </div>
     <div class="side">
-      <button class="side-btn" id="shopBtn"><svg><use href="#i-bolt"/></svg><span>Bonus</span><i class="dot" id="dotShop" hidden></i></button>
+      <button class="side-btn" id="shopBtn"><img src="./arcade-home/gift.svg" width="26" height="26" alt=""><span>Bonus</span><i class="dot" id="dotShop" hidden></i></button>
       <button class="side-btn" id="musicBtn" aria-pressed="true"><svg><use href="#i-note"/></svg><span id="musicLbl">Musique</span></button>
     </div>
   </div>
@@ -411,7 +443,7 @@ h2 { font-size: 30px; }
     <div class="best-info"><small>Ton record</small><b id="mBest">0</b></div>
     <div class="best-lanes" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
-  <button class="btn-play" id="playBtn"><svg><use href="#i-play"/></svg><span>Courir</span></button>
+  <button class="btn-play" id="playBtn"><img src="./arcade-home/play.svg" width="26" height="26" alt=""><span>Courir</span></button>
   <p class="home-hint">Glisse ← → pour changer de voie, ↑ pour sauter, ↓ pour passer dessous</p>
 </div>
 

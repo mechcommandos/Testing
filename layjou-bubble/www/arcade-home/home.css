@@ -1,0 +1,108 @@
+#home {
+  background: linear-gradient(180deg, #0d183d66, #18213c0d 29%, transparent 52%, #111832b8 81%, #11162fee), url("./scene.webp") center / cover no-repeat;
+}
+#home .logo img {
+  width: min(45vw, 22dvh, 220px);
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 3px 4px #10234580);
+}
+#home .logo em, #home .logo .l2 {
+  background: none;
+  color: #BCFAFF;
+  text-transform: uppercase;
+  font-size: clamp(21px, 3.8dvh, 33px);
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: .075em;
+  line-height: 1;
+  text-shadow: 0 2px 2px #102345;
+  -webkit-text-stroke: 3px #102345;
+  paint-order: stroke fill;
+  transform: none;
+  box-shadow: none;
+  border: 0;
+}
+#home .btn.primary {
+  background: linear-gradient(165deg, #BCFAFF, #72D9F0 80%);
+  color: #103C55;
+  border: 1px solid #BCFAFF;
+  border-radius: 18px;
+  min-height: 48px;
+  box-shadow: inset 0 2px 0 #ffffff80, 0 4px 0 #103C55, 0 8px 18px #090e294d;
+  text-shadow: none;
+  font-weight: 900;
+  font-style: normal;
+  letter-spacing: .045em;
+  animation: none;
+}
+#home .btn.primary:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 3px #0002, 0 2px 0 #103C55;
+}
+#home .legal, #home .legal a, #home .tagline {
+  color: white;
+  text-shadow: 0 1px 3px #102345;
+}
+#home.active {
+  justify-content: space-evenly;
+  gap: 4px;
+}
+#home .hero {
+  width: 65%;
+  height: min(44dvh, 440px);
+  object-fit: contain;
+  margin: 0;
+}
+#home .home-tools {
+  background: linear-gradient(145deg, #343d62f5, #171d3aef);
+  color: white;
+  border: 1px solid #dfe7ff5c;
+  border-radius: 17px;
+  text-shadow: none;
+  box-shadow: 0 3px 8px #101c3638;
+}
+#home .home-tools {
+  display: flex;
+  align-items: stretch;
+  width: min(96%, 460px);
+  padding: 4px;
+}
+#home .home-tools .btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  background: transparent;
+  color: white;
+  border: 0;
+  box-shadow: none;
+  font-size: clamp(10px, 3vw, 15px);
+  padding: 3px;
+}
+
+#home #btnPlay { width: min(80%, 420px); }
+#home #btnPlay::before {
+  content: ""; display: inline-block; vertical-align: middle;
+  width: 1.15em; height: 1.15em; margin-right: .4em;
+  background: url("./play.svg") center / contain no-repeat;
+}
+
+#btnLevels::before { content: ""; display: block; margin: auto; width: 24px; height: 24px; background: url("./map.svg") center / contain no-repeat; }
+
+#home button:focus-visible, #home summary:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+#home .btn.primary::before {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background-color: #ffffffa6;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 #ffffffbf;
+  flex: none;
+}
+#home .btn.primary::before { background-size: 19px; }

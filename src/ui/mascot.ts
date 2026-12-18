@@ -146,7 +146,7 @@ export class Mascot {
   private bubbleTimer: ReturnType<typeof setTimeout> | null = null;
   private baseMood: Mood = 'happy';
 
-  constructor(equipped: Equipped) {
+  constructor(equipped: Equipped, private readonly battleHome = false) {
     this.img = h('img', { class: 'mascot-img', alt: 'Layjou', draggable: 'false' });
     this.back = h('div', { class: 'mascot-layer' });
     this.front = h('div', { class: 'mascot-layer' });
@@ -164,7 +164,9 @@ export class Mascot {
 
   equip(eq: Equipped): void {
     this.eq = { ...eq };
-    const src = `./mascot/${eq.skin ?? 'classic'}.webp`;
+    const showBattle = this.battleHome && (eq.skin ?? 'classic') === 'classic' && !eq.head && !eq.face && !eq.neck;
+    this.el.classList.toggle('battle-wave', showBattle);
+    const src = showBattle ? './arcade-home/battle-wave.webp' : `./mascot/${eq.skin ?? 'classic'}.webp`;
     if (this.img.getAttribute('src') !== src) this.img.src = src;
     this.render();
   }

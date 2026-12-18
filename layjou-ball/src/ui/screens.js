@@ -46,7 +46,7 @@ export function topBar(title = '') {
   </header>`;
 }
 
-const sideBtn = (ic, label, color, act, n = 0) => `<button class="side-btn tap" data-act="${act}" style="--c:${color}"><span class="sb-ic">${icon(ic)}</span><small>${esc(label)}</small>${badge(n)}</button>`;
+const sideBtn = (ic, label, color, act, n = 0) => `<button class="side-btn tap" data-act="${act}" style="--c:${color}"><span class="sb-ic">${['gift', 'tasks', 'chest', 'lock'].includes(ic) ? `<img src="./arcade-home/${ic === 'tasks' ? 'list' : ic}.svg" width="32" height="32" alt="">` : icon(ic)}</span><small>${esc(label)}</small>${badge(n)}</button>`;
 
 /* --------------------------------- Accueil --------------------------------- */
 export const Home = {
@@ -62,10 +62,12 @@ export const Home = {
     const daily = Flow.dailyStatus();
     const arenaOpen = d.stage >= 5;
     node.innerHTML = `${topBar(`<button class="round-btn tap" data-act="settings">${icon('settings')}</button>`)}
-      <div class="logo"><span class="lj" data-t="LayJou">LayJou</span><span class="lb" data-t="BALL">BALL</span></div>
+      <div class="logo"><img src="./arcade-home/layjou.webp" alt="Layjou"><strong>BALL</strong></div>
       <div class="home-mid">
         <div class="pedestal" style="--c:${S.skinDef.main}"></div>
-        <button class="hero-tap" data-act="hangar">${heroView(d.skin, d.acc, 280)}</button>
+        <button class="hero-tap" data-act="hangar">${d.skin === 'classic' && d.acc === 'none'
+          ? '<div class="hero-view battle-wave"><img src="./arcade-home/battle-wave.webp" alt="Layjou" draggable="false"></div>'
+          : heroView(d.skin, d.acc, 280)}</button>
         <div class="side left">${sideBtn('gift', t('Cadeau', 'Gift'), C.pink, 'daily', daily.claimable ? 1 : 0)}${sideBtn('tasks', t('Missions', 'Missions'), C.violet, 'missions', Flow.missionsBadge())}</div>
         <div class="side right">${sideBtn('chest', chestMs > 0 ? hms(chestMs) : t('Ouvrir !', 'Open!'), '#ffb13d', 'chest', chestMs > 0 ? 0 : 1)}${sideBtn(arenaOpen ? 'infinity' : 'lock', t('Arène', 'Arena'), C.red, 'arena')}</div>
         ${goal ? `<button class="goal tap" data-act="goal" data-go="${goal.go}">${icon('flag')}<span>${esc(goal.text)}</span></button>` : ''}

@@ -63,7 +63,7 @@ export const App = {
     const d = S.d;
     const labReady = upgrades.some((u) => { const l = d.up[u.id] || 0; return l < upCap(u, d.level) && d.coins >= upCost(u, l); });
     const badges = { shop: Flow.freeCreditsLeft() > 0 ? 1 : 0, hangar: 0, home: Flow.missionsBadge(), lab: labReady ? 1 : 0, map: 0 };
-    $('#dock').innerHTML = TABS.map((x) => `<button class="dock-btn${this.tab === x.id ? ' on' : ''}" data-tab="${x.id}" style="--c:${x.color}">${icon(x.icon)}<small>${x.label()}</small>${badge(badges[x.id])}</button>`).join('');
+    $('#dock').innerHTML = TABS.map((x) => `<button class="dock-btn${this.tab === x.id ? ' on' : ''}" data-tab="${x.id}" style="--c:${x.color}">${this.tab === 'home' ? `<img src="./arcade-home/${({shop:'shop', hangar:'hanger', home:'play', lab:'flask', map:'map'})[x.id]}.svg" width="26" height="26" alt="">` : icon(x.icon)}<small>${x.label()}</small>${badge(badges[x.id])}</button>`).join('');
   },
 
   /** Lance un niveau, puis enchaîne selon le choix du joueur (suivant, rejouer, labo). */
