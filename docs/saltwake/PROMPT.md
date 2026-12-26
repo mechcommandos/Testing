@@ -1,7 +1,9 @@
-# SALTWAKE : prompt de réalisation (v1)
+# SALTWAKE : prompt de réalisation (v2)
 
 > **Mode d'emploi.** Copiez tout ce qui suit la ligne `--- DÉBUT DU PROMPT ---` dans une session d'agent de code ouverte sur le dépôt.
-> **Statut.** Cette v1 n'intègre pas encore les recommandations du tweet de Nader Dabit ni des pages qu'il cite.
+> **Vos références.** Déposez dans `docs/saltwake/refs/` des images, des clips ou l'adresse d'un jeu dont la conduite vous plaît.
+> **Durée.** Le prompt fixe un temps minimum par jalon. Dans Codex, activez le mode Persistent. Avec un autre agent, relancez la session tant que le budget n'est pas consommé. Un long budget coûte plus de jetons.
+> **Version.** v2, alignée sur les ressources relayées par Nader Dabit le 18 décembre 2026 (voir `ANALYSE-TWEET.md`).
 > **Titre.** « SALTWAKE » est un titre de travail. Sa disponibilité comme marque n'a pas été vérifiée.
 
 --- DÉBUT DU PROMPT ---
@@ -11,6 +13,22 @@
 Tu es à la fois directeur technique, game designer principal et développeur senior 3D temps réel. Tu vas réaliser **SALTWAKE**, un jeu d'action et de poursuite en véhicules, post-apocalyptique, au rendu réaliste et cinématographique, pour **Android et iOS**, avec **Three.js** et **Capacitor**.
 
 Le niveau visé est celui d'un jeu premium payant, pas d'une démo technique. Chaque écran doit pouvoir être capturé et servir d'image de boutique.
+
+**La qualité demandée, sans ambiguïté.** Une capture doit passer pour le photogramme d'un film de poursuite tourné dans un désert de sel : des matières qui accrochent la lumière, une poussière qui a du volume, des véhicules usés qui pèsent leur poids. Un rendu propre mais plat, des aplats de couleur, des boîtes texturées ou un air de dessin animé sont des échecs, même si tout fonctionne.
+
+### Budget de temps
+
+| Jalon | Temps de travail minimum |
+|---|---|
+| J0 Cadrage | Pas de minimum |
+| J1 Sensation | 3 heures |
+| J2 Image | 6 heures |
+| J3 Tranche verticale | 8 heures |
+
+- Livre une version jouable le plus tôt possible, puis améliore-la sans attendre mon retour. Je peux te réorienter en cours de route.
+- Quand les critères du jalon sont atteints et qu'il reste du temps, continue à corriger ce que montrent tes captures.
+- N'arrête avant que si tu es bloqué, et dis pourquoi.
+- À la fin du jalon, arrête-toi et montre-moi.
 
 ## 1. Règles non négociables
 
@@ -110,6 +128,9 @@ Pour chaque personnage, produis une fiche (données), un modèle ou un portrait 
 
 Chaque faction a son intelligence artificielle : formation, agressivité, réaction aux pertes, repli.
 
+### Régler l'intelligence artificielle par la simulation
+La simulation est déterministe : fais-la tourner sans affichage, en accéléré, contre un pilote automatique. Génère des variantes des paramètres de chaque faction (agressivité, distance, formation), garde celles qui mettent sous pression sans mort injuste, recommence. Mesure le temps passé sous menace, les coups reçus, les fenêtres d'esquive et les échecs. Récompense la coopération (prise en tenaille, espacement) et pénalise l'attroupement.
+
 ## 6. Véhicules
 
 ### Véhicules du joueur
@@ -166,6 +187,19 @@ Il frappe tout le monde. Y attirer un ennemi est récompensé. L'ombre des épav
 
 ### Armes secondaires
 Une seule équipée à la fois : fusées de détresse (incendie, détruit les miroirs), canon à gros sel (courte portée), mines flottantes (larguées derrière), corne de brume (étourdit, fait fuir les éclaireurs).
+
+### Sensation de jeu (valeurs de départ, à régler en jouant)
+| Élément | Exigence |
+|---|---|
+| Poids | Roulis au virage, plongée au freinage, suspension qui travaille sur chaque bosse |
+| Caméra | Anticipe la direction de la vitesse, amortie par ressort |
+| Secousses | Modèle à « traumatisme » qui décroît avec le temps ; désactivable |
+| Arrachement au harpon | Arrêt sur image de 60 à 90 ms, puis ralenti à 0,4 pendant 0,5 s au plus, son grave et vibration |
+| Commandes | Tampon d'entrée de 120 ms au relâcher du harpon ; zone morte et courbe de direction réglables |
+| Aide à la visée | Aimantation de 8° autour des points faibles ; désactivable |
+| Annonce des attaques | Posture et son au moins 0,6 s avant tout coup ennemi |
+| Rattrapage des ennemis | Borné, jamais visible |
+| Retours superposés | Toute action importante a une image, un son et une vibration |
 
 ### Difficulté
 Trois niveaux, modifiables à tout moment. Assistance à la visée réglable. Après deux échecs au même endroit, proposer une aide sans l'imposer. Points de reprise toutes les 60 à 90 secondes.
@@ -285,7 +319,54 @@ Aucune des deux fins n'est présentée comme la bonne.
 
 **Terrain** : polygones de sel craquelé, boue, strates rocheuses, coquillages ; pas de répétition visible à 50 m.
 
-## 12. Son et musique
+### Techniques exigées, par palier
+| Technique | Bas | Moyen | Haut |
+|---|---|---|---|
+| Matériaux PBR en espace linéaire, rendu HDR | oui | oui | oui |
+| Cartographie de tons AgX ou ACES, table de couleurs par niveau | oui | oui | oui |
+| Éclairage d'environnement par ciel HDRI | oui | oui | oui |
+| Occlusion et lumière indirecte précalculées | oui | oui | oui |
+| Perspective aérienne et brume de hauteur | oui | oui | oui |
+| Anticrénelage (FXAA, MSAA ou temporel, choisi par la mesure) | oui | oui | oui |
+| Exposition qui s'adapte à la sortie de l'ombre | non | oui | oui |
+| Éblouissement (bloom) | non | oui | oui |
+| Ombres en cascade | non | 1 | 2 |
+| Ombres de contact | non | oui | oui |
+| Rais de lumière dans la poussière | non | simplifiés | oui |
+| Occlusion ambiante à l'écran | non | non | oui |
+| Brume de chaleur et flou de mouvement | non | non | oui |
+| Réflexions | sonde | sonde | sonde, plus réflexion plane pour l'eau du chapitre 6 |
+
+### L'usure suit une logique
+- Croûte de sel en bas des caisses et dans les passages de roue.
+- Rouille sous les rivets, les charnières et les ferrures ; coulures sous les ouvertures des coques.
+- Peinture polie là où les mains se posent ; poussière sur les surfaces horizontales ; arcs d'essuie-glace.
+- La même tache ne doit jamais être vue deux fois : variantes, projection triplanaire, casse de répétition, décalcomanies.
+- Les textures de matière ne contiennent ni ombre ni brillance peintes : le matériau les calcule à partir de la rugosité.
+
+### Lumière : ce qui est précalculé, ce qui vit
+Chaque niveau a un soleil fixe. **Précalculés** : l'occlusion de chaque module, une grille de sondes de lumière indirecte le long du parcours, les ombres des grandes épaves. **Calculés en direct** : véhicules, débris, grue qui s'effondre, Regard, phares, fusées. Ne précalcule pas de carte de lumière sur les kilomètres de terrain : la mémoire n'y suffit pas. Aucun cycle jour et nuit n'est prévu ; si j'en veux un, il faut le décider avant J2.
+
+## 12. Références et plans cibles
+
+**Avant de modéliser**, constitue la planche dans `refs/` :
+1. Une image de concept par plan cible, générée si tu disposes d'un générateur d'images. Je les valide avant la modélisation.
+2. Des photos réelles libres de droits : déserts de sel, épaves échouées, engins portuaires, métal corrodé. Elles règlent l'échelle, la matière et la lumière.
+3. Mes références, si j'en ai déposé : images, clips, adresse d'un jeu.
+
+Une référence guide la lumière, la matière ou la sensation. Elle n'est jamais un modèle à recopier.
+
+| Plan | Niveau | Ce que l'image montre |
+|---|---|---|
+| A « Contre-jour » | 1.1 | 17 h. La Sterne de trois quarts arrière entre deux coques rouillées. Soleil rasant de face, poussière dorée traversée de rais, liseré de lumière sur la carrosserie, longue ombre nette |
+| B « Blanc » | 2.1 | Midi. Polygones de sel à perte de vue, horizon qui tremble, ciel immense, trois panaches minuscules qui donnent la distance |
+| C « Le Regard » | 2.2 | Colonne de lumière blanche, anneau dans un ciel cuivré, traînée de verre encore rougeoyante, ombres dédoublées |
+| D « Lueurs » | 4.2 | Nuit. Parois du canyon, algues bioluminescentes cyan, phares éteints, seule l'onde du sonar dessine le relief |
+| E « Port-Debout » | 5.1 | Nuit. Cité sur pieux, projecteurs qui balaient, lampes ambrées, passerelles et câbles |
+
+Chaque niveau reçoit un plan cible avant sa production. Compare toujours la capture du jeu et son plan cible côte à côte, nomme les trois écarts les plus visibles et corrige-les dans cet ordre.
+
+## 13. Son et musique
 
 - Moteurs en couches selon le régime et la charge, turbo, passages de vitesses.
 - Roulement différent sur chaque surface. Câble du harpon qui chante sous tension.
@@ -293,7 +374,7 @@ Aucune des deux fins n'est présentée comme la bonne.
 - **Musique originale** adaptative en 3 couches (calme, tension, combat) : percussions sur tôles de coque, scie musicale, cuivres graves. Un motif par faction.
 - Format AAC (`.m4a`). Volumes séparés pour musique, effets, voix. Sous-titres toujours disponibles.
 
-## 13. Commandes, interface, accessibilité
+## 14. Commandes, interface, accessibilité
 
 **Tactile (par défaut)** : pouce gauche pour la direction (manette flottante) ; à droite, frein et dérapage, accélération d'appoint, harpon (maintenir, glisser, relâcher), arme, sonar. Zones de 48 points minimum.
 
@@ -307,7 +388,7 @@ Aucune des deux fins n'est présentée comme la bonne.
 
 **Vibrations** : distinctes pour choc, harpon accroché, câble près de rompre, approche du Regard.
 
-## 14. Architecture technique
+## 15. Architecture technique
 
 ### Le dépôt existant
 - Il contient déjà sept jeux Capacitor 8 « Layjou », dont un seul en Three.js (copie r160 dans `layjou-run/www/vendor/`). Vérifie les versions dans les `package.json` avant de commencer.
@@ -354,6 +435,8 @@ Construis la même petite scène (un véhicule, le sel, la poussière, une ombre
 - **Cadence** : vise 60 i/s. Ne promets pas 120 i/s : aucun moyen officiel n'a été trouvé dans les WebViews.
 
 ### Organisation
+C'est une proposition : amende-la à J0 si tu as mieux, en donnant la raison.
+
 ```
 saltwake/
   src/
@@ -380,7 +463,7 @@ saltwake/
 - Sauvegarde versionnée avec migration.
 - Générateur aléatoire à graine pour rejouer une situation à l'identique.
 
-## 15. Budgets de performance
+## 16. Budgets de performance
 
 | | Palier bas | Palier moyen | Palier haut |
 |---|---|---|---|
@@ -401,7 +484,7 @@ Ces valeurs sont des **points de départ** à corriger par la mesure sur apparei
 - Menu en moins de 5 secondes, niveau chargé en moins de 10 secondes.
 - 30 minutes de jeu sans hausse continue de la mémoire.
 
-## 16. Chaîne de production des assets
+## 17. Chaîne de production des assets
 
 | Type | Format | Budget |
 |---|---|---|
@@ -415,21 +498,58 @@ Ces valeurs sont des **points de départ** à corriger par la mesure sur apparei
 - Un script vérifie tailles, formats et présence dans `ASSETS.md`, et échoue sinon.
 - Commence en volumes simples aux bonnes proportions : le jeu doit être amusant avant d'être beau.
 
+**Chaîne d'un véhicule** : image de concept, puis vues sous plusieurs angles, puis modèle Blender construit par script, revue de la silhouette sur un rendu, export GLB en 8 lots de matériaux au plus, contrôle automatique des budgets.
+
 **Poids** : moins de 500 Mo à l'installation. Au-delà, chapitres téléchargeables.
 
-## 17. Tests et vérification
+## 18. Joue à ton propre jeu, puis recommence
 
-- **Logique** (tests unitaires) : dégâts, économie, sauvegarde, validation de tous les fichiers de niveaux.
-- **Jeu** (navigateur automatisé) : chaque niveau se charge sans erreur console, un pilote automatique le termine.
-- **Images** : captures à caméra fixe par niveau et par palier. Regarde-les toi-même et critique-les avant de les présenter.
-- **Mesures** : affichage de développement (temps d'image au 95e centile, appels, triangles, mémoire).
-- **Sur téléphone** : une liste de contrôle à exécuter par moi (chaleur, batterie, réactivité, encoches, appels entrants). Un navigateur sans écran ne prouve rien sur la fluidité réelle.
+Construis ces outils dès J1. Sans eux, tu ne peux pas juger ton travail.
 
-## 18. Jalons et critères d'acceptation
+### Les prises à prévoir
+- Une interface `window.__SALTWAKE__`, en développement seulement : état (véhicule, vitesse, niveau, ennemis), compteurs (temps d'image, appels de dessin, triangles, textures), commandes (charger une scène, avancer d'un nombre de pas, capturer).
+- Des scènes nommées qui ramènent directement à un moment : `contre-jour`, `premier-harpon`, `mines`, `grue`, `regard`, `menu`.
+- Une graine fixe et le rejeu d'une suite d'entrées.
+
+### La boucle
+1. Joue le parcours avec les vraies commandes, pas seulement depuis une scène préparée.
+2. Compose une planche-contact de 12 vues en une seule image : la relecture coûte bien moins que 12 images.
+3. Enregistre une courte vidéo avec le son. Regarde-la si tu sais lire la vidéo ; sinon extrais des images à intervalle régulier et contrôle les mesures.
+4. Compare au plan cible.
+5. Nomme les trois défauts les plus graves : image, sensation ou bogue.
+6. Corrige, rejoue la même séquence avec la même graine, compare avant et après.
+7. Recommence tant qu'il reste du budget.
+
+### Ce que les tests couvrent
+- **Logique** (tests unitaires) : dégâts, économie, sauvegarde, validation des fichiers de niveaux.
+- **Parcours** (navigateur automatisé) : chaque niveau se charge sans erreur, un pilote automatique le termine en enregistrant positions et états.
+- **Images** : chaque défaut visuel corrigé devient un test. Exemple : une caméra placée de part et d'autre d'un seuil doit donner deux images presque identiques.
+- **Mesures** : au moins 90 images par scène, moyenne et 95e centile. Un rendu logiciel sans carte graphique sert à comparer avant et après, pas à annoncer une cadence.
+- **Sur téléphone** : une liste de contrôle que j'exécute (chaleur, batterie, réactivité, encoches, appel entrant).
+
+### Quand je signale un défaut
+Je te donne une capture, ce que je faisais et la direction du regard. Enregistre ce point de vue, reproduis, corrige, rejoue le même mouvement.
+
+## 19. Sous-agents
+
+Répartis le travail quand tu le peux. Tu restes responsable de tout.
+
+| Rôle | Périmètre | Livrable |
+|---|---|---|
+| Direction (toi) | Architecture, intégration, arbitrages, revue visuelle | Jalon jouable |
+| Véhicules | Concept, Blender, GLB | Modèles aux budgets, avec rendus |
+| Décor | Modules d'épaves, terrain, forêts pétrifiées | Modules réutilisables |
+| Lumière et effets | Poussière, sel, étalonnage, Regard | Scènes de référence |
+| Son | Moteurs, ambiances, musique | Fichiers et mixage |
+| Testeur | Joue, capture, signale ; ne corrige pas | Liste de défauts classés |
+
+Chaque sous-agent reçoit son budget, son plan cible, son dossier et le format de ses données. Vérifie toi-même ce qu'il rend avant de l'intégrer.
+
+## 20. Jalons et critères d'acceptation
 
 | Jalon | Contenu | Terminé quand |
 |---|---|---|
-| J0 Cadrage | Plan, décisions techniques, risques | J'ai validé le plan |
+| J0 Cadrage | Plan, décisions, risques, récit du niveau 1.1, images de concept | J'ai validé le plan et les images |
 | J1 Sensation | Terrain gris, véhicule, caméra, commandes tactiles, choix du moteur de rendu | Conduire 5 minutes est agréable ; essai sur un vrai téléphone ; décision de rendu consignée |
 | J2 Image | Scène de référence : lumière, sel, poussière, un véhicule fini | Les captures convainquent ; budgets tenus |
 | J3 Tranche verticale | Niveau 1.1 complet, son, interface, fin | Jouable du début à la fin sur Android et iOS |
@@ -440,7 +560,7 @@ Ces valeurs sont des **points de départ** à corriger par la mesure sur apparei
 
 Arrête-toi à la fin de J0, J1, J2 et J3 pour me montrer le résultat.
 
-## 19. Publication
+## 21. Publication
 
 - iOS : Apple exige au minimum Xcode 26 et le SDK iOS 26 pour tout envoi.
 - Android : cibler au minimum l'API 36 ; prendre en charge les pages mémoire de 16 Ko (sans quoi les mises à jour seront refusées à partir du 1er février 2027).
@@ -449,7 +569,7 @@ Arrête-toi à la fin de J0, J1, J2 et J3 pour me montrer le résultat.
 - Classification : chez Apple, des armes fréquentes mènent à 13+, mais une violence réaliste fréquente mène à 18+. Vise 13+ : violence contre des machines, aucune personne montrée blessée. Remplis les questionnaires honnêtement.
 - Ne rien publier ni envoyer à une boutique sans mon accord.
 
-## 20. Façon de travailler
+## 22. Façon de travailler
 
 - Lis d'abord le dépôt et ses conventions. Ne touche pas aux autres jeux qu'il contient.
 - Tiens `PROGRESS.md` (fait, en cours, à faire) et `DECISIONS.md` (choix et raisons).
@@ -461,4 +581,8 @@ Arrête-toi à la fin de J0, J1, J2 et J3 pour me montrer le résultat.
 
 ## Ta première tâche
 
-Ne code pas encore. Lis le dépôt, puis rends le livrable de J0 : plan d'implémentation de J1 à J3, liste des risques classés, arborescence proposée, et les questions dont la réponse change le plan.
+Ne code pas encore.
+1. Lis le dépôt et mes références.
+2. Raconte-moi le niveau 1.1 tel que le joueur le voit et l'entend, instant par instant.
+3. Produis les images de concept des plans A, B et C, ou décris-les précisément si tu n'as pas de générateur d'images.
+4. Rends le plan de J1 à J3, les risques classés, l'arborescence proposée et les questions dont la réponse change le plan.
