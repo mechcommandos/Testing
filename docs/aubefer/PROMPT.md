@@ -394,7 +394,7 @@ Sans serveur, un score envoyé par le téléphone peut être falsifié. Rejette 
 
 **Tests** : uniquement les annonces de test en développement. Identifiants de démonstration interstitielle de Google : Android `ca-app-pub-3940256099942544/1033173712`, iOS `ca-app-pub-3940256099942544/4411468910` (ce second est à confirmer sur la page officielle). La bascule vers les vrais identifiants dépend du mode de construction, sur les deux plateformes, et un test échoue si une version de production contient un identifiant de test. Ne clique jamais une annonce réelle.
 
-**Identifiants** : une application AdMob par jeu et par plateforme, sans réutiliser ceux des autres jeux du dépôt. Limite les catégories d'annonces au public visé (13 ans et plus).
+**Identifiants** : une application AdMob par jeu et par plateforme, sans réutiliser ceux des autres jeux du dépôt. Limite les catégories d'annonces au public visé (adultes).
 
 ## 18. La boutique et les achats intégrés
 
@@ -439,7 +439,8 @@ Un achat sert dans l'histoire, en rejouant et dans les missions qui n'imposent p
 
 ## 19. Âge, confidentialité et règles des boutiques
 
-- **Le point à trancher avec moi à J0.** Des combats réalistes et fréquents entre humains relèvent, chez Apple, de la « violence réaliste fréquente », classée **18+** ; peu fréquente, 13+. Une guerre médiévale penche vers 18+. Ne minimise pas tes réponses au questionnaire pour obtenir une note plus basse. Si je veux viser 13+, propose-moi comment réduire réellement les combats (plus de ruse, d'énigmes et de défense).
+- **Public visé : les adultes. J'accepte la classification 18+.** Des combats réalistes et fréquents entre humains relèvent chez Apple de la « violence réaliste fréquente ». Réponds honnêtement au questionnaire et déclare un public adulte sur les deux boutiques. La règle 2 reste entière : le 18+ ne change pas ce qu'Apple 1.1.2 refuse.
+- **À vérifier à J0** : ce qu'une note 18+ entraîne selon les pays (contrôle de l'âge, disponibilité), et la note que donne le questionnaire de Google Play, qui est distinct.
 - **Apple 1.1.2** refuse les représentations réalistes de personnes tuées, mutilées, torturées ou maltraitées, et les contenus qui encouragent la violence. D'où la règle 2.
 - **Apple 4.1** refuse les applications qui copient les autres. La fiche de la boutique ne cite aucun film.
 - **Google Play** : ses règles sur la violence n'ont pas été consultées. Lis-les à J0.
@@ -655,7 +656,7 @@ Chaque sous-agent reçoit son budget, son plan cible, son dossier et ses formats
 
 | Jalon | Contenu | Terminé quand |
 |---|---|---|
-| J0 Cadrage | Plan, risques, plan de Sarrance, récit de la mission 1.1, images de concept, note sur la classification | J'ai validé le plan, les images et le public visé |
+| J0 Cadrage | Plan, risques, plan de Sarrance, récit de la mission 1.1, images de concept, effets du 18+ | J'ai validé le plan et les images |
 | J1 L'épée et l'arc | Le héros face à trois adversaires | Se battre 5 minutes est un plaisir sur un vrai téléphone |
 | J2 L'image | Plans B et D atteints, choix du moteur | Les captures convainquent, budgets tenus |
 | J3 Le siège vivant | Blocs, trébuchet, sape, une tour | Abattre une tour est satisfaisant et compréhensible |
@@ -684,7 +685,7 @@ Arrête-toi à la fin de chaque jalon jusqu'à J6 inclus. Les interfaces de serv
 - Lis d'abord le dépôt et ses conventions.
 - Tiens `PROGRESS.md`, `DECISIONS.md` et `ASSETS.md`. Un commit par étape cohérente.
 - Vérifie la documentation à jour des bibliothèques au lieu de te fier à ta mémoire.
-- Avance seul sur les choix réversibles. Demande-moi pour : titre, identifiant, version de Capacitor, public visé, prix, dépense, publication.
+- Avance seul sur les choix réversibles. Demande-moi pour : titre, identifiant, version de Capacitor, prix, dépense, publication.
 - Ne me demande jamais de mot de passe et n'écris aucun secret dans le dépôt.
 - À chaque fin de jalon : ce qui marche, les captures, les chiffres, ce qui n'est pas vérifié, la suite.
 
@@ -696,4 +697,4 @@ Ne code pas encore.
 3. Dessine le plan de Sarrance (les trois enceintes) et celui d'Aubefer.
 4. Décris ta simulation du siège : blocs, appuis, balistique, façon de la tester.
 5. Produis les images de concept des plans A, C et D, ou décris-les précisément si tu n'as pas de générateur d'images.
-6. Rends le plan de J1 à J6, les risques classés, la note sur la classification d'âge, l'arborescence et les questions dont la réponse change le plan.
+6. Rends le plan de J1 à J6, les risques classés, les effets du 18+, l'arborescence et les questions dont la réponse change le plan.
